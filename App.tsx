@@ -1,0 +1,230 @@
+import { useState, useEffect } from 'react';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { ClientCategories } from './components/ClientCategories';
+import { Services } from './components/Services';
+import { Team } from './components/Team';
+import { Partners } from './components/Partners';
+import { TradingPlatforms } from './components/TradingPlatforms';
+import { Exchanges } from './components/Exchanges';
+import { TrustedBroker } from './components/TrustedBroker';
+import { Awards } from './components/Awards';
+import { Pulse } from './components/Pulse';
+import { Footer } from './components/Footer';
+import { TradingTerminal } from './components/TradingTerminal';
+import { Login } from './components/Login';
+import { Register } from './components/Register';
+import { Toaster } from './components/ui/sonner';
+import { TradingProvider } from './contexts/TradingContext';
+import { savePreferencesToServer } from './utils/savePreferences';
+
+export type Language = 'en' | 'ru' | 'es' | 'pl';
+
+function App() {
+  const [language, setLanguage] = useState<Language>(() => {
+    // Загружаем предпочитаемый язык из localStorage
+    const saved = localStorage.getItem('preferred_language');
+    return (saved && ['en', 'ru', 'es', 'pl'].includes(saved)) ? saved as Language : 'en';
+  });
+
+  // Обертка для setLanguage, которая также сохраняет в localStorage
+  const handleSetLanguage = (lang: Language) => {
+    setLanguage(lang);
+    localStorage.setItem('preferred_language', lang);
+    savePreferencesToServer({ preferred_language: lang });
+  };
+
+  const [currentPage, setCurrentPage] = useState<'home' | 'terminal'>(() => {
+    // Initialize from URL hash or default to 'home'
+    // Но проверяем наличие токена перед переходом на terminal
+    const hash = window.location.hash;
+    if (hash === '#terminal') {
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        // Если токена нет, не переходим на terminal
+        window.location.hash = '';
+        return 'home';
+      }
+      return 'terminal';
+    }
+    return 'home';
+  });
+  const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [, setAuthToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Check if user is already logged in
+    const token = localStorage.getItem('auth_token');
+    const savedUser = localStorage.getItem('user');
+    if (token && savedUser) {
+      try {
+        setAuthToken(token);
+        setUser(JSON.parse(savedUser));
+      } catch (e) {
+        if (import.meta.env.DEV) console.error('Error parsing saved user:', e);
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user');
+      }
+    }
+    
+    // Проверяем, если мы на terminal, но токена нет, перенаправляем на home
+    const hash = window.location.hash;
+    if (hash === '#terminal' && !token) {
+      setCurrentPage('home');
+      window.location.hash = '';
+    }
+  }, []);
+
+  // Sync currentPage with URL hash
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (hash === '#terminal') {
+        // Проверяем наличие токена перед переходом на terminal
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+          setCurrentPage('terminal');
+        } else {
+          // Если токена нет, остаемся на home и убираем hash
+          setCurrentPage('home');
+          window.location.hash = '';
+        }
+      } else {
+        setCurrentPage('home');
+      }
+    };
+
+    // Listen for hash changes
+    window.addEventListener('hashchange', handleHashChange);
+    
+    // Check initial hash
+    handleHashChange();
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
+
+  // Update URL hash when currentPage changes
+  const updateCurrentPage = (page: 'home' | 'terminal') => {
+    setCurrentPage(page);
+    if (page === 'terminal') {
+      window.location.hash = '#terminal';
+    } else {
+      window.location.hash = '';
+    }
+  };
+
+  const handleLoginSuccess = (token: string, userData: any) => {
+    setAuthToken(token);
+    setUser(userData);
+    setShowLogin(false);
+    // Apply server-saved language preference
+    const serverLang = userData?.preferred_language;
+    if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
+      setLanguage(serverLang as Language);
+      localStorage.setItem('preferred_language', serverLang);
+    }
+    updateCurrentPage('terminal'); // Переход на торговую платформу
+  };
+
+  const handleRegisterSuccess = (token: string, userData: any) => {
+    setAuthToken(token);
+    setUser(userData);
+    setShowRegister(false);
+    // Apply server-saved language preference
+    const serverLang = userData?.preferred_language;
+    if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
+      setLanguage(serverLang as Language);
+      localStorage.setItem('preferred_language', serverLang);
+    }
+    updateCurrentPage('terminal'); // Переход на торговую платформу
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user');
+    setAuthToken(null);
+    setUser(null);
+    updateCurrentPage('home'); // Вернуться на главную страницу после выхода
+  };
+
+  const handleUserUpdate = (updatedUser: any) => {
+    if (updatedUser == null) return;
+    setUser(updatedUser);
+    try {
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+    } catch (_) {}
+  };
+
+  if (currentPage === 'terminal') {
+    // Дополнительная проверка токена перед рендерингом терминала
+    const token = localStorage.getItem('auth_token');
+    if (!token) {
+      // Если токена нет, не рендерим терминал (useEffect обработает перенаправление)
+      return null;
+    }
+    return (
+      <>
+        <Toaster />
+        <TradingProvider>
+          <TradingTerminal user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} language={language} setLanguage={handleSetLanguage} />
+        </TradingProvider>
+      </>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Toaster />
+      <Header 
+        language={language} 
+        setLanguage={handleSetLanguage} 
+        onLoginClick={() => setShowLogin(true)}
+        onRegisterClick={() => setShowRegister(true)}
+        onStartTrading={() => updateCurrentPage('terminal')}
+        user={user}
+        onLogout={handleLogout}
+      />
+      <Hero language={language} onRegisterClick={() => setShowRegister(true)} />
+      <ClientCategories language={language} />
+      <Services language={language} />
+      <Team language={language} />
+      <Partners language={language} />
+      <TradingPlatforms language={language} />
+      <Exchanges language={language} />
+      <TrustedBroker language={language} />
+      <Awards language={language} />
+      <Pulse language={language} />
+      <Footer language={language} setLanguage={handleSetLanguage} />
+      
+      {showLogin && (
+        <Login
+          onClose={() => setShowLogin(false)}
+          onSuccess={handleLoginSuccess}
+          onSwitchToRegister={() => {
+            setShowLogin(false);
+            setShowRegister(true);
+          }}
+          language={language}
+        />
+      )}
+      
+      {showRegister && (
+        <Register
+          onClose={() => setShowRegister(false)}
+          onSuccess={handleRegisterSuccess}
+          onSwitchToLogin={() => {
+            setShowRegister(false);
+            setShowLogin(true);
+          }}
+          language={language}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;
