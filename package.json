@@ -16,7 +16,9 @@
     "pretest": "source ~/.nvm/nvm.sh && nvm use",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "optimize:images": "sh scripts/optimize-hero.sh",
+    "optimize:hero": "sh scripts/optimize-hero.sh"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",

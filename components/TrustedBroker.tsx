@@ -22,9 +22,11 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
 
   return (
     <section className="relative overflow-hidden bg-bg-dark dark-noise section-divider">
-      {/* Background image — atmospheric on the right */}
+      {/* Background image — optimized responsive WebP */}
       <img
-        src="/images/broker-background.webp"
+        src="/images/broker-background-1920.webp"
+        srcSet="/images/broker-background-640.webp 640w, /images/broker-background-1024.webp 1024w, /images/broker-background-1920.webp 1920w"
+        sizes="100vw"
         alt=""
         className="absolute inset-0 h-full w-full rounded-md object-cover"
         aria-hidden
@@ -50,7 +52,7 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
             </p>
             <a
               href="#"
-              className="group btn-base inline-flex h-[59px] items-center justify-center rounded border border-transparent px-6 font-medium text-white hover:border-primary hover:bg-primary/5 hover:shadow-md focus-visible:border-primary focus-visible:shadow-md focus-visible:bg-primary/5"
+              className="group btn-base inline-flex h-[59px] items-center justify-center rounded border border-primary hover:bg-primary/15 px-6 font-medium text-white hover:border-primary hover:bg-primary/5 hover:shadow-md focus-visible:border-primary focus-visible:shadow-md focus-visible:bg-primary/5"
             >
               <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                 {t.aboutButton}
@@ -63,7 +65,7 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
 
           {/* Right column 1/2 — reference structure */}
           <div className="w-full px-0 lg:w-1/2 lg:shrink-0 lg:px-8 xl:px-0 2xl:w-1/2">
-            <div className="grid grid-cols-2 gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 gap-8 lg:gap-10">
             {features.map((feature, i) => {
               const Icon = FEATURE_ICONS[i];
               return (
@@ -72,7 +74,7 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
                 <h3 className="text-[20px] font-normal leading-heading-3 text-white mb-3 lg:text-[22px]">
                   {feature.title}
                 </h3>
-                <p className="text-[15px] font-normal leading-body text-white/60 lg:text-[17px]">
+                <p className="text-[15px] font-normal leading-body text-white/70 lg:text-[17px]">
                   {feature.description}
                 </p>
               </div>

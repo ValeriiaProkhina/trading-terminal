@@ -50,7 +50,7 @@ export const translations = {
       description: 'Multi-asset trading across 50+ markets',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {
@@ -800,7 +800,7 @@ export const translations = {
       description: 'Торговля множественными активами на 50+ рынках',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {
@@ -1544,7 +1544,7 @@ export const translations = {
       description: 'Trading multi-activos en más de 50 mercados',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {
@@ -2288,7 +2288,7 @@ export const translations = {
       description: 'Handel wieloma aktywami na ponad 50 rynkach',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {

@@ -108,6 +108,9 @@ export default {
         loginCard: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
         instrumentCard: '0 40px 80px rgba(0,0,0,0.04), 0 20px 40px rgba(0,0,0,0.04)',
         instrumentCardHover: '0 6px 8px rgba(0,0,0,0.15)',
+        instrumentTile: '0 40px 80px rgb(0 0 0 / 0.04), 0 20px 40px rgb(0 0 0 / 0.04), inset 0 1px 0 rgba(255,255,255,0.6)',
+        instrumentTileLight: '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.6)',
+        instrumentTileDesktop: '0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.06), inset 0 2px 0 rgba(255,255,255,0.9)',
       },
       borderRadius: {
         button: '6px',
