@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getServerUrl } from '../config';
+import { getApiErrorMessage } from '../utils/parseApiError';
 import { sanitizeText } from '../utils/sanitize';
 import { translations } from '../translations';
 import { Language } from '../App';
@@ -58,7 +59,7 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
       } else {
         setCodeValid(false);
         setInviterInfo(null);
-        setError(data.error || t.invalidInviteCode);
+        setError(getApiErrorMessage(data, t.invalidInviteCode));
       }
     } catch (err: any) {
       setCodeValid(false);
@@ -126,7 +127,7 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
         onSuccess(data.access_token, data.user);
         onClose();
       } else {
-        toast.error(data.error || data.errmsg || t.registerError);
+        toast.error(getApiErrorMessage(data, t.registerError));
       }
     } catch (err: any) {
       toast.error(err.message || t.connectionError);

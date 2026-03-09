@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Header } from './components/Header';
-import { Hero } from './components/Hero';
+import { HeroBanner } from './components/HeroBanner';
+import { InstrumentsGrid } from './components/InstrumentsGrid';
+import { CoreFeatures } from './components/CoreFeatures';
 import { ClientCategories } from './components/ClientCategories';
 import { Services } from './components/Services';
 import { Team } from './components/Team';
 import { Partners } from './components/Partners';
 import { TradingPlatforms } from './components/TradingPlatforms';
-import { Exchanges } from './components/Exchanges';
+import { ExchangesMap } from './components/ExchangesMap';
 import { TrustedBroker } from './components/TrustedBroker';
 import { Awards } from './components/Awards';
 import { Pulse } from './components/Pulse';
@@ -159,6 +161,25 @@ function App() {
     } catch (_) {}
   };
 
+  // Full-page Login (окрема сторінка, не модалка)
+  if (showLogin) {
+    return (
+      <>
+        <Toaster />
+        <Login
+          onClose={() => setShowLogin(false)}
+          onSuccess={handleLoginSuccess}
+          onSwitchToRegister={() => {
+            setShowLogin(false);
+            setShowRegister(true);
+          }}
+          language={language}
+          setLanguage={handleSetLanguage}
+        />
+      </>
+    );
+  }
+
   if (currentPage === 'terminal') {
     // Дополнительная проверка токена перед рендерингом терминала
     const token = localStorage.getItem('auth_token');
@@ -177,7 +198,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-light-section">
       <Toaster />
       <Header 
         language={language} 
@@ -188,29 +209,19 @@ function App() {
         user={user}
         onLogout={handleLogout}
       />
-      <Hero language={language} onRegisterClick={() => setShowRegister(true)} />
+      <HeroBanner language={language} onContactClick={() => setShowRegister(true)} />
+      <InstrumentsGrid language={language} />
+      <CoreFeatures />
       <ClientCategories language={language} />
       <Services language={language} />
       <Team language={language} />
       <Partners language={language} />
       <TradingPlatforms language={language} />
-      <Exchanges language={language} />
+      <ExchangesMap language={language} />
       <TrustedBroker language={language} />
       <Awards language={language} />
       <Pulse language={language} />
       <Footer language={language} setLanguage={handleSetLanguage} />
-      
-      {showLogin && (
-        <Login
-          onClose={() => setShowLogin(false)}
-          onSuccess={handleLoginSuccess}
-          onSwitchToRegister={() => {
-            setShowLogin(false);
-            setShowRegister(true);
-          }}
-          language={language}
-        />
-      )}
       
       {showRegister && (
         <Register
