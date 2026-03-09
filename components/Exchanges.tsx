@@ -1,4 +1,5 @@
 import { Language } from '../App';
+import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 
 interface ExchangesProps {
@@ -19,7 +20,7 @@ export function Exchanges({ language }: ExchangesProps) {
 
   return (
     <section className="py-20 bg-gray-50 dark:bg-gray-800">
-      <div className="mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
+      <div className={CONTAINER_CLASS}>
         <div className="text-center mb-12">
           <h2 className="text-4xl mb-4 dark:text-white">
             {t.title}

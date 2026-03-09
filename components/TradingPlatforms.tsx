@@ -2,8 +2,7 @@ import { Language } from '../App';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
 
-const CONTAINER_CLASS =
-  'mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]';
+import { CONTAINER_CLASS } from '../config/layout';
 
 const FEATURES = [
   {
@@ -80,13 +79,15 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
 
             <a
               href="#"
-              className="group mt-8 inline-flex h-12 items-center justify-center gap-2 rounded border-[1.5px] border-[#1d8f5a] px-6 font-medium text-[#1d8f5a] transition-colors hover:bg-[#1d8f5a]/10 focus-visible:ring-2 focus-visible:ring-[#1d8f5a] focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
+              className="group btn-base mt-8 inline-flex h-[59px] items-center justify-center rounded border-[1.5px] border-[#1d8f5a] px-6 font-medium text-white hover:bg-[#1d8f5a]/15 focus-visible:bg-[#1d8f5a]/10 focus-visible:ring-2 focus-visible:ring-[#1d8f5a] focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
               onClick={(e) => e.preventDefault()}
             >
-              <span className="transition-transform duration-200 group-hover:-translate-x-0.5">
+              <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                 {learnMore}
               </span>
-              <ChevronRight className="h-5 w-5 shrink-0 scale-0 opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100" />
+              <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
+              </span>
             </a>
           </div>
 

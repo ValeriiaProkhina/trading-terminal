@@ -1,5 +1,4 @@
-const CONTAINER_CLASS =
-  'mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]';
+import { CONTAINER_CLASS } from '../config/layout';
 
 const FEATURES = [
   {
@@ -39,7 +38,7 @@ export function CoreFeatures() {
           {FEATURES.map((item) => (
             <article
               key={item.title}
-              className="col-span-6 flex flex-col lg:col-span-3 opacity-100 transition-opacity duration-300 group-hover:opacity-50 hover:!opacity-100"
+              className="col-span-6 flex flex-col lg:col-span-3 opacity-100 transition-opacity duration-300 group-hover:opacity-50 hover:!opacity-100 hover:[&_h3]:underline hover:[&_h3]:underline-offset-2"
             >
               <img
                 src={item.icon}
@@ -49,10 +48,10 @@ export function CoreFeatures() {
                 width={80}
                 height={80}
               />
-              <h3 className="mt-4 font-sans font-light text-xl 2xl:text-2xl text-[#242B2D] leading-heading-3">
+              <h3 className="mt-4 font-sans font-light text-xl 2xl:text-2xl text-[#242B2D] leading-heading-3 ">
                 {item.title}
               </h3>
-              <p className="mt-2 font-sans font-normal text-[15px] 2xl:text-[17px] text-[#242B2D] leading-body 2xl:pl-25">
+              <p className="mt-2 font-sans font-normal text-[15px] 2xl:text-[17px] text-[#242B2D] leading-body">
                 {item.description}
               </p>
             </article>

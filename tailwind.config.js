@@ -4,8 +4,12 @@ export default {
   content: [
     './index.html',
     './*.{js,ts,jsx,tsx}',
+    './config/**/*.{js,ts}',
     './components/**/*.{js,ts,jsx,tsx}',
     './styles/**/*.{js,ts,jsx,tsx}',
+  ],
+  safelist: [
+    { pattern: /^max-w-container(-(md|lg|2xl))?$/, variants: ['md', 'lg', '2xl'] },
   ],
   theme: {
     extend: {
@@ -85,9 +89,13 @@ export default {
         inputUnderline: '#9ca3af',
         /** MUI SignupButton: текст і бордер (rgb(82, 98, 102)) */
         signupButton: '#526266',
-        /** Footer — light blue-gray accent */
-        'footer-bg': 'oklch(0.9629 0.0025 228.78)',
-        'footer-border': 'oklch(0.9433 0.0045 214.33)',
+        /** Footer — darker gray, slight cool undertone */
+        'footer-bg': 'oklch(0.905 0.006 230)',
+        'footer-border': 'oklch(0.86 0.006 230)',
+        /** Footer text colors */
+        'footer-text': 'oklch(0.6867 0.0217 216.27)',
+        'footer-link': 'oklch(0.4527 0.0197 215.65)',
+        'footer-heading': 'oklch(0.2831 0.0105 216.84)',
       },
       width: {
         'header-actions': '280px',
@@ -106,6 +114,11 @@ export default {
       },
       maxWidth: {
         'nav-list': '660px',
+        /** Container: 1520px content + padding. Content area = 1520px. */
+        container: '1568px', // 1520 + 48 (px-6)
+        'container-md': '1600px', // 1520 + 80 (px-10)
+        'container-lg': '1616px', // 1520 + 96 (px-12)
+        'container-2xl': '1616px',
       },
       spacing: {
         'header-actions': '280px',

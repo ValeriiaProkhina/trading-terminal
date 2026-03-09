@@ -2,8 +2,7 @@ import { Language } from '../App';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
 
-const CONTAINER_CLASS =
-  'mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]';
+import { CONTAINER_CLASS } from '../config/layout';
 
 const SERVICING_ICONS = [
   '/icons/core-asset-diviersification.svg',
@@ -49,7 +48,7 @@ export function Team({ language, onGetStartedClick }: TeamProps) {
 
             <div className="grid grid-cols-1 gap-x-0 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-6">
               {items.slice(0, 4).map((text, i) => (
-                <div key={i} className="flex gap-4">
+                <div key={i} className="flex flex-col gap-4">
                   <img
                     src={SERVICING_ICONS[i]}
                     alt=""
@@ -68,12 +67,14 @@ export function Team({ language, onGetStartedClick }: TeamProps) {
               <button
                 type="button"
                 onClick={onGetStartedClick}
-                className="group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-primary px-5 py-4 text-[15px] font-medium leading-6 text-primary-foreground shadow-xs btn-primary-hover hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+                className="group inline-flex h-[56px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-primary px-5 text-[15px] font-medium leading-6 text-primary-foreground shadow-xs transition-colors duration-200 ease-out btn-primary-hover hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
               >
-                <span className="transition-all duration-200 ease-out group-hover:mr-1.5">
+                <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                   {getStarted}
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 scale-0 opacity-0 transition-all duration-200 ease-out group-hover:scale-100 group-hover:opacity-100" />
+                <span className="btn-chevron-wrap btn-chevron-wrap-4">
+                  <ChevronRight className="h-4 w-4 btn-chevron-reveal" />
+                </span>
               </button>
             </div>
           </div>

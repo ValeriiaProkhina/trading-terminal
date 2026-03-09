@@ -1,4 +1,5 @@
 import { Language } from '../App';
+import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 import { Award, ChevronRight } from 'lucide-react';
 
@@ -38,8 +39,8 @@ export function Awards({ language }: AwardsProps) {
   ];
 
   return (
-    <section className="relative py-20 bg-dark-section text-white dark-noise section-divider">
-      <div className="mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
+    <section className="hidden relative py-20 bg-dark-section text-white dark-noise section-divider">
+      <div className={CONTAINER_CLASS}>
         <h2 className="font-heading text-4xl font-light leading-heading-2 lg:leading-heading-desktop tracking-heading-2 text-center mb-12">
           {t.title}
         </h2>

@@ -9,7 +9,40 @@ export const translations = {
       logIn: 'Log In',
       getStarted: 'Get Started',
       startTrading: 'Start Trading',
-      logout: 'Log Out'
+      logout: 'Log Out',
+      menu: {
+        aboutUs: 'About Us',
+        trade: 'Trade',
+        tradingPlatform: 'Trading platform',
+        news: 'News',
+        faq: 'FAQ',
+        aboutUsChildren: {
+          whyEbh: 'Why EBH SECURITIES',
+          whoWeAre: 'Who We Are?',
+          legalDocs: 'Legal documentation',
+          protectionOfFunds: 'Protection of Funds',
+          liquidityProviders: 'Liquidity providers',
+        },
+        tradeChildren: {
+          abook: '100%-A-Book',
+          aggregation: 'Aggregation of liquidity',
+          riskManagement: 'Risk management',
+          stocksEtf: 'Stocks and ETF',
+          currenciesMetals: 'Currencies and Metals',
+          futures: 'Futures',
+          options: 'Options',
+          funds: 'Funds',
+          bonds: 'Bonds',
+          crypto: 'Cryptocurrencies',
+        },
+        newsChildren: {
+          marketNews: 'Market News',
+          latestEvents: 'Latest events',
+          economicCalendar: 'Economic calendar',
+        },
+        back: 'Back',
+        home: 'Home',
+      },
     },
     hero: {
       years: 'Years',
@@ -724,7 +757,17 @@ export const translations = {
         contact: 'Contact Us',
         careers: 'Careers',
         helpCentre: 'Help Centre'
-      }
+      },
+      legal: {
+        cookieDeclaration: 'Cookie Declaration',
+        tradingRiskWarning: 'Trading risk warning',
+        gdprCompliance: 'GDPR Compliance',
+        documentCentre: 'Document Centre',
+        sitemap: 'Site map',
+        commissions: 'Commissions',
+      },
+      fraudWarning: 'Warning: Beware of Fraudulent Websites',
+      copyright: '© 2011-2026 EXANTE. All rights reserved.',
     }
   },
   ru: {
@@ -737,7 +780,19 @@ export const translations = {
       logIn: 'Войти',
       getStarted: 'Начать',
       startTrading: 'Начать торговлю',
-      logout: 'Выйти'
+      logout: 'Выйти',
+      menu: {
+        aboutUs: 'О нас',
+        trade: 'Торговля',
+        tradingPlatform: 'Торговая платформа',
+        news: 'Новости',
+        faq: 'FAQ',
+        aboutUsChildren: { whyEbh: 'Почему EBH SECURITIES', whoWeAre: 'Кто мы?', legalDocs: 'Юридическая документация', protectionOfFunds: 'Защита средств', liquidityProviders: 'Поставщики ликвидности' },
+        tradeChildren: { abook: '100%-A-Book', aggregation: 'Агрегация ликвидности', riskManagement: 'Управление рисками', stocksEtf: 'Акции и ETF', currenciesMetals: 'Валюты и металлы', futures: 'Фьючерсы', options: 'Опционы', funds: 'Фонды', bonds: 'Облигации', crypto: 'Криптовалюты' },
+        newsChildren: { marketNews: 'Рыночные новости', latestEvents: 'Последние события', economicCalendar: 'Экономический календарь' },
+        back: 'Назад',
+        home: 'Главная',
+      },
     },
     hero: {
       years: 'Лет',
@@ -1446,7 +1501,17 @@ export const translations = {
         contact: 'Связаться с нами',
         careers: 'Карьера',
         helpCentre: 'Справочный центр'
-      }
+      },
+      legal: {
+        cookieDeclaration: 'Декларация о cookies',
+        tradingRiskWarning: 'Предупреждение о рисках торговли',
+        gdprCompliance: 'Соответствие GDPR',
+        documentCentre: 'Центр документов',
+        sitemap: 'Карта сайта',
+        commissions: 'Комиссии',
+      },
+      fraudWarning: 'Внимание: остерегайтесь мошеннических сайтов',
+      copyright: '© 2011-2026 EXANTE. Все права защищены.',
     }
   },
   es: {
@@ -1459,7 +1524,19 @@ export const translations = {
       logIn: 'Iniciar sesión',
       getStarted: 'Comenzar',
       startTrading: 'Comenzar a operar',
-      logout: 'Cerrar sesión'
+      logout: 'Cerrar sesión',
+      menu: {
+        aboutUs: 'Nosotros',
+        trade: 'Trading',
+        tradingPlatform: 'Plataforma de trading',
+        news: 'Noticias',
+        faq: 'FAQ',
+        aboutUsChildren: { whyEbh: 'Por qué EBH SECURITIES', whoWeAre: 'Quiénes somos', legalDocs: 'Documentación legal', protectionOfFunds: 'Protección de fondos', liquidityProviders: 'Proveedores de liquidez' },
+        tradeChildren: { abook: '100%-A-Book', aggregation: 'Agregación de liquidez', riskManagement: 'Gestión de riesgos', stocksEtf: 'Acciones y ETF', currenciesMetals: 'Divisas y metales', futures: 'Futuros', options: 'Opciones', funds: 'Fondos', bonds: 'Bonos', crypto: 'Criptomonedas' },
+        newsChildren: { marketNews: 'Noticias de mercado', latestEvents: 'Últimos eventos', economicCalendar: 'Calendario económico' },
+        back: 'Volver',
+        home: 'Inicio',
+      },
     },
     hero: {
       years: 'Años',
@@ -2168,7 +2245,17 @@ export const translations = {
         contact: 'Contáctenos',
         careers: 'Carreras',
         helpCentre: 'Centro de ayuda'
-      }
+      },
+      legal: {
+        cookieDeclaration: 'Declaración de cookies',
+        tradingRiskWarning: 'Advertencia de riesgo de trading',
+        gdprCompliance: 'Cumplimiento GDPR',
+        documentCentre: 'Centro de documentos',
+        sitemap: 'Mapa del sitio',
+        commissions: 'Comisiones',
+      },
+      fraudWarning: 'Advertencia: cuidado con sitios web fraudulentos',
+      copyright: '© 2011-2026 EXANTE. Todos los derechos reservados.',
     }
   },
   pl: {
@@ -2181,7 +2268,19 @@ export const translations = {
       logIn: 'Zaloguj się',
       getStarted: 'Rozpocznij',
       startTrading: 'Rozpocznij trading',
-      logout: 'Wyloguj się'
+      logout: 'Wyloguj się',
+      menu: {
+        aboutUs: 'O nas',
+        trade: 'Trading',
+        tradingPlatform: 'Platforma tradingowa',
+        news: 'Aktualności',
+        faq: 'FAQ',
+        aboutUsChildren: { whyEbh: 'Dlaczego EBH SECURITIES', whoWeAre: 'Kim jesteśmy', legalDocs: 'Dokumentacja prawna', protectionOfFunds: 'Ochrona środków', liquidityProviders: 'Dostawcy płynności' },
+        tradeChildren: { abook: '100%-A-Book', aggregation: 'Agregacja płynności', riskManagement: 'Zarządzanie ryzykiem', stocksEtf: 'Akcje i ETF', currenciesMetals: 'Waluty i metale', futures: 'Kontrakty futures', options: 'Opcje', funds: 'Fundusze', bonds: 'Obligacje', crypto: 'Kryptowaluty' },
+        newsChildren: { marketNews: 'Wiadomości rynkowe', latestEvents: 'Ostatnie wydarzenia', economicCalendar: 'Kalendarz ekonomiczny' },
+        back: 'Wstecz',
+        home: 'Strona główna',
+      },
     },
     hero: {
       years: 'Lat',
@@ -2890,7 +2989,17 @@ export const translations = {
         contact: 'Kontakt',
         careers: 'Kariera',
         helpCentre: 'Centrum pomocy'
-      }
+      },
+      legal: {
+        cookieDeclaration: 'Deklaracja cookie',
+        tradingRiskWarning: 'Ostrzeżenie o ryzyku tradingu',
+        gdprCompliance: 'Zgodność z RODO',
+        documentCentre: 'Centrum dokumentów',
+        sitemap: 'Mapa strony',
+        commissions: 'Prowizje',
+      },
+      fraudWarning: 'Ostrzeżenie: uważaj na oszukańcze strony',
+      copyright: '© 2011-2026 EXANTE. Wszelkie prawa zastrzeżone.',
     }
   }
 };

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { getServerUrl } from '../config';
+import { getApiErrorMessage } from '../utils/parseApiError';
 import { sanitizeText } from '../utils/sanitize';
 import { translations } from '../translations';
 import { Language } from '../App';
@@ -179,7 +180,7 @@ export function Login({
       if (!response.ok) {
         try {
           const data = await response.json();
-          toast.error(data.error || data.detail || t.loginError);
+          toast.error(getApiErrorMessage(data, t.loginError));
         } catch {
           toast.error(response.status >= 500 ? t.serverUnavailable : t.loginError);
         }
@@ -194,7 +195,7 @@ export function Login({
         onSuccess(data.access_token, data.user);
         onClose();
       } else {
-        toast.error(data.error || t.loginError);
+        toast.error(getApiErrorMessage(data, t.loginError));
       }
     } catch {
       toast.error(t.connectionError);

@@ -34,7 +34,7 @@ const PLEXUS_OPTIONS = {
   },
   detectRetina: true,
 };
-const TWO_XL_BREAKPOINT = 1440; // 2xl in project tailwind.config
+const TWO_XL_BREAKPOINT = 1520; // 2xl in project tailwind.config
 
 interface HeroParticlesBackgroundProps {
   className?: string;

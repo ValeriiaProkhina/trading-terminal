@@ -1,4 +1,5 @@
 import { Language } from '../App';
+import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 import { useState } from 'react';
 
@@ -42,7 +43,7 @@ export function ClientCategories({ language }: ClientCategoriesProps) {
 
       {/* Categories */}
       <div className="hidden relative bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
-        <div className="mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
+        <div className={CONTAINER_CLASS}>
           <div className="flex flex-wrap justify-center items-center gap-4 py-8">
             {categories.map((category) => (
               <button

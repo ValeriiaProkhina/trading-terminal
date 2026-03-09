@@ -1,172 +1,263 @@
+import { useState, useRef, useEffect } from 'react';
 import { Language } from '../App';
 import { translations } from '../translations';
-import { Facebook, Linkedin, Youtube, Instagram, Twitter, ChevronRight } from 'lucide-react';
+import { getNavItems } from '../config/nav';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from './ui/accordion';
+import { ChevronDown } from 'lucide-react';
 
 interface FooterProps {
   language: Language;
   setLanguage: (lang: Language) => void;
 }
 
-export function Footer({ language, setLanguage }: FooterProps) {
-  const t = translations[language].footer;
+const LANGUAGES: { code: Language; name: string }[] = [
+  { code: 'en', name: 'English' },
+  { code: 'ru', name: 'Русский' },
+  { code: 'es', name: 'Español' },
+  { code: 'pl', name: 'Polski' },
+];
 
-  const languages = [
-    { code: 'en' as Language, name: 'English' },
-    { code: 'ru' as Language, name: 'Русский' },
-    { code: 'es' as Language, name: 'Español' },
-    { code: 'pl' as Language, name: 'Polski' }
-  ];
+import { CONTAINER_CLASS } from '../config/layout';
+
+const LEGAL_LINKS = [
+  { key: 'cookieDeclaration', href: '/cookie-declaration/' },
+  { key: 'tradingRiskWarning', href: '/retail_risk_warning/' },
+  { key: 'gdprCompliance', href: '/gdpr/' },
+  { key: 'documentCentre', href: '/documents/' },
+  { key: 'sitemap', href: '/sitemap/' },
+  { key: 'commissions', href: '/files/cost-and-charges-disclosure-document_ext/' },
+] as const;
+
+export function Footer({ language, setLanguage }: FooterProps) {
+  const t = translations[language]?.footer ?? translations['en'].footer;
+  const navItems = getNavItems(language);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
-    <footer className="bg-footer-bg border-t border-footer-border">
-      <div className="mx-auto w-full px-6 md:px-10 lg:px-12 py-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
-        {/* Top Section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 pb-8 border-b border-footer-border">
-          <div className="flex items-center space-x-3 mb-4 md:mb-0">
-            <div className="text-2xl font-light tracking-wider dark:text-white">EXANTE</div>
-            <div className="w-10 h-10 bg-slate-900 rounded-full flex items-center justify-center">
-              <div className="w-6 h-6 border-2 border-white rounded-full"></div>
+    <footer className="bg-footer-bg pt-8 pb-12 xl:pt-12 xl:pb-14">
+      <div className={CONTAINER_CLASS}>
+        {/* Top block: Logo, address, language */}
+        <div className="mb-5 flex w-full flex-wrap items-center justify-between gap-6 border-b border-footer-border pb-5 md:mb-0 md:border-none lg:pb-10 xl:flex-nowrap">
+          <div className="shrink-0">
+            <a href="/" aria-label="EXANTE — home">
+              <img
+                src="/exchange-logo-gray.svg"
+                alt=""
+                loading="lazy"
+                className="h-8 w-auto"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/exante-logo-gray.svg';
+                }}
+              />
+            </a>
+          </div>
+          <div className="order-2 flex w-full grow md:order-4 xl:order-2 xl:w-auto xl:justify-center">
+            <p className="font-sans text-[0.9375rem] font-light leading-normal text-muted-foreground xl:text-[15px] 2xl:text-[15px] [&_a]:text-foreground [&_a]:hover:text-primary">
+              {t.address}
+            </p>
+          </div>
+          <div className="order-3 shrink-0" ref={langRef}>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setLangOpen((v) => !v)}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[6px] py-4 px-3 text-[15px] font-medium leading-6 text-foreground transition-colors duration-200 ease-out outline-none hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4"
+                aria-expanded={langOpen}
+                aria-haspopup="listbox"
+              >
+                {LANGUAGES.find((l) => l.code === language)?.name}
+                <ChevronDown className={`size-4 shrink-0 transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {langOpen && (
+                <div className="absolute right-0 top-full z-20 mt-1 min-w-[140px] rounded-md border border-border bg-background py-1 shadow-lg">
+                  {LANGUAGES.map((lang) => (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() => {
+                        setLanguage(lang.code);
+                        setLangOpen(false);
+                      }}
+                      className="block w-full px-4 py-2 text-left text-sm text-foreground transition-colors duration-200 ease-out hover:bg-accent/10 hover:text-primary"
+                    >
+                      {lang.name}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
+        </div>
 
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            {t.address}
+        {/* Links block: accordion on mobile, grid on desktop */}
+        <div className="mb-8 border-b border-footer-border pb-8">
+          {/* Mobile: single accordion */}
+          <Accordion type="single" collapsible className="mb-5 sm:hidden">
+            {navItems.map((item) => (
+              <AccordionItem key={item.id} className="border-b last:border-b-0" value={item.id}>
+                {item.href && !item.children?.length ? (
+                  <a
+                    href={item.href}
+                    className="block py-4 text-sm font-medium text-foreground hover:text-primary hover:underline"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <>
+                <AccordionTrigger className="rounded-md py-4 text-left text-sm font-medium text-foreground hover:underline [&[data-state=open]>svg]:rotate-180">
+                  {item.label}
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ul>
+                    {(item.children ?? []).map((child, i) => (
+                      <li key={i}>
+                        <a
+                          href={child.href}
+                          className="block py-1 text-xs font-extralight leading-[160%] text-muted-foreground/80 hover:text-primary xl:text-[0.8125rem]"
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </AccordionContent>
+                  </>
+                )}
+              </AccordionItem>
+            ))}
+          </Accordion>
+
+          {/* Desktop: grid — equal columns */}
+          <div className="mb-5 hidden grid-cols-2 gap-6 sm:grid md:grid-cols-3 lg:grid-cols-5">
+            {navItems.map((item) => (
+              <div key={item.id}>
+                {item.href && !item.children?.length ? (
+                  <a
+                    href={item.href}
+                    className="block font-sans text-sm font-medium leading-relaxed text-foreground transition-colors hover:text-primary 2xl:text-[0.9375rem]"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <>
+                <p className="mb-3 font-sans text-sm font-medium leading-relaxed text-foreground 2xl:text-[0.9375rem]">
+                  {item.label}
+                </p>
+                  <ul className="space-y-1">
+                    {(item.children ?? []).map((child, i) => (
+                      <li key={i}>
+                        <a
+                          href={child.href}
+                          className="block text-xs font-extralight leading-[160%] text-muted-foreground/80 transition-colors hover:text-primary xl:text-[0.8125rem]"
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+                )}
+              </div>
+            ))}
           </div>
 
-          <div className="relative group mt-4 md:mt-0">
-            <button className="flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
-              <span className="mr-1">🌐</span>
-              <span>{languages.find(l => l.code === language)?.name}</span>
-              <ChevronRight className="w-4 h-4 rotate-90" />
-            </button>
-            <div className="absolute right-0 bottom-full mb-2 w-40 bg-white dark:bg-gray-800 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
-              {languages.map((lang) => (
-                <button
-                  key={lang.code}
-                  onClick={() => setLanguage(lang.code)}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+        </div>
+
+        {/* Bottom block */}
+        <div className="flex flex-col gap-6 sm:gap-8 lg:flex-row lg:flex-wrap">
+          <div className="min-w-0 flex-1 text-footer-text">
+            <p className="mb-1.5 font-sans text-xs font-light leading-relaxed">
+              {t.copyright}
+            </p>
+            <p className="font-sans text-xs font-light leading-relaxed">
+              Cyprus
+              <br />
+              EXT LTD is incorporated as a Limited Liability Company under Cyprus law, with the registration number HE 293592.
+              <br />
+              EXT LTD has established a Representative Office in the DIFC-UAE Region — EXT Limited (DIFC Representative Office) — License Number: CL7447
+              <br />
+              EXT LTD is authorised to provide the Investment Services by CySEC. License No.: 165/12.
+              <br />
+              <br />
+              EXT LTD is subject to the rules and regulations of the Financial Conduct Authority (FRN: 589898). As an EEA authorised firm holding FCA SRO status, EXT LTD operates in the UK for a limited period to carry on activities which are necessary for the performance of pre-existing contracts. Details are available on the Financial Conduct Authority’s website.
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-start justify-center lg:justify-start">
+            <img
+              src="/privacy-protect-gray.svg"
+              alt=""
+              loading="lazy"
+              className="h-auto w-[70px] sm:w-[80px]"
+            />
+          </div>
+
+          <div className="min-w-0 flex-1 text-footer-text">
+            <p className="font-sans text-xs font-light leading-relaxed">
+              EXANTE is a broker for professionals. Direct access to over 50 financial markets through one account.
+              <br />
+              <br />
+              Any information contained on this website is provided to you for informational purposes only and should not be regarded as an offer or solicitation of an offer to buy or sell any investments or related services that may be referenced here.
+              <br />
+              Investing in certain instruments, including stocks, options, futures, foreign currencies, and bonds involve a high level of risk. Trading on margin comes with substantial risk as well. You must be aware of these risks before opening an account to trade. The income you may get from online investing may go down as well as up.
+              <br />
+              <br />
+              Dear Clients and Visitors! Since there is an abundance of fraud activity on the Internet (aiming to abuse the brand name and logo of EXANTE and other reputable investment companies) please make sure you match any mention of EXANTE with our legal name [EXT, XNT, etc.] Any other entities have no right to use the EXANTE logo as part of their branding. If you witness any unauthorised use of our brand on a third party website, please let us know at <a href="mailto:support@exante.eu" className="text-footer-text hover:text-primary">support@exante.eu</a> so that we can enact the necessary steps for removal.
+            </p>
+            <div className="mb-2 rounded-sm border border-border px-3 py-2">
+              <p className="font-sans text-xs font-light leading-relaxed text-footer-text">
+                EXT LTD is not onboarding clients who are residents of Russia, Singapore, the US, and certain other jurisdictions as determined by our internal policies.
+              </p>
+            </div>
+            <div className="mb-4 rounded-sm border border-border px-3 py-2">
+              <p className="font-sans text-xs font-light leading-relaxed text-footer-text">
+                EXT LTD is not licensed, approved, registered or in any other way authorised or regulated by the Monetary Authority of Singapore.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom row: legal links + fraud warning — 1 flex container, 2 columns, left bottom */}
+        <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-1.5 lg:gap-x-5 xl:gap-x-6">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 lg:gap-x-5 xl:gap-x-6">
+            {LEGAL_LINKS.map(({ key, href }) => (
+              <li key={key}>
+                <a
+                  href={href}
+                  target={key === 'commissions' ? '_blank' : '_self'}
+                  rel={key === 'commissions' ? 'noopener noreferrer' : undefined}
+                  className="font-sans text-xs font-light leading-relaxed text-foreground transition-colors hover:text-primary"
                 >
-                  {lang.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Links Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
-          {/* Clients */}
-          <div>
-            <h3 className="text-sm mb-4 dark:text-white">
-              {t.clients.title}
-            </h3>
-            <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.clients.banks}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.clients.brokerages}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.clients.assetManagers}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.clients.familyOffices}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.clients.professionalTraders}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.clients.individualInvestors}</a></li>
-            </ul>
-          </div>
-
-          {/* Trading */}
-          <div>
-            <h3 className="text-sm mb-4 dark:text-white">
-              {t.trading.title}
-            </h3>
-            <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.allMarkets}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.currencies}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.stocks}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.options}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.futures}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.bonds}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.metals}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.rates}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.trading.pricing}</a></li>
-            </ul>
-          </div>
-
-          {/* Technology */}
-          <div>
-            <h3 className="text-sm mb-4 dark:text-white">
-              {t.technology.title}
-            </h3>
-            <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.technology.platforms}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.technology.api}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.technology.downloads}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.technology.demo}</a></li>
-            </ul>
-          </div>
-
-          {/* Insights */}
-          <div>
-            <h3 className="text-sm mb-4 dark:text-white">
-              {t.insights.title}
-            </h3>
-            <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.insights.marketUpdates}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.insights.events}</a></li>
-            </ul>
-          </div>
-
-          {/* About Us */}
-          <div>
-            <h3 className="text-sm mb-4 dark:text-white">
-              {t.about.title}
-            </h3>
-            <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.ourStory}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.press}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.blog}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.mediaCentre}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.awards}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.contact}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.careers}</a></li>
-              <li><a href="#!" className="hover:text-gray-900 dark:hover:text-white">{t.about.helpCentre}</a></li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Bottom Section */}
-        <div className="pt-8 border-t border-footer-border">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="text-xs text-gray-500 dark:text-gray-400 mb-4 md:mb-0">
-              © 2011-2026 EXANTE. All rights Reserved<br />
-              Cyprus<br />
-              EXT LTD is incorporated as a Limited Liability Company under Cyprus law with the registration number HE 335866.<br />
-              EXT LTD is authorised to provide the Investment Services by CySEC. Licence No.: 165/12.
-            </div>
-
-            <div className="flex space-x-4">
-              <a href="#!" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                <Facebook className="w-5 h-5" />
-              </a>
-              <a href="#!" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a href="#!" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                <Youtube className="w-5 h-5" />
-              </a>
-              <a href="#!" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a href="#!" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                <Twitter className="w-5 h-5" />
-              </a>
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-4 text-xs text-gray-500 dark:text-gray-400">
-            <a href="#!" className="hover:text-gray-700 dark:hover:text-gray-300">Cookie Declaration</a>
-            <a href="#!" className="hover:text-gray-700 dark:hover:text-gray-300">Trading risk warning</a>
-            <a href="#!" className="hover:text-gray-700 dark:hover:text-gray-300">GDPR Compliance</a>
-            <a href="#!" className="hover:text-gray-700 dark:hover:text-gray-300">Document Centre</a>
-            <a href="#!" className="hover:text-gray-700 dark:hover:text-gray-300">Site map</a>
-            <a href="#!" className="hover:text-gray-700 dark:hover:text-gray-300">Commissions</a>
-          </div>
+                  {(t.legal as Record<string, string>)?.[key] ?? key}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="/fraudulent-websites/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex shrink-0 items-center gap-1 font-sans text-xs font-light leading-relaxed text-foreground transition-colors hover:text-primary"
+          >
+            <img src="/warning-icon.svg" alt="" width={14} height={14} />
+            {t.fraudWarning}
+          </a>
         </div>
       </div>
     </footer>

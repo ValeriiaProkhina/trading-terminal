@@ -1,4 +1,5 @@
 import { Language } from '../App';
+import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
 
@@ -25,19 +26,16 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
         alt=""
         className="absolute inset-0 h-full w-full object-cover object-bottom hero-zoom"
       />
-      {/* Layer 2: Strong dark gradient from left (text readability) */}
+      {/* Layer 2: Strong dark gradient from left (text readability); smoother on mobile */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'linear-gradient(to right, #05070A 0%, rgba(5,7,10,0.98) 25%, rgba(5,7,10,0.85) 55%, transparent 100%)',
-        }}
+        className="absolute inset-0 pointer-events-none hero-banner-overlay"
         aria-hidden
       />
       {/* Layer 3: Subtle right-side glow (fireworks area) */}
       <div className="absolute inset-0 bg-gradient-to-l from-orange-500/10 via-transparent to-transparent pointer-events-none mix-blend-screen" aria-hidden />
 
       {/* Content */}
-      <div className="relative z-10 mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
+      <div className={`relative z-10 ${CONTAINER_CLASS}`}>
         <div className="max-w-[420px]">
           <h3
             className="font-sans text-sm font-light uppercase tracking-[0.2em] text-white/90"
@@ -62,12 +60,14 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
           <button
             type="button"
             onClick={onContactClick}
-            className="group mt-8 inline-flex h-12 items-center justify-center gap-2 rounded bg-primary px-6 font-medium text-white btn-primary-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
+            className="group mt-8 inline-flex h-[56px] items-center justify-center rounded bg-primary px-6 font-medium text-white transition-colors duration-200 ease-out btn-primary-hover hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
           >
-            <span className="transition-transform duration-200 group-hover:-translate-x-0.5">
+            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
               {contactUs}
             </span>
-            <ChevronRight className="h-5 w-5 shrink-0 scale-0 opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100" />
+            <span className="btn-chevron-wrap btn-chevron-wrap-5">
+              <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
+            </span>
           </button>
         </div>
       </div>

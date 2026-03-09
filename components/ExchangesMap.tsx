@@ -4,8 +4,7 @@ import { translations } from '../translations';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { Plus, Minus } from 'lucide-react';
 
-const CONTAINER_CLASS =
-  'mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]';
+import { CONTAINER_CLASS } from '../config/layout';
 
 /** Desktop grid structure — exact match to reference (empty spacers, item offsets) */
 const DESKTOP_GRID_BLOCKS = [
@@ -132,7 +131,7 @@ function ColumnItemContent({
         {exchanges.map((ex) => (
           <li
             key={ex}
-            className="font-heading text-[14px] font-[300] leading-tight text-[#242B2D]"
+            className="font-heading text-sm font-medium leading-tight text-[#242B2D]"
           >
             {ex}
           </li>
