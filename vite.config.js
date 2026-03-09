@@ -33,11 +33,11 @@ export default defineConfig({
                 secure: false,
                 // Критично: пробрасываем Authorization для /api/bars (коэффициенты пользователя)
                 configure: function (proxy) {
-                    proxy.on('proxyReq', function (proxyReq, req) {
+                    var p = proxy;
+                    p.on('proxyReq', function (proxyReq, req) {
                         var auth = req.headers['authorization'];
-                        if (auth) {
+                        if (auth)
                             proxyReq.setHeader('Authorization', auth);
-                        }
                     });
                 },
             },

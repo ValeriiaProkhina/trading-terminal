@@ -14,15 +14,23 @@ export const translations = {
     hero: {
       years: 'Years',
       title: 'Global Access. Exceptional Execution.',
-      description: 'Multi-asset trading across 50+ markets'
+      description: 'Multi-asset trading across 50+ markets',
+      bannerTitle: 'Global. Prime. Broker.',
+      bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
+      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      contactUs: 'Contact Us',
     },
     auth: {
       loginTitle: 'Sign In',
+      loginHeading: 'Created by professionals.\nFor professionals',
       usernameOrEmail: 'Username or Email',
       password: 'Password',
-      loginButton: 'Sign In',
+      loginButton: 'New login',
       loggingIn: 'Signing in...',
       noAccount: "Don't have an account? Register",
+      forgotPassword: 'Forgot your Password?',
+      openAccount: 'Open an Account',
+      orLoginWith: 'or log in with',
       loginError: 'Login error',
       serverUnavailable: 'Server unavailable, please try later',
       connectionError: 'Server connection error',
@@ -599,19 +607,41 @@ export const translations = {
     },
     team: {
       title: 'Institutional-Grade Services',
-      description: 'EXANTE provides professional traders and institutions with direct market access, advanced trading infrastructure, and personalized support.'
+      description: 'EXANTE provides professional traders and institutions with direct market access, advanced trading infrastructure, and personalized support.',
+      heading: 'Our Teams Service Institutions and Professional Investors in Over 100 Countries',
+      items: [
+        'Fast onboarding with instant access to platforms and API tools',
+        'A global team, speaking your language in your timezone',
+        'Professional trade desk support and management of OTC trades',
+        'Post-trade support covering clearance and reconciliation',
+      ],
+      getStarted: 'Get Started',
     },
     partners: {
       title: 'Our Trusted Partners',
       description: 'Long-standing partnerships with Tier 1 banks'
     },
     platforms: {
-      title: 'Advanced Trading Platforms',
-      description: 'Professional tools for every trader'
+      title: 'Proprietary Trading Platforms',
+      description: 'Professional tools for every trader',
+      expertsInTech: 'Experts in Technology',
+      expertsInTechDesc:
+        'Synchronised desktop, web, and mobile platforms accessible through a single, multi-currency account.',
+      customisation: 'Customisation and Integrations',
+      customisationDesc:
+        'Bespoke white label, FIX/HTTP API, tailored instruments and end-client setups. No minimum commitment required for API access.',
+      distributedNetwork: 'Distributed Network',
+      distributedNetworkDesc:
+        'Backed by distributed infrastructure across global trading hubs.',
     },
     exchanges: {
       title: 'Access to Global Markets',
-      description: '50+ exchanges worldwide'
+      description: '50+ exchanges worldwide',
+      onePlatformAllExchanges: 'One Platform. All Exchanges',
+      us: 'US',
+      uk: 'UK',
+      europe: 'Europe',
+      asia: 'Asia',
     },
     trusted: {
       title: 'Your Trusted Broker',
@@ -712,13 +742,21 @@ export const translations = {
     hero: {
       years: 'Лет',
       title: 'Глобальный доступ. Исключительное исполнение.',
-      description: 'Торговля множественными активами на 50+ рынках'
+      description: 'Торговля множественными активами на 50+ рынках',
+      bannerTitle: 'Global. Prime. Broker.',
+      bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
+      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      contactUs: 'Contact Us',
     },
     auth: {
       loginTitle: 'Вход',
+      loginHeading: 'Создано профессионалами.\nДля профессионалов',
       usernameOrEmail: 'Имя пользователя или Email',
       password: 'Пароль',
       loginButton: 'Войти',
+      forgotPassword: 'Забыли пароль?',
+      openAccount: 'Открыть счёт',
+      orLoginWith: 'или войти через',
       loggingIn: 'Вход...',
       noAccount: 'Нет аккаунта? Зарегистрироваться',
       loginError: 'Ошибка входа',
@@ -1291,19 +1329,41 @@ export const translations = {
     },
     team: {
       title: 'Услуги институционального уровня',
-      description: 'EXANTE предоставляет профессиональным трейдерам и институтам прямой доступ к рынкам, передовую торговую инфраструктуру и персонализированную поддержку.'
+      description: 'EXANTE предоставляет профессиональным трейдерам и институтам прямой доступ к рынкам, передовую торговую инфраструктуру и персонализированную поддержку.',
+      heading: 'Наши команды обслуживают институты и профессиональных инвесторов в более чем 100 странах',
+      items: [
+        'Быстрый онбординг с мгновенным доступом к платформам и API',
+        'Глобальная команда, говорящая на вашем языке в вашем часовом поясе',
+        'Поддержка профессионального торгового стола и управление OTC-сделками',
+        'Посттрейдовая поддержка: клиринг и сверка',
+      ],
+      getStarted: 'Начать',
     },
     partners: {
       title: 'Наши надежные партнеры',
       description: 'Долгосрочные партнерские отношения с банками первого уровня'
     },
     platforms: {
-      title: 'Продвинутые торговые платформы',
-      description: 'Профессиональные инструменты для каждого трейдера'
+      title: 'Собственные торговые платформы',
+      description: 'Профессиональные инструменты для каждого трейдера',
+      expertsInTech: 'Эксперты в технологиях',
+      expertsInTechDesc:
+        'Синхронизированные платформы для ПК, веб и мобильных устройств с единым мультивалютным счётом.',
+      customisation: 'Кастомизация и интеграции',
+      customisationDesc:
+        'Индивидуальный white label, FIX/HTTP API, настраиваемые инструменты и настройки для конечных клиентов. Без минимальных обязательств для доступа к API.',
+      distributedNetwork: 'Распределённая сеть',
+      distributedNetworkDesc:
+        'Инфраструктура в ключевых торговых центрах по всему миру.',
     },
     exchanges: {
       title: 'Доступ к мировым рынкам',
-      description: 'Более 50 бирж по всему миру'
+      description: 'Более 50 бирж по всему миру',
+      onePlatformAllExchanges: 'Одна платформа. Все биржи.',
+      us: 'США',
+      uk: 'Великобритания',
+      europe: 'Европа',
+      asia: 'Азия',
     },
     trusted: {
       title: 'Ваш надежный брокер',
@@ -1404,13 +1464,21 @@ export const translations = {
     hero: {
       years: 'Años',
       title: 'Acceso global. Ejecución excepcional.',
-      description: 'Trading multi-activos en más de 50 mercados'
+      description: 'Trading multi-activos en más de 50 mercados',
+      bannerTitle: 'Global. Prime. Broker.',
+      bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
+      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      contactUs: 'Contact Us',
     },
     auth: {
       loginTitle: 'Iniciar sesión',
+      loginHeading: 'Creado por profesionales.\nPara profesionales',
       usernameOrEmail: 'Nombre de usuario o Email',
       password: 'Contraseña',
       loginButton: 'Iniciar sesión',
+      forgotPassword: '¿Olvidaste tu contraseña?',
+      openAccount: 'Abrir una cuenta',
+      orLoginWith: 'o iniciar sesión con',
       loggingIn: 'Iniciando sesión...',
       noAccount: '¿No tienes cuenta? Regístrate',
       loginError: 'Error de inicio de sesión',
@@ -1983,19 +2051,41 @@ export const translations = {
     },
     team: {
       title: 'Servicios de nivel institucional',
-      description: 'EXANTE proporciona a traders profesionales e instituciones acceso directo al mercado, infraestructura de trading avanzada y soporte personalizado.'
+      description: 'EXANTE proporciona a traders profesionales e instituciones acceso directo al mercado, infraestructura de trading avanzada y soporte personalizado.',
+      heading: 'Nuestros equipos atienden a instituciones e inversores profesionales en más de 100 países',
+      items: [
+        'Incorporación rápida con acceso instantáneo a plataformas y herramientas API',
+        'Un equipo global que habla su idioma en su zona horaria',
+        'Soporte profesional de mesa de operaciones y gestión de operaciones OTC',
+        'Soporte post-operatorio que cubre compensación y conciliación',
+      ],
+      getStarted: 'Empezar',
     },
     partners: {
       title: 'Nuestros socios de confianza',
       description: 'Asociaciones de larga data con bancos de primer nivel'
     },
     platforms: {
-      title: 'Plataformas de trading avanzadas',
-      description: 'Herramientas profesionales para cada trader'
+      title: 'Plataformas de trading propias',
+      description: 'Herramientas profesionales para cada trader',
+      expertsInTech: 'Expertos en tecnología',
+      expertsInTechDesc:
+        'Plataformas sincronizadas para escritorio, web y móvil con una única cuenta multimoneda.',
+      customisation: 'Personalización e integraciones',
+      customisationDesc:
+        'White label a medida, API FIX/HTTP, instrumentos y configuraciones para clientes finales. Sin compromiso mínimo para acceso API.',
+      distributedNetwork: 'Red distribuida',
+      distributedNetworkDesc:
+        'Respaldado por infraestructura distribuida en centros de trading globales.',
     },
     exchanges: {
       title: 'Acceso a mercados globales',
-      description: 'Más de 50 bolsas en todo el mundo'
+      description: 'Más de 50 bolsas en todo el mundo',
+      onePlatformAllExchanges: 'Una plataforma. Todas las bolsas.',
+      us: 'EE. UU.',
+      uk: 'Reino Unido',
+      europe: 'Europa',
+      asia: 'Asia',
     },
     trusted: {
       title: 'Su bróker de confianza',
@@ -2096,13 +2186,21 @@ export const translations = {
     hero: {
       years: 'Lat',
       title: 'Globalny dostęp. Wyjątkowa realizacja.',
-      description: 'Handel wieloma aktywami na ponad 50 rynkach'
+      description: 'Handel wieloma aktywami na ponad 50 rynkach',
+      bannerTitle: 'Global. Prime. Broker.',
+      bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
+      bannerDescription: 'Multi-asset broker with direct market access. Trade stocks, ETFs, bonds, futures, options and more across 50+ exchanges worldwide.',
+      contactUs: 'Contact Us',
     },
     auth: {
       loginTitle: 'Logowanie',
+      loginHeading: 'Stworzone przez profesjonalistów.\nDla profesjonalistów',
       usernameOrEmail: 'Nazwa użytkownika lub Email',
       password: 'Hasło',
       loginButton: 'Zaloguj się',
+      forgotPassword: 'Zapomniałeś hasła?',
+      openAccount: 'Otwórz konto',
+      orLoginWith: 'lub zaloguj się przez',
       loggingIn: 'Logowanie...',
       noAccount: 'Nie masz konta? Zarejestruj się',
       loginError: 'Błąd logowania',
@@ -2675,19 +2773,41 @@ export const translations = {
     },
     team: {
       title: 'Usługi na poziomie instytucjonalnym',
-      description: 'EXANTE zapewnia profesjonalnym traderom i instytucjom bezpośredni dostęp do rynku, zaawansowaną infrastrukturę handlową i spersonalizowane wsparcie.'
+      description: 'EXANTE zapewnia profesjonalnym traderom i instytucjom bezpośredni dostęp do rynku, zaawansowaną infrastrukturę handlową i spersonalizowane wsparcie.',
+      heading: 'Nasze zespoły obsługują instytucje i inwestorów profesjonalnych w ponad 100 krajach',
+      items: [
+        'Szybka integracja z natychmiastowym dostępem do platform i narzędzi API',
+        'Globalny zespół mówiący Twoim językiem w Twojej strefie czasowej',
+        'Profesjonalne wsparcie biura maklerskiego i zarządzanie transakcjami OTC',
+        'Wsparcie post-transakcyjne obejmujące clearing i uzgodnienia',
+      ],
+      getStarted: 'Rozpocznij',
     },
     partners: {
       title: 'Nasi zaufani partnerzy',
       description: 'Długoterminowe partnerstwa z bankami Tier 1'
     },
     platforms: {
-      title: 'Zaawansowane platformy handlowe',
-      description: 'Profesjonalne narzędzia dla każdego tradera'
+      title: 'Własne platformy handlowe',
+      description: 'Profesjonalne narzędzia dla każdego tradera',
+      expertsInTech: 'Eksperci od technologii',
+      expertsInTechDesc:
+        'Zsynchronizowane platformy na komputer, web i urządzenia mobilne z jednym rachunkiem wielowalutowym.',
+      customisation: 'Dostosowanie i integracje',
+      customisationDesc:
+        'White label na zamówienie, API FIX/HTTP, dopasowane instrumenty i konfiguracje dla klientów końcowych. Bez minimalnego zobowiązania dla dostępu do API.',
+      distributedNetwork: 'Sieć rozproszona',
+      distributedNetworkDesc:
+        'Wspierane przez rozproszoną infrastrukturę w globalnych centrach handlowych.',
     },
     exchanges: {
       title: 'Dostęp do rynków światowych',
-      description: 'Ponad 50 giełd na całym świecie'
+      description: 'Ponad 50 giełd na całym świecie',
+      onePlatformAllExchanges: 'Jedna platforma. Wszystkie giełdy.',
+      us: 'USA',
+      uk: 'Wielka Brytania',
+      europe: 'Europa',
+      asia: 'Azja',
     },
     trusted: {
       title: 'Twój zaufany broker',

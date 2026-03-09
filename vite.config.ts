@@ -35,11 +35,10 @@ export default defineConfig({
         secure: false,
         // Критично: пробрасываем Authorization для /api/bars (коэффициенты пользователя)
         configure: (proxy) => {
-          proxy.on('proxyReq', (proxyReq, req) => {
-            const auth = (req.headers as Record<string, string>)['authorization'];
-            if (auth) {
-              proxyReq.setHeader('Authorization', auth);
-            }
+          const p = proxy as unknown as { on: (ev: string, fn: (...a: unknown[]) => void) => void };
+          p.on('proxyReq', (proxyReq: { setHeader: (name: string, value: string) => void }, req: { headers: Record<string, string> }) => {
+            const auth = req.headers['authorization'];
+            if (auth) proxyReq.setHeader('Authorization', auth);
           });
         },
       },

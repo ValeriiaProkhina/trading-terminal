@@ -1,6 +1,9 @@
 import { Language } from '../App';
 import { translations } from '../translations';
-import { Building, Shield, Users, FileCheck } from 'lucide-react';
+import { Building2, ChevronRight, FileCheck, Shield, Users } from 'lucide-react';
+
+const ICON_CLASS = 'mb-3 h-10 w-10 text-[#00A651] opacity-90';
+const FEATURE_ICONS = [Building2, Users, Shield, FileCheck];
 
 interface TrustedBrokerProps {
   language: Language;
@@ -10,72 +13,69 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
   const t = translations[language].trusted;
 
   const features = [
-    {
-      icon: Building,
-      title: t.founded.title,
-      description: t.founded.description
-    },
-    {
-      icon: Users,
-      title: t.partners.title,
-      description: t.partners.description
-    },
-    {
-      icon: Shield,
-      title: t.custody.title,
-      description: t.custody.description
-    },
-    {
-      icon: FileCheck,
-      title: t.mifid.title,
-      description: t.mifid.description
-    }
+    { title: t.founded.title, description: t.founded.description },
+    { title: t.partners.title, description: t.partners.description },
+    { title: t.custody.title, description: t.custody.description },
+    { title: t.mifid.title, description: t.mifid.description },
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <h2 className="text-4xl mb-6">
+    <section className="relative overflow-hidden bg-bg-dark dark-noise section-divider">
+      {/* Background image — atmospheric on the right */}
+      <img
+        src="/images/broker-background.webp"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+        aria-hidden
+      />
+      {/* Left gradient + light right darkening */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'linear-gradient(to right, #0b1117 0%, rgba(11,17,23,0.98) 15%, rgba(11,17,23,0.9) 35%, rgba(11,17,23,0.6) 55%, rgba(11,17,23,0.25) 100%)',
+        }}
+        aria-hidden
+      />
+
+      <div className="relative z-10 mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px] py-20 lg:py-24">
+        <div className="flex flex-wrap lg:-mx-8 xl:-mx-0">
+          {/* Left column 1/4 — reference structure */}
+          <div className="mb-8 w-full px-0 lg:mb-0 lg:w-1/4 lg:shrink-0 lg:px-8 xl:px-0">
+            <h2 className="font-heading text-3xl font-light leading-heading-2 lg:leading-heading-desktop tracking-heading-2 text-white md:text-4xl lg:text-[2.5rem] mb-6">
               {t.title}
             </h2>
-            <p className="text-gray-400 mb-4">
-              {t.subtitle}
+            <p className="text-[15px] font-normal leading-body text-white/70 lg:text-[17px] mb-8">
+              Investment firms operating under the brand: LHCM Ltd – regulated by FCA (UK), XHK Ltd – licensed by SFC (Hong Kong), and EXT Ltd – licensed by CySEC (Cyprus).
             </p>
-            <p className="text-gray-300 mb-8 leading-relaxed">
-              {t.description}
-            </p>
-            <button className="border-2 border-green-500 text-green-500 px-6 py-3 rounded-md hover:bg-green-500 hover:text-white transition-colors">
-              {t.aboutButton}
-            </button>
-
-            <div className="grid grid-cols-2 gap-6 mt-12">
-              {features.map((feature, index) => {
-                const Icon = feature.icon;
-                return (
-                  <div key={index}>
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-green-500/20 rounded-lg mb-3">
-                      <Icon className="w-6 h-6 text-green-400" />
-                    </div>
-                    <h3 className="text-lg mb-2">
-                      {feature.title}
-                    </h3>
-                    <p className="text-sm text-gray-400 leading-relaxed">
-                      {feature.description}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+            <a
+              href="#"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded border-[1.5px] border-primary px-6 font-medium text-primary transition-colors hover:bg-primary/5"
+            >
+              <span className="transition-transform duration-200 group-hover:-translate-x-0.5">
+                {t.aboutButton}
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 scale-0 opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100" />
+            </a>
           </div>
 
-          <div className="relative">
-            <img
-              src="https://images.unsplash.com/photo-1676517243531-69e3b27276e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxuZW9jbGFzc2ljYWwlMjBjb2x1bW4lMjBhcmNoaXRlY3R1cmV8ZW58MXx8fHwxNzY3NjgzMjUzfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-              alt="Architecture"
-              className="rounded-lg shadow-2xl"
-            />
+          {/* Right column 1/2 — reference structure */}
+          <div className="w-full px-0 lg:w-1/2 lg:shrink-0 lg:px-8 xl:px-0 2xl:w-1/2">
+            <div className="grid grid-cols-2 gap-6 lg:gap-8">
+            {features.map((feature, i) => {
+              const Icon = FEATURE_ICONS[i];
+              return (
+              <div key={i}>
+                <Icon className={ICON_CLASS} strokeWidth={1.5} />
+                <h3 className="text-[20px] font-normal leading-heading-3 text-white mb-3 lg:text-[22px]">
+                  {feature.title}
+                </h3>
+                <p className="text-[15px] font-normal leading-body text-white/60 lg:text-[17px]">
+                  {feature.description}
+                </p>
+              </div>
+            );
+            })}
+            </div>
           </div>
         </div>
       </div>

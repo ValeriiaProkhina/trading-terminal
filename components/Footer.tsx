@@ -18,10 +18,10 @@ export function Footer({ language, setLanguage }: FooterProps) {
   ];
 
   return (
-    <footer className="bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="bg-footer-bg border-t border-footer-border">
+      <div className="mx-auto w-full px-6 md:px-10 lg:px-12 py-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
         {/* Top Section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 pb-8 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 pb-8 border-b border-footer-border">
           <div className="flex items-center space-x-3 mb-4 md:mb-0">
             <div className="text-2xl font-light tracking-wider dark:text-white">EXANTE</div>
             <div className="w-10 h-10 bg-slate-900 rounded-full flex items-center justify-center">
@@ -131,7 +131,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
         </div>
 
         {/* Bottom Section */}
-        <div className="pt-8 border-t border-gray-200 dark:border-gray-700">
+        <div className="pt-8 border-t border-footer-border">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="text-xs text-gray-500 dark:text-gray-400 mb-4 md:mb-0">
               © 2011-2026 EXANTE. All rights Reserved<br />

@@ -38,9 +38,9 @@ export function Awards({ language }: AwardsProps) {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-800 text-white">
-      <div className="max-w-7xl mx-auto">
-        <h2 className="text-4xl text-center mb-12">
+    <section className="relative py-20 bg-dark-section text-white dark-noise section-divider">
+      <div className="mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
+        <h2 className="font-heading text-4xl font-light leading-heading-2 lg:leading-heading-desktop tracking-heading-2 text-center mb-12">
           {t.title}
         </h2>
 
@@ -48,7 +48,7 @@ export function Awards({ language }: AwardsProps) {
           {awards.map((award, index) => (
             <div
               key={index}
-              className="flex-shrink-0 w-80 bg-gray-900 border-2 border-gray-700 hover:border-green-500 rounded-lg p-8 snap-center transition-all"
+              className="flex-shrink-0 w-80 bg-dark-accent border-2 border-dark-accent hover:border-primary rounded-lg p-8 snap-center transition-all"
             >
               <div className="inline-flex items-center justify-center w-16 h-16 bg-green-500/20 rounded-full mb-6">
                 <Award className="w-8 h-8 text-green-400" />
@@ -65,7 +65,7 @@ export function Awards({ language }: AwardsProps) {
             </div>
           ))}
           
-          <div className="flex-shrink-0 w-80 bg-gray-900 border-2 border-gray-700 hover:border-green-500 rounded-lg p-8 snap-center flex items-center justify-center cursor-pointer transition-all">
+          <div className="flex-shrink-0 w-80 bg-dark-accent border-2 border-dark-accent hover:border-primary rounded-lg p-8 snap-center flex items-center justify-center cursor-pointer transition-all">
             <div className="text-center">
               <ChevronRight className="w-12 h-12 mx-auto mb-4 text-green-400" />
               <p className="text-gray-400">View all awards</p>

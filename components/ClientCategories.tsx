@@ -25,7 +25,7 @@ export function ClientCategories({ language }: ClientCategoriesProps) {
   };
 
   return (
-    <section className="relative">
+    <section className="relative hidden">
       {/* Background Image */}
       <div className="relative h-48 overflow-hidden">
         <img
@@ -37,12 +37,12 @@ export function ClientCategories({ language }: ClientCategoriesProps) {
             (e.target as HTMLImageElement).style.display = 'none';
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white dark:via-gray-900/50 dark:to-gray-900"></div>
+        <div className="hidden absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white dark:via-gray-900/50 dark:to-gray-900"></div>
       </div>
 
       {/* Categories */}
-      <div className="relative bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="hidden relative bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
+        <div className="mx-auto w-full px-6 md:px-10 lg:px-12 2xl:max-w-[1440px] 3xl:max-w-[1520px]">
           <div className="flex flex-wrap justify-center items-center gap-4 py-8">
             {categories.map((category) => (
               <button
