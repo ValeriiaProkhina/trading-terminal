@@ -12,9 +12,12 @@ export const onRequest = async (
   const url = new URL(request.url);
   const targetUrl = `${backendWs}/ws${url.search}`;
 
+  const headers = new Headers(request.headers);
+  headers.set('Host', new URL(targetUrl).host);
+
   const res = await fetch(targetUrl, {
     method: request.method,
-    headers: request.headers,
+    headers,
   });
 
   // Cloudflare passes through WebSocket upgrade responses

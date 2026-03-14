@@ -24,6 +24,8 @@ export const onRequest = async (context: {
   headers.delete('cf-connecting-ip');
   headers.delete('cf-ray');
   headers.delete('host');
+  const targetHost = new URL(target).host;
+  headers.set('Host', targetHost);
 
   const proxyRequest = new Request(target, {
     method: request.method,
