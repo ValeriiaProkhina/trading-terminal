@@ -28,3 +28,7 @@ coverage/
 
 # TypeScript / Vite
 *.tsbuildinfo
+
+# Документація деплою (пушиться в кінці)
+CLOUDFLARE_PROXY.md
+DEPLOY.md
