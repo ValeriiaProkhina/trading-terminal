@@ -1,34 +1,26 @@
-# Dependencies
 node_modules/
 
-# Build
 dist/
 *.local
 
-# Env (не комітити секрети)
 .env
 .env.local
 .env.*.local
 
-# IDE / OS
 .idea/
 .vscode/
 *.swp
 .DS_Store
 Thumbs.db
 
-# Logs
 logs/
 *.log
 npm-debug.log*
 
-# Test / coverage
 coverage/
 .nyc_output/
 
-# TypeScript / Vite
 *.tsbuildinfo
 
-# Документація деплою (пушиться в кінці)
 CLOUDFLARE_PROXY.md
 DEPLOY.md
