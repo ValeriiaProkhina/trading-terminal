@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const PROXY_NOTICE = [
@@ -14,7 +14,12 @@ const PROXY_NOTICE = [
   '',
 ].join('\n');
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const backendUrl = env.BACKEND_URL || 'http://localhost:3001';
+  console.log('[vite.config] proxy target:', backendUrl);
+
+  return {
   plugins: [
     react(),
     {
@@ -30,25 +35,18 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:3001',
+        target: backendUrl,
         changeOrigin: true,
         secure: false,
-        // Критично: пробрасываем Authorization для /api/bars (коэффициенты пользователя)
-        configure: (proxy) => {
-          const p = proxy as unknown as { on: (ev: string, fn: (...a: unknown[]) => void) => void };
-          p.on('proxyReq', (proxyReq: { setHeader: (name: string, value: string) => void }, req: { headers: Record<string, string> }) => {
-            const auth = req.headers['authorization'];
-            if (auth) proxyReq.setHeader('Authorization', auth);
-          });
-        },
       },
       '/ws': {
-        target: 'ws://localhost:3001',
+        target: backendUrl.replace(/^http/, 'ws'),
         ws: true,
         changeOrigin: true,
       },
     },
   },
   publicDir: 'public',
+  };
 });
 
