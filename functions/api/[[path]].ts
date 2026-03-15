@@ -1,0 +1,29 @@
+export const onRequest = async (context: {
+  request: Request;
+  env: { BACKEND_URL?: string };
+  params: Record<string, string | undefined>;
+}) => {
+  const { request, env, params } = context;
+
+  const backend = env.BACKEND_URL;
+  if (!backend) {
+    return new Response("BACKEND_URL not configured", { status: 500 });
+  }
+
+  const url = new URL(request.url);
+  const path = params.path || "";
+
+  const target = `${backend.replace(/\/+$/, "")}/api/${path}${url.search}`;
+
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.set("Host", new URL(target).host);
+
+  const proxyRequest = new Request(target, {
+    method: request.method,
+    headers,
+    body: request.body
+  });
+
+  return fetch(proxyRequest);
+};

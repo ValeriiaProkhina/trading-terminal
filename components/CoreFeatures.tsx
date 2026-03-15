@@ -34,7 +34,7 @@ export function CoreFeatures() {
         Core features
       </h2>
       <div className={CONTAINER_CLASS}>
-        <div className="grid grid-cols-6 gap-8 sm:grid-cols-12 lg:gap-10 group">
+        <div className="grid grid-cols-6 gap-10 sm:grid-cols-12 lg:gap-12 group">
           {FEATURES.map((item) => (
             <article
               key={item.title}
@@ -51,7 +51,7 @@ export function CoreFeatures() {
               <h3 className="mt-4 font-sans font-light text-xl 2xl:text-2xl text-[#242B2D] leading-heading-3 ">
                 {item.title}
               </h3>
-              <p className="mt-2 font-sans font-normal text-[15px] 2xl:text-[17px] text-[#242B2D] leading-body">
+              <p className="mt-2 font-sans font-normal text-[15px] 2xl:text-[17px] text-gray-600 leading-body">
                 {item.description}
               </p>
             </article>

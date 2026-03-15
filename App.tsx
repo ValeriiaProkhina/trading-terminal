@@ -51,8 +51,14 @@ function App() {
     }
     return 'home';
   });
-  const [showLogin, setShowLogin] = useState(false);
-  const [showRegister, setShowRegister] = useState(false);
+  const [showLogin, setShowLogin] = useState(() => {
+    const h = window.location.hash.slice(1);
+    return h === 'login';
+  });
+  const [showRegister, setShowRegister] = useState(() => {
+    const h = window.location.hash.slice(1);
+    return h === 'register';
+  });
   const [user, setUser] = useState<any>(null);
   const [, setAuthToken] = useState<string | null>(null);
 
@@ -79,29 +85,36 @@ function App() {
     }
   }, []);
 
-  // Sync currentPage with URL hash
+  // Sync currentPage and auth modals with URL hash
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === '#terminal') {
-        // Проверяем наличие токена перед переходом на terminal
         const token = localStorage.getItem('auth_token');
         if (token) {
           setCurrentPage('terminal');
+          setShowLogin(false);
+          setShowRegister(false);
         } else {
-          // Если токена нет, остаемся на home и убираем hash
           setCurrentPage('home');
           window.location.hash = '';
         }
+      } else if (hash === '#login') {
+        setCurrentPage('home');
+        setShowLogin(true);
+        setShowRegister(false);
+      } else if (hash === '#register') {
+        setCurrentPage('home');
+        setShowLogin(false);
+        setShowRegister(true);
       } else {
         setCurrentPage('home');
+        setShowLogin(false);
+        setShowRegister(false);
       }
     };
 
-    // Listen for hash changes
     window.addEventListener('hashchange', handleHashChange);
-    
-    // Check initial hash
     handleHashChange();
 
     return () => {
@@ -119,10 +132,29 @@ function App() {
     }
   };
 
+  const openLogin = () => {
+    setShowLogin(true);
+    setShowRegister(false);
+    window.location.hash = '#login';
+  };
+  const openRegister = () => {
+    setShowLogin(false);
+    setShowRegister(true);
+    window.location.hash = '#register';
+  };
+  const closeLogin = () => {
+    setShowLogin(false);
+    window.location.hash = '';
+  };
+  const closeRegister = () => {
+    setShowRegister(false);
+    window.location.hash = '';
+  };
+
   const handleLoginSuccess = (token: string, userData: any) => {
     setAuthToken(token);
     setUser(userData);
-    setShowLogin(false);
+    closeLogin();
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -135,7 +167,7 @@ function App() {
   const handleRegisterSuccess = (token: string, userData: any) => {
     setAuthToken(token);
     setUser(userData);
-    setShowRegister(false);
+    closeRegister();
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -167,12 +199,9 @@ function App() {
       <>
         <Toaster />
         <Login
-          onClose={() => setShowLogin(false)}
+          onClose={closeLogin}
           onSuccess={handleLoginSuccess}
-          onSwitchToRegister={() => {
-            setShowLogin(false);
-            setShowRegister(true);
-          }}
+          onSwitchToRegister={openRegister}
           language={language}
           setLanguage={handleSetLanguage}
         />
@@ -203,13 +232,13 @@ function App() {
       <Header 
         language={language} 
         setLanguage={handleSetLanguage} 
-        onLoginClick={() => setShowLogin(true)}
-        onRegisterClick={() => setShowRegister(true)}
+        onLoginClick={openLogin}
+        onRegisterClick={openRegister}
         onStartTrading={() => updateCurrentPage('terminal')}
         user={user}
         onLogout={handleLogout}
       />
-      <HeroBanner language={language} onContactClick={() => setShowRegister(true)} />
+      <HeroBanner language={language} onContactClick={openRegister} />
       <InstrumentsGrid language={language} />
       <CoreFeatures />
       <ClientCategories language={language} />
@@ -225,12 +254,9 @@ function App() {
       
       {showRegister && (
         <Register
-          onClose={() => setShowRegister(false)}
+          onClose={closeRegister}
           onSuccess={handleRegisterSuccess}
-          onSwitchToLogin={() => {
-            setShowRegister(false);
-            setShowLogin(true);
-          }}
+          onSwitchToLogin={openLogin}
           language={language}
         />
       )}
