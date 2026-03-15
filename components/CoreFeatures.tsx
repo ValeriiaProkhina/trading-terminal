@@ -48,10 +48,10 @@ export function CoreFeatures() {
                 width={80}
                 height={80}
               />
-              <h3 className="mt-4 font-sans font-light text-xl 2xl:text-2xl text-[#242B2D] leading-heading-3 ">
+              <h3 className="mt-4 font-sans font-light text-xl 2xl:text-2xl text-content-heading leading-heading-3">
                 {item.title}
               </h3>
-              <p className="mt-2 font-sans font-normal text-[15px] 2xl:text-[17px] text-gray-600 leading-body">
+              <p className="mt-2 font-sans font-normal text-[15px] 2xl:text-[17px] text-muted leading-body">
                 {item.description}
               </p>
             </article>

@@ -124,14 +124,14 @@ function ColumnItemContent({
     <div
       className={`mb-4 font-normal ${hasOffset ? 'mt-auto' : ''}`}
     >
-      <h6 className="mb-2 font-heading text-[11px] font-normal uppercase tracking-[0.15em] text-[#686C6E]">
+      <h6 className="mb-2 font-heading text-[11px] font-normal uppercase tracking-[0.15em] text-map-label">
         {city}
       </h6>
       <ul className="space-y-0.5">
         {exchanges.map((ex) => (
           <li
             key={ex}
-            className="font-heading text-sm font-medium leading-tight text-[#242B2D]"
+            className="font-heading text-sm font-medium leading-tight text-content-heading"
           >
             {ex}
           </li>
@@ -204,7 +204,7 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
         <div className={CONTAINER_CLASS}>
           <h2
             id="exchanges-map-heading"
-            className="mb-12 font-heading text-[2rem] font-light leading-heading-2 lg:leading-heading-desktop tracking-heading-2 text-[#242B2D] 2xl:text-5xl"
+            className="mb-12 font-heading text-[2rem] font-light leading-heading-2 lg:leading-heading-desktop tracking-heading-2 text-content-heading 2xl:text-5xl"
           >
             {title}
           </h2>
@@ -232,7 +232,7 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
           ) : (
             /* Mobile: Static map image + accordion */
             <>
-              <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-lg bg-[#e5e7eb]">
+              <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-lg bg-border">
                 <img
                   src="/images/map@2x.jpg"
                   alt=""
@@ -241,7 +241,7 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
                 />
               </div>
 
-              <div className="mb-12 border-t border-[#E5E7EB]">
+              <div className="mb-12 border-t border-border">
                 {ACCORDION_ITEMS.map((item) => {
                   const isOpen = openAccordionId === item.id;
                   return (
@@ -252,8 +252,8 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
                         setOpenAccordionId(open ? item.id : null)
                       }
                     >
-                      <CollapsibleTrigger className="flex w-full items-center justify-between border-b border-[#E5E7EB] py-5 text-left">
-                        <span className="font-heading text-[16px] font-semibold text-[#242B2D]">
+                      <CollapsibleTrigger className="flex w-full items-center justify-between border-b border-border py-5 text-left">
+                        <span className="font-heading text-[16px] font-semibold text-content-heading">
                           {(t as Record<string, string>)?.[item.titleKey] ?? item.title}
                         </span>
                         <span className="text-primary">
@@ -265,7 +265,7 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
                         </span>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <div className="space-y-4 border-b border-[#E5E7EB] py-4">
+                        <div className="space-y-4 border-b border-border py-4">
                           {item.cities.map((col) => (
                             <ColumnItemContent
                                 key={col.city}

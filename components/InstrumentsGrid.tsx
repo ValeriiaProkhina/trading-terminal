@@ -38,7 +38,7 @@ export function InstrumentsGrid({ language = 'en', items = DEFAULT_ITEMS }: Inst
       </h2>
       <div className={`${CONTAINER_CLASS} overflow-x-visible lg:overflow-visible`}>
         {/* MOBILE: scroll — -mx-6 extends into container padding for full scroll; pl-6 matches container left padding on first render */}
-        <div className="mobile-cards lg:hidden -mx-6 overflow-x-auto px-6 pb-2 snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D1D5DB]">
+          <div className="mobile-cards lg:hidden -mx-6 overflow-x-auto px-6 pb-2 snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-inputBorder">
           <div className="flex gap-2">
             {labels.map((label, i) => (
             <a

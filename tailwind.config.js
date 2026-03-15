@@ -96,6 +96,12 @@ export default {
         'footer-text': 'oklch(0.6867 0.0217 216.27)',
         'footer-link': 'oklch(0.4527 0.0197 215.65)',
         'footer-heading': 'oklch(0.2831 0.0105 216.84)',
+        /** Semantic content section tokens */
+        'content-heading': '#242B2D',   // Dark heading/text in light content sections
+        'on-dark': '#C4CED0',           // Descriptive text on dark section backgrounds
+        'primary-outline': '#1d8f5a',   // Green outline button border on dark backgrounds
+        'icon-accent': '#00A651',       // Feature icon accent (slightly lighter than primary)
+        'map-label': '#686C6E',         // City/region label text in exchanges map
       },
       width: {
         'header-actions': '280px',
@@ -145,6 +151,11 @@ export default {
       },
       animation: {
         marquee: 'marquee 40s linear infinite',
+      },
+      backgroundImage: {
+        /** Dark section backgrounds — replaces inline style gradients */
+        'section-platform': 'linear-gradient(to right, #0b1117 0%, #0d141a 50%, #0b1117 100%)',
+        'overlay-dark-left': 'linear-gradient(to right, #0b1117 0%, rgba(11,17,23,0.98) 15%, rgba(11,17,23,0.9) 35%, rgba(11,17,23,0.65) 55%, rgba(11,17,23,0.45) 100%)',
       },
       container: {
         center: true,

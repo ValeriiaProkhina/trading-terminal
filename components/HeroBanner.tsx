@@ -18,8 +18,7 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
 
   return (
     <section
-      className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider"
-      style={{ marginTop: '72px' }}
+      className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider mt-header"
     >
       {/* Layer 1: Background image - optimized responsive WebP */}
       <img

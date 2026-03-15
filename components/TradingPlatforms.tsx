@@ -39,10 +39,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
 
   return (
     <section
-      className="relative overflow-hidden py-20 xl:py-24 2xl:py-30 antialiased dark-noise section-divider section-vignette"
-      style={{
-        background: 'linear-gradient(to right, #0b1117 0%, #0d141a 50%, #0b1117 100%)',
-      }}
+      className="relative overflow-hidden py-20 xl:py-24 2xl:py-30 antialiased dark-noise section-divider section-vignette bg-section-platform"
       aria-labelledby="trading-platforms-heading"
     >
       <div className="vignette-overlay" aria-hidden />
@@ -69,7 +66,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
                     <strong className="mb-2 block font-semibold text-white text-[17px] 2xl:text-[19px]">
                       {itemTitle}
                     </strong>
-                    <p className="font-heading font-normal text-[15px] leading-body text-[#C4CED0] 2xl:text-[17px]">
+                    <p className="font-heading font-normal text-[15px] leading-body text-on-dark 2xl:text-[17px]">
                       {itemDesc}
                     </p>
                   </li>
@@ -79,7 +76,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
 
             <a
               href="#"
-              className="group btn-base mt-8 inline-flex h-[59px] items-center justify-center rounded border-[1.5px] border-[#1d8f5a] px-6 font-medium text-white hover:bg-[#1d8f5a]/15 focus-visible:bg-[#1d8f5a]/10 focus-visible:ring-2 focus-visible:ring-[#1d8f5a] focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
+              className="group btn-base mt-8 inline-flex h-[59px] items-center justify-center rounded border-[1.5px] border-primary-outline px-6 font-medium text-white hover:bg-primary-outline/15 focus-visible:bg-primary-outline/10 focus-visible:ring-2 focus-visible:ring-primary-outline focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
               onClick={(e) => e.preventDefault()}
             >
               <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">

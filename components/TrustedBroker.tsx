@@ -3,7 +3,7 @@ import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 import { Building2, ChevronRight, FileCheck, Shield, Users } from 'lucide-react';
 
-const ICON_CLASS = 'mb-3 h-10 w-10 text-[#00A651] opacity-90';
+const ICON_CLASS = 'mb-3 h-10 w-10 text-icon-accent opacity-90';
 const FEATURE_ICONS = [Building2, Users, Shield, FileCheck];
 
 interface TrustedBrokerProps {
@@ -33,10 +33,7 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
       />
       {/* Left gradient + right darkening */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'linear-gradient(to right, #0b1117 0%, rgba(11,17,23,0.98) 15%, rgba(11,17,23,0.9) 35%, rgba(11,17,23,0.65) 55%, rgba(11,17,23,0.45) 100%)',
-        }}
+        className="absolute inset-0 pointer-events-none bg-overlay-dark-left"
         aria-hidden
       />
 
