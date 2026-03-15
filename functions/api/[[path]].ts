@@ -17,6 +17,7 @@ export const onRequest = async (context: {
 
   const headers = new Headers(request.headers);
   headers.delete("host");
+  headers.set("Host", new URL(target).host);
 
   const proxyRequest = new Request(target, {
     method: request.method,

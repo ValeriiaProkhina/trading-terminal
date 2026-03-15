@@ -17,8 +17,11 @@ export const onRequest = async (context: {
 
   const target = `${backendWs}/ws${path ? `/${path}` : ""}${url.search}`;
 
+  const headers = new Headers(request.headers);
+  headers.set("Host", new URL(target).host);
+
   return fetch(target, {
     method: request.method,
-    headers: request.headers
+    headers
   });
 };
