@@ -2,13 +2,169 @@
 export default {
   darkMode: 'class',
   content: [
-    "./index.html",
-    "./*.{js,ts,jsx,tsx}",
-    "./components/**/*.{js,ts,jsx,tsx}",
-    "./styles/**/*.{js,ts,jsx,tsx}",
+    './index.html',
+    './*.{js,ts,jsx,tsx}',
+    './config/**/*.{js,ts}',
+    './components/**/*.{js,ts,jsx,tsx}',
+    './styles/**/*.{js,ts,jsx,tsx}',
+  ],
+  safelist: [
+    { pattern: /^max-w-container(-(md|lg|2xl))?$/, variants: ['md', 'lg', '2xl'] },
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        sans: [
+          'Inter',
+          'Inter Fallback',
+          'ui-sans-serif',
+          'system-ui',
+          'sans-serif',
+        ],
+        heading: ['Montserrat', 'sans-serif'],
+        serif: ['Georgia', 'ui-serif', 'serif'],
+      },
+      fontWeight: {
+        thin: '100',
+      },
+      lineHeight: {
+        'heading-1': '1.15',
+        'heading-2': '1.2',
+        'heading-desktop': '1.25',
+        'heading-3': '1.3',
+        'body': '1.6',
+      },
+      letterSpacing: {
+        'heading-1': '-0.02em',
+        'heading-2': '-0.01em',
+      },
+      fontSize: {
+        'heading-section': ['2rem', { lineHeight: '1.25' }],
+        'heading-section-lg': ['2.5rem', { lineHeight: '1.25' }],
+        'heading-section-xl': ['3rem', { lineHeight: '1.2' }],
+      },
+      margin: {
+        'heading-section': '1.25rem',
+        'heading-section-md': '1.5rem',
+        'heading-section-lg': '2rem',
+        'heading-section-xl': '3rem',
+      },
+      height: {
+        header: '72px',
+      },
+      colors: {
+        'dark-primary': '#05070A',
+        'dark-section': '#0B1117',
+        'dark-accent': '#0E1A22',
+        'light-section': '#F7F9FB',
+        'bg-dark': '#0b1117',
+        'bg-dark-soft': '#111827',
+        'bg-light': '#f6f7f8',
+        primary: '#007F39',
+        'primary-foreground': '#ffffff',
+        primaryHover: '#006D31',
+        primaryActive: '#006D31',
+        'primary-active': 'oklch(70.96% 0.1722 153)',
+        background: '#ffffff',
+        foreground: '#1A1A1A',
+        border: '#e5e7eb',
+        'border-muted': '#f3f4f6',
+        ring: 'rgba(0, 127, 57, 0.5)',
+        accent: '#007F39',
+        'accent-foreground': '#ffffff',
+        textMain: '#1A1A1A',
+        'text-primary': '#1A1A1A',
+        'text-secondary': '#6b7280',
+        'muted': '#6b7280',
+        overlay: 'rgba(0, 0, 0, 0.4)',
+        loginBg: '#EEF1F2',
+        loginText: '#242B2D',
+        inputBorder: '#D1D5DB',
+        linkGreen: '#007F39',
+        googleBorder: '#E5E7EB',
+        inputBg: '#F9FAFB',
+        /** MUI Filled input: фон поля, бордер, ховер */
+        inputFilledBg: '#f5f5f5',
+        inputFilledHover: '#eeeeee',
+        inputUnderline: '#9ca3af',
+        /** MUI SignupButton: текст і бордер (rgb(82, 98, 102)) */
+        signupButton: '#526266',
+        /** Footer — darker gray, slight cool undertone */
+        'footer-bg': 'oklch(0.905 0.006 230)',
+        'footer-border': 'oklch(0.86 0.006 230)',
+        /** Footer text colors */
+        'footer-text': 'oklch(0.6867 0.0217 216.27)',
+        'footer-link': 'oklch(0.4527 0.0197 215.65)',
+        'footer-heading': 'oklch(0.2831 0.0105 216.84)',
+      },
+      width: {
+        'header-actions': '280px',
+        'sidebar': '640px',
+      },
+      boxShadow: {
+        xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        header: '0 2px 4px -1px rgb(0 0 0 / 0.06), 0 4px 6px -1px rgb(0 0 0 / 0.1)',
+        '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+        loginCard: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+        instrumentCard: '0 40px 80px rgba(0,0,0,0.04), 0 20px 40px rgba(0,0,0,0.04)',
+        instrumentCardHover: '0 6px 8px rgba(0,0,0,0.15)',
+        instrumentTile: '0 40px 80px rgb(0 0 0 / 0.04), 0 20px 40px rgb(0 0 0 / 0.04), inset 0 1px 0 rgba(255,255,255,0.6)',
+        instrumentTileLight: '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.6)',
+        instrumentTileDesktop: '0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.06), inset 0 2px 0 rgba(255,255,255,0.9)',
+      },
+      borderRadius: {
+        button: '6px',
+      },
+      maxWidth: {
+        'nav-list': '660px',
+        /** Container: 1520px content + padding. Content area = 1520px. */
+        container: '1568px', // 1520 + 48 (px-6)
+        'container-md': '1600px', // 1520 + 80 (px-10)
+        'container-lg': '1616px', // 1520 + 96 (px-12)
+        'container-2xl': '1616px',
+      },
+      spacing: {
+        'header-actions': '280px',
+        header: '72px',
+        22: '5.5rem',
+        25: '6.25rem',
+        30: '7.5rem',
+      },
+      padding: {
+        'header-x': '1.5rem',
+        'header-x-md': '2.5rem',
+        'header-x-lg': '3rem',
+        'header-x-2xl': '0.25rem',
+        'header-actions': '280px',
+      },
+      keyframes: {
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+      },
+      animation: {
+        marquee: 'marquee 40s linear infinite',
+      },
+      container: {
+        center: true,
+        padding: {
+          DEFAULT: '1rem',
+          sm: '1.5rem',
+          lg: '2rem',
+          xl: '2.5rem',
+          '2xl': '3rem',
+        },
+        screens: {
+          sm: '640px',
+          md: '768px',
+          lg: '1024px',
+          xl: '1280px',
+          '2xl': '1440px',
+          '3xl': '1520px',
+        },
+      },
+    },
   },
   plugins: [],
 }

@@ -1,4 +1,5 @@
 import { Language } from '../App';
+import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 
 interface PartnersProps {
@@ -17,8 +18,8 @@ export function Partners({ language }: PartnersProps) {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto text-center">
+    <section className="hidden py-20 bg-white dark:bg-gray-900">
+      <div className={`${CONTAINER_CLASS} text-center`}>
         <h2 className="text-4xl mb-4 dark:text-white">
           {t.title}
         </h2>

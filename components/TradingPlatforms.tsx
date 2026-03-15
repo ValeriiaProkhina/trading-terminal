@@ -1,54 +1,107 @@
 import { Language } from '../App';
 import { translations } from '../translations';
+import { ChevronRight } from 'lucide-react';
+
+import { CONTAINER_CLASS } from '../config/layout';
+
+const FEATURES = [
+  {
+    titleKey: 'expertsInTech',
+    title: 'Experts in Technology',
+    descriptionKey: 'expertsInTechDesc',
+    description:
+      'Synchronised desktop, web, and mobile platforms accessible through a single, multi-currency account.',
+  },
+  {
+    titleKey: 'customisation',
+    title: 'Customisation and Integrations',
+    descriptionKey: 'customisationDesc',
+    description:
+      'Bespoke white label, FIX/HTTP API, tailored instruments and end-client setups. No minimum commitment required for API access.',
+  },
+  {
+    titleKey: 'distributedNetwork',
+    title: 'Distributed Network',
+    descriptionKey: 'distributedNetworkDesc',
+    description:
+      'Backed by distributed infrastructure across global trading hubs.',
+  },
+] as const;
 
 interface TradingPlatformsProps {
   language: Language;
 }
 
 export function TradingPlatforms({ language }: TradingPlatformsProps) {
-  const t = translations[language].platforms;
+  const t = translations[language]?.platforms ?? translations['en'].platforms;
+  const title = t?.title ?? 'Proprietary Trading Platforms';
+  const learnMore = 'Learn More';
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl mb-4">
-            {t.title}
-          </h2>
-          <p className="text-gray-300 text-lg">
-            {t.description}
-          </p>
-        </div>
+    <section
+      className="relative overflow-hidden py-20 xl:py-24 2xl:py-30 antialiased dark-noise section-divider section-vignette"
+      style={{
+        background: 'linear-gradient(to right, #0b1117 0%, #0d141a 50%, #0b1117 100%)',
+      }}
+      aria-labelledby="trading-platforms-heading"
+    >
+      <div className="vignette-overlay" aria-hidden />
+      <div className={`${CONTAINER_CLASS} relative z-10`}>
+        <div className="relative xl:grid xl:grid-cols-12">
+          {/* Left: Content */}
+          <div className="relative z-10 xl:col-span-5 2xl:col-span-4 max-w-[440px]">
+            <h2
+              id="trading-platforms-heading"
+              className="font-heading font-light text-[2rem] leading-heading-2 lg:leading-heading-desktop tracking-heading-2 text-white lg:text-[2.5rem] 2xl:text-5xl mb-5 md:mb-6 xl:mb-12"
+            >
+              {title}
+            </h2>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="relative rounded-lg overflow-hidden shadow-2xl group">
-            <img
-              src="https://images.unsplash.com/photo-1746045087140-9b02da35952a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmaW5hbmNpYWwlMjB0cmFkaW5nJTIwZGVza3RvcHxlbnwxfHx8fDE3Njc2ODMyNTN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-              alt="Trading Platform Desktop"
-              className="w-full h-80 object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-              <div>
-                <h3 className="text-2xl mb-2">Desktop Platform</h3>
-                <p className="text-gray-200">Advanced charting and analysis tools</p>
-              </div>
-            </div>
-            <div className="absolute top-0 right-0 w-1 h-full bg-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <ul className="space-y-6 md:space-y-8">
+              {FEATURES.map((item) => {
+                const itemTitle =
+                  (t as Record<string, string>)?.[item.titleKey] ?? item.title;
+                const itemDesc =
+                  (t as Record<string, string>)?.[item.descriptionKey] ??
+                  item.description;
+                return (
+                  <li key={item.titleKey}>
+                    <strong className="mb-2 block font-semibold text-white text-[17px] 2xl:text-[19px]">
+                      {itemTitle}
+                    </strong>
+                    <p className="font-heading font-normal text-[15px] leading-body text-[#C4CED0] 2xl:text-[17px]">
+                      {itemDesc}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <a
+              href="#"
+              className="group btn-base mt-8 inline-flex h-[59px] items-center justify-center rounded border-[1.5px] border-[#1d8f5a] px-6 font-medium text-white hover:bg-[#1d8f5a]/15 focus-visible:bg-[#1d8f5a]/10 focus-visible:ring-2 focus-visible:ring-[#1d8f5a] focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
+              onClick={(e) => e.preventDefault()}
+            >
+              <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                {learnMore}
+              </span>
+              <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
+              </span>
+            </a>
           </div>
 
-          <div className="relative rounded-lg overflow-hidden shadow-2xl group">
+          {/* Right: Image — mobile edge-to-edge, xl+ absolute bleed (clipped by section overflow-hidden) */}
+          <div className="pointer-events-none relative mt-10 -mx-6 w-[calc(100%+3rem)] xl:absolute xl:-right-52 xl:-mt-10 xl:w-[1162px] 2xl:-right-42">
+            <div className="platform-glow" aria-hidden />
             <img
-              src="https://images.unsplash.com/photo-1649003515353-c58a239cf662?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzdG9jayUyMG1hcmtldCUyMGNoYXJ0c3xlbnwxfHx8fDE3Njc2MDIxNzN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-              alt="Trading Platform Mobile"
-              className="w-full h-80 object-cover"
+              src="/images/devices.webp"
+              alt=""
+              aria-hidden
+              className="w-full object-contain object-left xl:object-center xl:max-h-full"
+              width={1162}
+              height={600}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-              <div>
-                <h3 className="text-2xl mb-2">Mobile Trading</h3>
-                <p className="text-gray-200">Trade on the go with our mobile apps</p>
-              </div>
-            </div>
-            <div className="absolute top-0 right-0 w-1 h-full bg-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
           </div>
         </div>
       </div>

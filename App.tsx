@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Header } from './components/Header';
-import { Hero } from './components/Hero';
+import { HeroBanner } from './components/HeroBanner';
+import { InstrumentsGrid } from './components/InstrumentsGrid';
+import { CoreFeatures } from './components/CoreFeatures';
 import { ClientCategories } from './components/ClientCategories';
 import { Services } from './components/Services';
 import { Team } from './components/Team';
 import { Partners } from './components/Partners';
 import { TradingPlatforms } from './components/TradingPlatforms';
-import { Exchanges } from './components/Exchanges';
+import { ExchangesMap } from './components/ExchangesMap';
 import { TrustedBroker } from './components/TrustedBroker';
 import { Awards } from './components/Awards';
 import { Pulse } from './components/Pulse';
@@ -49,8 +51,14 @@ function App() {
     }
     return 'home';
   });
-  const [showLogin, setShowLogin] = useState(false);
-  const [showRegister, setShowRegister] = useState(false);
+  const [showLogin, setShowLogin] = useState(() => {
+    const h = window.location.hash.slice(1);
+    return h === 'login';
+  });
+  const [showRegister, setShowRegister] = useState(() => {
+    const h = window.location.hash.slice(1);
+    return h === 'register';
+  });
   const [user, setUser] = useState<any>(null);
   const [, setAuthToken] = useState<string | null>(null);
 
@@ -77,29 +85,36 @@ function App() {
     }
   }, []);
 
-  // Sync currentPage with URL hash
+  // Sync currentPage and auth modals with URL hash
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (hash === '#terminal') {
-        // Проверяем наличие токена перед переходом на terminal
         const token = localStorage.getItem('auth_token');
         if (token) {
           setCurrentPage('terminal');
+          setShowLogin(false);
+          setShowRegister(false);
         } else {
-          // Если токена нет, остаемся на home и убираем hash
           setCurrentPage('home');
           window.location.hash = '';
         }
+      } else if (hash === '#login') {
+        setCurrentPage('home');
+        setShowLogin(true);
+        setShowRegister(false);
+      } else if (hash === '#register') {
+        setCurrentPage('home');
+        setShowLogin(false);
+        setShowRegister(true);
       } else {
         setCurrentPage('home');
+        setShowLogin(false);
+        setShowRegister(false);
       }
     };
 
-    // Listen for hash changes
     window.addEventListener('hashchange', handleHashChange);
-    
-    // Check initial hash
     handleHashChange();
 
     return () => {
@@ -117,10 +132,29 @@ function App() {
     }
   };
 
+  const openLogin = () => {
+    setShowLogin(true);
+    setShowRegister(false);
+    window.location.hash = '#login';
+  };
+  const openRegister = () => {
+    setShowLogin(false);
+    setShowRegister(true);
+    window.location.hash = '#register';
+  };
+  const closeLogin = () => {
+    setShowLogin(false);
+    window.location.hash = '';
+  };
+  const closeRegister = () => {
+    setShowRegister(false);
+    window.location.hash = '';
+  };
+
   const handleLoginSuccess = (token: string, userData: any) => {
     setAuthToken(token);
     setUser(userData);
-    setShowLogin(false);
+    closeLogin();
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -133,7 +167,7 @@ function App() {
   const handleRegisterSuccess = (token: string, userData: any) => {
     setAuthToken(token);
     setUser(userData);
-    setShowRegister(false);
+    closeRegister();
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -159,6 +193,22 @@ function App() {
     } catch (_) {}
   };
 
+  // Full-page Login (окрема сторінка, не модалка)
+  if (showLogin) {
+    return (
+      <>
+        <Toaster />
+        <Login
+          onClose={closeLogin}
+          onSuccess={handleLoginSuccess}
+          onSwitchToRegister={openRegister}
+          language={language}
+          setLanguage={handleSetLanguage}
+        />
+      </>
+    );
+  }
+
   if (currentPage === 'terminal') {
     // Дополнительная проверка токена перед рендерингом терминала
     const token = localStorage.getItem('auth_token');
@@ -177,49 +227,36 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-light-section">
       <Toaster />
       <Header 
         language={language} 
         setLanguage={handleSetLanguage} 
-        onLoginClick={() => setShowLogin(true)}
-        onRegisterClick={() => setShowRegister(true)}
+        onLoginClick={openLogin}
+        onRegisterClick={openRegister}
         onStartTrading={() => updateCurrentPage('terminal')}
         user={user}
         onLogout={handleLogout}
       />
-      <Hero language={language} onRegisterClick={() => setShowRegister(true)} />
+      <HeroBanner language={language} onContactClick={openRegister} />
+      <InstrumentsGrid language={language} />
+      <CoreFeatures />
       <ClientCategories language={language} />
       <Services language={language} />
       <Team language={language} />
       <Partners language={language} />
       <TradingPlatforms language={language} />
-      <Exchanges language={language} />
+      <ExchangesMap language={language} />
       <TrustedBroker language={language} />
       <Awards language={language} />
       <Pulse language={language} />
       <Footer language={language} setLanguage={handleSetLanguage} />
       
-      {showLogin && (
-        <Login
-          onClose={() => setShowLogin(false)}
-          onSuccess={handleLoginSuccess}
-          onSwitchToRegister={() => {
-            setShowLogin(false);
-            setShowRegister(true);
-          }}
-          language={language}
-        />
-      )}
-      
       {showRegister && (
         <Register
-          onClose={() => setShowRegister(false)}
+          onClose={closeRegister}
           onSuccess={handleRegisterSuccess}
-          onSwitchToLogin={() => {
-            setShowRegister(false);
-            setShowLogin(true);
-          }}
+          onSwitchToLogin={openLogin}
           language={language}
         />
       )}

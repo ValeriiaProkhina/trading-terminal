@@ -1,4 +1,5 @@
 import { Language } from '../App';
+import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 import { Globe, Cpu, DollarSign, Headphones } from 'lucide-react';
 
@@ -33,8 +34,8 @@ export function Services({ language }: ServicesProps) {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto">
+    <section className="hidden py-20 bg-white dark:bg-gray-900">
+      <div className={CONTAINER_CLASS}>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {services.map((service, index) => {
             const Icon = service.icon;
