@@ -73,9 +73,10 @@ git push origin main
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
    - **Root directory:** залиш порожнім (або `/`).
-5. **Environment variables** (якщо бекенд буде на іншому домені):
+5. **Environment variables:**
    - `NODE_VERSION` = `20` (або як у тебе в `.nvmrc`)
-   - `VITE_BACKEND_URL` = URL твого API (наприклад `https://api.lilulu.pp.ua`) — додаси пізніше, коли бекенд буде піднятий.
+   - **Проксі (рекомендовано):** `BACKEND_URL` = URL бекенда (наприклад `http://195.211.96.72`). Фронт використовує відносні шляхи `/api`, `/ws` — Cloudflare Functions їх проксують. Див. [CLOUDFLARE_PROXY.md](./CLOUDFLARE_PROXY.md).
+   - **Без проксі:** `VITE_BACKEND_URL` = URL API (тоді запити йдуть напряму на бекенд; можливі CORS та mixed content).
 6. **Save and Deploy**. Після деплою отримаєш URL типу `назва-проєкту.pages.dev`.
 
 ### Варіант B: Деплой через Wrangler CLI
@@ -111,6 +112,6 @@ SPA (React) на Pages працює без додаткової конфігур
 | Гілки | `feature/frontend/header`, `fix/...` тощо → PR або merge в `main` |
 | Деплой | Cloudflare Pages (GitHub connect або `wrangler pages deploy dist`) |
 | Домен | Custom domain у Pages → `lilulu.pp.ua` |
-| Бекенд | Пізніше в env змінна `VITE_BACKEND_URL` для API/WS |
+| Бекенд | Проксі через `BACKEND_URL` (рекомендовано) або `VITE_BACKEND_URL` |
 
 Warden/tunnel на роботі потрібен був для доступу до внутрішніх сервісів. Для статичного фронту на Cloudflare Pages достатньо Git + збірки в `dist` і підключеного домену.
