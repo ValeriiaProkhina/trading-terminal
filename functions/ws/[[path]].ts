@@ -1,6 +1,6 @@
 export const onRequest = async (context: {
   request: Request;
-  env: { BACKEND_URL?: string };
+  env: { BACKEND_URL?: string; BACKEND_HOST?: string };
   params: Record<string, string | undefined>;
 }) => {
   const { request, env, params } = context;
@@ -18,7 +18,8 @@ export const onRequest = async (context: {
   const target = `${backendWs}/ws${path ? `/${path}` : ""}${url.search}`;
 
   const headers = new Headers(request.headers);
-  headers.set("Host", new URL(target).host);
+  // BACKEND_HOST allows proxying to a raw IP by providing the correct Host header
+  headers.set("Host", env.BACKEND_HOST || new URL(target).host);
 
   return fetch(target, {
     method: request.method,
