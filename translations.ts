@@ -47,14 +47,21 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Breadcrumb',
     },
+    sidebar: {
+      language: 'Language',
+      menu: 'Menu',
+    },
     hero: {
       years: 'Years',
       title: 'Global Access. Exceptional Execution.',
       description: 'Multi-asset trading across 50+ markets',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
+      bannerDescription:
+        'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
+      contactLeadIn: 'Ready to open an account?',
+      contactApplicationLink: 'Check out our application form →',
     },
     auth: {
       loginTitle: 'Sign In',
@@ -94,10 +101,12 @@ export const translations = {
       registerInvalidEmail: 'Please enter a valid email address.',
       invalidInviteCode: 'Invalid invite code',
       codeCheckError: 'Code verification error',
+      legalFooterNotice:
+        'By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.',
     },
     trading: {
       instruments: 'Trading instruments',
-      contentPlaceholder: 'Content for this instrument will appear here.',
+      contentPlaceholder: 'Content.',
       contentBannerDescription:
         'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.',
       watchlist: 'WATCHLIST',
@@ -691,7 +700,7 @@ export const translations = {
       title: 'Your Trusted Broker',
       subtitle: 'Investment firms operating under the Frontegra brand:',
       description: 'LHCM Ltd – regulated by FCA (UK), XNH Ltd – licensed by SFC (Hong Kong), and EXT Ltd – licensed by CySEC (Cyprus).',
-      aboutButton: 'About Frontegra',
+      aboutButton: 'About FRONTEGRA',
       founded: {
         title: 'Founded 2011',
         description: 'Over a decade of market experience, providing access to 50+ global exchanges.'
@@ -725,7 +734,15 @@ export const translations = {
       article: {
         notFound: 'This article could not be found.',
         backHome: 'Back to home',
-        backToPulse: 'Back to Pulse'
+        backToPulse: 'Back to Pulse',
+        backToHomeNav: 'Back to Home',
+        relatedArticles: 'Related Articles',
+        articleInfoTitle: 'Article info',
+        detailsTitle: 'Details',
+        categoryLabel: 'Category',
+        authorLabel: 'Author',
+        readingTimeLabel: 'Reading time',
+        publishedLabel: 'Published'
       }
     },
     footer: {
@@ -813,14 +830,21 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Хлебные крошки',
     },
+    sidebar: {
+      language: 'Язык',
+      menu: 'Меню',
+    },
     hero: {
       years: 'Лет',
       title: 'Глобальный доступ. Исключительное исполнение.',
       description: 'Торговля множественными активами на 50+ рынках',
       bannerTitle: 'Global. Prime. Broker.',
-      bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
-      contactUs: 'Contact Us',
+      bannerSubheadline: 'ПЯТНАДЦАТЬ ЛЕТ НА РЫНКАХ',
+      bannerDescription:
+        'Frontegra открывает доступ к глобальным акциям, ETF, облигациям, фьючерсам, опционам, сырью и валютам через собственную платформу и персональное сопровождение. Работаем с 2011 года.',
+      contactUs: 'Связаться с нами',
+      contactLeadIn: 'Готовы открыть счёт?',
+      contactApplicationLink: 'Перейти к форме заявки →',
     },
     auth: {
       loginTitle: 'Вход',
@@ -860,6 +884,8 @@ export const translations = {
       registerInvalidEmail: 'Введите корректный адрес электронной почты.',
       invalidInviteCode: 'Неверный код приглашения',
       codeCheckError: 'Ошибка проверки кода',
+      legalFooterNotice:
+        'Входя в систему или регистрируясь, вы соглашаетесь с Условиями использования и Политикой конфиденциальности. Раскрытие рисков.',
     },
     trading: {
       instruments: 'Торговые инструменты',
@@ -1451,7 +1477,7 @@ export const translations = {
       title: 'Ваш надежный брокер',
       subtitle: 'Инвестиционные компании, работающие под брендом Frontegra:',
       description: 'LHCM Ltd – регулируется FCA (Великобритания), XNH Ltd – лицензирована SFC (Гонконг), и EXT Ltd – лицензирована CySEC (Кипр).',
-      aboutButton: 'О компании Frontegra',
+      aboutButton: 'О компании FRONTEGRA',
       founded: {
         title: 'Основана в 2011',
         description: 'Более десяти лет опыта работы на рынке, предоставляя доступ к 50+ мировым биржам.'
@@ -1485,7 +1511,15 @@ export const translations = {
       article: {
         notFound: 'Статья не найдена.',
         backHome: 'На главную',
-        backToPulse: 'Назад к Pulse'
+        backToPulse: 'Назад к Pulse',
+        backToHomeNav: 'На главную',
+        relatedArticles: 'Читайте также',
+        articleInfoTitle: 'О материале',
+        detailsTitle: 'Сведения',
+        categoryLabel: 'Рубрика',
+        authorLabel: 'Автор',
+        readingTimeLabel: 'Время чтения',
+        publishedLabel: 'Дата'
       }
     },
     footer: {
@@ -1573,14 +1607,21 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Ruta de navegación',
     },
+    sidebar: {
+      language: 'Idioma',
+      menu: 'Menú',
+    },
     hero: {
       years: 'Años',
       title: 'Acceso global. Ejecución excepcional.',
       description: 'Trading multi-activos en más de 50 mercados',
       bannerTitle: 'Global. Prime. Broker.',
-      bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
-      contactUs: 'Contact Us',
+      bannerSubheadline: 'QUINCE AÑOS DE EXPERIENCIA',
+      bannerDescription:
+        'Frontegra ofrece acciones globales, ETF, bonos, futuros, opciones, materias primas y divisas en una plataforma propia, con servicio dedicado. Desde 2011.',
+      contactUs: 'Contáctenos',
+      contactLeadIn: '¿Listo para abrir una cuenta?',
+      contactApplicationLink: 'Ir al formulario de solicitud →',
     },
     auth: {
       loginTitle: 'Iniciar sesión',
@@ -1620,6 +1661,8 @@ export const translations = {
       registerInvalidEmail: 'Introduzca una dirección de correo válida.',
       invalidInviteCode: 'Código de invitación inválido',
       codeCheckError: 'Error de verificación del código',
+      legalFooterNotice:
+        'Al iniciar sesión o registrarse, acepta los Términos de uso y la Política de privacidad. Divulgación de riesgos.',
     },
     trading: {
       instruments: 'Instrumentos de trading',
@@ -2245,7 +2288,15 @@ export const translations = {
       article: {
         notFound: 'No se encontró el artículo.',
         backHome: 'Volver al inicio',
-        backToPulse: 'Volver a Pulse'
+        backToPulse: 'Volver a Pulse',
+        backToHomeNav: 'Volver al inicio',
+        relatedArticles: 'Artículos relacionados',
+        articleInfoTitle: 'Información del artículo',
+        detailsTitle: 'Detalles',
+        categoryLabel: 'Categoría',
+        authorLabel: 'Autor',
+        readingTimeLabel: 'Tiempo de lectura',
+        publishedLabel: 'Publicado'
       }
     },
     footer: {
@@ -2333,14 +2384,21 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Ścieżka nawigacji',
     },
+    sidebar: {
+      language: 'Język',
+      menu: 'Menu',
+    },
     hero: {
       years: 'Lat',
       title: 'Globalny dostęp. Wyjątkowa realizacja.',
       description: 'Handel wieloma aktywami na ponad 50 rynkach',
       bannerTitle: 'Global. Prime. Broker.',
-      bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
-      contactUs: 'Contact Us',
+      bannerSubheadline: 'PIĘTNAŚCIE LAT NA RYNKU',
+      bannerDescription:
+        'Frontegra zapewnia dostęp do globalnych akcji, ETF, obligacji, kontraktów futures, opcji, surowców i walut na autorskiej platformie z dedykowaną obsługą. Działamy od 2011 roku.',
+      contactUs: 'Skontaktuj się z nami',
+      contactLeadIn: 'Chcesz otworzyć rachunek?',
+      contactApplicationLink: 'Przejdź do formularza →',
     },
     auth: {
       loginTitle: 'Logowanie',
@@ -2380,6 +2438,8 @@ export const translations = {
       registerInvalidEmail: 'Podaj prawidłowy adres e-mail.',
       invalidInviteCode: 'Nieprawidłowy kod zaproszenia',
       codeCheckError: 'Błąd weryfikacji kodu',
+      legalFooterNotice:
+        'Logując się lub rejestrując, akceptujesz Warunki korzystania i Politykę prywatności. Ujawnienie ryzyka.',
     },
     trading: {
       instruments: 'Instrumenty handlowe',
@@ -3005,7 +3065,15 @@ export const translations = {
       article: {
         notFound: 'Nie znaleziono artykułu.',
         backHome: 'Strona główna',
-        backToPulse: 'Wróć do Pulse'
+        backToPulse: 'Wróć do Pulse',
+        backToHomeNav: 'Strona główna',
+        relatedArticles: 'Powiązane artykuły',
+        articleInfoTitle: 'Informacje',
+        detailsTitle: 'Szczegóły',
+        categoryLabel: 'Kategoria',
+        authorLabel: 'Autor',
+        readingTimeLabel: 'Czas czytania',
+        publishedLabel: 'Data'
       }
     },
     footer: {

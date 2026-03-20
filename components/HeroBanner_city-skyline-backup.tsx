@@ -20,9 +20,11 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
     <section
       className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider mt-header"
     >
-      {/* Layer 1: Skyline hero — institutional fintech look */}
+      {/* Layer 1: Skyline hero — WebP (source JPG: 20845B21-93B5-4C7A-B183-E60BA9EE1FEF.JPG) */}
       <img
-        src="/images/20845B21-93B5-4C7A-B183-E60BA9EE1FEF.JPG"
+        src="/images/hero-city-skyline-1920.webp"
+        srcSet="/images/hero-city-skyline-640.webp 640w, /images/hero-city-skyline-1024.webp 1024w, /images/hero-city-skyline-1920.webp 1920w"
+        sizes="100vw"
         alt=""
         fetchPriority="high"
         className="hero-zoom hero-zoom--city absolute inset-0 h-full w-full object-cover object-center"

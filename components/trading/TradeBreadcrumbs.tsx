@@ -9,6 +9,7 @@ import {
   TRADE_INSTRUMENT_NAV,
   type FooterTradingLabels,
 } from '../../config/tradeInstrumentsNav';
+import { cn } from '../ui/utils';
 import { CONTAINER_CLASS } from '../../config/layout';
 
 function footerTrading(language: Language): FooterTradingLabels | undefined {
@@ -69,8 +70,17 @@ function buildTradeBreadcrumbItems(pathname: string, language: Language): Breadc
   return items;
 }
 
-/** Breadcrumbs for all `/trade/*` pages; reads `useLocation`. */
-export function TradeBreadcrumbs({ language }: { language: Language }) {
+/** Крошки для встраивания в hero (`ContentBanner`) — без внешнего контейнера. */
+export function TradeBreadcrumbNav({
+  language,
+  className,
+  embedded = true,
+}: {
+  language: Language;
+  className?: string;
+  /** `true` — стиль под hero (по умолчанию). */
+  embedded?: boolean;
+}) {
   const { pathname } = useLocation();
   const items = useMemo(() => buildTradeBreadcrumbItems(pathname, language), [pathname, language]);
   const ariaLabel =
@@ -78,8 +88,15 @@ export function TradeBreadcrumbs({ language }: { language: Language }) {
     'Breadcrumb';
 
   return (
+    <Breadcrumb items={items} ariaLabel={ariaLabel} embedded={embedded} className={cn(className)} />
+  );
+}
+
+/** Старый вариант: отдельная полоса над контентом (если понадобится вне hero). */
+export function TradeBreadcrumbs({ language }: { language: Language }) {
+  return (
     <div className={`${CONTAINER_CLASS} pt-6 pb-2`}>
-      <Breadcrumb items={items} ariaLabel={ariaLabel} />
+      <TradeBreadcrumbNav language={language} embedded={false} />
     </div>
   );
 }

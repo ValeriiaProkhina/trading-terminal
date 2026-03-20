@@ -17,8 +17,27 @@ export function loginFilledShellClassNames(invalid?: boolean) {
   );
 }
 
+/**
+ * Fintech lead / sidebar fields: light surface, gray border, primary focus ring.
+ * Mirrors: bg-gray-50, border-gray-200, hover:border-gray-300, focus-within:bg-white + ring.
+ */
+export function loginFintechShellClassNames(invalid?: boolean) {
+  return cn(
+    'relative min-h-[52px] overflow-hidden rounded-lg border border-gray-200 bg-gray-50',
+    'transition-all duration-200',
+    'hover:border-gray-300',
+    'focus-within:bg-white focus-within:ring-2 focus-within:ring-offset-0',
+    invalid
+      ? 'border-destructive hover:border-destructive focus-within:border-destructive focus-within:ring-destructive/20'
+      : 'focus-within:border-primary focus-within:ring-primary/20',
+  );
+}
+
 const filledInputClass =
   'MuiInputBase-input MuiFilledInput-input block h-14 w-full bg-transparent px-4 pb-2 pt-6 text-base text-loginText outline-none disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
+
+const fintechInputClass =
+  'block min-h-[52px] w-full bg-transparent px-4 pb-2.5 pt-5 text-base text-gray-900 outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
 
 export type LoginFilledInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -32,6 +51,8 @@ export type LoginFilledInputProps = Omit<
   endAdornment?: ReactNode;
   /** Error / invalid: destructive underline */
   invalid?: boolean;
+  /** Flat fintech sidebar / lead forms */
+  appearance?: 'mui' | 'fintech';
 };
 
 /**
@@ -57,6 +78,7 @@ export function LoginFilledInput({
   endAdornment,
   inputClassName,
   invalid: invalidProp,
+  appearance = 'mui',
   ...rest
 }: LoginFilledInputProps) {
   const [focused, setFocused] = useState(false);
@@ -66,10 +88,21 @@ export function LoginFilledInput({
   const invalid =
     invalidProp === true || ariaInvalid === true || ariaInvalid === 'true';
 
+  const shell =
+    appearance === 'fintech'
+      ? loginFintechShellClassNames(invalid)
+      : loginFilledShellClassNames(invalid);
+  const inputCls =
+    appearance === 'fintech'
+      ? cn(fintechInputClass, endAdornment && 'pr-11', inputClassName)
+      : cn(filledInputClass, endAdornment && 'pr-11', inputClassName);
+  const labelMuted = appearance === 'fintech' ? 'text-gray-400' : 'text-muted';
+  const labelFloated = appearance === 'fintech' ? 'text-gray-500' : undefined;
+
   return (
     <div className="InputWrapper w-full">
       <div className="relative w-full">
-        <div className={loginFilledShellClassNames(invalid)}>
+        <div className={shell}>
           <input
             id={id}
             name={name ?? id}
@@ -92,7 +125,7 @@ export function LoginFilledInput({
             maxLength={maxLength}
             minLength={minLength}
             aria-invalid={ariaInvalid}
-            className={cn(filledInputClass, endAdornment && 'pr-11', inputClassName)}
+            className={inputCls}
             {...rest}
           />
           <label
@@ -101,8 +134,11 @@ export function LoginFilledInput({
             className={cn(
               'pointer-events-none absolute left-4 origin-top-left transition-all duration-200',
               shrink
-                ? 'top-2 text-xs font-medium text-primary'
-                : 'top-1/2 -translate-y-1/2 text-base text-muted',
+                ? cn(
+                    'top-2 text-xs font-medium',
+                    labelFloated ?? 'text-primary',
+                  )
+                : cn('top-1/2 -translate-y-1/2 text-base', labelMuted),
             )}
           >
             {label}
@@ -126,6 +162,7 @@ export type LoginFilledPasswordFieldProps = Omit<
   label: string;
   showPassword: boolean;
   onTogglePassword: () => void;
+  appearance?: 'mui' | 'fintech';
 };
 
 /** Password field with visibility toggle (Login page). */
@@ -145,16 +182,23 @@ export function LoginFilledPasswordField({
   showPassword,
   onTogglePassword,
   title,
+  appearance = 'mui',
 }: LoginFilledPasswordFieldProps) {
   const [focused, setFocused] = useState(false);
   const strValue = typeof value === 'string' ? value : String(value ?? '');
   const hasValue = strValue.length > 0;
   const shrink = focused || hasValue;
 
+  const shell =
+    appearance === 'fintech' ? loginFintechShellClassNames(false) : loginFilledShellClassNames(false);
+  const inputCls = appearance === 'fintech' ? cn(fintechInputClass, 'pr-11') : cn(filledInputClass, 'pr-11');
+  const labelMuted = appearance === 'fintech' ? 'text-gray-400' : 'text-muted';
+  const labelFloated = appearance === 'fintech' ? 'text-gray-500' : undefined;
+
   return (
     <div className="InputWrapper w-full">
       <div className="relative w-full">
-        <div className={loginFilledShellClassNames(false)}>
+        <div className={shell}>
           <input
             id={id}
             name={name ?? id}
@@ -176,7 +220,7 @@ export function LoginFilledPasswordField({
             maxLength={maxLength}
             minLength={minLength}
             title={title}
-            className={cn(filledInputClass, 'pr-11')}
+            className={inputCls}
           />
           <label
             htmlFor={id}
@@ -184,8 +228,11 @@ export function LoginFilledPasswordField({
             className={cn(
               'pointer-events-none absolute left-4 origin-top-left transition-all duration-200',
               shrink
-                ? 'top-2 text-xs font-medium text-primary'
-                : 'top-1/2 -translate-y-1/2 text-base text-muted',
+                ? cn(
+                    'top-2 text-xs font-medium',
+                    labelFloated ?? 'text-primary',
+                  )
+                : cn('top-1/2 -translate-y-1/2 text-base', labelMuted),
             )}
           >
             {label}
@@ -193,7 +240,12 @@ export function LoginFilledPasswordField({
           <button
             type="button"
             onClick={onTogglePassword}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-loginText"
+            className={cn(
+              'absolute right-4 top-1/2 -translate-y-1/2',
+              appearance === 'fintech'
+                ? 'text-gray-400 hover:text-gray-900'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
@@ -207,6 +259,9 @@ export function LoginFilledPasswordField({
 const filledTextareaClass =
   'MuiInputBase-input MuiFilledInput-input block min-h-[120px] w-full resize-y bg-transparent px-4 pb-3 pt-8 text-base text-loginText outline-none disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
 
+const fintechTextareaClass =
+  'block min-h-[120px] w-full resize-y bg-transparent px-4 pb-3 pt-7 text-base text-gray-900 outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
+
 export type LoginFilledTextareaProps = Omit<
   TextareaHTMLAttributes<HTMLTextAreaElement>,
   'placeholder' | 'className'
@@ -215,6 +270,7 @@ export type LoginFilledTextareaProps = Omit<
   label: string;
   wrapperClassName?: string;
   invalid?: boolean;
+  appearance?: 'mui' | 'fintech';
 };
 
 export function LoginFilledTextarea({
@@ -230,6 +286,7 @@ export function LoginFilledTextarea({
   'aria-invalid': ariaInvalid,
   wrapperClassName,
   invalid: invalidProp,
+  appearance = 'mui',
   ...rest
 }: LoginFilledTextareaProps) {
   const [focused, setFocused] = useState(false);
@@ -239,10 +296,18 @@ export function LoginFilledTextarea({
   const invalid =
     invalidProp === true || ariaInvalid === true || ariaInvalid === 'true';
 
+  const shell =
+    appearance === 'fintech'
+      ? loginFintechShellClassNames(invalid)
+      : loginFilledShellClassNames(invalid);
+  const taClass = appearance === 'fintech' ? fintechTextareaClass : filledTextareaClass;
+  const labelMuted = appearance === 'fintech' ? 'text-gray-400' : 'text-muted';
+  const labelFloated = appearance === 'fintech' ? 'text-gray-500' : undefined;
+
   return (
     <div className={cn('InputWrapper w-full', wrapperClassName)}>
       <div className="relative w-full">
-        <div className={loginFilledShellClassNames(invalid)}>
+        <div className={shell}>
           <textarea
             id={id}
             value={value}
@@ -260,7 +325,7 @@ export function LoginFilledTextarea({
             rows={rows}
             placeholder=""
             aria-invalid={ariaInvalid}
-            className={filledTextareaClass}
+            className={taClass}
             {...rest}
           />
           <label
@@ -269,8 +334,14 @@ export function LoginFilledTextarea({
             className={cn(
               'pointer-events-none absolute left-4 origin-top-left transition-all duration-200',
               shrink
-                ? 'top-2 text-xs font-medium text-primary'
-                : 'top-6 text-base text-muted -translate-y-1/2',
+                ? cn(
+                    'top-2 text-xs font-medium',
+                    labelFloated ?? 'text-primary',
+                  )
+                : cn(
+                    'top-6 text-base -translate-y-1/2',
+                    labelMuted,
+                  ),
             )}
           >
             {label}

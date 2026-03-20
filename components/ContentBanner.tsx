@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { PAGE_CONTENT_MAX_CLASS } from '../config/layout';
 import { cn } from './ui/utils';
 import { openGetStartedSidebar } from '../utils/openGetStartedSidebar';
 
@@ -23,6 +24,8 @@ export type ContentBannerProps = {
   title: string;
   description: string;
   ctaText: string;
+  /** Над заголовком (напр. хлебные крошки) — уже внутри hero, слева. */
+  breadcrumbs?: ReactNode;
   /**
    * Явный URL для CTA → рендерится `<Link>` (React Router).
    * Не передавайте, если нужен сайдбар Get Started или свой `onCtaClick`.
@@ -53,7 +56,8 @@ function CtaLink({ to, className, children }: { to: string; className: string; c
 }
 
 /**
- * Full-viewport-width fintech hero: geometric BG edge-to-edge, copy in ~1280px shell, text column ~640px.
+ * Hero в колонке контента (напр. `/trade/*`): фон и текст не выходят за `main`.
+ * Не используем `100vw` / центрирование по viewport — иначе на md–xl copy уезжает под фиксированный левый rail (~92–100px).
  */
 export function ContentBanner({
   title,
@@ -62,6 +66,7 @@ export function ContentBanner({
   ctaTo,
   onCtaClick,
   className,
+  breadcrumbs,
 }: ContentBannerProps) {
   const useLink = Boolean(ctaTo);
   const useCustomButton = !useLink && typeof onCtaClick === 'function';
@@ -71,8 +76,7 @@ export function ContentBanner({
   return (
     <section
       className={cn(
-        /* Break out of parent max-width container to true viewport width */
-        'relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-x-clip',
+        'relative w-full min-w-0 overflow-x-clip',
         'flex min-h-[320px] flex-col justify-center md:min-h-[380px] lg:min-h-[420px]',
         className,
       )}
@@ -99,15 +103,31 @@ export function ContentBanner({
           }}
           aria-hidden
         />
+        {/* Доп. вуаль сверху — читаемость крошек и заголовка */}
+        <div
+          className="absolute inset-x-0 top-0 z-[1] h-[min(40%,220px)] bg-gradient-to-b from-white/70 to-transparent pointer-events-none"
+          aria-hidden
+        />
       </div>
 
-      {/* Centered layout shell — content only; background is not clipped by this width */}
-      <div className="relative z-10 mx-auto w-full max-w-[1280px] px-6 py-12 md:px-10 md:py-20 lg:px-12 lg:py-28">
+      {/* Та же ширина колонки, что и у body: PAGE_CONTENT_MAX_CLASS */}
+      <div
+        className={cn(
+          'relative z-10 py-12 md:py-16 lg:py-20',
+          PAGE_CONTENT_MAX_CLASS,
+        )}
+      >
         <div className="max-w-[42rem] text-left">
-          <h1 className="font-heading text-[2.5rem] font-semibold leading-[1.12] tracking-tight text-foreground md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.5rem]">
+          {breadcrumbs ? <div className="mb-6 text-left">{breadcrumbs}</div> : null}
+          <h1
+            className={cn(
+              'mb-4 font-heading text-[2.5rem] font-semibold leading-[1.12] tracking-tight text-foreground md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.5rem]',
+              breadcrumbs && 'mt-2',
+            )}
+          >
             {title}
           </h1>
-          <p className="mt-5 max-w-[40rem] text-base leading-relaxed text-[#6B7280] md:text-[17px] md:leading-relaxed">
+          <p className="max-w-[40rem] text-base leading-relaxed text-[#6B7280] md:text-[17px] md:leading-relaxed">
             {description}
           </p>
           <div className="mt-8 md:mt-10">

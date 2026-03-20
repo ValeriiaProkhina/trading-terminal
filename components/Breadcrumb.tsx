@@ -13,17 +13,31 @@ type BreadcrumbProps = {
   className?: string;
   /** Localized `aria-label` for the `<nav>`. */
   ariaLabel?: string;
+  /**
+   * Внутри hero: мельче тип, без жирного текущего шага, ссылки `hover:text-foreground`.
+   */
+  embedded?: boolean;
 };
 
 /**
  * Reusable breadcrumbs: links use React Router; last item is plain text with `aria-current="page"`.
  */
-export function Breadcrumb({ items, className, ariaLabel = 'Breadcrumb' }: BreadcrumbProps) {
+export function Breadcrumb({
+  items,
+  className,
+  ariaLabel = 'Breadcrumb',
+  embedded = false,
+}: BreadcrumbProps) {
   if (!items.length) return null;
 
   return (
     <nav aria-label={ariaLabel} className={cn(className)}>
-      <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm text-muted-foreground">
+      <ol
+        className={cn(
+          'flex flex-wrap items-center gap-x-1 gap-y-1 text-muted-foreground',
+          embedded ? 'text-xs sm:text-sm' : 'text-sm',
+        )}
+      >
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           const showLink = !isLast && item.to;
@@ -31,12 +45,22 @@ export function Breadcrumb({ items, className, ariaLabel = 'Breadcrumb' }: Bread
           return (
             <li key={`${item.label}-${i}`} className="inline-flex max-w-full items-center gap-1">
               {i > 0 && (
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/50" strokeWidth={2} aria-hidden />
+                <ChevronRight
+                  className={cn(
+                    'size-3.5 shrink-0',
+                    embedded ? 'text-muted-foreground opacity-50' : 'text-muted-foreground/50',
+                  )}
+                  strokeWidth={2}
+                  aria-hidden
+                />
               )}
               {showLink ? (
                 <Link
                   to={item.to!}
-                  className="truncate rounded-sm transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className={cn(
+                    'truncate rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                    embedded ? 'hover:text-foreground' : 'hover:text-accent',
+                  )}
                 >
                   {item.label}
                 </Link>
@@ -44,8 +68,7 @@ export function Breadcrumb({ items, className, ariaLabel = 'Breadcrumb' }: Bread
                 <span
                   className={cn(
                     'truncate',
-                    /* Current page: light gray from tailwind theme (inputUnderline #9ca3af) */
-                    isLast && 'font-medium text-inputUnderline'
+                    embedded ? 'text-muted-foreground' : isLast && 'font-medium text-inputUnderline',
                   )}
                   aria-current={isLast ? 'page' : undefined}
                 >

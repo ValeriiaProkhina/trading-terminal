@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
-import { Label } from '../ui/label';
 import { Checkbox } from '../ui/checkbox';
 import {
   CONSENT_EXT_TEXT,
   CountrySelectField,
   FloatingField,
   FloatingTextarea,
+  LeadFormAccountTypeTabs,
   SubmitArrow,
 } from './leadFormShared';
 import { cn } from '../ui/utils';
@@ -33,12 +32,12 @@ export function OpenAccountDisclaimerFooter({ className }: { className?: string 
   return (
     <div
       className={cn(
-        'shrink-0 border-t border-border bg-background px-8 py-4',
+        'mt-10 max-w-prose shrink-0 border-t border-border/60 bg-background px-8 py-6',
         className,
       )}
     >
-      <p className="text-[11px] leading-relaxed text-muted-foreground">{DISCLAIMER}</p>
-      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">{GDPR_NOTE}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{DISCLAIMER}</p>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{GDPR_NOTE}</p>
     </div>
   );
 }
@@ -254,26 +253,18 @@ export function OpenAccountLeadForm({
     !consent ||
     !passwordOk;
 
+  const appearance = 'fintech' as const;
+
   return (
     <div className={cn('flex flex-col', className)}>
-      <div className="pb-4">
-        <Tabs
-          value={accountType}
-          onValueChange={(v) => setAccountType(v as 'individual' | 'corporate')}
-          className="w-full gap-4"
-        >
-          <TabsList className="grid h-11 w-full grid-cols-2 rounded-lg bg-muted/80 p-1">
-            <TabsTrigger value="individual" className="rounded-md text-sm font-medium">
-              Individual
-            </TabsTrigger>
-            <TabsTrigger value="corporate" className="rounded-md text-sm font-medium">
-              Corporate
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
+      <LeadFormAccountTypeTabs
+        value={accountType}
+        onValueChange={(v) => setAccountType(v)}
+        individualLabel="Individual"
+        corporateLabel="Corporate"
+      />
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="relative w-full">
           <FloatingField
             id={`${idPrefix}-invite`}
@@ -287,6 +278,7 @@ export function OpenAccountLeadForm({
             autoComplete="off"
             aria-invalid={Boolean(codeError) && !isCodeValid}
             invalid={Boolean(codeError) && !isCodeValid}
+            appearance={appearance}
             endAdornment={
               isVerifying ? (
                 <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -316,6 +308,7 @@ export function OpenAccountLeadForm({
             onChange={(e) => setFirstName(e.target.value)}
             autoComplete="given-name"
             required
+            appearance={appearance}
           />
           <FloatingField
             id={`${idPrefix}-last`}
@@ -324,6 +317,7 @@ export function OpenAccountLeadForm({
             onChange={(e) => setLastName(e.target.value)}
             autoComplete="family-name"
             required
+            appearance={appearance}
           />
         </div>
 
@@ -336,6 +330,7 @@ export function OpenAccountLeadForm({
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             required
+            appearance={appearance}
           />
           <FloatingField
             id={`${idPrefix}-phone`}
@@ -345,6 +340,7 @@ export function OpenAccountLeadForm({
             onChange={(e) => setPhone(e.target.value)}
             autoComplete="tel"
             required
+            appearance={appearance}
           />
         </div>
 
@@ -361,6 +357,7 @@ export function OpenAccountLeadForm({
               maxLength={72}
               autoComplete="new-password"
               title={t.maxCharsTitle}
+              appearance={appearance}
             />
             <p className="text-xs text-muted-foreground">{t.maxChars}</p>
           </div>
@@ -374,6 +371,7 @@ export function OpenAccountLeadForm({
             minLength={6}
             maxLength={72}
             autoComplete="new-password"
+            appearance={appearance}
           />
         </div>
 
@@ -383,6 +381,7 @@ export function OpenAccountLeadForm({
           value={country}
           onValueChange={setCountry}
           contentZClass={selectContentZClass}
+          appearance={appearance}
         />
 
         <FloatingTextarea
@@ -390,36 +389,38 @@ export function OpenAccountLeadForm({
           label="Comment"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
+          appearance={appearance}
         />
 
-        <div className="flex gap-3 pt-1">
+        <div className="mt-4 flex items-start gap-3">
           <Checkbox
             id={`${idPrefix}-consent`}
             checked={consent}
             onCheckedChange={(v) => setConsent(v === true)}
-            className="mt-0.5 size-[18px] rounded border-gray-300"
+            className="mt-0.5 size-5 rounded border-border"
             aria-required
           />
-          <Label
+          <label
             htmlFor={`${idPrefix}-consent`}
-            className="cursor-pointer text-left text-[13px] font-normal leading-snug text-foreground"
+            className="cursor-pointer text-left text-sm leading-snug text-muted-foreground"
           >
             {CONSENT_EXT_TEXT}
-          </Label>
+          </label>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitDisabled}
-          className="group mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 text-[15px] font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
-            {isSubmitting ? 'Submitting…' : 'Submit'}
-          </span>
-          {!isSubmitting ? <SubmitArrow /> : null}
-        </button>
-
-        {afterSubmit}
+        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <button
+            type="submit"
+            disabled={submitDisabled}
+            className="group flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-primary text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-[140px]"
+          >
+            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+              {isSubmitting ? 'Submitting…' : 'Submit'}
+            </span>
+            {!isSubmitting ? <SubmitArrow /> : null}
+          </button>
+          {afterSubmit ? <div className="text-sm text-muted-foreground sm:flex-1">{afterSubmit}</div> : null}
+        </div>
       </form>
     </div>
   );

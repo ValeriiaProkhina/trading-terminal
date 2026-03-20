@@ -1,10 +1,24 @@
 import { Language } from '../App';
 import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
-import { Building2, ChevronRight, FileCheck, Shield, Users } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import {
+  TrustedIconCustody,
+  TrustedIconFounded,
+  TrustedIconMifid,
+  TrustedIconPartners,
+} from './TrustedBrokerIcons';
 
-const ICON_CLASS = 'mb-3 h-10 w-10 text-icon-accent opacity-90';
-const FEATURE_ICONS = [Building2, Users, Shield, FileCheck];
+/** Mint + лёгкий glow (primary-outline из конфига) */
+const ICON_CLASS =
+  'mb-3 h-10 w-10 shrink-0 text-primary-outline [filter:drop-shadow(0_0_6px_rgba(100,241,187,0.4))]';
+
+const FEATURE_ICONS = [
+  TrustedIconFounded,
+  TrustedIconPartners,
+  TrustedIconCustody,
+  TrustedIconMifid,
+] as const;
 
 interface TrustedBrokerProps {
   language: Language;
@@ -22,7 +36,6 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
 
   return (
     <section className="relative overflow-hidden bg-bg-dark dark-noise section-divider">
-      {/* Background image — optimized responsive WebP */}
       <img
         src="/images/broker-background-1920.webp"
         srcSet="/images/broker-background-640.webp 640w, /images/broker-background-1024.webp 1024w, /images/broker-background-1920.webp 1920w"
@@ -31,9 +44,8 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
         className="absolute inset-0 h-full w-full rounded-md object-cover"
         aria-hidden
       />
-      {/* Left gradient + right darkening */}
       <div
-        className="absolute inset-0 pointer-events-none bg-overlay-dark-left"
+        className="absolute inset-0 pointer-events-none bg-trusted-broker-overlay"
         aria-hidden
       />
 
@@ -41,15 +53,15 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
         <div className="flex flex-wrap lg:-mx-8 xl:-mx-0">
           {/* Left column 1/4 — reference structure */}
           <div className="mb-8 w-full px-0 lg:mb-0 lg:w-1/4 lg:shrink-0 lg:px-8 xl:px-0">
-            <h2 className="font-heading text-3xl font-light leading-heading-2 lg:leading-heading-desktop tracking-heading-2 text-white md:text-4xl lg:text-[2.5rem] mb-6 lg:max-w-[232px] 2xl:max-w-[248px]">
+            <h2 className="font-heading text-3xl font-semibold leading-heading-2 lg:leading-heading-desktop tracking-[-0.01em] text-on-dark-heading md:text-4xl lg:text-[2.5rem] mb-6 lg:max-w-[232px] 2xl:max-w-[258px]">
               {t.title}
             </h2>
-            <p className="text-[15px] font-normal leading-body text-white/70 lg:text-[17px] mb-8 lg:max-w-[232px] 2xl:max-w-[248px]">
+            <p className="text-[15px] font-normal leading-body text-on-dark lg:text-[17px] mb-8 lg:max-w-[232px] 2xl:max-w-[248px]">
               Investment firms operating under the brand: LHCM Ltd – regulated by FCA (UK), XHK Ltd – licensed by SFC (Hong Kong), and EXT Ltd – licensed by CySEC (Cyprus).
             </p>
             <a
               href="#"
-              className="group btn-base inline-flex h-[59px] items-center justify-center rounded border border-primary hover:bg-primary/15 px-6 font-medium text-white hover:border-primary hover:bg-primary/5 hover:shadow-md focus-visible:border-primary focus-visible:shadow-md focus-visible:bg-primary/5"
+              className="group btn-base inline-flex h-[59px] items-center justify-center rounded border-[1.5px] border-primary-outline px-6 font-medium text-white hover:bg-primary-outline/15 focus-visible:bg-primary-outline/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-outline focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
             >
               <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                 {t.aboutButton}
@@ -67,11 +79,11 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
               const Icon = FEATURE_ICONS[i];
               return (
               <div key={i}>
-                <Icon className={ICON_CLASS} strokeWidth={1.5} />
-                <h3 className="text-[20px] font-normal leading-heading-3 text-white mb-3 lg:text-[22px]">
+                <Icon className={ICON_CLASS} />
+                <h3 className="text-[20px] font-semibold leading-heading-3 text-on-dark-heading mb-3 lg:text-[22px]">
                   {feature.title}
                 </h3>
-                <p className="text-[15px] font-normal leading-body text-white/70 lg:text-[17px]">
+                <p className="text-[15px] font-normal leading-body text-on-dark-card-muted lg:text-[17px]">
                   {feature.description}
                 </p>
               </div>

@@ -11,6 +11,7 @@ import { sanitizeText } from '../utils/sanitize';
 import { LoginFilledInput } from './forms/LoginFilledField';
 import { translations } from '../translations';
 import { Language } from '../App';
+import { PrivacyLegalIcon } from './PrivacyLegalIcon';
 
 interface RegisterProps {
   onClose: () => void;
@@ -248,6 +249,16 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
           >
             {t.hasAccount}
           </button>
+        </div>
+
+        <div className="mt-6 border-t border-gray-200 pt-6 dark:border-gray-600">
+          <div className="flex items-start gap-3 text-[12px] leading-relaxed text-gray-600 opacity-90 dark:text-gray-400">
+            <PrivacyLegalIcon className="mt-0.5 w-11 shrink-0 sm:w-[52px] aspect-[256/199]" />
+            <p className="min-w-0 pt-0.5">
+              {(t as { legalFooterNotice?: string }).legalFooterNotice ??
+                'By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.'}
+            </p>
+          </div>
         </div>
       </div>
     </div>

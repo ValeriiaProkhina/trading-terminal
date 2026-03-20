@@ -24,6 +24,11 @@ const LANGUAGES: { code: Language; name: string }[] = [
 ];
 
 import { CONTAINER_CLASS } from '../config/layout';
+import { PrivacyLegalIcon } from './PrivacyLegalIcon';
+import { runMobileNavSweep } from '../utils/runMobileNavSweep';
+
+const FOOTER_MOBILE_ACCORDION_TRIGGER_CLASS =
+  'footer-mobile-accordion-trigger relative flex w-full flex-1 items-center gap-3 overflow-hidden border-b border-primary/20 py-4 pr-0.5 text-left text-sm font-medium text-foreground outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:no-underline focus-visible:bg-neutral-200/20 focus-visible:ring-2 focus-visible:ring-ring [&[data-state=open]>svg]:rotate-180';
 
 const LEGAL_LINKS = [
   { key: 'cookieDeclaration', href: '/cookie-declaration/' },
@@ -108,18 +113,21 @@ export function Footer({ language, setLanguage }: FooterProps) {
           {/* Mobile: single accordion */}
           <Accordion type="single" collapsible className="mb-5 sm:hidden">
             {navItems.map((item) => (
-              <AccordionItem key={item.id} className="border-b last:border-b-0" value={item.id}>
+              <AccordionItem key={item.id} className="border-0" value={item.id}>
                 {item.href && !item.children?.length ? (
                   <a
                     href={item.href}
-                    className="block py-4 text-sm font-medium text-foreground hover:text-primary hover:underline"
+                    className="relative block overflow-hidden border-b border-primary/20 py-4 text-sm font-medium text-foreground transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:underline focus-visible:bg-neutral-200/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={(e) => runMobileNavSweep(e.currentTarget)}
                   >
-                    {item.label}
+                    <span className="relative z-[1]">{item.label}</span>
+                    <span className="sidebar-mobile-nav-trigger-sweep" aria-hidden />
                   </a>
                 ) : (
                   <>
-                <AccordionTrigger className="rounded-md py-4 text-left text-sm font-medium text-foreground hover:underline [&[data-state=open]>svg]:rotate-180">
-                  {item.label}
+                <AccordionTrigger className={FOOTER_MOBILE_ACCORDION_TRIGGER_CLASS}>
+                  <span className="relative z-[1] min-w-0 flex-1 text-left">{item.label}</span>
+                  <span className="sidebar-mobile-nav-trigger-sweep" aria-hidden />
                 </AccordionTrigger>
                 <AccordionContent>
                   <ul>
@@ -197,12 +205,8 @@ export function Footer({ language, setLanguage }: FooterProps) {
             </p>
           </div>
 
-          <div className="flex shrink-0 items-start justify-center lg:justify-start">
-            {/* Mask-based icon: makes dark background effectively transparent and tints logo */}
-            <div
-              aria-hidden="true"
-              className="privacy-icon-mask w-[60px] sm:w-[70px] aspect-[256/199] opacity-90"
-            />
+          <div className="flex shrink-0 items-start justify-center text-footer-text opacity-80 lg:justify-start">
+            <PrivacyLegalIcon className="w-[60px] sm:w-[70px] aspect-[256/199]" />
           </div>
 
           <div className="min-w-0 flex-1 text-footer-text">

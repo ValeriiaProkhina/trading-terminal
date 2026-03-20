@@ -1,19 +1,23 @@
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from './ui/sheet';
+import { Sheet, SheetContent } from './ui/sheet';
 import { ContactUsLeadForm } from './forms/ContactUsLeadForm';
 import { cn } from './ui/utils';
+import type { Language } from '../App';
+import { translations } from '../translations';
 
 export type ContactUsSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onApplicationFormClick?: () => void;
+  language: Language;
 };
 
-export function ContactUsSheet({ open, onOpenChange, onApplicationFormClick }: ContactUsSheetProps) {
+export function ContactUsSheet({
+  open,
+  onOpenChange,
+  onApplicationFormClick,
+  language,
+}: ContactUsSheetProps) {
+  const th = translations[language]?.hero ?? translations.en.hero;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -24,19 +28,16 @@ export function ContactUsSheet({ open, onOpenChange, onApplicationFormClick }: C
           'z-[100] overflow-hidden shadow-xl',
         )}
       >
-        <SheetHeader className="shrink-0 space-y-0 border-b border-border px-6 py-5 pr-14 text-left">
-          <SheetTitle className="font-heading text-2xl font-semibold tracking-tight text-foreground">
-            Contact Us
-          </SheetTitle>
-        </SheetHeader>
-
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-8 pt-5">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-8 pt-8 pr-14">
+          <h1 className="mb-8 font-heading text-4xl font-light tracking-tight text-foreground">
+            {th.contactUs}
+          </h1>
           <ContactUsLeadForm
             idPrefix="sheet-contact"
             selectContentZClass="z-[110]"
             afterSubmit={
-              <p className="pt-3 text-center text-sm text-muted-foreground">
-                Ready to open an account?{' '}
+              <>
+                <span className="text-muted-foreground">{th.contactLeadIn} </span>
                 <button
                   type="button"
                   className="font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
@@ -45,9 +46,9 @@ export function ContactUsSheet({ open, onOpenChange, onApplicationFormClick }: C
                     onApplicationFormClick?.();
                   }}
                 >
-                  Check out our application form →
+                  {th.contactApplicationLink}
                 </button>
-              </p>
+              </>
             }
           />
         </div>

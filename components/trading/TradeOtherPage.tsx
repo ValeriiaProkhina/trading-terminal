@@ -2,8 +2,9 @@ import { useOutletContext, useLocation, Navigate } from 'react-router-dom';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { getNavItems } from '../../config/nav';
-import { CONTAINER_CLASS } from '../../config/layout';
+import { PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
 import { ContentBanner } from '../ContentBanner';
+import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 
 type OutletCtx = { language: Language };
 
@@ -27,8 +28,9 @@ export function TradeOtherPage() {
   const tTrading = (translations[language] as { trading?: { contentBannerDescription?: string } }).trading;
 
   return (
-    <div className={`${CONTAINER_CLASS} pb-10 pt-0 lg:pb-14`}>
+    <div className="pt-0">
       <ContentBanner
+        breadcrumbs={<TradeBreadcrumbNav language={language} />}
         title={title}
         description={
           tTrading?.contentBannerDescription ??
@@ -36,9 +38,13 @@ export function TradeOtherPage() {
         }
         ctaText={tNav?.getStarted ?? 'Get Started'}
       />
-      <div className="flex min-h-[280px] items-center justify-center rounded-lg border border-dashed border-border bg-white/60 px-6 py-12 text-center text-sm text-muted-foreground">
-        Coming soon.
-      </div>
+      <section className="bg-gray-50">
+        <div className={`${PAGE_CONTENT_MAX_CLASS} pb-10 pt-10 lg:pb-14 lg:pt-12`}>
+          <div className="flex min-h-[280px] items-center justify-center rounded-lg border border-dashed border-border bg-white/60 px-6 py-12 text-center text-sm text-muted-foreground">
+            Coming soon.
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

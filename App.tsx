@@ -238,6 +238,7 @@ function App() {
             open={contactFormOpen}
             onOpenChange={setContactFormOpen}
             onApplicationFormClick={openRegister}
+            language={language}
           />
           <Routes>
             <Route

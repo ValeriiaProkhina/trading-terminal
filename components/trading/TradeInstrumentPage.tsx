@@ -2,8 +2,9 @@ import { Navigate, useOutletContext, useParams } from 'react-router-dom';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { isTradeInstrumentSlug, TRADE_INSTRUMENT_NAV, type FooterTradingLabels } from '../../config/tradeInstrumentsNav';
-import { CONTAINER_CLASS } from '../../config/layout';
+import { PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
 import { ContentBanner } from '../ContentBanner';
+import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 
 type OutletCtx = { language: Language };
 
@@ -28,8 +29,9 @@ export function TradeInstrumentPage() {
   const tTrading = (translations[language] as { trading?: { contentBannerDescription?: string } }).trading;
 
   return (
-    <div className={`${CONTAINER_CLASS} pb-10 pt-0 lg:pb-14`}>
+    <div className="pt-0">
       <ContentBanner
+        breadcrumbs={<TradeBreadcrumbNav language={language} />}
         title={title}
         description={
           tTrading?.contentBannerDescription ??
@@ -37,19 +39,23 @@ export function TradeInstrumentPage() {
         }
         ctaText={tNav?.getStarted ?? 'Get Started'}
       />
-      <p className="mb-6 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-        {(translations[language] as { trading?: { instruments?: string } }).trading?.instruments ??
-          'Trading instruments'}
-      </p>
-      <div
-        className="flex min-h-[320px] items-center justify-center rounded-lg border border-dashed border-border bg-white/60 px-6 py-16 text-center text-muted-foreground"
-        aria-hidden={false}
-      >
-        <p className="max-w-md text-sm leading-relaxed">
-          {(translations[language] as { trading?: { contentPlaceholder?: string } }).trading?.contentPlaceholder ??
-            'Content for this instrument will appear here.'}
-        </p>
-      </div>
+      <section className="bg-gray-50">
+        <div className={`${PAGE_CONTENT_MAX_CLASS} pb-10 pt-10 lg:pb-14 lg:pt-12`}>
+          <p className="mb-6 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            {(translations[language] as { trading?: { instruments?: string } }).trading?.instruments ??
+              'Trading instruments'}
+          </p>
+          <div
+            className="flex min-h-[320px] items-center justify-center rounded-lg border border-dashed border-border bg-white/60 px-6 py-16 text-center text-muted-foreground"
+            aria-hidden={false}
+          >
+            <p className="max-w-md text-sm leading-relaxed">
+              {(translations[language] as { trading?: { contentPlaceholder?: string } }).trading?.contentPlaceholder ??
+                'Content'}
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -38,18 +38,25 @@ function SigninActions({
 
   if (layout === 'sidebar') {
     return (
-      <div className="mt-2 flex flex-col gap-3">
-        <button type="submit" disabled={loading} data-log-id="key:generic__action__login" className={loginBtn}>
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <button
+          type="submit"
+          disabled={loading}
+          data-log-id="key:generic__action__login"
+          className={`${loginBtn} h-12 w-full shrink-0 sm:w-[140px] sm:min-w-[140px]`}
+        >
           {loading ? loggingInText : loginButtonText}
         </button>
-        <button
-          type="button"
-          onClick={onOpenAccount}
-          data-log-id="key:layout__signin__open_account"
-          className={signupBtn}
-        >
-          {openAccountText}
-        </button>
+        <div className="text-sm text-muted-foreground sm:min-w-0 sm:flex-1">
+          <button
+            type="button"
+            onClick={onOpenAccount}
+            data-log-id="key:layout__signin__open_account"
+            className="font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
+          >
+            {openAccountText} →
+          </button>
+        </div>
       </div>
     );
   }
@@ -131,6 +138,8 @@ export function LoginFormPanel({
 
   const openAccountText = (t as { openAccount?: string }).openAccount ?? 'Open an Account';
 
+  const inputAppearance = layout === 'sidebar' ? 'fintech' : 'mui';
+
   return (
     <div className="font-sans text-[#242B2D] antialiased">
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -143,6 +152,7 @@ export function LoginFormPanel({
           onChange={(e) => setUsername(e.target.value)}
           disabled={loading}
           autoComplete="username"
+          appearance={inputAppearance}
         />
         <LoginFilledPasswordField
           id="sidebar-login-password"
@@ -154,6 +164,7 @@ export function LoginFormPanel({
           autoComplete="current-password"
           showPassword={showPassword}
           onTogglePassword={() => setShowPassword((v) => !v)}
+          appearance={inputAppearance}
         />
 
         <SigninActions
@@ -166,13 +177,13 @@ export function LoginFormPanel({
         />
       </form>
 
-      <div className={layout === 'sidebar' ? 'mt-5 text-center' : 'mt-6 text-center'}>
+      <div className={layout === 'sidebar' ? 'mt-6 text-left' : 'mt-6 text-center'}>
         <button
           type="button"
           onClick={(e) => {
             e.preventDefault();
           }}
-          className="text-[14px] font-medium text-primary hover:underline"
+          className="text-sm font-medium text-primary underline-offset-2 hover:underline"
         >
           {(t as { forgotPassword?: string }).forgotPassword ?? 'Forgot your Password?'}
         </button>

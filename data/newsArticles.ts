@@ -1,5 +1,10 @@
 /**
  * Demo news content — replace with CMS / API when available.
+ *
+ * Images: stable Unsplash Image CDN URLs (fixed photo IDs, 1600×900 crop).
+ * `source.unsplash.com/1600x900/?keyword` was discontinued (503) — keywords
+ * per post map to themes: global economy, trading, energy, conference,
+ * finance data, risk management, fintech, global economy.
  */
 
 export type ArticleBlock =
@@ -7,8 +12,10 @@ export type ArticleBlock =
   | { type: 'h2'; text: string }
   | { type: 'ul'; items: string[] };
 
+/** Categories: Markets | Insights | Risk | Fintech | Events */
 export interface NewsArticle {
   slug: string;
+  /** Display: "Mar 9, 2026" */
   date: string;
   dateIso: string;
   image: string;
@@ -17,6 +24,10 @@ export interface NewsArticle {
   description: string;
   lead: string;
   blocks: ArticleBlock[];
+  readingTime: string;
+  author: string;
+  /** Short body intro for article page (before structured blocks). */
+  content: string;
 }
 
 export const NEWS_ARTICLES: NewsArticle[] = [
@@ -25,12 +36,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Dec 11, 2025',
     dateIso: '2025-12-11',
     image:
-      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Insights',
-    title: 'From the Abraham Accords to AI to FTAs: how to trade the new Middle East',
+    title: 'Middle East Stocks Pull In Global Capital',
     description:
-      'The global economic and geopolitical landscape is shifting under the combined weight of uneven monetary policy, regional trade agreements, and technology adoption.',
+      'Accords and new trade routes widen the equity opportunity set beyond oil — FX and headlines still move prices.',
     lead: 'Investors are repricing Middle Eastern risk assets as diversification, sovereign wealth deployment, and cross-border capital flows converge with a new generation of trade frameworks.',
+    readingTime: '6 min read',
+    author: 'Frontegra Research',
+    content:
+      'This note summarises how normalization and free-trade momentum expand the listed universe—and where liquidity and macro shocks still bite.',
     blocks: [
       {
         type: 'p',
@@ -67,11 +82,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Mar 9, 2026',
     dateIso: '2026-03-09',
     image:
-      'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Markets',
-    title: 'What are the tail risks beneath the surface?',
-    description: 'Gulf disruptions reveal fragile foundations across funding and liquidity.',
+    title: 'Calm Volatility Masks Hidden Liquidity Risk',
+    description:
+      'Crowded trades and ETF structures can gap when one corridor or factor book unwinds fast.',
     lead: 'When headline volatility compresses, portfolios often underweight second-order effects in credit spreads, commodity inventories, and cross-asset correlations.',
+    readingTime: '5 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: tail risks in funding, product structure, and index concentration often surface only under stress.',
     blocks: [
       {
         type: 'p',
@@ -100,11 +120,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Mar 6, 2026',
     dateIso: '2026-03-06',
     image:
-      'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Markets',
-    title: 'How vulnerable is Europe to energy shocks?',
-    description: 'Evaluating the economic fallout of supply disruptions and policy responses.',
+    title: 'Europe Still Prices Energy Shocks Into Curves',
+    description:
+      'Gas and power forwards show how quickly supply stress can feed through to inflation prints.',
     lead: 'Storage levels, import diversification, and industrial demand elasticity together determine how quickly power and gas prices feed into core inflation expectations.',
+    readingTime: '5 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: we map curve shape, sector beta, and ECB reaction function under supply interruptions.',
     blocks: [
       {
         type: 'p',
@@ -133,12 +158,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Mar 5, 2026',
     dateIso: '2026-03-05',
     image:
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Events',
-    title: 'MK x EXANTE — Private Event in Mexico City',
+    title: 'Mexico City: LatAm Rates Briefing for Institutions',
     description:
-      'On 17 March at 7:00 PM, we host MK x EXANTE at Call Me Lola in Mexico City, Mexico.',
+      '17 Mar, 19:00 — LatAm rates, Mexico access, and execution for professional investors.',
     lead: 'An evening briefing for professional investors on LatAm rates, equity factor performance, and how global desks are accessing Mexico through multi-asset infrastructure.',
+    readingTime: '2 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: event recap and RSVP details for eligible counterparties.',
     blocks: [
       {
         type: 'p',
@@ -167,12 +196,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Feb 28, 2026',
     dateIso: '2026-02-28',
     image:
-      'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1600&q=80&auto=format&fit=crop',
-    category: 'ETFs',
-    title: 'ETF flows and institutional rotation in 2026',
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&h=900&q=80',
+    category: 'Markets',
+    title: 'ETF Flows Move Dealer Inventory and Factor Tilts',
     description:
-      'How listed funds are shaping liquidity, factor exposure, and transition paths for large asset owners.',
+      'Creation data and single-stock liquidity matter when size hits a stressed secondary market.',
     lead: 'Flow data is no longer a retail curiosity—it is an input into systematic strategies and dealer inventory management.',
+    readingTime: '6 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: how AP activity, premiums, and index rebalances interact for asset owners.',
     blocks: [
       {
         type: 'p',
@@ -201,12 +234,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Feb 19, 2026',
     dateIso: '2026-02-19',
     image:
-      'https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=1600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Risk',
-    title: 'Risk management for multi-asset trading desks',
+    title: 'One Risk Book, One Set of Limits and Stress Tests',
     description:
-      'A framework for limits, real-time P&L, and escalation when correlations break down.',
+      'Unified limits and live P&L beat spreadsheets when correlations gap and leadership needs answers fast.',
     lead: 'The best risk systems are boring: they enforce pre-trade checks, aggregate exposures consistently, and produce audit trails regulators can follow.',
+    readingTime: '5 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: a concise framework for limits, real-time P&L, and escalation.',
     blocks: [
       {
         type: 'p',
@@ -235,12 +272,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Feb 7, 2026',
     dateIso: '2026-02-07',
     image:
-      'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Fintech',
-    title: 'Fintech trends shaping institutional FX workflows',
+    title: 'Cloud and APIs Trim FX Cost and Latency',
     description:
-      'APIs, cloud post-trade, and data standards are compressing latency and operational cost.',
+      'Modular stacks speed rollouts; contracts, keys, and data rights still decide what reaches production.',
     lead: 'Buy-side and sell-side firms are replatforming for modularity: best-of-breed execution, centralized risk, and cloud-native reporting.',
+    readingTime: '6 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: what to validate before wiring EMS, OMS, and custodians through APIs.',
     blocks: [
       {
         type: 'p',
@@ -269,12 +310,16 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Jan 22, 2026',
     dateIso: '2026-01-22',
     image:
-      'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Markets',
-    title: 'Global macro: Asia session liquidity patterns',
+    title: 'Asia Session: Size Trades When Liquidity Overlaps',
     description:
-      'How Tokyo, Hong Kong, and Singapore overlaps affect spreads and execution quality.',
+      'Depth is best when Tokyo and Hong Kong align; watch USD funding and mainland headline risk.',
     lead: 'The Asia session is not monolithic: liquidity builds in waves tied to local opens, cross-border repatriation flows, and headline risk from mainland markets.',
+    readingTime: '5 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: session map for macro books routing risk through multiple APAC hubs.',
     blocks: [
       {
         type: 'p',

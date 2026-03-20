@@ -5,7 +5,6 @@ import { Header } from '../Header';
 import { Footer } from '../Footer';
 import { Toaster } from '../ui/sonner';
 import { TradeInstrumentsSidebar } from './TradeInstrumentsSidebar';
-import { TradeBreadcrumbs } from './TradeBreadcrumbs';
 
 type HeaderProps = ComponentProps<typeof Header>;
 
@@ -28,7 +27,6 @@ export function TradeSectionLayout({
           className="min-h-[50vh] min-w-0 flex-1 overflow-x-hidden bg-[#FAFAF9] md:border-l md:border-border"
           id="trade-main-content"
         >
-          <TradeBreadcrumbs language={language} />
           <Outlet context={{ language }} />
         </main>
       </div>

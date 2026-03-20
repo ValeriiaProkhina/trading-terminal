@@ -100,10 +100,20 @@ export default {
         'footer-heading': 'oklch(0.2831 0.0105 216.84)',
         /** Semantic content section tokens */
         'content-heading': '#242B2D',   // Dark heading/text in light content sections
-        'on-dark': '#C4CED0',           // Descriptive text on dark section backgrounds
+        'on-dark': '#C4CED0',           // Descriptive text on dark section backgrounds (нейтральный серый)
+        /** Светлая типографика на тёмном фоне — только белый / почти белый (TrustedBroker и т.п.) */
+        'on-dark-heading': '#ffffff', // H2, H3, CTA, иконки
+        'on-dark-body': '#EEF2F4', // основной абзац: чуть мягче чистого белого
+        'on-dark-muted': '#C9D5DC', // подписи / описания: светлый, но ниже по иерархии
+        /** Карточки на тёмном фоне (TrustedBroker): тело под заголовком */
+        'on-dark-card-muted': '#9CA3AF',
         'primary-outline': '#64f1bb',   // Mint outline button border on dark backgrounds
         'icon-accent': '#64f1bb',       // Feature icon accent (mint, on dark backgrounds)
         'map-label': '#686C6E',         // City/region label text in exchanges map
+        /** News article page — editorial canvas & body (no hex in component) */
+        'article-canvas': '#FAFAF9',
+        'article-body': '#444444',
+        'article-heading': '#1A1A1A',
       },
       width: {
         'header-actions': '280px',
@@ -116,9 +126,8 @@ export default {
         loginCard: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
         instrumentCard: '0 40px 80px rgba(0,0,0,0.04), 0 20px 40px rgba(0,0,0,0.04)',
         instrumentCardHover: '0 6px 8px rgba(0,0,0,0.15)',
-        instrumentTile: '0 40px 80px rgb(0 0 0 / 0.04), 0 20px 40px rgb(0 0 0 / 0.04), inset 0 1px 0 rgba(255,255,255,0.6)',
-        instrumentTileLight: '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.6)',
-        instrumentTileDesktop: '0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.06), inset 0 2px 0 rgba(255,255,255,0.9)',
+        /** Instruments section cards (.Instrument_instrument) */
+        instrumentTile: '0 40px 80px #0000000a, 0 20px 40px #0000000a',
       },
       borderRadius: {
         button: '6px',
@@ -150,14 +159,42 @@ export default {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(-50%)' },
         },
+        'article-enter': {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        /** Radix Accordion / Collapsible sets `--radix-collapsible-content-height` on the content node */
+        'accordion-down': {
+          from: { height: '0', opacity: '0.92' },
+          to: { height: 'var(--radix-collapsible-content-height)', opacity: '1' },
+        },
+        /** Чуть длиннее и с лёгким fade — плавнее ощущается закрытие (футер и др. аккордеоны) */
+        'accordion-up': {
+          from: {
+            height: 'var(--radix-collapsible-content-height)',
+            opacity: '1',
+          },
+          to: { height: '0', opacity: '0.88' },
+        },
       },
       animation: {
         marquee: 'marquee 40s linear infinite',
+        'article-enter': 'article-enter 0.5s ease-out forwards',
+        'accordion-down': 'accordion-down 0.38s cubic-bezier(0.32, 0.72, 0, 1) forwards',
+        'accordion-up':
+          'accordion-up 0.52s cubic-bezier(0.33, 1, 0.68, 1) forwards',
       },
       backgroundImage: {
         /** Dark section backgrounds — replaces inline style gradients */
         'section-platform': 'linear-gradient(to right, #0b1117 0%, #0d141a 50%, #0b1117 100%)',
         'overlay-dark-left': 'linear-gradient(to right, #0b1117 0%, rgba(11,17,23,0.98) 15%, rgba(11,17,23,0.9) 35%, rgba(11,17,23,0.65) 55%, rgba(11,17,23,0.45) 100%)',
+        /** TrustedBroker: лёгкий затемняющий слой поверх фото (#0b1117 = bg-dark) */
+        'trusted-broker-overlay': 'linear-gradient(to right, rgba(11,17,23,0.9), rgba(11,17,23,0.6))',
+        /** Pulse section: bg-light → loginBg */
+        'pulse-gradient': 'linear-gradient(to bottom, #f6f7f8, #eef1f2)',
+        /** News article hero: strong bottom scrim for white type */
+        'article-hero-scrim':
+          'linear-gradient(to top, rgba(0,0,0,0.6), rgba(0,0,0,0.15) 45%, transparent)',
       },
       container: {
         center: true,

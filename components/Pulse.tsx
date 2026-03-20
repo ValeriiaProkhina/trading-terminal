@@ -21,28 +21,38 @@ interface PulseProps {
 
 function PostCard({ post }: { post: (typeof NEWS_ARTICLES)[0] }) {
   return (
-    <article className="group flex h-full w-[85vw] min-w-[280px] flex-shrink-0 snap-center overflow-visible transition-shadow duration-300 ease-out md:w-auto md:min-w-0">
+    <article className="group flex h-full w-[85vw] min-w-[280px] flex-shrink-0 snap-center overflow-visible md:min-h-0 md:w-auto md:min-w-0">
       <Link
         to={`/news/${post.slug}`}
-        className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-black/[0.06] bg-white text-left text-inherit no-underline shadow-[0_10px_30px_rgba(0,0,0,0.06)] outline-none ring-0 transition-[transform,box-shadow] duration-300 ease-out visited:text-inherit hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 md:hover:-translate-y-[4px]"
+        className="flex h-full min-h-[100%] w-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-left text-inherit no-underline shadow-sm outline-none ring-0 transition-all duration-300 visited:text-inherit hover:-translate-y-1 hover:shadow-md motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
       >
-        <div className="relative aspect-video shrink-0 overflow-hidden rounded-t-2xl bg-muted/20">
+        <div className="relative aspect-video shrink-0 overflow-hidden rounded-t-3xl bg-muted/20 after:pointer-events-none after:absolute after:inset-0 after:bg-gradient-to-t after:from-black/10 after:to-transparent">
           <img
             src={post.image}
             alt=""
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover brightness-[0.92] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.dataset.pulseImgFallback === '1') return;
+              img.dataset.pulseImgFallback = '1';
+              img.src = '/images/fallback.jpg';
+            }}
           />
         </div>
-        <div className="flex flex-1 flex-col bg-white px-4 pb-5 pt-3">
-          <h3 className="font-heading text-[17px] font-medium leading-snug text-foreground mb-1.5 lg:text-[18px] transition-colors group-hover:text-primary line-clamp-2">
+        <div className="flex min-h-0 flex-1 flex-col bg-white px-4 pb-5 pt-3">
+          <h3 className="mb-2 line-clamp-2 font-heading text-[17px] font-semibold leading-snug text-foreground lg:text-[18px]">
             {post.title}
           </h3>
-          <p className="mb-2 flex-1 text-[15px] font-normal leading-body text-[#555] line-clamp-2">
+          <p className="mb-2 min-h-0 flex-1 text-[15px] font-normal leading-body text-gray-500 line-clamp-2">
             {post.description}
           </p>
-          <div className="mt-0.5 flex items-center gap-3 text-[12px] text-muted-foreground">
-            <span className="font-medium text-primary">{post.category}</span>
-            <span aria-hidden>·</span>
+          <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12px] text-gray-500">
+            <span className="inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+              {post.category}
+            </span>
+            <span aria-hidden className="text-gray-300">
+              ·
+            </span>
             <time dateTime={post.dateIso}>{post.date}</time>
           </div>
         </div>
@@ -56,7 +66,7 @@ export function Pulse({ language }: PulseProps) {
   const [activeTab, setActiveTab] = useState('allPosts');
 
   return (
-    <section className="py-20 lg:py-24 2xl:py-30 bg-light-section">
+    <section className="bg-pulse-gradient py-20 lg:py-24 2xl:py-30">
       <div className={CONTAINER_CLASS}>
         <h2
           id="pulse-heading"
@@ -64,29 +74,6 @@ export function Pulse({ language }: PulseProps) {
         >
           {t.title}
         </h2>
-
-        {/* Tabs — mobile only (desktop: single grid, no tab filtering) */}
-        <div className="mb-12 overflow-x-auto md:hidden">
-          <nav
-            className="flex min-w-max gap-8 border-b border-gray-200 pb-px"
-            aria-label="Pulse categories"
-          >
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`-mb-px whitespace-nowrap border-b-2 pb-4 text-[15px] font-medium transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-primary text-foreground'
-                    : 'border-transparent text-muted hover:text-foreground/80'
-                }`}
-              >
-                {t.tabs[tab.labelKey]}
-              </button>
-            ))}
-          </nav>
-        </div>
 
         {/* Mobile: horizontal scroll */}
         <div className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2 scroll-smooth md:hidden [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300">
@@ -96,7 +83,7 @@ export function Pulse({ language }: PulseProps) {
         </div>
 
         {/* Tablet + desktop: responsive grid */}
-        <div className="hidden md:grid md:grid-cols-2 md:items-stretch md:gap-6 md:overflow-visible lg:grid-cols-3 lg:gap-8 xl:grid-cols-4">
+        <div className="hidden md:grid md:grid-cols-2 md:items-stretch md:gap-6 md:overflow-visible lg:grid-cols-3 lg:gap-8 xl:grid-cols-4 [&>article]:h-full">
           {NEWS_ARTICLES.map((post) => (
             <PostCard key={post.slug} post={post} />
           ))}

@@ -6,6 +6,7 @@ import { getApiErrorMessage } from '../utils/parseApiError';
 import { sanitizeText } from '../utils/sanitize';
 import { translations } from '../translations';
 import { Language } from '../App';
+import { PrivacyLegalIcon } from './PrivacyLegalIcon';
 
 const LANG_OPTIONS: { code: Language; name: string; icon: string }[] = [
   { code: 'en', name: 'English', icon: '/icons/en.svg' },
@@ -389,9 +390,13 @@ export function Login({
             <span className="text-[12px] text-[#6b7280]">•</span>
             <span className="text-[12px] text-[#6b7280]">QR code (placeholder)</span>
           </div>
-          <p className="text-[12px] text-[#6b7280]">
-            By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.
-          </p>
+          <div className="flex items-start gap-3 text-[12px] leading-relaxed text-[#6b7280] opacity-90">
+            <PrivacyLegalIcon className="mt-0.5 w-11 shrink-0 sm:w-[52px] aspect-[256/199]" />
+            <p className="min-w-0 pt-0.5">
+              {(t as { legalFooterNotice?: string }).legalFooterNotice ??
+                'By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.'}
+            </p>
+          </div>
         </div>
       </footer>
     </main>
