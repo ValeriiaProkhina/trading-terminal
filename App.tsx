@@ -26,6 +26,7 @@ import { ContactUsSheet } from './components/ContactUsSheet';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
+import { openGetStartedSidebar } from './utils/openGetStartedSidebar';
 
 export type Language = 'en' | 'ru' | 'es' | 'pl';
 
@@ -103,6 +104,12 @@ function App() {
           window.location.hash = '';
         }
       } else if (hash === '#login') {
+        // If already authenticated, ignore stray #login hash
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+          window.location.hash = '';
+          return;
+        }
         setCurrentPage('home');
         setShowRegister(false);
       } else if (hash === '#register') {
@@ -203,23 +210,6 @@ function App() {
     } catch (_) {}
   };
 
-  if (currentPage === 'terminal') {
-    // Дополнительная проверка токена перед рендерингом терминала
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
-      // Если токена нет, не рендерим терминал (useEffect обработает перенаправление)
-      return null;
-    }
-    return (
-      <>
-        <Toaster />
-        <TradingProvider>
-          <TradingTerminal user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} language={language} setLanguage={handleSetLanguage} />
-        </TradingProvider>
-      </>
-    );
-  }
-
   const headerProps = {
     language,
     setLanguage: handleSetLanguage,
@@ -232,74 +222,81 @@ function App() {
     onLogout: handleLogout,
   };
 
+  const isTerminal = currentPage === 'terminal' && !!localStorage.getItem('auth_token');
+
   return (
     <BrowserRouter>
-      <>
-        <ScrollToTop />
-        <ContactUsSheet
-          open={contactFormOpen}
-          onOpenChange={setContactFormOpen}
-          onApplicationFormClick={openRegister}
-        />
-        <Routes>
-          <Route
-            path="/news/:slug"
-            element={
-              <div className="min-h-screen bg-light-section">
-                <Toaster />
-                <Header {...headerProps} />
-                <NewsArticlePage language={language} />
-                <Footer language={language} setLanguage={handleSetLanguage} />
-              </div>
-            }
+      <Toaster />
+      {isTerminal ? (
+        <TradingProvider>
+          <TradingTerminal user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} language={language} setLanguage={handleSetLanguage} />
+        </TradingProvider>
+      ) : (
+        <>
+          <ScrollToTop />
+          <ContactUsSheet
+            open={contactFormOpen}
+            onOpenChange={setContactFormOpen}
+            onApplicationFormClick={openRegister}
           />
-          <Route
-            path="/trade"
-            element={
-              <TradeSectionLayout
-                language={language}
-                setLanguage={handleSetLanguage}
-                headerProps={headerProps}
-              />
-            }
-          >
-            <Route index element={<Navigate to="instruments/stocks-etf" replace />} />
-            <Route path="instruments/:slug" element={<TradeInstrumentPage />} />
-            <Route path=":segment" element={<TradeOtherPage />} />
-          </Route>
-          <Route
-            path="/"
-            element={
-              <div className="min-h-screen bg-light-section">
-                <Toaster />
-                <Header {...headerProps} />
-                <HeroBanner language={language} onContactClick={() => setContactFormOpen(true)} />
-                <InstrumentsGrid language={language} />
-                <CoreFeatures />
-                <ClientCategories language={language} />
-                <Services language={language} />
-                <Team language={language} />
-                <Partners language={language} />
-                <TradingPlatforms language={language} />
-                <ExchangesMap language={language} />
-                <TrustedBroker language={language} />
-                <Awards language={language} />
-                <Pulse language={language} />
-                <Footer language={language} setLanguage={handleSetLanguage} />
-              </div>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-        {showRegister && (
-          <Register
-            onClose={closeRegister}
-            onSuccess={handleRegisterSuccess}
-            onSwitchToLogin={openLogin}
-            language={language}
-          />
-        )}
-      </>
+          <Routes>
+            <Route
+              path="/news/:slug"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <NewsArticlePage language={language} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/trade"
+              element={
+                <TradeSectionLayout
+                  language={language}
+                  setLanguage={handleSetLanguage}
+                  headerProps={headerProps}
+                />
+              }
+            >
+              <Route index element={<Navigate to="instruments/stocks-etf" replace />} />
+              <Route path="instruments/:slug" element={<TradeInstrumentPage />} />
+              <Route path=":segment" element={<TradeOtherPage />} />
+            </Route>
+            <Route
+              path="/"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <HeroBanner language={language} onContactClick={() => setContactFormOpen(true)} />
+                  <InstrumentsGrid language={language} />
+                  <CoreFeatures />
+                  <ClientCategories language={language} />
+                  <Services language={language} />
+                  <Team language={language} onGetStartedClick={openGetStartedSidebar} />
+                  <Partners language={language} />
+                  <TradingPlatforms language={language} />
+                  <ExchangesMap language={language} />
+                  <TrustedBroker language={language} />
+                  <Awards language={language} />
+                  <Pulse language={language} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          {showRegister && (
+            <Register
+              onClose={closeRegister}
+              onSuccess={handleRegisterSuccess}
+              onSwitchToLogin={openLogin}
+              language={language}
+            />
+          )}
+        </>
+      )}
     </BrowserRouter>
   );
 }

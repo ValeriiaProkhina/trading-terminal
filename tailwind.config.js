@@ -67,6 +67,7 @@ export default {
         'primary-active': '#024b3f',
         background: '#ffffff',
         foreground: '#1A1A1A',
+        'surface-frost': '#ffffff',  // Header / nav background (frosted white)
         border: '#e5e7eb',
         'border-muted': '#f3f4f6',
         ring: 'rgba(3, 89, 74, 0.5)',
