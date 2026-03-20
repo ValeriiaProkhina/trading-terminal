@@ -1,11 +1,17 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import '@fontsource/inter';
-import '@fontsource/montserrat/100.css';
-import "@fontsource/montserrat/300.css";
+// Inter — body / UI (fintech standard)
+import '@fontsource/inter/300.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+
+// Montserrat — headings
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
 import './styles/globals.css';
 
 // --- S9: Global fetch timeout (15 s) -------------------------------------------

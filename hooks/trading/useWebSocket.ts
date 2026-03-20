@@ -54,7 +54,7 @@ export const useWebSocket = () => {
         wsUrl = serverUrl.replace('http://', 'ws://').replace('https://', 'wss://') + '/ws';
       }
       // Аутентификация WebSocket через JWT token
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('auth_token');
       if (token) {
         const separator = wsUrl.includes('?') ? '&' : '?';
         wsUrl = `${wsUrl}${separator}token=${encodeURIComponent(token)}`;

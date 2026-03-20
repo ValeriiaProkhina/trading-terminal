@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Language } from '../App';
 import { translations } from '../translations';
 
 import { CONTAINER_CLASS } from '../config/layout';
+import { NEWS_ARTICLES } from '../data/newsArticles';
 
 const TABS = [
   { id: 'allPosts', labelKey: 'allPosts' as const },
@@ -13,41 +15,40 @@ const TABS = [
   { id: 'blog', labelKey: 'blog' as const },
 ];
 
-const POSTS = [
-  {
-    tag: 'Insights',
-    title: 'From the Abraham Accords to AI to FTAs: how to trade the new Middle East',
-    description:
-      'The global economic and geopolitical landscape is shifting under the combined weight of uneven mone...',
-    date: 'Dec 11, 2025',
-    image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&h=450&fit=crop',
-  },
-  {
-    tag: 'Daily',
-    title: 'What are the tail-risks beneath the surface?',
-    description: 'Gulf disruptions reveal fragile foundations.',
-    date: 'Mar 9, 2026',
-    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&h=450&fit=crop',
-  },
-  {
-    tag: 'Daily',
-    title: 'How vulnerable is Europe to energy shocks?',
-    description: 'Evaluating the economic fallout of supply disruptions.',
-    date: 'Mar 6, 2026',
-    image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=800&h=450&fit=crop',
-  },
-  {
-    tag: 'Events',
-    title: 'MK x EXANTE - Private Event in Mexico City',
-    description:
-      'On 17 March at 7:00 PM, we will host MK x EXANTE at Call Me Lola in Mexico City, Mexico.',
-    date: 'Mar 5, 2026',
-    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=450&fit=crop',
-  },
-];
-
 interface PulseProps {
   language: Language;
+}
+
+function PostCard({ post }: { post: (typeof NEWS_ARTICLES)[0] }) {
+  return (
+    <article className="group flex h-full w-[85vw] min-w-[280px] flex-shrink-0 snap-center overflow-visible transition-shadow duration-300 ease-out md:w-auto md:min-w-0">
+      <Link
+        to={`/news/${post.slug}`}
+        className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-black/[0.06] bg-white text-left text-inherit no-underline shadow-[0_10px_30px_rgba(0,0,0,0.06)] outline-none ring-0 transition-[transform,box-shadow] duration-300 ease-out visited:text-inherit hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 md:hover:-translate-y-[4px]"
+      >
+        <div className="relative aspect-video shrink-0 overflow-hidden rounded-t-2xl bg-muted/20">
+          <img
+            src={post.image}
+            alt=""
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        </div>
+        <div className="flex flex-1 flex-col bg-white px-4 pb-5 pt-3">
+          <h3 className="font-heading text-[17px] font-medium leading-snug text-foreground mb-1.5 lg:text-[18px] transition-colors group-hover:text-primary line-clamp-2">
+            {post.title}
+          </h3>
+          <p className="mb-2 flex-1 text-[15px] font-normal leading-body text-[#555] line-clamp-2">
+            {post.description}
+          </p>
+          <div className="mt-0.5 flex items-center gap-3 text-[12px] text-muted-foreground">
+            <span className="font-medium text-primary">{post.category}</span>
+            <span aria-hidden>·</span>
+            <time dateTime={post.dateIso}>{post.date}</time>
+          </div>
+        </div>
+      </Link>
+    </article>
+  );
 }
 
 export function Pulse({ language }: PulseProps) {
@@ -64,17 +65,18 @@ export function Pulse({ language }: PulseProps) {
           {t.title}
         </h2>
 
-        {/* Tabs — fintech style */}
-        <div className="mb-12 overflow-x-auto">
+        {/* Tabs — mobile only (desktop: single grid, no tab filtering) */}
+        <div className="mb-12 overflow-x-auto md:hidden">
           <nav
-            className="flex gap-8 border-b border-gray-200 min-w-max pb-px"
+            className="flex min-w-max gap-8 border-b border-gray-200 pb-px"
             aria-label="Pulse categories"
           >
             {TABS.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`whitespace-nowrap pb-4 text-[15px] font-medium transition-colors border-b-2 -mb-px ${
+                className={`-mb-px whitespace-nowrap border-b-2 pb-4 text-[15px] font-medium transition-colors ${
                   activeTab === tab.id
                     ? 'border-primary text-foreground'
                     : 'border-transparent text-muted hover:text-foreground/80'
@@ -86,36 +88,17 @@ export function Pulse({ language }: PulseProps) {
           </nav>
         </div>
 
-        {/* News: horizontal slider on mobile, grid on tablet+ */}
-        <div className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2 scroll-smooth md:mx-0 md:grid md:grid-cols-2 md:snap-none md:overflow-visible md:px-0 lg:grid-cols-4 lg:gap-3 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300">
-          {POSTS.map((post, index) => (
-            <article
-              key={index}
-              className="group flex w-[85vw] min-w-[280px] flex-shrink-0 flex-col snap-center rounded-lg overflow-visible transition-shadow duration-300 ease-out md:w-auto md:min-w-0"
-            >
-              <a href="#" className="flex h-full flex-col outline-none overflow-hidden rounded-lg" onClick={(e) => e.preventDefault()}>
-                <div className="relative aspect-video overflow-hidden rounded-md">
-                  <img
-                    src={post.image}
-                    alt=""
-                    className="h-full w-full object-cover  transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex flex-col flex-1 mt-3">
-                  <h3 className="font-heading text-[17px] font-medium leading-snug text-foreground mb-1.5 lg:text-[18px] group-hover:text-primary transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
-                  <p className="text-[15px] font-normal leading-body text-muted flex-1 line-clamp-2 mb-2">
-                    {post.description}
-                  </p>
-                  <div className="flex items-center gap-3 text-[13px] text-muted mt-0.5">
-                    <span className="font-medium text-primary">{post.tag}</span>
-                    <span aria-hidden>·</span>
-                    <time dateTime={post.date}>{post.date}</time>
-                  </div>
-                </div>
-              </a>
-            </article>
+        {/* Mobile: horizontal scroll */}
+        <div className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2 scroll-smooth md:hidden [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300">
+          {NEWS_ARTICLES.map((post) => (
+            <PostCard key={post.slug} post={post} />
+          ))}
+        </div>
+
+        {/* Tablet + desktop: responsive grid */}
+        <div className="hidden md:grid md:grid-cols-2 md:items-stretch md:gap-6 md:overflow-visible lg:grid-cols-3 lg:gap-8 xl:grid-cols-4">
+          {NEWS_ARTICLES.map((post) => (
+            <PostCard key={post.slug} post={post} />
           ))}
         </div>
       </div>

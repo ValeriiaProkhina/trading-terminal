@@ -60,17 +60,17 @@ export default {
         'bg-dark': '#0b1117',
         'bg-dark-soft': '#111827',
         'bg-light': '#f6f7f8',
-        primary: '#007F39',
+        primary: '#03594a',
         'primary-foreground': '#ffffff',
-        primaryHover: '#006D31',
-        primaryActive: '#006D31',
-        'primary-active': 'oklch(70.96% 0.1722 153)',
+        primaryHover: '#024b3f',
+        primaryActive: '#024b3f',
+        'primary-active': '#024b3f',
         background: '#ffffff',
         foreground: '#1A1A1A',
         border: '#e5e7eb',
         'border-muted': '#f3f4f6',
-        ring: 'rgba(0, 127, 57, 0.5)',
-        accent: '#007F39',
+        ring: 'rgba(3, 89, 74, 0.5)',
+        accent: '#03594a',
         'accent-foreground': '#ffffff',
         textMain: '#1A1A1A',
         'text-primary': '#1A1A1A',
@@ -80,7 +80,8 @@ export default {
         loginBg: '#EEF1F2',
         loginText: '#242B2D',
         inputBorder: '#D1D5DB',
-        linkGreen: '#007F39',
+        linkGreen: '#03594a',
+        'btn-arrow': '#64f1bb',   // Chevron/arrow color inside buttons
         googleBorder: '#E5E7EB',
         inputBg: '#F9FAFB',
         /** MUI Filled input: фон поля, бордер, ховер */
@@ -99,8 +100,8 @@ export default {
         /** Semantic content section tokens */
         'content-heading': '#242B2D',   // Dark heading/text in light content sections
         'on-dark': '#C4CED0',           // Descriptive text on dark section backgrounds
-        'primary-outline': '#1d8f5a',   // Green outline button border on dark backgrounds
-        'icon-accent': '#00A651',       // Feature icon accent (slightly lighter than primary)
+        'primary-outline': '#64f1bb',   // Mint outline button border on dark backgrounds
+        'icon-accent': '#64f1bb',       // Feature icon accent (mint, on dark backgrounds)
         'map-label': '#686C6E',         // City/region label text in exchanges map
       },
       width: {

@@ -1,9 +1,12 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Language } from '../App'
 import { translations } from '../translations'
-import { ChevronRight, Menu, Globe } from 'lucide-react'
+import { ChevronRight, Globe } from 'lucide-react'
 import { CONTAINER_CLASS } from '../config/layout'
 import { getNavItems } from '../config/nav'
+import { OPEN_GET_STARTED_SIDEBAR_EVENT } from '../utils/openGetStartedSidebar'
+import { CLOSE_MAIN_SIDEBAR_EVENT } from '../utils/closeMainSidebar'
 import { Sidebar } from './Sidebar'
 
 interface HeaderProps {
@@ -11,6 +14,10 @@ interface HeaderProps {
   setLanguage: (lang: Language) => void
   onLoginClick?: () => void
   onRegisterClick?: () => void
+  /** После успешного входа из сайдбара */
+  onLoginSuccess?: (token: string, user: unknown) => void
+  /** После успешной регистрации из Open Account в сайдбаре */
+  onOpenAccountRegisterSuccess?: (token: string, user: unknown) => void
   onStartTrading?: () => void
   user?: any
   onLogout?: () => void
@@ -44,21 +51,33 @@ function DesktopNavDropdown({
       {open && (
         <div
           data-state="open"
-          className="absolute left-0 top-full z-50 mt-0 min-w-[220px] overflow-hidden rounded-lg border border-border bg-background py-2 shadow-lg origin-top animate-in fade-in-0 slide-in-from-top-4 duration-200 ease-out"
+          className="absolute left-0 top-full z-50 mt-0 min-w-[220px] overflow-hidden rounded-lg border border-black/[0.06] bg-surface-frost py-2 shadow-lg origin-top animate-in fade-in-0 slide-in-from-top-4 duration-200 ease-out"
           role="menu"
         >
           <div className="dropdown-menu-scroll">
-            {items.map((child, i) => (
-              <a
-                key={i}
-                href={child.href}
-                className="block px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent"
-                role="menuitem"
-                onClick={(e) => e.preventDefault()}
-              >
-                {child.label}
-              </a>
-            ))}
+            {items.map((child, i) =>
+              child.href.startsWith('/') ? (
+                <Link
+                  key={i}
+                  to={child.href}
+                  className="block px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent"
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                >
+                  {child.label}
+                </Link>
+              ) : (
+                <a
+                  key={i}
+                  href={child.href}
+                  className="block px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent"
+                  role="menuitem"
+                  onClick={(e) => e.preventDefault()}
+                >
+                  {child.label}
+                </a>
+              )
+            )}
           </div>
         </div>
       )}
@@ -78,20 +97,61 @@ export function Header({
   setLanguage,
   onLoginClick,
   onRegisterClick,
+  onLoginSuccess,
+  onOpenAccountRegisterSuccess,
   onStartTrading,
   user,
   onLogout,
 }: HeaderProps) {
   const t = translations[language].nav
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [sidebarVariant, setSidebarVariant] = useState<'language' | 'get-started' | 'mobile'>('language')
+  const [sidebarVariant, setSidebarVariant] = useState<'language' | 'get-started' | 'mobile' | 'login'>(
+    'language',
+  )
   const [scrolled, setScrolled] = useState(false)
 
-  const openSidebar = (variant: 'language' | 'get-started' | 'mobile') => {
+  const openSidebar = (variant: 'language' | 'get-started' | 'mobile' | 'login') => {
     setSidebarVariant(variant)
     setSidebarOpen(true)
   }
-  const closeSidebar = () => setSidebarOpen(false)
+  const closeSidebar = useCallback(() => {
+    if (sidebarVariant === 'login' && window.location.hash === '#login') {
+      window.location.hash = ''
+    }
+    setSidebarOpen(false)
+  }, [sidebarVariant])
+
+  useEffect(() => {
+    const syncHashToSidebar = () => {
+      const h = window.location.hash
+      if (h === '#login') {
+        setSidebarVariant('login')
+        setSidebarOpen(true)
+      } else if (h === '#register') {
+        setSidebarOpen(false)
+      }
+    }
+    window.addEventListener('hashchange', syncHashToSidebar)
+    syncHashToSidebar()
+    return () => window.removeEventListener('hashchange', syncHashToSidebar)
+  }, [])
+
+  useEffect(() => {
+    const onGlobalOpenGetStarted = () => {
+      setSidebarVariant('get-started')
+      setSidebarOpen(true)
+    }
+    window.addEventListener(OPEN_GET_STARTED_SIDEBAR_EVENT, onGlobalOpenGetStarted)
+    return () => window.removeEventListener(OPEN_GET_STARTED_SIDEBAR_EVENT, onGlobalOpenGetStarted)
+  }, [])
+
+  useEffect(() => {
+    const onCloseMainSidebar = () => {
+      closeSidebar()
+    }
+    window.addEventListener(CLOSE_MAIN_SIDEBAR_EVENT, onCloseMainSidebar)
+    return () => window.removeEventListener(CLOSE_MAIN_SIDEBAR_EVENT, onCloseMainSidebar)
+  }, [closeSidebar])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -115,6 +175,7 @@ export function Header({
     'inline-flex h-full w-max items-center justify-center border-b-2 -mb-px border-transparent text-[15px] font-medium text-foreground transition-all duration-200 ease-out outline-none hover:border-primary hover:text-accent focus-visible:border-primary focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0'
   const ctaClass =
     'group relative inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-none bg-primary px-5 text-[15px] font-medium leading-6 text-primary-foreground transition-colors duration-200 ease-out outline-none hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50'
+  const isMobileMenuOpen = sidebarOpen && sidebarVariant === 'mobile'
 
   const actionsBlock = (
     <>
@@ -156,14 +217,15 @@ export function Header({
   )
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 bg-background transition-[height,box-shadow,border-color] duration-300 ease-out ${scrolled ? 'h-[56px] border-b border-border/50' : 'h-header'}`}>
-      {/* Контент (лого + нав + дії): max-w контейнер, actions absolute з 2xl */}
-      <div className={`relative mx-auto h-full w-full lg:mr-header-actions ${CONTAINER_CLASS}`}>
+    <header
+      className={`sticky top-0 z-50 w-full bg-surface-frost transition-[height] duration-300 ease-out ${scrolled ? 'h-14' : 'h-header'}`}
+    >
+      <div className={`relative mx-auto h-full w-full lg:mr-auto ${CONTAINER_CLASS}`}>
         <div className="flex h-full items-center justify-between">
           {/* LEFT — Logo */}
-          <a href="#" className="flex shrink-0 items-center" aria-label="EXANTE — home">
-            <img src="/logo.svg" alt="EXANTE" className={`w-auto transition-[height] duration-300 ease-out ${scrolled ? 'h-8' : 'h-10'}`} />
-          </a>
+          <Link to="/" className="flex shrink-0 items-center" aria-label="Frontegra Strategies — home">
+            <img src="/icons/frontegra-logo.svg" alt="Frontegra Strategies" className={`w-auto transition-[height] duration-300 ease-out ${scrolled ? 'h-14' : 'h-20'}`} />
+          </Link>
 
           {/* CENTER — Navigation with dropdowns (lg+), centered */}
           <div className="hidden h-full grow flex-row items-center justify-center lg:flex">
@@ -192,10 +254,36 @@ export function Header({
           <button
             type="button"
             className="p-2 text-foreground transition-colors duration-200 ease-out hover:text-accent focus-visible:ring-2 focus-visible:ring-ring/50 lg:hidden"
-            aria-label="Open menu"
-            onClick={() => openSidebar('mobile')}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+            onClick={() => {
+              if (isMobileMenuOpen) {
+                closeSidebar()
+                return
+              }
+              openSidebar('mobile')
+            }}
           >
-            <Menu className="h-6 w-6" />
+            <svg width="24" height="20" viewBox="0 0 24 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="h-5 w-6">
+              <path
+                d="M0 1H24"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className={`origin-center transition-transform duration-300 ease-out ${isMobileMenuOpen ? 'translate-y-[9px] rotate-45' : ''}`}
+              />
+              <path
+                d="M0 10H24"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className={`origin-center transition-opacity duration-200 ease-out ${isMobileMenuOpen ? 'opacity-0' : 'opacity-100'}`}
+              />
+              <path
+                d="M0 19H24"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className={`origin-center transition-transform duration-300 ease-out ${isMobileMenuOpen ? '-translate-y-[9px] -rotate-45' : ''}`}
+              />
+            </svg>
           </button>
         </div>
       </div>
@@ -215,6 +303,9 @@ export function Header({
         languages={LANGUAGES}
         t={t}
         onLoginClick={onLoginClick}
+        onLoginSuccess={onLoginSuccess}
+        onOpenAccountRegisterSuccess={onOpenAccountRegisterSuccess}
+        onSwitchToRegister={onRegisterClick}
         onStartTrading={onStartTrading}
         onLogout={onLogout}
         user={user}

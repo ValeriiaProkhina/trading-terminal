@@ -122,7 +122,7 @@ function SigninActions({
         type="submit"
         disabled={loading}
         data-log-id="key:generic__action__login"
-        className="SigninButton inline-flex h-12 min-h-[48px] w-full flex-1 cursor-pointer select-none items-center justify-center rounded border-2 border-transparent bg-primary px-0 py-0 text-[15px] font-medium leading-[18px] tracking-[0.02857em] text-white no-underline outline-none transition-[background-color,border-color,color,box-shadow] duration-[250ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:bg-[#006D31] disabled:cursor-not-allowed disabled:opacity-50"
+        className="SigninButton inline-flex h-12 min-h-[48px] w-full flex-1 cursor-pointer select-none items-center justify-center rounded border-2 border-transparent bg-primary px-0 py-0 text-[15px] font-medium leading-[18px] tracking-[0.02857em] text-white no-underline outline-none transition-[background-color,border-color,color,box-shadow] duration-[250ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:bg-primaryHover disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? loggingInText : loginButtonText}
       </button>
@@ -334,7 +334,7 @@ export function Login({
                 e.preventDefault();
                 // TODO: wire to backend forgot-password flow when ready
               }}
-              className="text-[14px] font-medium text-[#007F39] hover:underline"
+              className="text-[14px] font-medium text-primary hover:underline"
             >
               {(t as { forgotPassword?: string }).forgotPassword ?? 'Forgot your Password?'}
             </button>
@@ -381,7 +381,7 @@ export function Login({
           <div className="mb-4 flex flex-wrap items-center gap-4">
             <a
               href="#"
-              className="text-[12px] font-medium text-[#007F39] hover:underline"
+              className="text-[12px] font-medium text-primary hover:underline"
               onClick={(e) => e.preventDefault()}
             >
               Download for Android

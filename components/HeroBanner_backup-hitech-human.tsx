@@ -1,0 +1,94 @@
+import { Language } from '../App';
+import { CONTAINER_CLASS } from '../config/layout';
+import { translations } from '../translations';
+import { ChevronRight } from 'lucide-react';
+
+interface HeroBannerProps {
+  language: Language;
+  onContactClick?: () => void;
+}
+
+export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
+  const t = translations[language]?.hero ?? translations['en'].hero;
+  const bannerTitleRaw = (t as { bannerTitle?: string }).bannerTitle ?? 'Global. Prime. Broker.';
+  const titleParts = bannerTitleRaw.split(/\s+/).filter(Boolean);
+  const bannerSubheadline = (t as { bannerSubheadline?: string }).bannerSubheadline ?? 'FIFTEEN YEARS OF WEALTH';
+  const bannerDescription = (t as { bannerDescription?: string }).bannerDescription ?? '';
+  const contactUs = (t as { contactUs?: string }).contactUs ?? 'Contact Us';
+
+  return (
+    <section
+      className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider mt-header"
+    >
+      {/* Layer 1: Dark 3D abstract — premium fintech identity */}
+      <img
+        src="/images/1BE84892-88AE-4467-BF58-2B02A8E36BA2.jpg"
+        alt=""
+        fetchPriority="high"
+        className="hero-zoom absolute inset-0 z-0 h-full w-full object-cover object-center"
+      />
+      {/* Layer 2: Neutral steel lift */}
+      <div
+        className="hero-banner-steel-cool absolute inset-0 z-0 pointer-events-none mix-blend-soft-light"
+        aria-hidden
+      />
+      {/* Layer 3: Subtle moving highlight (GPU: transform only) */}
+      <div className="hero-banner-abstract-light" aria-hidden>
+        <div className="hero-banner-abstract-light__beam" />
+      </div>
+      {/* Layer 4: Light readability gradient */}
+      <div
+        className="hero-banner-overlay absolute inset-0 z-[2] pointer-events-none"
+        aria-hidden
+      />
+      {/* Layer 5: Soft right lift */}
+      <div
+        className="hero-banner-right-glow absolute inset-0 z-[2] pointer-events-none mix-blend-overlay"
+        aria-hidden
+      />
+      {/* Layer 6: Edge vignette */}
+      <div className="hero-banner-vignette absolute inset-0 z-[2] pointer-events-none" aria-hidden />
+      {/* Layer 7: Soft specular on cube geometry */}
+      <div className="hero-banner-edge-glow" aria-hidden />
+      {/* Layer 8: Subtle film grain (flatness break) */}
+      <div className="hero-banner-grain" aria-hidden />
+
+      {/* Content — left-aligned, high contrast; focal crop stays center on mobile */}
+      <div className={`absolute left-0 right-0 top-[55%] z-10 -translate-y-1/2 ${CONTAINER_CLASS}`}>
+        <div className="max-w-[560px] text-left">
+          <h3
+            className="hero-eyebrow hero-banner-text-lift font-sans text-label font-medium uppercase tracking-widest text-[#FFFFFF]"
+          >
+            {bannerSubheadline}
+          </h3>
+          <h1
+            className="hero-title hero-banner-text-lift mt-3 max-w-[min(100%,36rem)] font-heading text-hero font-extralight tracking-heading-1 text-[#FFFFFF] md:text-6xl xl:text-[4rem]"
+          >
+            {titleParts.map((part, i) => (
+              <span key={i}>{part}</span>
+            ))}
+          </h1>
+          {bannerDescription && (
+            <p
+              className="hero-description hero-banner-text-lift mt-6 font-sans text-[15px] font-normal leading-body text-[#FFFFFF] xl:text-[17px]"
+            >
+              {bannerDescription}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={onContactClick}
+            className="hero-cta group mt-8 inline-flex h-[56px] items-center justify-center rounded border border-white/15 bg-primary px-6 font-medium text-white shadow-lg shadow-black/25 transition-[background-color,box-shadow,border-color] duration-200 ease-out hover:border-white/25 hover:bg-primary/90 hover:shadow-xl hover:shadow-black/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
+          >
+            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+              {contactUs}
+            </span>
+            <span className="btn-chevron-wrap btn-chevron-wrap-5">
+              <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

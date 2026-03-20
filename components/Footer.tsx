@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Language } from '../App';
 import { translations } from '../translations';
 import { getNavItems } from '../config/nav';
@@ -55,17 +56,14 @@ export function Footer({ language, setLanguage }: FooterProps) {
         {/* Top block: Logo, address, language */}
         <div className="mb-5 flex w-full flex-wrap items-center justify-between gap-6 border-b border-footer-border pb-5 md:mb-0 md:border-none lg:pb-10 xl:flex-nowrap">
           <div className="shrink-0">
-            <a href="/" aria-label="EXANTE — home">
+            <Link to="/" aria-label="Frontegra Strategies — home">
               <img
-                src="/exchange-logo-gray.svg"
-                alt=""
+                src="/icons/frontegra-footer-logo.svg"
+                alt="Frontegra Strategies"
                 loading="lazy"
-                className="h-8 w-auto"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/exante-logo-gray.svg';
-                }}
+                className="h-20 w-auto -ml-2.5"
               />
-            </a>
+            </Link>
           </div>
           <div className="order-2 flex w-full grow md:order-4 xl:order-2 xl:w-auto xl:justify-center">
             <p className="font-sans text-[0.9375rem] font-light leading-normal text-muted-foreground xl:text-[15px] 2xl:text-[15px] [&_a]:text-foreground [&_a]:hover:text-primary">
@@ -200,17 +198,16 @@ export function Footer({ language, setLanguage }: FooterProps) {
           </div>
 
           <div className="flex shrink-0 items-start justify-center lg:justify-start">
-            <img
-              src="/privacy-protect-gray.svg"
-              alt=""
-              loading="lazy"
-              className="h-auto w-[70px] sm:w-[80px]"
+            {/* Mask-based icon: makes dark background effectively transparent and tints logo */}
+            <div
+              aria-hidden="true"
+              className="privacy-icon-mask w-[60px] sm:w-[70px] aspect-[256/199] opacity-90"
             />
           </div>
 
           <div className="min-w-0 flex-1 text-footer-text">
             <p className="font-sans text-xs font-light leading-relaxed">
-              EXANTE is a broker for professionals. Direct access to over 50 financial markets through one account.
+              Frontegra is a broker for professionals. Direct access to over 50 financial markets through one account.
               <br />
               <br />
               Any information contained on this website is provided to you for informational purposes only and should not be regarded as an offer or solicitation of an offer to buy or sell any investments or related services that may be referenced here.
@@ -218,7 +215,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
               Investing in certain instruments, including stocks, options, futures, foreign currencies, and bonds involve a high level of risk. Trading on margin comes with substantial risk as well. You must be aware of these risks before opening an account to trade. The income you may get from online investing may go down as well as up.
               <br />
               <br />
-              Dear Clients and Visitors! Since there is an abundance of fraud activity on the Internet (aiming to abuse the brand name and logo of EXANTE and other reputable investment companies) please make sure you match any mention of EXANTE with our legal name [EXT, XNT, etc.] Any other entities have no right to use the EXANTE logo as part of their branding. If you witness any unauthorised use of our brand on a third party website, please let us know at <a href="mailto:support@exante.eu" className="text-footer-text hover:text-primary">support@exante.eu</a> so that we can enact the necessary steps for removal.
+              Dear Clients and Visitors! Since there is an abundance of fraud activity on the Internet (aiming to abuse the brand name and logo of Frontegra and other reputable investment companies) please make sure you match any mention of Frontegra with our legal name [EXT, XNT, etc.] Any other entities have no right to use the Frontegra logo as part of their branding. If you witness any unauthorised use of our brand on a third party website, please let us know at <a href="mailto:support@frontegra.com" className="text-footer-text hover:text-primary">support@frontegra.com</a> so that we can enact the necessary steps for removal.
             </p>
             <div className="mb-2 rounded-sm border border-border px-3 py-2">
               <p className="font-sans text-xs font-light leading-relaxed text-footer-text">

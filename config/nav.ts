@@ -8,6 +8,20 @@ export type NavItemConfig = {
   href?: string;
 };
 
+/** Trade dropdown → in-app routes (instruments use sidebar layout). */
+const TRADE_CHILD_HREFS: Record<string, string> = {
+  abook: '/trade/abook',
+  aggregation: '/trade/aggregation',
+  riskManagement: '/trade/risk-management',
+  stocksEtf: '/trade/instruments/stocks-etf',
+  currenciesMetals: '/trade/instruments/currencies',
+  futures: '/trade/instruments/futures',
+  options: '/trade/instruments/options',
+  funds: '/trade/funds',
+  bonds: '/trade/instruments/bonds',
+  crypto: '/trade/crypto',
+};
+
 const NAV_STRUCTURE: NavItemConfig[] = [
   {
     id: 'aboutUs',
@@ -77,7 +91,7 @@ export function getNavItems(language: Language): NavItemResolved[] {
       const section = m[sectionKey] as Record<string, string> | undefined;
       children = item.children.map((c) => ({
         label: section?.[c.labelKey] ?? c.labelKey,
-        href: '#',
+        href: item.id === 'trade' ? TRADE_CHILD_HREFS[c.labelKey] ?? '#' : '#',
       }));
     }
     return {

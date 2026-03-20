@@ -44,13 +44,16 @@ export const translations = {
         home: 'Home',
       },
     },
+    breadcrumb: {
+      ariaLabel: 'Breadcrumb',
+    },
     hero: {
       years: 'Years',
       title: 'Global Access. Exceptional Execution.',
       description: 'Multi-asset trading across 50+ markets',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
+      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {
@@ -84,11 +87,19 @@ export const translations = {
       passwordsDontMatch: "Passwords don't match",
       enterValidCode: 'Please enter a valid invite code',
       passwordTooLong: 'Password must not exceed 72 characters',
+      passwordTooShort: 'Password must be at least 6 characters',
       registerError: 'Registration error',
+      registerSuccess: 'User registered successfully',
+      registerToastErrorHelp: 'Check your details and try again. If the problem continues, contact support.',
+      registerInvalidEmail: 'Please enter a valid email address.',
       invalidInviteCode: 'Invalid invite code',
       codeCheckError: 'Code verification error',
     },
     trading: {
+      instruments: 'Trading instruments',
+      contentPlaceholder: 'Content for this instrument will appear here.',
+      contentBannerDescription:
+        'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.',
       watchlist: 'WATCHLIST',
       search: 'Search',
       loadingInstruments: 'Loading instruments...',
@@ -640,7 +651,7 @@ export const translations = {
     },
     team: {
       title: 'Institutional-Grade Services',
-      description: 'EXANTE provides professional traders and institutions with direct market access, advanced trading infrastructure, and personalized support.',
+      description: 'Frontegra provides professional traders and institutions with direct market access, advanced trading infrastructure, and personalized support.',
       heading: 'Our Teams Service Institutions and Professional Investors in Over 100 Countries',
       items: [
         'Fast onboarding with instant access to platforms and API tools',
@@ -678,9 +689,9 @@ export const translations = {
     },
     trusted: {
       title: 'Your Trusted Broker',
-      subtitle: 'Investment firms operating under the EXANTE brand:',
+      subtitle: 'Investment firms operating under the Frontegra brand:',
       description: 'LHCM Ltd – regulated by FCA (UK), XNH Ltd – licensed by SFC (Hong Kong), and EXT Ltd – licensed by CySEC (Cyprus).',
-      aboutButton: 'About EXANTE',
+      aboutButton: 'About Frontegra',
       founded: {
         title: 'Founded 2011',
         description: 'Over a decade of market experience, providing access to 50+ global exchanges.'
@@ -702,7 +713,7 @@ export const translations = {
       title: 'Industry Recognition'
     },
     pulse: {
-      title: 'EXANTE Pulse',
+      title: 'Frontegra Pulse',
       tabs: {
         allPosts: 'All Posts',
         insights: 'Insights',
@@ -710,6 +721,11 @@ export const translations = {
         events: 'Events',
         awards: 'Awards',
         blog: 'Blog'
+      },
+      article: {
+        notFound: 'This article could not be found.',
+        backHome: 'Back to home',
+        backToPulse: 'Back to Pulse'
       }
     },
     footer: {
@@ -767,7 +783,7 @@ export const translations = {
         commissions: 'Commissions',
       },
       fraudWarning: 'Warning: Beware of Fraudulent Websites',
-      copyright: '© 2011-2026 EXANTE. All rights reserved.',
+      copyright: '© 2011-2026 Frontegra. All rights reserved.',
     }
   },
   ru: {
@@ -794,13 +810,16 @@ export const translations = {
         home: 'Главная',
       },
     },
+    breadcrumb: {
+      ariaLabel: 'Хлебные крошки',
+    },
     hero: {
       years: 'Лет',
       title: 'Глобальный доступ. Исключительное исполнение.',
       description: 'Торговля множественными активами на 50+ рынках',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
+      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {
@@ -834,11 +853,19 @@ export const translations = {
       passwordsDontMatch: 'Пароли не совпадают',
       enterValidCode: 'Пожалуйста, введите действительный код приглашения',
       passwordTooLong: 'Пароль не должен быть длиннее 72 символов',
+      passwordTooShort: 'Пароль должен быть не короче 6 символов',
       registerError: 'Ошибка регистрации',
+      registerSuccess: 'Регистрация прошла успешно',
+      registerToastErrorHelp: 'Проверьте данные и повторите попытку. Если ошибка сохранится — обратитесь в поддержку.',
+      registerInvalidEmail: 'Введите корректный адрес электронной почты.',
       invalidInviteCode: 'Неверный код приглашения',
       codeCheckError: 'Ошибка проверки кода',
     },
     trading: {
+      instruments: 'Торговые инструменты',
+      contentPlaceholder: 'Здесь будет контент по этому инструменту.',
+      contentBannerDescription:
+        'Доступ к мировым рынкам с профессиональными ценами, глубокой ликвидностью и исполнением под вашу стратегию.',
       watchlist: 'СПИСОК ИНСТРУМЕНТОВ',
       search: 'Поиск',
       loadingInstruments: 'Загрузка инструментов...',
@@ -1384,7 +1411,7 @@ export const translations = {
     },
     team: {
       title: 'Услуги институционального уровня',
-      description: 'EXANTE предоставляет профессиональным трейдерам и институтам прямой доступ к рынкам, передовую торговую инфраструктуру и персонализированную поддержку.',
+      description: 'Frontegra предоставляет профессиональным трейдерам и институтам прямой доступ к рынкам, передовую торговую инфраструктуру и персонализированную поддержку.',
       heading: 'Наши команды обслуживают институты и профессиональных инвесторов в более чем 100 странах',
       items: [
         'Быстрый онбординг с мгновенным доступом к платформам и API',
@@ -1422,9 +1449,9 @@ export const translations = {
     },
     trusted: {
       title: 'Ваш надежный брокер',
-      subtitle: 'Инвестиционные компании, работающие под брендом EXANTE:',
+      subtitle: 'Инвестиционные компании, работающие под брендом Frontegra:',
       description: 'LHCM Ltd – регулируется FCA (Великобритания), XNH Ltd – лицензирована SFC (Гонконг), и EXT Ltd – лицензирована CySEC (Кипр).',
-      aboutButton: 'О компании EXANTE',
+      aboutButton: 'О компании Frontegra',
       founded: {
         title: 'Основана в 2011',
         description: 'Более десяти лет опыта работы на рынке, предоставляя доступ к 50+ мировым биржам.'
@@ -1446,7 +1473,7 @@ export const translations = {
       title: 'Признание индустрии'
     },
     pulse: {
-      title: 'EXANTE Pulse',
+      title: 'Frontegra Pulse',
       tabs: {
         allPosts: 'Все публикации',
         insights: 'Аналитика',
@@ -1454,6 +1481,11 @@ export const translations = {
         events: 'События',
         awards: 'Награды',
         blog: 'Блог'
+      },
+      article: {
+        notFound: 'Статья не найдена.',
+        backHome: 'На главную',
+        backToPulse: 'Назад к Pulse'
       }
     },
     footer: {
@@ -1511,7 +1543,7 @@ export const translations = {
         commissions: 'Комиссии',
       },
       fraudWarning: 'Внимание: остерегайтесь мошеннических сайтов',
-      copyright: '© 2011-2026 EXANTE. Все права защищены.',
+      copyright: '© 2011-2026 Frontegra. Все права защищены.',
     }
   },
   es: {
@@ -1538,13 +1570,16 @@ export const translations = {
         home: 'Inicio',
       },
     },
+    breadcrumb: {
+      ariaLabel: 'Ruta de navegación',
+    },
     hero: {
       years: 'Años',
       title: 'Acceso global. Ejecución excepcional.',
       description: 'Trading multi-activos en más de 50 mercados',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
+      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {
@@ -1578,11 +1613,19 @@ export const translations = {
       passwordsDontMatch: 'Las contraseñas no coinciden',
       enterValidCode: 'Por favor, ingrese un código de invitación válido',
       passwordTooLong: 'La contraseña no debe superar los 72 caracteres',
+      passwordTooShort: 'La contraseña debe tener al menos 6 caracteres',
       registerError: 'Error de registro',
+      registerSuccess: 'Registro completado correctamente',
+      registerToastErrorHelp: 'Revise los datos e inténtelo de nuevo. Si el problema continúa, contacte con soporte.',
+      registerInvalidEmail: 'Introduzca una dirección de correo válida.',
       invalidInviteCode: 'Código de invitación inválido',
       codeCheckError: 'Error de verificación del código',
     },
     trading: {
+      instruments: 'Instrumentos de trading',
+      contentPlaceholder: 'El contenido de este instrumento aparecerá aquí.',
+      contentBannerDescription:
+        'Acceda a mercados globales con precios profesionales, liquidez profunda y ejecución adaptada a su estrategia.',
       watchlist: 'LISTA DE SEGUIMIENTO',
       search: 'Buscar',
       loadingInstruments: 'Cargando instrumentos...',
@@ -2128,7 +2171,7 @@ export const translations = {
     },
     team: {
       title: 'Servicios de nivel institucional',
-      description: 'EXANTE proporciona a traders profesionales e instituciones acceso directo al mercado, infraestructura de trading avanzada y soporte personalizado.',
+      description: 'Frontegra proporciona a traders profesionales e instituciones acceso directo al mercado, infraestructura de trading avanzada y soporte personalizado.',
       heading: 'Nuestros equipos atienden a instituciones e inversores profesionales en más de 100 países',
       items: [
         'Incorporación rápida con acceso instantáneo a plataformas y herramientas API',
@@ -2166,9 +2209,9 @@ export const translations = {
     },
     trusted: {
       title: 'Su bróker de confianza',
-      subtitle: 'Empresas de inversión que operan bajo la marca EXANTE:',
+      subtitle: 'Empresas de inversión que operan bajo la marca Frontegra:',
       description: 'LHCM Ltd – regulada por FCA (Reino Unido), XNH Ltd – licenciada por SFC (Hong Kong), y EXT Ltd – licenciada por CySEC (Chipre).',
-      aboutButton: 'Acerca de EXANTE',
+      aboutButton: 'Acerca de Frontegra',
       founded: {
         title: 'Fundada en 2011',
         description: 'Más de una década de experiencia en el mercado, proporcionando acceso a más de 50 bolsas globales.'
@@ -2190,7 +2233,7 @@ export const translations = {
       title: 'Reconocimiento de la industria'
     },
     pulse: {
-      title: 'EXANTE Pulse',
+      title: 'Frontegra Pulse',
       tabs: {
         allPosts: 'Todas las publicaciones',
         insights: 'Análisis',
@@ -2198,6 +2241,11 @@ export const translations = {
         events: 'Eventos',
         awards: 'Premios',
         blog: 'Blog'
+      },
+      article: {
+        notFound: 'No se encontró el artículo.',
+        backHome: 'Volver al inicio',
+        backToPulse: 'Volver a Pulse'
       }
     },
     footer: {
@@ -2255,7 +2303,7 @@ export const translations = {
         commissions: 'Comisiones',
       },
       fraudWarning: 'Advertencia: cuidado con sitios web fraudulentos',
-      copyright: '© 2011-2026 EXANTE. Todos los derechos reservados.',
+      copyright: '© 2011-2026 Frontegra. Todos los derechos reservados.',
     }
   },
   pl: {
@@ -2282,13 +2330,16 @@ export const translations = {
         home: 'Strona główna',
       },
     },
+    breadcrumb: {
+      ariaLabel: 'Ścieżka nawigacji',
+    },
     hero: {
       years: 'Lat',
       title: 'Globalny dostęp. Wyjątkowa realizacja.',
       description: 'Handel wieloma aktywami na ponad 50 rynkach',
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
-      bannerDescription: 'EXANTE provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
+      bannerDescription: 'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
       contactUs: 'Contact Us',
     },
     auth: {
@@ -2322,11 +2373,19 @@ export const translations = {
       passwordsDontMatch: 'Hasła nie są identyczne',
       enterValidCode: 'Proszę wprowadzić prawidłowy kod zaproszenia',
       passwordTooLong: 'Hasło nie może przekraczać 72 znaków',
+      passwordTooShort: 'Hasło musi mieć co najmniej 6 znaków',
       registerError: 'Błąd rejestracji',
+      registerSuccess: 'Rejestracja zakończona pomyślnie',
+      registerToastErrorHelp: 'Sprawdź dane i spróbuj ponownie. Jeśli problem się utrzyma, skontaktuj się z pomocą techniczną.',
+      registerInvalidEmail: 'Podaj prawidłowy adres e-mail.',
       invalidInviteCode: 'Nieprawidłowy kod zaproszenia',
       codeCheckError: 'Błąd weryfikacji kodu',
     },
     trading: {
+      instruments: 'Instrumenty handlowe',
+      contentPlaceholder: 'Treść dla tego instrumentu pojawi się tutaj.',
+      contentBannerDescription:
+        'Dostęp do globalnych rynków z profesjonalnym pricingiem, głęboką płynnością i realizacją dopasowaną do strategii.',
       watchlist: 'LISTA OBSERWOWANYCH',
       search: 'Szukaj',
       loadingInstruments: 'Ładowanie instrumentów...',
@@ -2872,7 +2931,7 @@ export const translations = {
     },
     team: {
       title: 'Usługi na poziomie instytucjonalnym',
-      description: 'EXANTE zapewnia profesjonalnym traderom i instytucjom bezpośredni dostęp do rynku, zaawansowaną infrastrukturę handlową i spersonalizowane wsparcie.',
+      description: 'Frontegra zapewnia profesjonalnym traderom i instytucjom bezpośredni dostęp do rynku, zaawansowaną infrastrukturę handlową i spersonalizowane wsparcie.',
       heading: 'Nasze zespoły obsługują instytucje i inwestorów profesjonalnych w ponad 100 krajach',
       items: [
         'Szybka integracja z natychmiastowym dostępem do platform i narzędzi API',
@@ -2910,9 +2969,9 @@ export const translations = {
     },
     trusted: {
       title: 'Twój zaufany broker',
-      subtitle: 'Firmy inwestycyjne działające pod marką EXANTE:',
+      subtitle: 'Firmy inwestycyjne działające pod marką Frontegra:',
       description: 'LHCM Ltd – regulowana przez FCA (Wielka Brytania), XNH Ltd – licencjonowana przez SFC (Hongkong), oraz EXT Ltd – licencjonowana przez CySEC (Cypr).',
-      aboutButton: 'O EXANTE',
+      aboutButton: 'O Frontegrze',
       founded: {
         title: 'Założona w 2011',
         description: 'Ponad dekada doświadczenia rynkowego, zapewniając dostęp do ponad 50 światowych giełd.'
@@ -2934,7 +2993,7 @@ export const translations = {
       title: 'Uznanie branży'
     },
     pulse: {
-      title: 'EXANTE Pulse',
+      title: 'Frontegra Pulse',
       tabs: {
         allPosts: 'Wszystkie posty',
         insights: 'Analiza',
@@ -2942,6 +3001,11 @@ export const translations = {
         events: 'Wydarzenia',
         awards: 'Nagrody',
         blog: 'Blog'
+      },
+      article: {
+        notFound: 'Nie znaleziono artykułu.',
+        backHome: 'Strona główna',
+        backToPulse: 'Wróć do Pulse'
       }
     },
     footer: {
@@ -2999,7 +3063,7 @@ export const translations = {
         commissions: 'Prowizje',
       },
       fraudWarning: 'Ostrzeżenie: uważaj na oszukańcze strony',
-      copyright: '© 2011-2026 EXANTE. Wszelkie prawa zastrzeżone.',
+      copyright: '© 2011-2026 Frontegra. Wszelkie prawa zastrzeżone.',
     }
   }
 };

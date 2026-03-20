@@ -1,10 +1,14 @@
 import { type ReactNode, useState, useCallback, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { X, Globe, ChevronRight, ArrowLeft } from 'lucide-react'
 import { Language } from '../App'
 import { translations } from '../translations'
 import { getNavItems, type NavItemResolved } from '../config/nav'
+import { ContactUsLeadForm } from './forms/ContactUsLeadForm'
+import { OpenAccountLeadForm, OpenAccountDisclaimerFooter } from './forms/OpenAccountLeadForm'
+import { LoginFormPanel } from './forms/LoginFormPanel'
 
-type SidebarVariant = 'language' | 'get-started' | 'mobile'
+type SidebarVariant = 'language' | 'get-started' | 'mobile' | 'login'
 
 interface SidebarBaseProps {
   isOpen: boolean
@@ -17,6 +21,9 @@ interface SidebarBaseProps {
   languages?: { code: Language; name: string; icon?: ReactNode }[]
   t?: { logIn: string; getStarted: string; logout?: string; startTrading?: string; menu?: { back: string; home: string } }
   onLoginClick?: () => void
+  onLoginSuccess?: (token: string, user: unknown) => void
+  onOpenAccountRegisterSuccess?: (token: string, user: unknown) => void
+  onSwitchToRegister?: () => void
   onStartTrading?: () => void
   onLogout?: () => void
   user?: unknown
@@ -26,6 +33,7 @@ const variantLabel: Record<SidebarVariant, string> = {
   language: 'Language',
   'get-started': 'Get Started',
   mobile: 'Menu',
+  login: 'Log In',
 }
 
 export function Sidebar({
@@ -38,6 +46,9 @@ export function Sidebar({
   languages = [],
   t,
   onLoginClick,
+  onLoginSuccess,
+  onOpenAccountRegisterSuccess,
+  onSwitchToRegister,
   onStartTrading,
   onLogout,
   user,
@@ -68,9 +79,9 @@ export function Sidebar({
         <div className="flex h-full flex-col">
           <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-6">
             {variant === 'mobile' ? (
-              <a href="#" className="flex items-center" aria-label="Home" onClick={onClose}>
-                <img src="/logo.svg" alt="" className="h-7 w-auto" />
-              </a>
+              <Link to="/" className="flex items-center" aria-label="Home" onClick={onClose}>
+                <img src="/icons/frontegra-logo.svg" alt="Frontegra Strategies" className="h-7 w-auto" />
+              </Link>
             ) : (
               <span className="text-lg font-medium text-foreground">{variantLabel[variant]}</span>
             )}
@@ -93,7 +104,24 @@ export function Sidebar({
                 onClose={onClose}
               />
             )}
-            {variant === 'get-started' && <SidebarGetStartedContent onClose={onClose} />}
+            {variant === 'get-started' && (
+              <SidebarGetStartedContent
+                isOpen={isOpen}
+                onClose={onClose}
+                onLoginClick={onLoginClick}
+                language={language ?? 'en'}
+                onRegisterSuccess={onOpenAccountRegisterSuccess}
+              />
+            )}
+            {variant === 'login' && onLoginSuccess && onSwitchToRegister && (
+              <SidebarLoginContent
+                language={language ?? 'en'}
+                onClose={onClose}
+                onLoginSuccess={onLoginSuccess}
+                onSwitchToRegister={onSwitchToRegister}
+                loginTitle={t?.logIn}
+              />
+            )}
             {variant === 'mobile' && (
               <SidebarMobileContent
                 language={language ?? 'en'}
@@ -226,19 +254,30 @@ function SidebarMobileContent({
               </div>
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                 <nav aria-label={submenuParent.label}>
-                  {submenuParent.children!.map((child, i) => (
-                    <a
-                      key={i}
-                      href={child.href}
-                      className="flex w-full items-center border-b border-border px-6 py-4 text-left text-[17px] font-medium text-text-primary transition-colors duration-200 ease-out hover:text-accent focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        onClose()
-                      }}
-                    >
-                      {child.label}
-                    </a>
-                  ))}
+                  {submenuParent.children!.map((child, i) =>
+                    child.href.startsWith('/') ? (
+                      <Link
+                        key={i}
+                        to={child.href}
+                        className="flex w-full items-center border-b border-border px-6 py-4 text-left text-[17px] font-medium text-text-primary transition-colors duration-200 ease-out hover:text-accent focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                        onClick={() => onClose()}
+                      >
+                        {child.label}
+                      </Link>
+                    ) : (
+                      <a
+                        key={i}
+                        href={child.href}
+                        className="flex w-full items-center border-b border-border px-6 py-4 text-left text-[17px] font-medium text-text-primary transition-colors duration-200 ease-out hover:text-accent focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          onClose()
+                        }}
+                      >
+                        {child.label}
+                      </a>
+                    )
+                  )}
                 </nav>
               </div>
               <button
@@ -297,6 +336,38 @@ function SidebarMobileContent({
   )
 }
 
+function SidebarLoginContent({
+  language,
+  onClose,
+  onLoginSuccess,
+  onSwitchToRegister,
+  loginTitle,
+}: {
+  language: Language
+  onClose: () => void
+  onLoginSuccess: (token: string, user: unknown) => void
+  onSwitchToRegister: () => void
+  loginTitle?: string
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-6 lg:px-12">
+      <h2 className="font-heading mb-6 text-2xl font-semibold tracking-tight text-foreground">
+        {loginTitle ?? 'Log In'}
+      </h2>
+      <LoginFormPanel
+        language={language}
+        layout="sidebar"
+        onSuccess={onLoginSuccess}
+        onClose={onClose}
+        onSwitchToRegister={() => {
+          onClose()
+          onSwitchToRegister()
+        }}
+      />
+    </div>
+  )
+}
+
 function SidebarLanguageContent({
   language,
   setLanguage,
@@ -340,51 +411,140 @@ function SidebarLanguageContent({
   )
 }
 
-function SidebarGetStartedContent({ onClose }: { onClose: () => void }) {
+type SidebarGetStartedView = 'default' | 'contact' | 'open-account'
+
+function SidebarGetStartedContent({
+  isOpen,
+  onClose,
+  onLoginClick,
+  language,
+  onRegisterSuccess,
+}: {
+  isOpen: boolean
+  onClose: () => void
+  onLoginClick?: () => void
+  language: Language
+  onRegisterSuccess?: (token: string, user: unknown) => void
+}) {
+  const [view, setView] = useState<SidebarGetStartedView>('default')
+
+  useEffect(() => {
+    if (!isOpen) setView('default')
+  }, [isOpen])
+
+  const backRow = (
+    <button
+      type="button"
+      className="mb-4 flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      onClick={() => setView('default')}
+    >
+      <ArrowLeft className="size-4 shrink-0" aria-hidden />
+      Back
+    </button>
+  )
+
   return (
-    <div className="flex flex-1 flex-col px-8 pt-16 pb-10 lg:px-12">
-      <div className="mx-auto w-full max-w-[420px]">
-        <h2 className="font-heading font-light text-[40px] leading-tight tracking-tight text-textMain mb-5 md:mb-6 lg:mb-8 xl:mb-12">
-          Get Started
-        </h2>
-
-        <div className="space-y-4 py-2">
-          {/* Primary — Contact Us */}
-          <button
-            type="button"
-            className="group flex h-[56px] w-full items-center justify-center rounded-[6px] bg-primary text-primary-foreground shadow-xs transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            onClick={onClose}
-          >
-            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
-              Contact Us
-            </span>
-            <ArrowHover />
-          </button>
-
-          {/* Outline — Open Account */}
-          <button
-            type="button"
-            className="group btn-base flex h-[59px] w-full items-center justify-center rounded-[6px] border-[1.5px] border-primary bg-transparent text-primary shadow-xs hover:border-primary-active hover:bg-primary/5 hover:text-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            onClick={onClose}
-          >
-            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
-              Open Account
-            </span>
-            <ArrowHover />
-          </button>
-
-          {/* Text — Try Demo */}
-          <div className="pt-2 text-center">
-            <button
-              type="button"
-              className="w-full border-none bg-transparent p-0 text-center text-primary underline transition-colors duration-200 ease-out hover:text-primary-active focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              onClick={onClose}
-            >
-              Try Demo
-            </button>
+    <div className="flex min-h-0 flex-1 flex-col">
+      {view === 'default' && (
+        <div
+          key="gs-default"
+          className="animate-in fade-in slide-in-from-right-2 flex flex-1 flex-col duration-200 ease-out"
+        >
+          <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col px-8 pt-16 pb-10 lg:px-12">
+            <h2 className="font-heading mb-8 text-[40px] font-light leading-tight tracking-tight text-textMain md:mb-10 xl:mb-12">
+              Get Started
+            </h2>
+            <div className="space-y-4 py-2">
+              <button
+                type="button"
+                className="group flex h-[56px] w-full items-center justify-center rounded-[6px] bg-primary text-primary-foreground shadow-xs transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                onClick={() => setView('contact')}
+              >
+                <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                  Contact Us
+                </span>
+                <ArrowHover />
+              </button>
+              <button
+                type="button"
+                className="group btn-base flex h-[59px] w-full items-center justify-center rounded-[6px] border-[1.5px] border-primary bg-transparent text-primary shadow-xs hover:border-primary-active hover:bg-primary/5 hover:text-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                onClick={() => setView('open-account')}
+              >
+                <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                  Open Account
+                </span>
+                <ArrowHover />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {view === 'contact' && (
+        <div
+          key="gs-contact"
+          className="animate-in fade-in slide-in-from-right-2 flex min-h-0 flex-1 flex-col duration-200 ease-out"
+        >
+          <div className="shrink-0 border-b border-border/60 px-8 pt-6 pb-2 lg:px-12">
+            {backRow}
+            <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">Contact Us</h2>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-8 py-4 lg:px-12">
+            <ContactUsLeadForm
+              idPrefix="sidebar-contact"
+              selectContentZClass="z-[200]"
+              afterSubmit={
+                <p className="pt-3 text-center text-sm text-muted-foreground">
+                  Ready to open an account?{' '}
+                  <button
+                    type="button"
+                    className="font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
+                    onClick={() => setView('open-account')}
+                  >
+                    Check out our application form →
+                  </button>
+                </p>
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {view === 'open-account' && (
+        <div
+          key="gs-open-account"
+          className="animate-in fade-in slide-in-from-right-2 flex min-h-0 flex-1 flex-col duration-200 ease-out"
+        >
+          <div className="shrink-0 border-b border-border/60 px-8 pt-6 pb-2 lg:px-12">
+            {backRow}
+            <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">Open Account</h2>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-8 py-4 lg:px-12">
+            <OpenAccountLeadForm
+              idPrefix="sidebar-open-account"
+              selectContentZClass="z-[200]"
+              language={language}
+              onRegisterSuccess={onRegisterSuccess}
+              afterSubmit={
+                <p className="pt-3 text-center text-sm text-muted-foreground">
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    className="font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
+                    onClick={() => {
+                      onClose()
+                      onLoginClick?.()
+                    }}
+                  >
+                    Log In →
+                  </button>
+                </p>
+              }
+            />
+          </div>
+          <OpenAccountDisclaimerFooter />
+        </div>
+      )}
     </div>
   )
 }
