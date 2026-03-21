@@ -7,6 +7,7 @@
 :root {
   --font-size: 16px;
   --leading-heading-desktop: 1.25;
+  --btn-arrow-color: #64f1bb;  /* Chevron/arrow accent inside buttons */
   /* Fintech design system - dark palette */
   --color-dark-primary: #05070A;
   --color-dark-section: #0B1117;
@@ -235,6 +236,27 @@ html {
   animation: marquee 40s linear infinite;
 }
 
+/* Exchanges marquee: 4 одинаковых сегмента, -25% ширины трека = 1 сегмент — без «дыр» на широких экранах */
+@keyframes marquee-seamless-4 {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-25%);
+  }
+}
+
+.animate-marquee-exchanges {
+  animation: marquee-seamless-4 36s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-exchanges {
+    animation: none;
+    transform: translateX(0);
+  }
+}
+
 /* Hero background: slow zoom 6–8s (luxury fintech) */
 @keyframes heroZoom {
   0% { transform: scale(1); }
@@ -313,6 +335,260 @@ html {
   }
 }
 
+/* ─── Hero: city skyline variant (HeroBanner.tsx) ─── */
+@keyframes heroZoomCity {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+.hero-zoom--city {
+  filter: brightness(1.05) contrast(1.05);
+  animation: heroZoomCity 20s ease-in-out infinite alternate;
+  transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom--city {
+    animation: none;
+    transform: scale(1);
+  }
+}
+
+.hero-banner-brand-tint {
+  background: rgba(3, 89, 74, 0.05);
+}
+
+/* Airy left→readable overlay; use with .hero-banner-overlay for specificity */
+.hero-banner-overlay.hero-banner-overlay--city {
+  background: linear-gradient(
+    to right,
+    rgba(5, 7, 10, 0.75) 0%,
+    rgba(5, 7, 10, 0.55) 30%,
+    rgba(5, 7, 10, 0.25) 55%,
+    rgba(5, 7, 10, 0.05) 75%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 767px) {
+  .hero-banner-overlay.hero-banner-overlay--city {
+    background: linear-gradient(
+      to right,
+      rgba(5, 7, 10, 0.82) 0%,
+      rgba(5, 7, 10, 0.58) 35%,
+      rgba(5, 7, 10, 0.22) 62%,
+      transparent 88%
+    );
+  }
+}
+
+.hero-banner-right-glow {
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.08), transparent 40%);
+}
+
+.hero-banner-right-glow.hero-banner-right-glow--city {
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.08), transparent 40%);
+}
+
+.hero-banner-vignette {
+  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+.hero-banner-vignette.hero-banner-vignette--city {
+  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+/* ─── Exchanges map section — reusable overlays (light map + readability) ─── */
+.exchanges-overlay-base {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.exchanges-overlay-dark {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.exchanges-overlay-gradient-left {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.65) 35%,
+    rgba(0, 0, 0, 0.35) 60%,
+    rgba(0, 0, 0, 0) 85%
+  );
+}
+
+.exchanges-overlay-soft {
+  backdrop-filter: blur(2px);
+}
+
+.exchanges-overlay-light-left {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.85) 28%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0.35) 70%,
+    rgba(255, 255, 255, 0.1) 85%,
+    rgba(255, 255, 255, 0) 95%
+  );
+}
+
+.exchanges-overlay-radial {
+  background: radial-gradient(
+    circle at 65% 50%,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.25) 25%,
+    rgba(255, 255, 255, 0.12) 45%,
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+
+.exchanges-overlay-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 60%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+}
+
+/* Subtle lift for dark text on light map (readability) */
+.exchanges-map-title {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Список регионов слева: едва заметный brand-градиент (primary #03594a) */
+.exchanges-map-regions-shade {
+  background: linear-gradient(
+    to right,
+    rgba(3, 89, 74, 0.05),
+    transparent 40%
+  );
+}
+
+/* ExchangesMap — mobile accordion: height (Radix --radix-collapsible-content-height) + trigger sweep */
+.exchanges-map-collapsible-content {
+  overflow: hidden;
+}
+
+.exchanges-map-collapsible-content[data-state='open'] {
+  animation: exchanges-map-collapsible-down 0.42s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.exchanges-map-collapsible-content[data-state='closed'] {
+  animation: exchanges-map-collapsible-up 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes exchanges-map-collapsible-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes exchanges-map-collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* Светлая «волна» справа налево при открытии */
+.exchanges-map-accordion-trigger-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 55%;
+  background: linear-gradient(
+    270deg,
+    transparent 0%,
+    rgba(115, 115, 115, 0.07) 40%,
+    rgba(115, 115, 115, 0.14) 70%,
+    transparent 100%
+  );
+  transform: translateX(8%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.exchanges-map-accordion-trigger[data-state='open'] .exchanges-map-accordion-trigger-sweep {
+  animation: exchanges-map-trigger-sweep 0.52s ease-out forwards;
+}
+
+@keyframes exchanges-map-trigger-sweep {
+  0% {
+    transform: translateX(12%);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(-185%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exchanges-map-collapsible-content[data-state='open'],
+  .exchanges-map-collapsible-content[data-state='closed'] {
+    animation: none;
+  }
+
+  .exchanges-map-accordion-trigger[data-state='open'] .exchanges-map-accordion-trigger-sweep {
+    animation: none;
+  }
+
+  .sidebar-mobile-nav-trigger-sweep--active {
+    animation: none;
+  }
+
+  .footer-mobile-accordion-trigger[data-state='open'] .sidebar-mobile-nav-trigger-sweep {
+    animation: none;
+  }
+}
+
+/* Mobile sidebar menu rows — та же «волна» справа налево, что у exchanges-map accordion */
+.sidebar-mobile-nav-trigger-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 55%;
+  background: linear-gradient(
+    270deg,
+    transparent 0%,
+    rgba(115, 115, 115, 0.07) 40%,
+    rgba(115, 115, 115, 0.14) 70%,
+    transparent 100%
+  );
+  transform: translateX(8%);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sidebar-mobile-nav-trigger-sweep--active {
+  animation: exchanges-map-trigger-sweep 0.52s ease-out forwards;
+}
+
+/* Footer mobile accordion — та же волна при открытии секции */
+.footer-mobile-accordion-trigger[data-state='open'] .sidebar-mobile-nav-trigger-sweep {
+  animation: exchanges-map-trigger-sweep 0.52s ease-out forwards;
+}
+
 /* Section divider - subtle gradient line between sections */
 .section-divider::before {
   content: '';
@@ -379,6 +655,33 @@ html {
 .group:hover .btn-chevron-reveal,
 .group:focus-visible .btn-chevron-reveal {
   @apply scale-100 opacity-100;
+  color: var(--btn-arrow-color);
+}
+
+/* Privacy shield (footer, login/register): заливка = currentColor, маска по WebP */
+.privacy-icon-mask {
+  display: block;
+  background-color: currentColor;
+  -webkit-mask-image: url('/icons/privacy-icon.webp');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: url('/icons/privacy-icon.webp');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+/* TradingPlatforms: Learn More — стрелка белая на заливке primary */
+a.trading-platforms-cta.group:hover .btn-chevron-reveal,
+a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
+  color: #ffffff;
+}
+
+/* Outline / border-primary CTAs: стрелка = currentColor (как текст/рамка), не акцент --btn-arrow-color */
+.group.btn-chevron-current:hover .btn-chevron-reveal,
+.group.btn-chevron-current:focus-visible .btn-chevron-reveal {
+  color: currentColor;
 }
 
 /* Platform section: radial glow behind devices */

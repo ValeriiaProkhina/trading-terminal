@@ -1,11 +1,17 @@
 import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
-import { getServerUrl } from '../config';
-import { getApiErrorMessage } from '../utils/parseApiError';
+import {
+  postRegister,
+  postVerifyInvitationCode,
+  INVITE_CODE_MIN_LENGTH,
+  INVITE_CODE_MAX_LENGTH,
+} from '../utils/authPublicApi';
 import { sanitizeText } from '../utils/sanitize';
+import { LoginFilledInput } from './forms/LoginFilledField';
 import { translations } from '../translations';
 import { Language } from '../App';
+import { PrivacyLegalIcon } from './PrivacyLegalIcon';
 
 interface RegisterProps {
   onClose: () => void;
@@ -17,7 +23,7 @@ interface RegisterProps {
 function getRefFromUrl(): string {
   if (typeof window === 'undefined') return '';
   const q = new URLSearchParams(window.location.search);
-  return (q.get('ref') || '').trim().slice(0, 6);
+  return (q.get('ref') || '').trim().slice(0, INVITE_CODE_MAX_LENGTH);
 }
 
 export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' }: RegisterProps) {
@@ -35,31 +41,25 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
 
   useEffect(() => {
     const ref = getRefFromUrl();
-    if (ref && ref.length >= 4) {
+    if (ref && ref.length >= INVITE_CODE_MIN_LENGTH) {
       setInvitationCode(ref);
       verifyCodeWith(ref);
     }
   }, []);
 
   async function verifyCodeWith(code: string) {
-    if (!code || code.length < 4) return;
+    if (!code || code.length < INVITE_CODE_MIN_LENGTH) return;
     setVerifyingCode(true);
     setError('');
     try {
-      const serverUrl = getServerUrl();
-      const response = await fetch(`${serverUrl}/api/auth/verify-code`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ invitation_code: code })
-      });
-      const data = await response.json();
-      if (response.ok && data.valid) {
+      const result = await postVerifyInvitationCode(code);
+      if (result.valid) {
         setCodeValid(true);
-        setInviterInfo(data.inviter);
+        setInviterInfo(result.inviter);
       } else {
         setCodeValid(false);
         setInviterInfo(null);
-        setError(getApiErrorMessage(data, t.invalidInviteCode));
+        setError(result.message || t.invalidInviteCode);
       }
     } catch (err: any) {
       setCodeValid(false);
@@ -83,54 +83,54 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
     e.preventDefault();
     setError('');
 
+    const errToast = (msg: string) =>
+      toast.error(msg, {
+        description: t.registerToastErrorHelp,
+        duration: 7000,
+      });
+
     if (password !== confirmPassword) {
-      toast.error(t.passwordsDontMatch);
+      errToast(t.passwordsDontMatch);
       return;
     }
 
     if (!codeValid) {
-      toast.error(t.enterValidCode);
+      errToast(t.enterValidCode);
       return;
     }
 
     if (password.length > 72) {
-      toast.error(t.passwordTooLong);
+      errToast(t.passwordTooLong);
       return;
     }
 
     setLoading(true);
 
     try {
-      const serverUrl = getServerUrl();
-      const siteId = typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SITE_ID;
-      const body: Record<string, unknown> = {
+      const result = await postRegister({
         username: sanitizeText(username),
         email: sanitizeText(email),
         password,
-        invitation_code: sanitizeText(invitationCode)
-      };
-      if (siteId !== undefined && siteId !== '' && siteId != null) {
-        const id = parseInt(String(siteId), 10);
-        if (!Number.isNaN(id)) body.site_id = id;
-      }
-      const response = await fetch(`${serverUrl}/api/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+        invitation_code: sanitizeText(invitationCode),
       });
 
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok && data.success) {
-        localStorage.setItem('auth_token', data.access_token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        onSuccess(data.access_token, data.user);
+      if (result.ok) {
+        localStorage.setItem('auth_token', result.access_token);
+        localStorage.setItem('user', JSON.stringify(result.user));
+        toast.success(t.registerSuccess, { duration: 5000 });
+        onSuccess(result.access_token, result.user);
         onClose();
       } else {
-        toast.error(getApiErrorMessage(data, t.registerError));
+        toast.error(result.message?.trim() || t.registerError, {
+          description: t.registerToastErrorHelp,
+          duration: 7000,
+        });
       }
     } catch (err: any) {
-      toast.error(err.message || t.connectionError);
+      toast.error(err.message || t.connectionError, {
+        description: t.registerToastErrorHelp,
+        duration: 7000,
+      });
     } finally {
       setLoading(false);
     }
@@ -148,74 +148,65 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t.inviteCode} *
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={invitationCode}
-                onChange={(e) => {
-                  setInvitationCode(e.target.value);
-                  setCodeValid(null);
-                  setInviterInfo(null);
-                }}
-                onBlur={verifyCode}
-                required
-                maxLength={6}
-                autoComplete="off"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder={t.inviteCodePlaceholder}
-              />
-            </div>
+            <LoginFilledInput
+              id="register-invite-code"
+              name="invitation_code"
+              label={`${t.inviteCode} *`}
+              type="text"
+              value={invitationCode}
+              onChange={(e) => {
+                setInvitationCode(e.target.value);
+                setCodeValid(null);
+                setInviterInfo(null);
+              }}
+              onBlur={verifyCode}
+              required
+              maxLength={INVITE_CODE_MAX_LENGTH}
+              autoComplete="off"
+              invalid={codeValid === false}
+            />
             {verifyingCode && (
-              <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t.checkingCode}</div>
+              <div className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t.checkingCode}</div>
             )}
             {codeValid === true && (
-              <div className="text-sm text-green-600 dark:text-green-400 mt-1">
-                {t.codeValid}
-              </div>
+              <div className="mt-1 text-sm text-green-600 dark:text-green-400">{t.codeValid}</div>
             )}
             {codeValid === false && (
-              <div className="text-sm text-red-600 dark:text-red-400 mt-1">
-                {t.codeInvalid}
-              </div>
+              <div className="mt-1 text-sm text-red-600 dark:text-red-400">{error || t.codeInvalid}</div>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t.username} *
-            </label>
-            <input
+            <LoginFilledInput
+              id="register-username"
+              name="username"
+              label={`${t.username} *`}
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
               autoComplete="username"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t.email} *
-            </label>
-            <input
+            <LoginFilledInput
+              id="register-email"
+              name="email"
+              label={`${t.email} *`}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t.password} *
-            </label>
-            <input
+            <LoginFilledInput
+              id="register-password"
+              name="password"
+              label={`${t.password} *`}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -223,24 +214,22 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
               minLength={6}
               maxLength={72}
               autoComplete="new-password"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               title={t.maxCharsTitle}
             />
-            <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t.maxChars}</div>
+            <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t.maxChars}</div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t.confirmPassword} *
-            </label>
-            <input
+            <LoginFilledInput
+              id="register-confirm-password"
+              name="confirm_password"
+              label={`${t.confirmPassword} *`}
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               maxLength={72}
               autoComplete="new-password"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -260,6 +249,16 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
           >
             {t.hasAccount}
           </button>
+        </div>
+
+        <div className="mt-6 border-t border-gray-200 pt-6 dark:border-gray-600">
+          <div className="flex items-start gap-3 text-[12px] leading-relaxed text-gray-600 opacity-90 dark:text-gray-400">
+            <PrivacyLegalIcon className="mt-0.5 w-11 shrink-0 sm:w-[52px] aspect-[256/199]" />
+            <p className="min-w-0 pt-0.5">
+              {(t as { legalFooterNotice?: string }).legalFooterNotice ??
+                'By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.'}
+            </p>
+          </div>
         </div>
       </div>
     </div>

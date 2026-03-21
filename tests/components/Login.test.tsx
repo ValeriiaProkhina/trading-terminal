@@ -106,15 +106,11 @@ describe('Login', () => {
   // ─── Callbacks ────────────────────────────────────────────────────
 
   describe('callbacks', () => {
-    it('should call onClose when the close button (X) is clicked', async () => {
+    it('should call onClose when the back button is clicked', async () => {
       const user = userEvent.setup();
       render(<Login {...defaultProps} />);
 
-      // The close button is the button inside the header div that contains the SVG icon
-      const heading = screen.getByRole('heading', { name: en.loginTitle });
-      const headerDiv = heading.closest('div')!;
-      const closeButton = headerDiv.querySelector('button')!;
-      await user.click(closeButton);
+      await user.click(screen.getByRole('button', { name: 'Back to site' }));
 
       expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
     });

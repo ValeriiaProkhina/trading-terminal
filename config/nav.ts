@@ -8,6 +8,29 @@ export type NavItemConfig = {
   href?: string;
 };
 
+/** About Us dropdown → single page for all items (for now). */
+const ABOUT_CHILD_HREFS: Record<string, string> = {
+  whyEbh: '/about',
+  whoWeAre: '/about',
+  legalDocs: '/about',
+  protectionOfFunds: '/about',
+  liquidityProviders: '/about',
+};
+
+/** Trade dropdown → in-app routes (instruments use sidebar layout). */
+const TRADE_CHILD_HREFS: Record<string, string> = {
+  abook: '/trade/abook',
+  aggregation: '/trade/aggregation',
+  riskManagement: '/trade/risk-management',
+  stocksEtf: '/trade/instruments/stocks-etf',
+  currenciesMetals: '/trade/instruments/currencies',
+  futures: '/trade/instruments/futures',
+  options: '/trade/instruments/options',
+  funds: '/trade/funds',
+  bonds: '/trade/instruments/bonds',
+  crypto: '/trade/crypto',
+};
+
 const NAV_STRUCTURE: NavItemConfig[] = [
   {
     id: 'aboutUs',
@@ -53,9 +76,27 @@ const NAV_STRUCTURE: NavItemConfig[] = [
   {
     id: 'faq',
     labelKey: 'faq',
-    href: '#',
+    href: '/faq',
   },
 ];
+
+/** First 6 items under header «Trade» — same order as `NAV_STRUCTURE` (InstrumentsGrid / Client categories). */
+export const TRADE_MENU_GRID_LABEL_KEYS: string[] = (() => {
+  const trade = NAV_STRUCTURE.find((item) => item.id === 'trade');
+  return (trade?.children ?? []).slice(0, 6).map((c) => c.labelKey);
+})();
+
+export function getTradeMenuGridItems(language: Language): { labelKey: string; label: string; href: string }[] {
+  const t = ((translations[language] ?? translations.en) as { nav?: { menu?: Record<string, unknown> } }).nav?.menu
+    ?? (translations.en as { nav: { menu: Record<string, unknown> } }).nav.menu;
+  const m = t as Record<string, string | Record<string, string>>;
+  const section = m.tradeChildren as Record<string, string> | undefined;
+  return TRADE_MENU_GRID_LABEL_KEYS.map((labelKey) => ({
+    labelKey,
+    label: section?.[labelKey] ?? labelKey,
+    href: TRADE_CHILD_HREFS[labelKey] ?? '#',
+  }));
+}
 
 const CHILD_SECTIONS: Record<string, string> = {
   aboutUs: 'aboutUsChildren',
@@ -77,7 +118,12 @@ export function getNavItems(language: Language): NavItemResolved[] {
       const section = m[sectionKey] as Record<string, string> | undefined;
       children = item.children.map((c) => ({
         label: section?.[c.labelKey] ?? c.labelKey,
-        href: '#',
+        href:
+          item.id === 'trade'
+            ? TRADE_CHILD_HREFS[c.labelKey] ?? '#'
+            : item.id === 'aboutUs'
+              ? ABOUT_CHILD_HREFS[c.labelKey] ?? '/about'
+              : '#',
       }));
     }
     return {

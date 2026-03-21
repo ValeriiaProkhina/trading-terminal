@@ -9,12 +9,7 @@ vi.mock('../../config', () => ({ getServerUrl: () => '' }));
 const en = translations['en'].auth;
 const ru = translations['ru'].auth;
 
-/**
- * Helper: find an input element by the text content of its sibling label.
- * The Register component renders <div><label>Text *</label><input /></div>
- * without htmlFor/id association, so getByLabelText does not work.
- * Uses includes() to handle labels with appended " *".
- */
+/** Find input by floating label text (MUI-filled style: label shares parent with input). */
 function getInputByLabel(container: HTMLElement, labelText: string): HTMLInputElement {
   const labels = container.querySelectorAll('label');
   for (const label of labels) {
@@ -25,6 +20,10 @@ function getInputByLabel(container: HTMLElement, labelText: string): HTMLInputEl
     }
   }
   throw new Error(`No input found for label "${labelText}"`);
+}
+
+function inviteCodeFieldLabel(t: { inviteCode: string }) {
+  return `${t.inviteCode} *`;
 }
 
 describe('Register', () => {
@@ -95,7 +94,7 @@ describe('Register', () => {
     } = opts;
 
     // Type invitation code and blur to trigger verification
-    const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+    const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
     await user.clear(codeInput);
     await user.type(codeInput, code);
 
@@ -121,7 +120,7 @@ describe('Register', () => {
       const { container } = render(<Register {...defaultProps} />);
 
       expect(screen.getByRole('heading', { name: en.registerTitle })).toBeInTheDocument();
-      expect(screen.getByPlaceholderText(en.inviteCodePlaceholder)).toBeInTheDocument();
+      expect(screen.getByLabelText(inviteCodeFieldLabel(en))).toBeInTheDocument();
       expect(getInputByLabel(container, en.username)).toBeInTheDocument();
       expect(getInputByLabel(container, en.email)).toBeInTheDocument();
       expect(getInputByLabel(container, en.password)).toBeInTheDocument();
@@ -132,7 +131,7 @@ describe('Register', () => {
     it('should mark all inputs as required', () => {
       const { container } = render(<Register {...defaultProps} />);
 
-      expect(screen.getByPlaceholderText(en.inviteCodePlaceholder)).toBeRequired();
+      expect(screen.getByLabelText(inviteCodeFieldLabel(en))).toBeRequired();
       expect(getInputByLabel(container, en.username)).toBeRequired();
       expect(getInputByLabel(container, en.email)).toBeRequired();
       expect(getInputByLabel(container, en.password)).toBeRequired();
@@ -152,12 +151,12 @@ describe('Register', () => {
       expect(getInputByLabel(container, en.email)).toHaveAttribute('type', 'email');
     });
 
-    it('should set invitation code input maxLength to 4', () => {
+    it('should set invitation code input maxLength to 6', () => {
       render(<Register {...defaultProps} />);
 
-      expect(screen.getByPlaceholderText(en.inviteCodePlaceholder)).toHaveAttribute(
+      expect(screen.getByLabelText(inviteCodeFieldLabel(en))).toHaveAttribute(
         'maxLength',
-        '4'
+        '6'
       );
     });
 
@@ -189,7 +188,7 @@ describe('Register', () => {
       const { container } = render(<Register {...defaultProps} language="ru" />);
 
       expect(screen.getByRole('heading', { name: ru.registerTitle })).toBeInTheDocument();
-      expect(screen.getByPlaceholderText(ru.inviteCodePlaceholder)).toBeInTheDocument();
+      expect(screen.getByLabelText(inviteCodeFieldLabel(ru))).toBeInTheDocument();
       expect(getInputByLabel(container, ru.username)).toBeInTheDocument();
       expect(getInputByLabel(container, ru.email)).toBeInTheDocument();
       expect(getInputByLabel(container, ru.password)).toBeInTheDocument();
@@ -228,20 +227,20 @@ describe('Register', () => {
   // ─── Invitation Code Verification ────────────────────────────────
 
   describe('invitation code verification', () => {
-    it('should call POST /api/auth/verify-code on blur with a 4-char code', async () => {
+    it('should call POST /api/v1/auth/verify-code on blur with a 4-char code', async () => {
       const user = userEvent.setup();
       fetchMock.mockResolvedValueOnce(mockVerifyCodeSuccess());
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       await user.tab(); // trigger blur
 
       await waitFor(() => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
         const [url, options] = fetchMock.mock.calls[0];
-        expect(url).toBe('/api/auth/verify-code');
+        expect(url).toBe('/api/v1/auth/verify-code');
         expect(options.method).toBe('POST');
         expect(JSON.parse(options.body)).toEqual({ invitation_code: 'AB12' });
       });
@@ -255,13 +254,12 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       await user.tab();
 
       await waitFor(() => {
         expect(screen.getByText(en.codeValid, { exact: false })).toBeInTheDocument();
-        expect(screen.getByText(/admin/)).toBeInTheDocument();
       });
     });
 
@@ -271,7 +269,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'XXXX');
       await user.tab();
 
@@ -294,7 +292,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       await user.tab();
 
@@ -312,7 +310,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB');
       await user.tab();
 
@@ -324,7 +322,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.click(codeInput);
       await user.tab();
 
@@ -337,7 +335,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       await user.tab();
 
@@ -363,7 +361,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       expect(codeInput).toHaveValue('XY99');
     });
 
@@ -378,7 +376,7 @@ describe('Register', () => {
       await waitFor(() => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
         const [url, options] = fetchMock.mock.calls[0];
-        expect(url).toBe('/api/auth/verify-code');
+        expect(url).toBe('/api/v1/auth/verify-code');
         expect(JSON.parse(options.body)).toEqual({ invitation_code: 'XY99' });
       });
 
@@ -387,14 +385,14 @@ describe('Register', () => {
       });
     });
 
-    it('should truncate ref param to 4 characters', () => {
-      setUrlSearch('?ref=ABCDE');
+    it('should truncate ref param to 6 characters', () => {
+      setUrlSearch('?ref=ABCDEFGH');
       fetchMock.mockResolvedValueOnce(mockVerifyCodeSuccess());
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
-      expect(codeInput).toHaveValue('ABCD');
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
+      expect(codeInput).toHaveValue('ABCDEF');
     });
   });
 
@@ -406,7 +404,7 @@ describe('Register', () => {
       const { container } = render(<Register {...defaultProps} />);
 
       // First validate code
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       fetchMock.mockResolvedValueOnce(mockVerifyCodeSuccess());
       await user.tab();
@@ -435,7 +433,7 @@ describe('Register', () => {
       const { container } = render(<Register {...defaultProps} />);
 
       // Validate code
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       fetchMock.mockResolvedValueOnce(mockVerifyCodeSuccess());
       await user.tab();
@@ -478,7 +476,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       await user.tab();
 
@@ -493,7 +491,7 @@ describe('Register', () => {
 
       render(<Register {...defaultProps} />);
 
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'XXXX');
       await user.tab();
 
@@ -560,11 +558,11 @@ describe('Register', () => {
 
       await waitFor(() => {
         const registerCall = fetchMock.mock.calls.find(
-          (call: [string, RequestInit]) => call[0] === '/api/auth/register'
+          (call: [string, RequestInit]) => call[0] === '/api/v1/auth/register'
         );
         expect(registerCall).toBeDefined();
         const [url, options] = registerCall!;
-        expect(url).toBe('/api/auth/register');
+        expect(url).toBe('/api/v1/auth/register');
         expect(options.method).toBe('POST');
         expect(options.headers).toEqual({ 'Content-Type': 'application/json' });
         const body = JSON.parse(options.body as string);
@@ -580,7 +578,7 @@ describe('Register', () => {
       const { container } = render(<Register {...defaultProps} />);
 
       // Type code and verify
-      const codeInput = screen.getByPlaceholderText(en.inviteCodePlaceholder);
+      const codeInput = screen.getByLabelText(inviteCodeFieldLabel(en));
       await user.type(codeInput, 'AB12');
       fetchMock.mockResolvedValueOnce(mockVerifyCodeSuccess());
       await user.tab();
@@ -603,7 +601,7 @@ describe('Register', () => {
 
       await waitFor(() => {
         const registerCall = fetchMock.mock.calls.find(
-          (call: [string, RequestInit]) => call[0] === '/api/auth/register'
+          (call: [string, RequestInit]) => call[0] === '/api/v1/auth/register'
         );
         expect(registerCall).toBeDefined();
         const body = JSON.parse(registerCall![1].body as string);

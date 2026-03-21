@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { TradeSectionLayout } from './components/trading/TradeSectionLayout';
+import { TradeInstrumentPage } from './components/trading/TradeInstrumentPage';
+import { TradeOtherPage } from './components/trading/TradeOtherPage';
 import { Header } from './components/Header';
-import { HeroBanner } from './components/HeroBanner';
+import { HeroBannerSwitcher } from './components/HeroBannerSwitcher';
 import { InstrumentsGrid } from './components/InstrumentsGrid';
 import { CoreFeatures } from './components/CoreFeatures';
 import { ClientCategories } from './components/ClientCategories';
@@ -12,13 +16,21 @@ import { ExchangesMap } from './components/ExchangesMap';
 import { TrustedBroker } from './components/TrustedBroker';
 import { Awards } from './components/Awards';
 import { Pulse } from './components/Pulse';
+import { NewsArticlePage } from './components/NewsArticlePage';
+import { ScrollToTop } from './components/ScrollToTop';
 import { Footer } from './components/Footer';
 import { TradingTerminal } from './components/TradingTerminal';
-import { Login } from './components/Login';
 import { Register } from './components/Register';
 import { Toaster } from './components/ui/sonner';
+import { ContactUsSheet } from './components/ContactUsSheet';
+import { AboutUsPage } from './components/about/AboutUsPage';
+import { FaqLayout } from './components/faq/FaqLayout';
+import { FaqIndexPage } from './components/faq/FaqIndexPage';
+import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
+import { requestCloseMainSidebar } from './utils/closeMainSidebar';
+import { openGetStartedSidebar } from './utils/openGetStartedSidebar';
 
 export type Language = 'en' | 'ru' | 'es' | 'pl';
 
@@ -51,10 +63,7 @@ function App() {
     }
     return 'home';
   });
-  const [showLogin, setShowLogin] = useState(() => {
-    const h = window.location.hash.slice(1);
-    return h === 'login';
-  });
+  const [contactFormOpen, setContactFormOpen] = useState(false);
   const [showRegister, setShowRegister] = useState(() => {
     const h = window.location.hash.slice(1);
     return h === 'register';
@@ -93,23 +102,25 @@ function App() {
         const token = localStorage.getItem('auth_token');
         if (token) {
           setCurrentPage('terminal');
-          setShowLogin(false);
           setShowRegister(false);
         } else {
           setCurrentPage('home');
           window.location.hash = '';
         }
       } else if (hash === '#login') {
+        // If already authenticated, ignore stray #login hash
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+          window.location.hash = '';
+          return;
+        }
         setCurrentPage('home');
-        setShowLogin(true);
         setShowRegister(false);
       } else if (hash === '#register') {
         setCurrentPage('home');
-        setShowLogin(false);
         setShowRegister(true);
       } else {
         setCurrentPage('home');
-        setShowLogin(false);
         setShowRegister(false);
       }
     };
@@ -133,18 +144,12 @@ function App() {
   };
 
   const openLogin = () => {
-    setShowLogin(true);
     setShowRegister(false);
     window.location.hash = '#login';
   };
   const openRegister = () => {
-    setShowLogin(false);
     setShowRegister(true);
     window.location.hash = '#register';
-  };
-  const closeLogin = () => {
-    setShowLogin(false);
-    window.location.hash = '';
   };
   const closeRegister = () => {
     setShowRegister(false);
@@ -152,9 +157,12 @@ function App() {
   };
 
   const handleLoginSuccess = (token: string, userData: any) => {
+    try {
+      localStorage.setItem('auth_token', token);
+      localStorage.setItem('user', JSON.stringify(userData));
+    } catch (_) {}
     setAuthToken(token);
     setUser(userData);
-    closeLogin();
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -165,9 +173,13 @@ function App() {
   };
 
   const handleRegisterSuccess = (token: string, userData: any) => {
+    try {
+      localStorage.setItem('auth_token', token);
+      localStorage.setItem('user', JSON.stringify(userData));
+    } catch (_) {}
     setAuthToken(token);
     setUser(userData);
-    closeRegister();
+    setShowRegister(false);
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -175,6 +187,12 @@ function App() {
       localStorage.setItem('preferred_language', serverLang);
     }
     updateCurrentPage('terminal'); // Переход на торговую платформу
+  };
+
+  /** Регистрация из сайдбара Open Account: та же сессия + закрыть панель */
+  const handleOpenAccountRegisterSuccess = (token: string, userData: any) => {
+    handleRegisterSuccess(token, userData);
+    requestCloseMainSidebar();
   };
 
   const handleLogout = () => {
@@ -193,74 +211,122 @@ function App() {
     } catch (_) {}
   };
 
-  // Full-page Login (окрема сторінка, не модалка)
-  if (showLogin) {
-    return (
-      <>
-        <Toaster />
-        <Login
-          onClose={closeLogin}
-          onSuccess={handleLoginSuccess}
-          onSwitchToRegister={openRegister}
-          language={language}
-          setLanguage={handleSetLanguage}
-        />
-      </>
-    );
-  }
+  const headerProps = {
+    language,
+    setLanguage: handleSetLanguage,
+    onLoginClick: openLogin,
+    onRegisterClick: openRegister,
+    onLoginSuccess: handleLoginSuccess,
+    onOpenAccountRegisterSuccess: handleOpenAccountRegisterSuccess,
+    onStartTrading: () => updateCurrentPage('terminal'),
+    user,
+    onLogout: handleLogout,
+  };
 
-  if (currentPage === 'terminal') {
-    // Дополнительная проверка токена перед рендерингом терминала
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
-      // Если токена нет, не рендерим терминал (useEffect обработает перенаправление)
-      return null;
-    }
-    return (
-      <>
-        <Toaster />
+  const isTerminal = currentPage === 'terminal' && !!localStorage.getItem('auth_token');
+
+  return (
+    <BrowserRouter>
+      <Toaster />
+      {isTerminal ? (
         <TradingProvider>
           <TradingTerminal user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} language={language} setLanguage={handleSetLanguage} />
         </TradingProvider>
-      </>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-light-section">
-      <Toaster />
-      <Header 
-        language={language} 
-        setLanguage={handleSetLanguage} 
-        onLoginClick={openLogin}
-        onRegisterClick={openRegister}
-        onStartTrading={() => updateCurrentPage('terminal')}
-        user={user}
-        onLogout={handleLogout}
-      />
-      <HeroBanner language={language} onContactClick={openRegister} />
-      <InstrumentsGrid language={language} />
-      <CoreFeatures />
-      <ClientCategories language={language} />
-      <Services language={language} />
-      <Team language={language} />
-      <Partners language={language} />
-      <TradingPlatforms language={language} />
-      <ExchangesMap language={language} />
-      <TrustedBroker language={language} />
-      <Awards language={language} />
-      <Pulse language={language} />
-      <Footer language={language} setLanguage={handleSetLanguage} />
-      
-      {showRegister && (
-        <Register
-          onClose={closeRegister}
-          onSuccess={handleRegisterSuccess}
-          onSwitchToLogin={openLogin}
-          language={language}
-        />
+      ) : (
+        <>
+          <ScrollToTop />
+          <ContactUsSheet
+            open={contactFormOpen}
+            onOpenChange={setContactFormOpen}
+            onApplicationFormClick={openRegister}
+            language={language}
+          />
+          <Routes>
+            <Route
+              path="/news/:slug"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <NewsArticlePage language={language} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <AboutUsPage
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/faq"
+              element={
+                <FaqLayout
+                  headerProps={headerProps}
+                  language={language}
+                  setLanguage={handleSetLanguage}
+                />
+              }
+            >
+              <Route index element={<FaqIndexPage />} />
+              <Route path="c/:slug" element={<FAQCategoryPage />} />
+            </Route>
+            <Route
+              path="/trade"
+              element={
+                <TradeSectionLayout
+                  language={language}
+                  setLanguage={handleSetLanguage}
+                  headerProps={headerProps}
+                />
+              }
+            >
+              <Route index element={<Navigate to="instruments/stocks-etf" replace />} />
+              <Route path="instruments/:slug" element={<TradeInstrumentPage />} />
+              <Route path=":segment" element={<TradeOtherPage />} />
+            </Route>
+            <Route
+              path="/"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <HeroBannerSwitcher language={language} onContactClick={() => setContactFormOpen(true)} />
+                  <InstrumentsGrid language={language} />
+                  <CoreFeatures language={language} />
+                  <ClientCategories language={language} />
+                  <Services language={language} />
+                  <Team language={language} onGetStartedClick={openGetStartedSidebar} />
+                  <Partners language={language} />
+                  <TradingPlatforms language={language} />
+                  <ExchangesMap language={language} />
+                  <TrustedBroker language={language} />
+                  <Awards language={language} />
+                  <Pulse language={language} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          {showRegister && (
+            <Register
+              onClose={closeRegister}
+              onSuccess={handleRegisterSuccess}
+              onSwitchToLogin={openLogin}
+              language={language}
+            />
+          )}
+        </>
       )}
-    </div>
+    </BrowserRouter>
   );
 }
 

@@ -8,9 +8,9 @@ const PLEXUS_OPTIONS = {
   background: { color: { value: 'transparent' } },
   fpsLimit: 120,
   particles: {
-    color: { value: '#007F39' },
+    color: { value: '#03594a' },
     links: {
-      color: '#007F39',
+      color: '#03594a',
       distance: 150,
       enable: true,
       opacity: 0.4,

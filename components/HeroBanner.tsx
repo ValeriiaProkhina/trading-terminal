@@ -19,28 +19,40 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
   return (
     <section
       className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider"
-      style={{ marginTop: '72px' }}
     >
-      {/* Layer 1: Background image - optimized responsive WebP */}
+      {/* Layer 1: City skyline — responsive WebP (source: 20845B21-…JPG) */}
       <img
-        src="/images/hero-fireworks-1920.webp"
-        srcSet="/images/hero-fireworks-640.webp 640w, /images/hero-fireworks-1024.webp 1024w, /images/hero-fireworks-1920.webp 1920w"
+        src="/images/hero-city-skyline-1920.webp"
+        srcSet="/images/hero-city-skyline-640.webp 640w, /images/hero-city-skyline-1024.webp 1024w, /images/hero-city-skyline-1920.webp 1920w"
         sizes="100vw"
         alt=""
         fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover object-bottom hero-zoom"
+        className="hero-zoom hero-zoom--city absolute inset-0 h-full w-full object-cover object-center"
       />
-      {/* Layer 2: Strong dark gradient from left (text readability); smoother on mobile */}
+      {/* Layer 2: Subtle brand green tint */}
       <div
-        className="absolute inset-0 pointer-events-none hero-banner-overlay"
+        className="hero-banner-brand-tint absolute inset-0 pointer-events-none mix-blend-soft-light"
         aria-hidden
       />
-      {/* Layer 3: Subtle right-side glow (fireworks area) */}
-      <div className="absolute inset-0 bg-gradient-to-l from-orange-500/10 via-transparent to-transparent pointer-events-none mix-blend-screen" aria-hidden />
+      {/* Layer 3: Left→right readability */}
+      <div
+        className="hero-banner-overlay hero-banner-overlay--city absolute inset-0 pointer-events-none"
+        aria-hidden
+      />
+      {/* Layer 4: Right-edge highlight */}
+      <div
+        className="hero-banner-right-glow hero-banner-right-glow--city absolute inset-0 pointer-events-none mix-blend-overlay"
+        aria-hidden
+      />
+      {/* Layer 5: Vignette */}
+      <div
+        className="hero-banner-vignette hero-banner-vignette--city absolute inset-0 pointer-events-none"
+        aria-hidden
+      />
 
-      {/* Content — slightly below center (55% top), subtle blur under text only */}
+      {/* Content — slightly below center (55%) */}
       <div className={`absolute left-0 right-0 top-[55%] z-10 -translate-y-1/2 ${CONTAINER_CLASS}`}>
-        <div className="max-w-[520px] backdrop-blur-[1px]">
+        <div className="max-w-[510px]">
           <h3
             className="hero-eyebrow font-sans text-sm font-light uppercase text-white/90"
             style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
@@ -66,7 +78,7 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
           <button
             type="button"
             onClick={onContactClick}
-            className="hero-cta group mt-8 inline-flex h-[56px] items-center justify-center rounded bg-primary px-6 font-medium text-white transition-colors duration-200 ease-out btn-primary-hover hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
+            className="hero-cta group mt-8 inline-flex h-[56px] items-center justify-center rounded bg-primary px-6 font-medium text-white shadow-md transition-[background-color,box-shadow] duration-200 ease-out hover:bg-primary/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
           >
             <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
               {contactUs}

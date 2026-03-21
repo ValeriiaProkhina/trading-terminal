@@ -113,6 +113,7 @@ describe('translations', () => {
       'passwordsDontMatch',
       'enterValidCode',
       'passwordTooLong',
+      'passwordTooShort',
       'registerError',
       'invalidInviteCode',
       'codeCheckError',

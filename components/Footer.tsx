@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Language } from '../App';
 import { translations } from '../translations';
 import { getNavItems } from '../config/nav';
@@ -9,6 +10,7 @@ import {
   AccordionTrigger,
 } from './ui/accordion';
 import { ChevronDown } from 'lucide-react';
+import { openLanguageSidebar } from '../utils/openLanguageSidebar';
 
 interface FooterProps {
   language: Language;
@@ -23,6 +25,11 @@ const LANGUAGES: { code: Language; name: string }[] = [
 ];
 
 import { CONTAINER_CLASS } from '../config/layout';
+import { PrivacyLegalIcon } from './PrivacyLegalIcon';
+import { runMobileNavSweep } from '../utils/runMobileNavSweep';
+
+const FOOTER_MOBILE_ACCORDION_TRIGGER_CLASS =
+  'footer-mobile-accordion-trigger relative flex w-full flex-1 items-center gap-3 overflow-hidden border-b border-primary/20 py-4 pr-0.5 text-left text-sm font-medium text-foreground outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:no-underline focus-visible:bg-neutral-200/20 focus-visible:ring-2 focus-visible:ring-ring [&[data-state=open]>svg]:rotate-180';
 
 const LEGAL_LINKS = [
   { key: 'cookieDeclaration', href: '/cookie-declaration/' },
@@ -55,17 +62,14 @@ export function Footer({ language, setLanguage }: FooterProps) {
         {/* Top block: Logo, address, language */}
         <div className="mb-5 flex w-full flex-wrap items-center justify-between gap-6 border-b border-footer-border pb-5 md:mb-0 md:border-none lg:pb-10 xl:flex-nowrap">
           <div className="shrink-0">
-            <a href="/" aria-label="EXANTE — home">
+            <Link to="/" aria-label="Frontegra Strategies — home">
               <img
-                src="/exchange-logo-gray.svg"
-                alt=""
+                src="/icons/frontegra-footer-logo.svg"
+                alt="Frontegra Strategies"
                 loading="lazy"
-                className="h-8 w-auto"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/exante-logo-gray.svg';
-                }}
+                className="h-20 w-auto -ml-2.5"
               />
-            </a>
+            </Link>
           </div>
           <div className="order-2 flex w-full grow md:order-4 xl:order-2 xl:w-auto xl:justify-center">
             <p className="font-sans text-[0.9375rem] font-light leading-normal text-muted-foreground xl:text-[15px] 2xl:text-[15px] [&_a]:text-foreground [&_a]:hover:text-primary">
@@ -76,7 +80,13 @@ export function Footer({ language, setLanguage }: FooterProps) {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setLangOpen((v) => !v)}
+                onClick={() => {
+                  if (window.innerWidth < 640) {
+                    openLanguageSidebar();
+                  } else {
+                    setLangOpen((v) => !v);
+                  }
+                }}
                 className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[6px] py-4 px-3 text-[15px] font-medium leading-6 text-foreground transition-colors duration-200 ease-out outline-none hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4"
                 aria-expanded={langOpen}
                 aria-haspopup="listbox"
@@ -110,18 +120,21 @@ export function Footer({ language, setLanguage }: FooterProps) {
           {/* Mobile: single accordion */}
           <Accordion type="single" collapsible className="mb-5 sm:hidden">
             {navItems.map((item) => (
-              <AccordionItem key={item.id} className="border-b last:border-b-0" value={item.id}>
+              <AccordionItem key={item.id} className="border-0" value={item.id}>
                 {item.href && !item.children?.length ? (
                   <a
                     href={item.href}
-                    className="block py-4 text-sm font-medium text-foreground hover:text-primary hover:underline"
+                    className="relative block overflow-hidden border-b border-primary/20 py-4 text-sm font-medium text-foreground transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:underline focus-visible:bg-neutral-200/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={(e) => runMobileNavSweep(e.currentTarget)}
                   >
-                    {item.label}
+                    <span className="relative z-[1]">{item.label}</span>
+                    <span className="sidebar-mobile-nav-trigger-sweep" aria-hidden />
                   </a>
                 ) : (
                   <>
-                <AccordionTrigger className="rounded-md py-4 text-left text-sm font-medium text-foreground hover:underline [&[data-state=open]>svg]:rotate-180">
-                  {item.label}
+                <AccordionTrigger className={FOOTER_MOBILE_ACCORDION_TRIGGER_CLASS}>
+                  <span className="relative z-[1] min-w-0 flex-1 text-left">{item.label}</span>
+                  <span className="sidebar-mobile-nav-trigger-sweep" aria-hidden />
                 </AccordionTrigger>
                 <AccordionContent>
                   <ul>
@@ -199,18 +212,13 @@ export function Footer({ language, setLanguage }: FooterProps) {
             </p>
           </div>
 
-          <div className="flex shrink-0 items-start justify-center lg:justify-start">
-            <img
-              src="/privacy-protect-gray.svg"
-              alt=""
-              loading="lazy"
-              className="h-auto w-[70px] sm:w-[80px]"
-            />
+          <div className="flex shrink-0 items-start justify-center text-footer-text opacity-80 lg:justify-start">
+            <PrivacyLegalIcon className="w-[60px] sm:w-[70px] aspect-[256/199]" />
           </div>
 
           <div className="min-w-0 flex-1 text-footer-text">
             <p className="font-sans text-xs font-light leading-relaxed">
-              EXANTE is a broker for professionals. Direct access to over 50 financial markets through one account.
+              Frontegra is a broker for professionals. Direct access to over 50 financial markets through one account.
               <br />
               <br />
               Any information contained on this website is provided to you for informational purposes only and should not be regarded as an offer or solicitation of an offer to buy or sell any investments or related services that may be referenced here.
@@ -218,7 +226,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
               Investing in certain instruments, including stocks, options, futures, foreign currencies, and bonds involve a high level of risk. Trading on margin comes with substantial risk as well. You must be aware of these risks before opening an account to trade. The income you may get from online investing may go down as well as up.
               <br />
               <br />
-              Dear Clients and Visitors! Since there is an abundance of fraud activity on the Internet (aiming to abuse the brand name and logo of EXANTE and other reputable investment companies) please make sure you match any mention of EXANTE with our legal name [EXT, XNT, etc.] Any other entities have no right to use the EXANTE logo as part of their branding. If you witness any unauthorised use of our brand on a third party website, please let us know at <a href="mailto:support@exante.eu" className="text-footer-text hover:text-primary">support@exante.eu</a> so that we can enact the necessary steps for removal.
+              Dear Clients and Visitors! Since there is an abundance of fraud activity on the Internet (aiming to abuse the brand name and logo of Frontegra and other reputable investment companies) please make sure you match any mention of Frontegra with our legal name [EXT, XNT, etc.] Any other entities have no right to use the Frontegra logo as part of their branding. If you witness any unauthorised use of our brand on a third party website, please let us know at <a href="mailto:support@frontegra.com" className="text-footer-text hover:text-primary">support@frontegra.com</a> so that we can enact the necessary steps for removal.
             </p>
             <div className="mb-2 rounded-sm border border-border px-3 py-2">
               <p className="font-sans text-xs font-light leading-relaxed text-footer-text">

@@ -1,0 +1,194 @@
+/**
+ * BACKUP — «фаворит вариант» HeroBanner (city skyline + типографика/анимации текста)
+ *
+ * Не импортируется в сборку. Снимок правил из `globals.css`, нужных для
+ * `HeroBanner-favorite-variant.backup.tsx` / текущего `HeroBanner.tsx`.
+ *
+ * Восстановление: вставить блок в `globals.css` (рядом с существующими hero-правилами).
+ * Зависимость: в :root задан `--btn-arrow-color` (см. начало globals.css).
+ */
+
+/* Hero background: slow zoom 6–8s (luxury fintech) */
+@keyframes heroZoom {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.12); }
+}
+
+.hero-zoom {
+  animation: heroZoom 8s ease-out infinite alternate;
+}
+
+/* Eyebrow: letter-spacing reveal */
+@keyframes heroEyebrow {
+  from {
+    letter-spacing: 0.6em;
+    opacity: 0;
+  }
+  to {
+    letter-spacing: 0.4em;
+    opacity: 1;
+  }
+}
+
+.hero-eyebrow {
+  letter-spacing: 0.4em;
+  opacity: 0;
+  animation: heroEyebrow 1.2s ease forwards;
+}
+
+/* Title: Blur + Rise + Stagger + editorial opacity (100%, 90%, 80%) */
+@keyframes heroFocus1 {
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+@keyframes heroFocus2 {
+  to { opacity: 0.9; filter: blur(0); transform: translateY(0); }
+}
+@keyframes heroFocus3 {
+  to { opacity: 0.8; filter: blur(0); transform: translateY(0); }
+}
+
+.hero-title span {
+  display: block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(10px);
+  animation: heroFocus1 1.4s ease forwards;
+}
+
+.hero-title span:nth-child(1) { animation: heroFocus1 1.4s ease 0.2s forwards; }
+.hero-title span:nth-child(2) { animation: heroFocus2 1.4s ease 0.4s forwards; }
+.hero-title span:nth-child(3) { animation: heroFocus3 1.4s ease 0.6s forwards; }
+.hero-title span:nth-child(4) { animation: heroFocus3 1.4s ease 0.8s forwards; }
+.hero-title span:nth-child(5) { animation: heroFocus3 1.4s ease 1s forwards; }
+
+/* Description & CTA: fade */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-description { opacity: 0; animation: heroFadeUp 0.9s ease 0.5s forwards; }
+.hero-cta { opacity: 0; animation: heroFadeUp 0.8s ease 0.8s forwards; }
+
+/* Hero banner gradient: more depth on left, softer transition (top fintech) */
+.hero-banner-overlay {
+  background: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 30%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 75%);
+}
+@media (max-width: 767px) {
+  .hero-banner-overlay {
+    background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 28%, rgba(0,0,0,0.3) 52%, rgba(0,0,0,0) 72%);
+  }
+}
+
+/* ─── Hero: city skyline variant (HeroBanner.tsx) ─── */
+@keyframes heroZoomCity {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+.hero-zoom--city {
+  filter: brightness(1.05) contrast(1.05);
+  animation: heroZoomCity 20s ease-in-out infinite alternate;
+  transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom--city {
+    animation: none;
+    transform: scale(1);
+  }
+}
+
+.hero-banner-brand-tint {
+  background: rgba(3, 89, 74, 0.05);
+}
+
+/* Airy left→readable overlay; use with .hero-banner-overlay for specificity */
+.hero-banner-overlay.hero-banner-overlay--city {
+  background: linear-gradient(
+    to right,
+    rgba(5, 7, 10, 0.75) 0%,
+    rgba(5, 7, 10, 0.55) 30%,
+    rgba(5, 7, 10, 0.25) 55%,
+    rgba(5, 7, 10, 0.05) 75%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 767px) {
+  .hero-banner-overlay.hero-banner-overlay--city {
+    background: linear-gradient(
+      to right,
+      rgba(5, 7, 10, 0.82) 0%,
+      rgba(5, 7, 10, 0.58) 35%,
+      rgba(5, 7, 10, 0.22) 62%,
+      transparent 88%
+    );
+  }
+}
+
+.hero-banner-right-glow {
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.08), transparent 40%);
+}
+
+.hero-banner-right-glow.hero-banner-right-glow--city {
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.08), transparent 40%);
+}
+
+.hero-banner-vignette {
+  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+.hero-banner-vignette.hero-banner-vignette--city {
+  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+/* Section divider — класс на `<section>` HeroBanner */
+.section-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* CTA chevron (HeroBanner Contact Us) — требует Tailwind @apply из основного globals */
+.btn-chevron-wrap {
+  @apply inline-flex min-w-0 shrink-0 items-center justify-center overflow-hidden transition-[width,margin] duration-200 ease-out;
+  width: 0;
+  margin-left: 0;
+}
+.group:hover .btn-chevron-wrap,
+.group:focus-visible .btn-chevron-wrap {
+  margin-left: 0.5rem;
+}
+.group:hover .btn-chevron-wrap-4,
+.group:focus-visible .btn-chevron-wrap-4 {
+  width: 1rem;
+}
+.group:hover .btn-chevron-wrap-5,
+.group:focus-visible .btn-chevron-wrap-5 {
+  width: 1.25rem;
+}
+.btn-chevron-reveal {
+  @apply shrink-0 scale-0 opacity-0 transition-all duration-200 ease-out;
+}
+.group:hover .btn-chevron-reveal,
+.group:focus-visible .btn-chevron-reveal {
+  @apply scale-100 opacity-100;
+  color: var(--btn-arrow-color);
+}
