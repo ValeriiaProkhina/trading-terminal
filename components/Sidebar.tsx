@@ -347,6 +347,19 @@ function SidebarMobileContent({
                   </span>
                   <span className="sidebar-mobile-nav-trigger-sweep" aria-hidden />
                 </button>
+              ) : item.href?.startsWith('/') ? (
+                <Link
+                  key={item.id}
+                  to={item.href}
+                  className={MOBILE_NAV_ITEM_CLASS}
+                  onClick={(e) => {
+                    runMobileNavSweep(e.currentTarget)
+                    onClose()
+                  }}
+                >
+                  <span className="relative z-[1] min-w-0 flex-1">{item.label}</span>
+                  <span className="sidebar-mobile-nav-trigger-sweep" aria-hidden />
+                </Link>
               ) : (
                 <a
                   key={item.id}

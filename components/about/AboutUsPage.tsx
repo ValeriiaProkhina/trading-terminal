@@ -1,0 +1,175 @@
+import { Shield, Cpu, Globe2, Headphones } from 'lucide-react';
+import type { Language } from '../../App';
+import { translations } from '../../translations';
+import { CONTAINER_CLASS } from '../../config/layout';
+import { Breadcrumb } from '../Breadcrumb';
+import { AboutValidatedImage } from './AboutValidatedImage';
+import { AboutPhotoCarousel } from './AboutPhotoCarousel';
+import { ABOUT_LOCAL_HERO, ABOUT_UNSPLASH_SLIDES } from './aboutMedia';
+
+export type AboutUsPageProps = {
+  language: Language;
+  onContactClick?: () => void;
+  onOpenAccountClick?: () => void;
+};
+
+const VALUE_ICONS = [Shield, Cpu, Globe2, Headphones] as const;
+
+export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: AboutUsPageProps) {
+  const t = translations[language]?.aboutPage ?? translations.en.aboutPage;
+  const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
+
+  const valueKeys = [
+    { title: t.value1Title, body: t.value1Body },
+    { title: t.value2Title, body: t.value2Body },
+    { title: t.value3Title, body: t.value3Body },
+    { title: t.value4Title, body: t.value4Body },
+  ] as const;
+
+  const stats = [
+    { value: t.stat1Value, label: t.stat1Label },
+    { value: t.stat2Value, label: t.stat2Label },
+    { value: t.stat3Value, label: t.stat3Label },
+    { value: t.stat4Value, label: t.stat4Label },
+  ] as const;
+
+  return (
+    <main className="min-h-screen bg-[#FAFAF9] text-foreground">
+      {/* Hero — split: copy left, image right; gradient over image */}
+      <section className="relative overflow-hidden border-b border-black/[0.06]">
+        <div className="grid min-h-[min(100vh,720px)] grid-cols-1 lg:grid-cols-2 lg:min-h-[480px]">
+          <div className={`${CONTAINER_CLASS} flex flex-col justify-center py-16 lg:max-w-none lg:pl-12 lg:pr-8 xl:pl-16`}>
+            <Breadcrumb
+              embedded
+              ariaLabel={translations[language]?.breadcrumb?.ariaLabel}
+              className="mb-6"
+              items={[
+                { label: menuHome, to: '/' },
+                { label: t.breadcrumbAbout },
+              ]}
+            />
+            <h1 className="font-sans text-3xl font-light leading-tight tracking-tight text-content-heading sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+              {t.heroTitle}
+            </h1>
+            <div className="mt-6 max-w-xl space-y-3 font-sans text-base leading-relaxed text-muted sm:text-[17px]">
+              <p>{t.heroLine1}</p>
+              <p>{t.heroLine2}</p>
+              <p>{t.heroLine3}</p>
+            </div>
+            {onContactClick && (
+              <button
+                type="button"
+                onClick={onContactClick}
+                className="mt-8 w-max rounded-md bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                {t.heroCta}
+              </button>
+            )}
+          </div>
+
+          <div className="relative min-h-[280px] lg:min-h-0">
+            <AboutValidatedImage
+              src={ABOUT_LOCAL_HERO}
+              alt=""
+              className="absolute inset-0 h-full w-full"
+              imgClassName="h-full w-full object-cover object-center"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FAFAF9] via-[#FAFAF9]/85 to-transparent lg:from-[#FAFAF9] lg:via-[#FAFAF9]/70"
+              aria-hidden
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FAFAF9]/40 to-transparent lg:hidden"
+              aria-hidden
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Carousel */}
+      <section className={`${CONTAINER_CLASS} py-16 md:py-20`}>
+        <AboutPhotoCarousel
+          slides={ABOUT_UNSPLASH_SLIDES}
+          ariaLabel={t.carouselLabel}
+          prevLabel={t.prevSlide}
+          nextLabel={t.nextSlide}
+          goToSlideLabel={t.goToSlide}
+        />
+      </section>
+
+      {/* Intro two columns */}
+      <section className={`${CONTAINER_CLASS} py-16 md:py-20`}>
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div>
+            <h2 className="font-sans text-2xl font-light text-content-heading sm:text-3xl">{t.introHeading}</h2>
+            <p className="mt-5 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.introP1}</p>
+            <p className="mt-4 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.introP2}</p>
+          </div>
+          <AboutValidatedImage
+            src={ABOUT_UNSPLASH_SLIDES[0]!.src}
+            alt={ABOUT_UNSPLASH_SLIDES[0]!.alt}
+            aspectClassName="aspect-[4/3] w-full rounded-2xl"
+            className="shadow-sm ring-1 ring-black/[0.06]"
+          />
+        </div>
+      </section>
+
+      {/* Values */}
+      <section className="border-y border-black/[0.06] bg-white/60 py-16 md:py-20">
+        <div className={CONTAINER_CLASS}>
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+            {valueKeys.map((item, i) => {
+              const Icon = VALUE_ICONS[i] ?? Shield;
+              return (
+                <article
+                  key={item.title}
+                  className="rounded-2xl border border-black/[0.06] bg-[#FAFAF9] p-6 shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                  </div>
+                  <h3 className="mt-4 font-sans text-lg font-medium text-content-heading">{item.title}</h3>
+                  <p className="mt-2 font-sans text-[15px] leading-relaxed text-muted">{item.body}</p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section className={`${CONTAINER_CLASS} py-16 md:py-20`}>
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-4 md:gap-8">
+          {stats.map((s) => (
+            <div key={s.label} className="text-center md:text-left">
+              <p className="font-sans text-4xl font-light tabular-nums tracking-tight text-content-heading sm:text-5xl">
+                {s.value}
+              </p>
+              <p className="mt-2 font-sans text-sm font-medium uppercase tracking-wider text-muted sm:text-[13px]">
+                {s.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="border-t border-black/[0.06] bg-white/80 py-16 md:py-20">
+        <div className={`${CONTAINER_CLASS} text-center`}>
+          <h2 className="mx-auto max-w-2xl font-sans text-2xl font-light leading-snug text-content-heading sm:text-3xl">
+            {t.ctaHeading}
+          </h2>
+          {onOpenAccountClick && (
+            <button
+              type="button"
+              onClick={onOpenAccountClick}
+              className="mt-8 inline-flex rounded-md bg-primary px-8 py-3.5 text-[15px] font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              {t.ctaButton}
+            </button>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}

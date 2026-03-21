@@ -17,17 +17,33 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
   const contactUs = (t as { contactUs?: string }).contactUs ?? 'Contact Us';
 
   return (
+    <>
+      <style>{`
+        @keyframes heroCitySkylineZoomBoost {
+          from { transform: scale(1); }
+          to { transform: scale(1.075); }
+        }
+        .hero-city-skyline-variant .hero-city-skyline-zoom-boost {
+          filter: brightness(1.05) contrast(1.05);
+          animation: heroCitySkylineZoomBoost 20s ease-in-out infinite alternate;
+          transform-origin: center center;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-city-skyline-variant .hero-city-skyline-zoom-boost {
+            animation: none;
+            transform: scale(1);
+          }
+        }
+      `}</style>
     <section
-      className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider mt-header"
+      className="hero-city-skyline-variant relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider"
     >
-      {/* Layer 1: Skyline hero — WebP (source JPG: 20845B21-93B5-4C7A-B183-E60BA9EE1FEF.JPG) */}
+      {/* Layer 1: Skyline hero — IMG_7778.JPG (isolated zoom, slightly stronger than global hero-zoom--city) */}
       <img
-        src="/images/hero-city-skyline-1920.webp"
-        srcSet="/images/hero-city-skyline-640.webp 640w, /images/hero-city-skyline-1024.webp 1024w, /images/hero-city-skyline-1920.webp 1920w"
-        sizes="100vw"
+        src="/images/IMG_7778.JPG"
         alt=""
         fetchPriority="high"
-        className="hero-zoom hero-zoom--city absolute inset-0 h-full w-full object-cover object-center"
+        className="hero-city-skyline-zoom-boost absolute inset-0 h-full w-full object-cover object-center"
       />
       {/* Layer 2: Subtle brand green tint (midtones) — before readability gradient */}
       <div
@@ -87,5 +103,6 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
         </div>
       </div>
     </section>
+    </>
   );
 }

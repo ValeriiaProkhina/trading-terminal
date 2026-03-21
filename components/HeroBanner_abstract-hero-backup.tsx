@@ -18,7 +18,7 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
 
   return (
     <section
-      className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider mt-header"
+      className="relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider"
     >
       {/* Layer 1: Skyline hero — institutional fintech look */}
       <img

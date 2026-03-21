@@ -40,7 +40,7 @@ export function ContactUsSheet({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — matches SidebarPanelHeader (no center title; title lives in content) */}
-        <header className="sticky top-0 z-10 grid h-14 w-full shrink-0 grid-cols-3 items-center border-b border-border bg-background/95 px-6 backdrop-blur-md supports-[backdrop-filter]:bg-background/85">
+        <header className="sticky top-0 z-10 grid h-14 w-full shrink-0 grid-cols-3 items-center bg-background/95 px-6 backdrop-blur-md supports-[backdrop-filter]:bg-background/85">
           <span className="inline-block w-9 shrink-0" aria-hidden />
           <span />
           <div className="flex justify-end">

@@ -8,6 +8,15 @@ export type NavItemConfig = {
   href?: string;
 };
 
+/** About Us dropdown → single page for all items (for now). */
+const ABOUT_CHILD_HREFS: Record<string, string> = {
+  whyEbh: '/about',
+  whoWeAre: '/about',
+  legalDocs: '/about',
+  protectionOfFunds: '/about',
+  liquidityProviders: '/about',
+};
+
 /** Trade dropdown → in-app routes (instruments use sidebar layout). */
 const TRADE_CHILD_HREFS: Record<string, string> = {
   abook: '/trade/abook',
@@ -67,7 +76,7 @@ const NAV_STRUCTURE: NavItemConfig[] = [
   {
     id: 'faq',
     labelKey: 'faq',
-    href: '#',
+    href: '/faq',
   },
 ];
 
@@ -109,7 +118,12 @@ export function getNavItems(language: Language): NavItemResolved[] {
       const section = m[sectionKey] as Record<string, string> | undefined;
       children = item.children.map((c) => ({
         label: section?.[c.labelKey] ?? c.labelKey,
-        href: item.id === 'trade' ? TRADE_CHILD_HREFS[c.labelKey] ?? '#' : '#',
+        href:
+          item.id === 'trade'
+            ? TRADE_CHILD_HREFS[c.labelKey] ?? '#'
+            : item.id === 'aboutUs'
+              ? ABOUT_CHILD_HREFS[c.labelKey] ?? '/about'
+              : '#',
       }));
     }
     return {

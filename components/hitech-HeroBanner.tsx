@@ -18,7 +18,7 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
 
   return (
     <section
-      className="hero-banner--light relative min-h-[720px] overflow-hidden bg-[#FAFAF9] antialiased section-divider mt-header"
+      className="hero-banner--light relative min-h-[720px] overflow-hidden bg-[#FAFAF9] antialiased section-divider"
     >
       {/* Background — vertical bias on small screens to keep head in frame */}
       <img

@@ -4,7 +4,7 @@ import { TradeSectionLayout } from './components/trading/TradeSectionLayout';
 import { TradeInstrumentPage } from './components/trading/TradeInstrumentPage';
 import { TradeOtherPage } from './components/trading/TradeOtherPage';
 import { Header } from './components/Header';
-import { HeroBanner } from './components/HeroBanner';
+import { HeroBannerSwitcher } from './components/HeroBannerSwitcher';
 import { InstrumentsGrid } from './components/InstrumentsGrid';
 import { CoreFeatures } from './components/CoreFeatures';
 import { ClientCategories } from './components/ClientCategories';
@@ -23,6 +23,10 @@ import { TradingTerminal } from './components/TradingTerminal';
 import { Register } from './components/Register';
 import { Toaster } from './components/ui/sonner';
 import { ContactUsSheet } from './components/ContactUsSheet';
+import { AboutUsPage } from './components/about/AboutUsPage';
+import { FaqLayout } from './components/faq/FaqLayout';
+import { FaqIndexPage } from './components/faq/FaqIndexPage';
+import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
@@ -249,6 +253,33 @@ function App() {
               }
             />
             <Route
+              path="/about"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <AboutUsPage
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/faq"
+              element={
+                <FaqLayout
+                  headerProps={headerProps}
+                  language={language}
+                  setLanguage={handleSetLanguage}
+                />
+              }
+            >
+              <Route index element={<FaqIndexPage />} />
+              <Route path="c/:slug" element={<FAQCategoryPage />} />
+            </Route>
+            <Route
               path="/trade"
               element={
                 <TradeSectionLayout
@@ -267,7 +298,7 @@ function App() {
               element={
                 <div className="min-h-screen bg-light-section">
                   <Header {...headerProps} />
-                  <HeroBanner language={language} onContactClick={() => setContactFormOpen(true)} />
+                  <HeroBannerSwitcher language={language} onContactClick={() => setContactFormOpen(true)} />
                   <InstrumentsGrid language={language} />
                   <CoreFeatures language={language} />
                   <ClientCategories language={language} />

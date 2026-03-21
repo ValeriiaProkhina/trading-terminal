@@ -243,6 +243,10 @@ export function Header({
               {navItems.map((item) =>
                 item.children?.length ? (
                   <DesktopNavDropdown key={item.id} label={item.label} items={item.children} />
+                ) : item.href?.startsWith('/') ? (
+                  <Link key={item.id} to={item.href} className={navLinkClass}>
+                    {item.label}
+                  </Link>
                 ) : (
                   <a key={item.id} href={item.href ?? '#'} className={navLinkClass}>
                     {item.label}
