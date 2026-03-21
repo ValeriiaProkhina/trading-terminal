@@ -159,9 +159,6 @@ function App() {
     } catch (_) {}
     setAuthToken(token);
     setUser(userData);
-    if (window.location.hash === '#login') {
-      window.location.hash = '';
-    }
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -178,7 +175,7 @@ function App() {
     } catch (_) {}
     setAuthToken(token);
     setUser(userData);
-    closeRegister();
+    setShowRegister(false);
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {

@@ -306,6 +306,7 @@ export function Header({
         onLoginSuccess={onLoginSuccess}
         onOpenAccountRegisterSuccess={onOpenAccountRegisterSuccess}
         onSwitchToRegister={onRegisterClick}
+        onOpenAccount={() => openSidebar('get-started')}
         onStartTrading={onStartTrading}
         onLogout={onLogout}
         user={user}

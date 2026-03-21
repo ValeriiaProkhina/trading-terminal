@@ -4,10 +4,7 @@ import { toast } from 'sonner';
 import { Checkbox } from '../ui/checkbox';
 import {
   CONSENT_EXT_TEXT,
-  CountrySelectField,
   FloatingField,
-  FloatingTextarea,
-  LeadFormAccountTypeTabs,
   SubmitArrow,
 } from './leadFormShared';
 import { cn } from '../ui/utils';
@@ -62,18 +59,12 @@ export function OpenAccountLeadForm({
   onRegisterSuccess,
 }: OpenAccountLeadFormProps) {
   const t = translations[language]?.auth ?? translations['en'].auth;
-  const [accountType, setAccountType] = useState<'individual' | 'corporate'>('individual');
   const [invitationCode, setInvitationCode] = useState('');
   const [isCodeValid, setIsCodeValid] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [codeError, setCodeError] = useState('');
 
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [country, setCountry] = useState('');
-  const [comment, setComment] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [consent, setConsent] = useState(false);
@@ -206,14 +197,7 @@ export function OpenAccountLeadForm({
         localStorage.setItem('user', JSON.stringify(result.user));
         console.log('Form submitted:', {
           form: 'open-account',
-          accountType,
-          firstName,
-          lastName,
           email: sanitizeText(email),
-          phone,
-          country,
-          comment,
-          consent,
           invitation_code: sanitizeText(invitationCode),
           registration: 'success',
         });
@@ -257,13 +241,6 @@ export function OpenAccountLeadForm({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      <LeadFormAccountTypeTabs
-        value={accountType}
-        onValueChange={(v) => setAccountType(v)}
-        individualLabel="Individual"
-        corporateLabel="Corporate"
-      />
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="relative w-full">
           <FloatingField
@@ -300,49 +277,16 @@ export function OpenAccountLeadForm({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FloatingField
-            id={`${idPrefix}-first`}
-            label="First Name*"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            autoComplete="given-name"
-            required
-            appearance={appearance}
-          />
-          <FloatingField
-            id={`${idPrefix}-last`}
-            label="Last Name*"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            autoComplete="family-name"
-            required
-            appearance={appearance}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FloatingField
-            id={`${idPrefix}-email`}
-            label="Email*"
+        <FloatingField
+          id={`${idPrefix}-email`}
+          label="Email*"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             required
             appearance={appearance}
-          />
-          <FloatingField
-            id={`${idPrefix}-phone`}
-            label="Phone*"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            autoComplete="tel"
-            required
-            appearance={appearance}
-          />
-        </div>
+        />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1">
@@ -374,23 +318,6 @@ export function OpenAccountLeadForm({
             appearance={appearance}
           />
         </div>
-
-        <CountrySelectField
-          id={`${idPrefix}-country`}
-          label="Country of Residence"
-          value={country}
-          onValueChange={setCountry}
-          contentZClass={selectContentZClass}
-          appearance={appearance}
-        />
-
-        <FloatingTextarea
-          id={`${idPrefix}-comment`}
-          label="Comment"
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          appearance={appearance}
-        />
 
         <div className="mt-4 flex items-start gap-3">
           <Checkbox

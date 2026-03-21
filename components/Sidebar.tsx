@@ -44,6 +44,8 @@ interface SidebarBaseProps {
   onLoginSuccess?: (token: string, user: unknown) => void
   onOpenAccountRegisterSuccess?: (token: string, user: unknown) => void
   onSwitchToRegister?: () => void
+  /** Клик «Open Account» в login-панели → переключает сайдбар на get-started/open-account */
+  onOpenAccount?: () => void
   onStartTrading?: () => void
   onLogout?: () => void
   user?: unknown
@@ -141,6 +143,7 @@ function SidebarPanel({
   onLoginSuccess,
   onOpenAccountRegisterSuccess,
   onSwitchToRegister,
+  onOpenAccount,
   onStartTrading,
   onLogout,
   user,
@@ -190,6 +193,7 @@ function SidebarPanel({
             onClose={onClose}
             onLoginSuccess={onLoginSuccess}
             onSwitchToRegister={onSwitchToRegister}
+            onOpenAccount={onOpenAccount}
             loginTitle={t?.logIn}
           />
         )}
@@ -478,12 +482,14 @@ function SidebarLoginContent({
   onClose,
   onLoginSuccess,
   onSwitchToRegister,
+  onOpenAccount,
   loginTitle,
 }: {
   language: Language
   onClose: () => void
   onLoginSuccess: (token: string, user: unknown) => void
   onSwitchToRegister: () => void
+  onOpenAccount?: () => void
   loginTitle?: string
 }) {
   const publishHeader = usePublishSidebarHeader()
@@ -492,6 +498,10 @@ function SidebarLoginContent({
   useLayoutEffect(() => {
     publishHeader({ showBack: false, centerLogo: false })
   }, [publishHeader])
+
+  // «Open Account» в форме логина → переключаем сайдбар на get-started/open-account
+  // Если проп не передан — fallback: закрываем сайдбар и открываем Register модалку
+  const handleOpenAccount = onOpenAccount ?? (() => { onClose(); onSwitchToRegister() })
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-8 lg:px-12">
@@ -503,10 +513,7 @@ function SidebarLoginContent({
         layout="sidebar"
         onSuccess={onLoginSuccess}
         onClose={onClose}
-        onSwitchToRegister={() => {
-          onClose()
-          onSwitchToRegister()
-        }}
+        onSwitchToRegister={handleOpenAccount}
       />
     </div>
   )
