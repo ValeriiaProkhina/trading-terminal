@@ -15,6 +15,7 @@ import {
   postVerifyInvitationCode,
   INVITE_CODE_MIN_LENGTH,
   INVITE_CODE_MAX_LENGTH,
+  getRefFromUrl,
 } from '../../utils/authPublicApi';
 import { sanitizeText } from '../../utils/sanitize';
 import type { Language } from '../../App';
@@ -60,7 +61,7 @@ export function OpenAccountLeadForm({
   onRegisterSuccess,
 }: OpenAccountLeadFormProps) {
   const t = translations[language]?.auth ?? translations['en'].auth;
-  const [invitationCode, setInvitationCode] = useState('');
+  const [invitationCode, setInvitationCode] = useState(getRefFromUrl);
   const [isCodeValid, setIsCodeValid] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [codeError, setCodeError] = useState('');
@@ -152,6 +153,14 @@ export function OpenAccountLeadForm({
   useEffect(() => {
     return () => clearDebounce();
   }, []);
+
+  // Auto-verify invitation code from URL on mount
+  useEffect(() => {
+    const ref = getRefFromUrl();
+    if (ref && ref.length >= INVITE_CODE_MIN_LENGTH) {
+      void runVerify(ref);
+    }
+  }, [runVerify]);
 
   const onInvitationChange = (value: string) => {
     setInvitationCode(value);

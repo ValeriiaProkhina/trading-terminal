@@ -21,6 +21,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { Footer } from './components/Footer';
 import { TradingTerminal } from './components/TradingTerminal';
 import { Register } from './components/Register';
+import { Sidebar } from './components/Sidebar';
 import { Toaster } from './components/ui/sonner';
 import { ContactUsSheet } from './components/ContactUsSheet';
 import { AboutUsPage } from './components/about/AboutUsPage';
@@ -64,7 +65,7 @@ function App() {
     return 'home';
   });
   const [contactFormOpen, setContactFormOpen] = useState(false);
-  const [showRegister, setShowRegister] = useState(() => {
+  const [getStartedSidebarOpen, setGetStartedSidebarOpen] = useState(() => {
     const h = window.location.hash.slice(1);
     return h === 'register';
   });
@@ -102,7 +103,7 @@ function App() {
         const token = localStorage.getItem('auth_token');
         if (token) {
           setCurrentPage('terminal');
-          setShowRegister(false);
+          setGetStartedSidebarOpen(false);
         } else {
           setCurrentPage('home');
           window.location.hash = '';
@@ -115,13 +116,13 @@ function App() {
           return;
         }
         setCurrentPage('home');
-        setShowRegister(false);
+        setGetStartedSidebarOpen(false);
       } else if (hash === '#register') {
         setCurrentPage('home');
-        setShowRegister(true);
+        setGetStartedSidebarOpen(true);
       } else {
         setCurrentPage('home');
-        setShowRegister(false);
+        setGetStartedSidebarOpen(false);
       }
     };
 
@@ -144,15 +145,15 @@ function App() {
   };
 
   const openLogin = () => {
-    setShowRegister(false);
+    setGetStartedSidebarOpen(false);
     window.location.hash = '#login';
   };
   const openRegister = () => {
-    setShowRegister(true);
+    setGetStartedSidebarOpen(true);
     window.location.hash = '#register';
   };
   const closeRegister = () => {
-    setShowRegister(false);
+    setGetStartedSidebarOpen(false);
     window.location.hash = '';
   };
 
@@ -168,8 +169,7 @@ function App() {
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
       setLanguage(serverLang as Language);
       localStorage.setItem('preferred_language', serverLang);
-    }
-    updateCurrentPage('terminal'); // Переход на торговую платформу
+    }    setGetStartedSidebarOpen(false);    updateCurrentPage('terminal'); // Переход на торговую платформу
   };
 
   const handleRegisterSuccess = (token: string, userData: any) => {
@@ -179,7 +179,7 @@ function App() {
     } catch (_) {}
     setAuthToken(token);
     setUser(userData);
-    setShowRegister(false);
+    setGetStartedSidebarOpen(false);
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -216,6 +216,7 @@ function App() {
     setLanguage: handleSetLanguage,
     onLoginClick: openLogin,
     onRegisterClick: openRegister,
+    onGetStartedClick: openRegister,
     onLoginSuccess: handleLoginSuccess,
     onOpenAccountRegisterSuccess: handleOpenAccountRegisterSuccess,
     onStartTrading: () => updateCurrentPage('terminal'),
@@ -238,8 +239,19 @@ function App() {
           <ContactUsSheet
             open={contactFormOpen}
             onOpenChange={setContactFormOpen}
-            onApplicationFormClick={openRegister}
+            onApplicationFormClick={() => {
+              setGetStartedSidebarOpen(true);
+              window.location.hash = '#register';
+            }}
             language={language}
+          />
+          <Sidebar
+            isOpen={getStartedSidebarOpen}
+            onClose={() => setGetStartedSidebarOpen(false)}
+            variant="get-started"
+            language={language}
+            onOpenAccountRegisterSuccess={handleRegisterSuccess}
+            initialGetStartedView="open-account"
           />
           <Routes>
             <Route
@@ -316,14 +328,6 @@ function App() {
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-          {showRegister && (
-            <Register
-              onClose={closeRegister}
-              onSuccess={handleRegisterSuccess}
-              onSwitchToLogin={openLogin}
-              language={language}
-            />
-          )}
         </>
       )}
     </BrowserRouter>

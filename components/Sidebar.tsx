@@ -49,6 +49,8 @@ interface SidebarBaseProps {
   onStartTrading?: () => void
   onLogout?: () => void
   user?: unknown
+  /** Direct open sub-panel for get-started variant */
+  initialGetStartedView?: 'contact' | 'open-account'
 }
 
 const SidebarHeaderContext = createContext<((state: SidebarHeaderState) => void) | null>(null)
@@ -148,6 +150,7 @@ function SidebarPanel({
   onLogout,
   user,
   isOpen,
+  initialGetStartedView,
 }: SidebarBaseProps) {
   const lang = language ?? 'en'
   const tr = translations[lang]
@@ -185,6 +188,7 @@ function SidebarPanel({
             onLoginClick={onLoginClick}
             language={lang}
             onRegisterSuccess={onOpenAccountRegisterSuccess}
+            initialView={initialGetStartedView}
           />
         )}
         {variant === 'login' && onLoginSuccess && onSwitchToRegister && (
@@ -225,7 +229,7 @@ export function Sidebar(props: SidebarBaseProps) {
     <>
       <div
         aria-hidden={!isOpen}
-        className="fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ease-out"
+        className="fixed inset-0 z-[60] bg-black/40 transition-opacity duration-300 ease-out"
         style={{
           opacity: isOpen ? 1 : 0,
           pointerEvents: isOpen ? 'auto' : 'none',
@@ -236,7 +240,7 @@ export function Sidebar(props: SidebarBaseProps) {
       <aside
         aria-label={tr.sidebar.menu}
         aria-hidden={!isOpen}
-        className="fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col bg-background shadow-[0_25px_50px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] transition-transform duration-300 ease-out sm:w-sidebar"
+        className="fixed inset-y-0 right-0 z-[70] flex h-full w-full flex-col bg-background shadow-[0_25px_50px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] transition-transform duration-300 ease-out sm:w-sidebar"
         style={{
           transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
         }}
@@ -591,15 +595,17 @@ function SidebarGetStartedContent({
   onLoginClick,
   language,
   onRegisterSuccess,
+  initialView,
 }: {
   isOpen: boolean
   onClose: () => void
   onLoginClick?: () => void
   language: Language
   onRegisterSuccess?: (token: string, user: unknown) => void
+  initialView?: 'contact' | 'open-account'
 }) {
   const publishHeader = usePublishSidebarHeader()
-  const [view, setView] = useState<SidebarGetStartedView>('default')
+  const [view, setView] = useState<SidebarGetStartedView>(initialView ?? 'default')
 
   const ta = translations[language].auth
   const th = translations[language].hero
@@ -654,7 +660,10 @@ function SidebarGetStartedContent({
               <button
                 type="button"
                 className="group btn-base btn-chevron-current flex h-[59px] w-full items-center justify-center rounded-[6px] border-[1.5px] border-primary bg-transparent text-primary shadow-xs hover:border-primary-active hover:bg-primary/5 hover:text-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onClick={() => setView('open-account')}
+                onClick={() => {
+                  setView('open-account');
+                  window.location.hash = '#register';
+                }}
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                   {ta.openAccount}

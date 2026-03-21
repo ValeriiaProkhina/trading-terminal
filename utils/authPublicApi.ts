@@ -16,6 +16,14 @@ import { sanitizeText } from './sanitize';
 export const INVITE_CODE_MIN_LENGTH = 4;
 export const INVITE_CODE_MAX_LENGTH = 6;
 
+/** Читает реферальный код из URL (?ref=CODE или ?invite=CODE) */
+export function getRefFromUrl(): string {
+  if (typeof window === 'undefined') return '';
+  const q = new URLSearchParams(window.location.search);
+  const ref = q.get('ref') || q.get('invite') || '';
+  return ref.trim().slice(0, INVITE_CODE_MAX_LENGTH);
+}
+
 function getAuthPrefix(): string {
   const raw =
     typeof import.meta !== 'undefined' &&
