@@ -172,7 +172,7 @@ function SidebarPanel({
         homeAriaLabel={homeAriaLabel}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden animate-in fade-in slide-in-from-right-6 duration-300 ease-out">
         {variant === 'language' && (
           <SidebarLanguageContent
             language={language!}
