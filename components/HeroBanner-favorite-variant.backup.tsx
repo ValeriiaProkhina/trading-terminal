@@ -118,6 +118,37 @@ export function HeroBanner({
             rgba(0, 0, 0, 0.09) 100%
           );
         }
+        /* Same motion as globals .hero-description / .hero-cta (heroFadeUp); slots between copy (0.5s) and CTAs (0.8s) */
+        @keyframes heroFavoriteContentFadeUp {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .hero-favorite-variant-root .hero-favorite-stats-reveal {
+          opacity: 0;
+          animation: heroFavoriteContentFadeUp 0.88s ease 0.58s forwards;
+        }
+        /* After stats (≈0.58+0.88s); overrides global .hero-cta delay so order stays title → copy → stats → CTAs */
+        .hero-favorite-variant-root .hero-cta {
+          animation: heroFavoriteContentFadeUp 0.8s ease 1.42s forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-favorite-variant-root .hero-favorite-stats-reveal {
+            animation: none;
+            opacity: 1;
+            transform: none;
+          }
+          .hero-favorite-variant-root .hero-cta {
+            animation: none;
+            opacity: 1;
+            transform: none;
+          }
+        }
       `}</style>
     <section
       className="hero-favorite-variant-root relative min-h-[720px] overflow-hidden bg-dark-primary antialiased section-divider"
@@ -159,7 +190,7 @@ export function HeroBanner({
           >
             {description}
           </p>
-          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4 md:gap-x-8 md:gap-y-4">
+          <div className="hero-favorite-stats-reveal mt-8 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4 md:gap-x-8 md:gap-y-4">
             {stats.map(({ value, label }, i) => (
               <div key={i}>
                 <div
