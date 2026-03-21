@@ -5,6 +5,7 @@ import { Checkbox } from '../ui/checkbox';
 import {
   CONSENT_EXT_TEXT,
   FloatingField,
+  FloatingPasswordField,
   SubmitArrow,
 } from './leadFormShared';
 import { cn } from '../ui/utils';
@@ -134,6 +135,7 @@ export function OpenAccountLeadForm({
   };
 
   const flushVerifyOnBlur = (currentValue: string) => {
+    if (isCodeValid) return;
     clearDebounce();
     const code = currentValue.trim();
     if (!code) {
@@ -177,11 +179,6 @@ export function OpenAccountLeadForm({
 
     if (password !== confirmPassword) {
       errToast(t.passwordsDontMatch);
-      return;
-    }
-
-    if (password.length > 72) {
-      errToast(t.passwordTooLong);
       return;
     }
 
@@ -244,7 +241,6 @@ export function OpenAccountLeadForm({
 
   const passwordOk =
     password.length >= 6 &&
-    password.length <= 72 &&
     password === confirmPassword;
 
   const submitDisabled =
@@ -285,7 +281,7 @@ export function OpenAccountLeadForm({
             <p className="mt-1 text-xs text-muted-foreground">Verifying code…</p>
           )}
           {!isVerifying && isCodeValid && (
-            <p className="mt-1 text-xs font-medium text-green-600 dark:text-green-500">✔ Code valid</p>
+            <p className="mt-1 text-xs font-medium text-green-600 dark:text-primary-active">Code valid</p>
           )}
           {!isVerifying && codeError && !isCodeValid && invitationCode.trim().length >= INVITE_CODE_MIN_LENGTH && (
             <p className="mt-1 text-xs text-destructive" role="alert">
@@ -314,10 +310,9 @@ export function OpenAccountLeadForm({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1">
-            <FloatingField
+            <FloatingPasswordField
               id={`${idPrefix}-password`}
               label={`${t.password} *`}
-              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onBlur={() => setPasswordTouched(true)}
@@ -325,21 +320,17 @@ export function OpenAccountLeadForm({
               minLength={6}
               maxLength={72}
               autoComplete="new-password"
-              title={t.maxCharsTitle}
               invalid={!!passwordLenError}
               appearance={appearance}
             />
-            {passwordLenError ? (
+            {passwordLenError && (
               <p className="text-xs text-destructive" role="alert">{passwordLenError}</p>
-            ) : (
-              <p className="text-xs text-muted-foreground">{t.maxChars}</p>
             )}
           </div>
           <div className="space-y-1">
-            <FloatingField
+            <FloatingPasswordField
               id={`${idPrefix}-confirm-password`}
               label={`${t.confirmPassword} *`}
-              type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required

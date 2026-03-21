@@ -269,7 +269,7 @@ function App() {
                   <Header {...headerProps} />
                   <HeroBanner language={language} onContactClick={() => setContactFormOpen(true)} />
                   <InstrumentsGrid language={language} />
-                  <CoreFeatures />
+                  <CoreFeatures language={language} />
                   <ClientCategories language={language} />
                   <Services language={language} />
                   <Team language={language} onGetStartedClick={openGetStartedSidebar} />

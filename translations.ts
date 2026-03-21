@@ -640,6 +640,25 @@ export const translations = {
       error: 'Error',
       downloadPdf: 'Download PDF'
     },
+    coreFeatures: {
+      heading: 'Core Features',
+      diversification: {
+        title: 'Asset Diversification',
+        description: 'Expand your portfolio with access to over 2 million financial instruments across 50+ markets.',
+      },
+      technology: {
+        title: 'Proprietary Technology',
+        description: 'A customisable trading platform available on desktop, web, and mobile, with API access.',
+      },
+      pricing: {
+        title: 'Transparent Pricing',
+        description: 'Customisable rates. Zero custody fees on stocks and ETFs. Flat trading, withdrawal and data feed charges.',
+      },
+      service: {
+        title: 'Personalised Service',
+        description: 'A dedicated relationship manager, supported by our back office, trade desk, and technology teams.',
+      },
+    },
     services: {
       diversification: {
         title: 'Asset Diversification',
@@ -1416,6 +1435,25 @@ export const translations = {
       specifyAtLeastOne: 'Укажите хотя бы одно значение',
       error: 'Ошибка',
       downloadPdf: 'Скачать PDF'
+    },
+    coreFeatures: {
+      heading: 'Основные преимущества',
+      diversification: {
+        title: 'Диверсификация активов',
+        description: 'Расширьте портфель с доступом к более 2 млн финансовых инструментов на 50+ рынках.',
+      },
+      technology: {
+        title: 'Собственные технологии',
+        description: 'Настраиваемая торговая платформа для пк, веб и мобильных устройств с API-доступом.',
+      },
+      pricing: {
+        title: 'Прозрачное ценообразование',
+        description: 'Индивидуальные тарифы. Нулевая плата за хранение акций и ETF. Фиксированные ставки на торговлю, вывод средств и данные.',
+      },
+      service: {
+        title: 'Персональный сервис',
+        description: 'Персональный менеджер по работе с клиентами, поддержанный бэк-офисом, торговым деском и технологическими командами.',
+      },
     },
     services: {
       diversification: {
@@ -2194,6 +2232,25 @@ export const translations = {
       error: 'Error',
       downloadPdf: 'Descargar PDF'
     },
+    coreFeatures: {
+      heading: 'Características principales',
+      diversification: {
+        title: 'Diversificación de activos',
+        description: 'Amplíe su cartera con acceso a más de 2 millones de instrumentos financieros en más de 50 mercados.',
+      },
+      technology: {
+        title: 'Tecnología propia',
+        description: 'Plataforma de trading personalizable disponible en escritorio, web y móvil, con acceso a API.',
+      },
+      pricing: {
+        title: 'Precios transparentes',
+        description: 'Tarifas personalizables. Sin comisión de custodia en acciones y ETFs. Tarifas planas de trading, retirada y datos.',
+      },
+      service: {
+        title: 'Servicio personalizado',
+        description: 'Un gestor de relaciones dedicado, respaldado por nuestros equipos de back office, mesa de operaciones y tecnología.',
+      },
+    },
     services: {
       diversification: {
         title: 'Diversificación de activos',
@@ -2970,6 +3027,25 @@ export const translations = {
       specifyAtLeastOne: 'Podaj co najmniej jedną wartość',
       error: 'Błąd',
       downloadPdf: 'Pobierz PDF'
+    },
+    coreFeatures: {
+      heading: 'Główne funkcje',
+      diversification: {
+        title: 'Dywersyfikacja aktywów',
+        description: 'Rozszerz portfel o dostęp do ponad 2 milionów instrumentów finansowych na 50+ rynkach.',
+      },
+      technology: {
+        title: 'Własna technologia',
+        description: 'Konfigurowalna platforma transakcyjna dostępna na pulpicie, w przeglądarce i na urządzeniach mobilnych, z dostępem do API.',
+      },
+      pricing: {
+        title: 'Przejrzyste ceny',
+        description: 'Konfigurowalne stawki. Zerowe opłaty za przechowywanie akcji i ETF. Stałe opłaty za handel, wypłaty i dane.',
+      },
+      service: {
+        title: 'Spersonalizowana obsługa',
+        description: 'Dedykowany opiekun klienta, wspierany przez zespoły back office, biura maklerskiego i technologiczny.',
+      },
     },
     services: {
       diversification: {

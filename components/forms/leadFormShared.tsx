@@ -1,14 +1,15 @@
-import { type ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { cn } from '../ui/utils';
 import {
   LoginFilledInput,
+  LoginFilledPasswordField,
   LoginFilledTextarea,
   loginFilledShellClassNames,
   loginFintechShellClassNames,
 } from './LoginFilledField';
 
-/** Страны, совпадающие с языками сайта (en → UK, ru, es, pl). */
+/** Countries matching the 4 site languages. */
 export const LEAD_FORM_COUNTRIES = [
   { value: 'gb', label: 'United Kingdom' },
   { value: 'ru', label: 'Russia' },
@@ -16,11 +17,11 @@ export const LEAD_FORM_COUNTRIES = [
   { value: 'pl', label: 'Poland' },
 ] as const;
 
-/** @deprecated Use Login-filled fields / `loginFintechShellClassNames`; kept for rare overrides */
+/** @deprecated — kept only for edge-case overrides */
 export const FIELD_BG =
   'h-[50px] rounded-lg border border-gray-200 bg-gray-50 px-3 pt-5 pb-2 text-sm text-gray-900 shadow-none transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus-visible:border-primary focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20';
 
-/** Copy-paste reference for plain inputs (floating-label fields use `loginFintechShellClassNames` + inner input). */
+/** Plain input classnames reference (floating-label fields use LoginFilledInput instead). */
 export const FINTECH_INPUT_FIELD_CLASSNAMES =
   'h-[52px] w-full rounded-lg border border-gray-200 bg-gray-50 px-4 text-gray-900 placeholder:text-gray-400 transition-all duration-200 hover:border-gray-300 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20 focus:outline-none';
 
@@ -34,6 +35,32 @@ export function FloatingField({
   return (
     <div className={cn('w-full', className)}>
       <LoginFilledInput id={id} label={label} appearance={appearance} {...props} />
+    </div>
+  );
+}
+
+/** FloatingField variant with built-in eye toggle. */
+export function FloatingPasswordField({
+  id,
+  label,
+  className,
+  appearance = 'mui',
+  ...props
+}: Omit<ComponentProps<typeof LoginFilledPasswordField>, 'showPassword' | 'onTogglePassword'> & {
+  className?: string;
+  appearance?: 'mui' | 'fintech';
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className={cn('w-full', className)}>
+      <LoginFilledPasswordField
+        id={id}
+        label={label}
+        appearance={appearance}
+        showPassword={show}
+        onTogglePassword={() => setShow((s) => !s)}
+        {...props}
+      />
     </div>
   );
 }

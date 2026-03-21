@@ -7,6 +7,7 @@ import { CONTAINER_CLASS } from '../config/layout'
 import { getNavItems } from '../config/nav'
 import { OPEN_GET_STARTED_SIDEBAR_EVENT } from '../utils/openGetStartedSidebar'
 import { CLOSE_MAIN_SIDEBAR_EVENT } from '../utils/closeMainSidebar'
+import { OPEN_LANGUAGE_SIDEBAR_EVENT } from '../utils/openLanguageSidebar'
 import { Sidebar } from './Sidebar'
 
 interface HeaderProps {
@@ -143,6 +144,12 @@ export function Header({
     }
     window.addEventListener(OPEN_GET_STARTED_SIDEBAR_EVENT, onGlobalOpenGetStarted)
     return () => window.removeEventListener(OPEN_GET_STARTED_SIDEBAR_EVENT, onGlobalOpenGetStarted)
+  }, [])
+
+  useEffect(() => {
+    const onOpenLanguage = () => openSidebar('language')
+    window.addEventListener(OPEN_LANGUAGE_SIDEBAR_EVENT, onOpenLanguage)
+    return () => window.removeEventListener(OPEN_LANGUAGE_SIDEBAR_EVENT, onOpenLanguage)
   }, [])
 
   useEffect(() => {

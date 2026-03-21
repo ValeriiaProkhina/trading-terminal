@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from './ui/accordion';
 import { ChevronDown } from 'lucide-react';
+import { openLanguageSidebar } from '../utils/openLanguageSidebar';
 
 interface FooterProps {
   language: Language;
@@ -79,7 +80,13 @@ export function Footer({ language, setLanguage }: FooterProps) {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setLangOpen((v) => !v)}
+                onClick={() => {
+                  if (window.innerWidth < 640) {
+                    openLanguageSidebar();
+                  } else {
+                    setLangOpen((v) => !v);
+                  }
+                }}
                 className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[6px] py-4 px-3 text-[15px] font-medium leading-6 text-foreground transition-colors duration-200 ease-out outline-none hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4"
                 aria-expanded={langOpen}
                 aria-haspopup="listbox"

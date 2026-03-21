@@ -47,8 +47,9 @@ const MARQUEE_ITEMS: MarqueeItem[] = [
   { name: 'Nasdaq', src: '/icons/exchanges/Nasdaq-Logo.svg', scale: 1.32 },
   { name: 'HKEX', src: '/icons/exchanges/hkex.svg' },
   { name: 'LSE', src: '/icons/exchanges/lse.svg', scale: 1.32 },
+  { name: 'CMEGroup', src: '/icons/exchanges/CME_Group-Logo.svg', scale: 1.5 },
   { name: 'Cboe', src: '/icons/exchanges/Cboe.svg' },
-  { name: 'CMEGroup', src: '/icons/exchanges/CME_Group-Logo.svg', scale: 1.32 },
+  
 ];
 
 function RegionContent({ group }: { group: RegionGroup }) {
