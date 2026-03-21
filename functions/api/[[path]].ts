@@ -11,9 +11,10 @@ export const onRequest = async (context: {
   }
 
   const url = new URL(request.url);
-  const path = params.path || "";
+  const rawPath = params.path;
+  const path = Array.isArray(rawPath) ? rawPath.join('/') : (rawPath ?? '');
 
-  const target = `${backend.replace(/\/+$/, "")}/${path}${url.search}`;
+  const target = `${backend.replace(/\/+$/, "")}/api/${path}${url.search}`;
 
   const headers = new Headers(request.headers);
   headers.delete("host");

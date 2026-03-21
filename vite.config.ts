@@ -38,7 +38,6 @@ export default defineConfig(({ mode }) => {
         target: backendUrl,
         changeOrigin: true,
         secure: false,
-        rewrite: (path: string) => path.replace(/^\/api/, ''),
       },
       '/ws': {
         target: backendUrl.replace(/^http/, 'ws'),

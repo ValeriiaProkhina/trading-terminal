@@ -13,9 +13,10 @@ export const onRequest = async (context: {
   const backendWs = backend.replace(/^http/, "ws");
 
   const url = new URL(request.url);
-  const path = params.path || "";
+  const rawPath = params.path;
+  const path = Array.isArray(rawPath) ? rawPath.join('/') : (rawPath ?? '');
 
-  const target = `${backendWs}/ws${path ? `/${path}` : ""}${url.search}`;
+  const target = `${backendWs}/ws${path ? `/${path}` : ''}${url.search}`;
 
   const headers = new Headers(request.headers);
   // BACKEND_HOST allows proxying to a raw IP by providing the correct Host header
