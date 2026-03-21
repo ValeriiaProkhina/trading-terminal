@@ -21,7 +21,6 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { Footer } from './components/Footer';
 import { TradingTerminal } from './components/TradingTerminal';
 import { Register } from './components/Register';
-import { Sidebar } from './components/Sidebar';
 import { Toaster } from './components/ui/sonner';
 import { ContactUsSheet } from './components/ContactUsSheet';
 import { AboutUsPage } from './components/about/AboutUsPage';
@@ -65,10 +64,6 @@ function App() {
     return 'home';
   });
   const [contactFormOpen, setContactFormOpen] = useState(false);
-  const [getStartedSidebarOpen, setGetStartedSidebarOpen] = useState(() => {
-    const h = window.location.hash.slice(1);
-    return h === 'register';
-  });
   const [user, setUser] = useState<any>(null);
   const [, setAuthToken] = useState<string | null>(null);
 
@@ -95,7 +90,7 @@ function App() {
     }
   }, []);
 
-  // Sync currentPage and auth modals with URL hash
+  // Sync currentPage with URL hash
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
@@ -103,26 +98,21 @@ function App() {
         const token = localStorage.getItem('auth_token');
         if (token) {
           setCurrentPage('terminal');
-          setGetStartedSidebarOpen(false);
         } else {
           setCurrentPage('home');
           window.location.hash = '';
         }
       } else if (hash === '#login') {
-        // If already authenticated, ignore stray #login hash
         const token = localStorage.getItem('auth_token');
         if (token) {
           window.location.hash = '';
           return;
         }
         setCurrentPage('home');
-        setGetStartedSidebarOpen(false);
       } else if (hash === '#register') {
         setCurrentPage('home');
-        setGetStartedSidebarOpen(true);
       } else {
         setCurrentPage('home');
-        setGetStartedSidebarOpen(false);
       }
     };
 
@@ -145,15 +135,12 @@ function App() {
   };
 
   const openLogin = () => {
-    setGetStartedSidebarOpen(false);
     window.location.hash = '#login';
   };
   const openRegister = () => {
-    setGetStartedSidebarOpen(true);
     window.location.hash = '#register';
   };
   const closeRegister = () => {
-    setGetStartedSidebarOpen(false);
     window.location.hash = '';
   };
 
@@ -169,7 +156,8 @@ function App() {
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
       setLanguage(serverLang as Language);
       localStorage.setItem('preferred_language', serverLang);
-    }    setGetStartedSidebarOpen(false);    updateCurrentPage('terminal'); // Переход на торговую платформу
+    }
+    updateCurrentPage('terminal'); // Переход на торговую платформу
   };
 
   const handleRegisterSuccess = (token: string, userData: any) => {
@@ -179,7 +167,6 @@ function App() {
     } catch (_) {}
     setAuthToken(token);
     setUser(userData);
-    setGetStartedSidebarOpen(false);
     // Apply server-saved language preference
     const serverLang = userData?.preferred_language;
     if (serverLang && ['en', 'ru', 'es', 'pl'].includes(serverLang)) {
@@ -240,18 +227,9 @@ function App() {
             open={contactFormOpen}
             onOpenChange={setContactFormOpen}
             onApplicationFormClick={() => {
-              setGetStartedSidebarOpen(true);
               window.location.hash = '#register';
             }}
             language={language}
-          />
-          <Sidebar
-            isOpen={getStartedSidebarOpen}
-            onClose={() => setGetStartedSidebarOpen(false)}
-            variant="get-started"
-            language={language}
-            onOpenAccountRegisterSuccess={handleRegisterSuccess}
-            initialGetStartedView="open-account"
           />
           <Routes>
             <Route

@@ -12,9 +12,9 @@ import { getServerUrl } from '../config';
 import { getApiErrorMessage } from './parseApiError';
 import { sanitizeText } from './sanitize';
 
-/** Инвайт-код: минимум для verify, максимум длины ввода (4–6 символов). */
+/** Инвайт-код: минимум для verify, максимум длины ввода. */
 export const INVITE_CODE_MIN_LENGTH = 4;
-export const INVITE_CODE_MAX_LENGTH = 6;
+export const INVITE_CODE_MAX_LENGTH = 20;
 
 /** Читает реферальный код из URL (?ref=CODE или ?invite=CODE) */
 export function getRefFromUrl(): string {
@@ -55,13 +55,13 @@ export async function postVerifyInvitationCode(
       body: JSON.stringify({ invitation_code }),
     });
     const data = (await response.json().catch(() => ({}))) as {
-      valid?: boolean;
+      valid?: boolean | string | number;
       inviter?: unknown;
       error?: string;
       errmsg?: string;
       detail?: unknown;
     };
-    if (response.ok && data.valid === true) {
+    if (response.ok && data.valid) {
       return { valid: true, inviter: data.inviter };
     }
     return {

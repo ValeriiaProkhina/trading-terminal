@@ -109,28 +109,51 @@ export function Header({
   const [sidebarVariant, setSidebarVariant] = useState<'language' | 'get-started' | 'mobile' | 'login'>(
     'language',
   )
+  const [gsInitialView, setGsInitialView] = useState<'contact' | 'open-account' | undefined>()
   const [scrolled, setScrolled] = useState(false)
 
-  const openSidebar = (variant: 'language' | 'get-started' | 'mobile' | 'login') => {
-    setSidebarVariant(variant)
-    setSidebarOpen(true)
-  }
-  const closeSidebar = useCallback(() => {
-    if (sidebarVariant === 'login' && window.location.hash === '#login') {
-      window.location.hash = ''
-    }
-    setSidebarOpen(false)
-  }, [sidebarVariant])
+  // ─── Single source of truth: direct state + hash sync ──────────────
+  const openSidebar = useCallback(
+    (variant: 'language' | 'get-started' | 'mobile' | 'login', opts?: { getStartedView?: 'contact' | 'open-account' }) => {
+      setSidebarVariant(variant)
+      setGsInitialView(variant === 'get-started' ? opts?.getStartedView : undefined)
+      setSidebarOpen(true)
+      // Sync URL hash for bookmark-able states
+      if (variant === 'login') {
+        if (window.location.hash !== '#login') window.location.hash = '#login'
+      } else if (variant === 'get-started' && opts?.getStartedView === 'open-account') {
+        if (window.location.hash !== '#register') window.location.hash = '#register'
+      } else {
+        // language / mobile / default get-started — clear login/register hash
+        const h = window.location.hash
+        if (h === '#login' || h === '#register') window.location.hash = ''
+      }
+    },
+    [],
+  )
 
+  const closeSidebar = useCallback(() => {
+    setSidebarOpen(false)
+    const h = window.location.hash
+    if (h === '#login' || h === '#register') window.location.hash = ''
+  }, [])
+
+  // ─── Hash sync (for external navigation: URL bar, back button, page buttons) ──
   useEffect(() => {
     const syncHashToSidebar = () => {
       const h = window.location.hash
       if (h === '#login') {
+        const token = localStorage.getItem('auth_token')
+        if (token) { window.location.hash = ''; return }
         setSidebarVariant('login')
+        setGsInitialView(undefined)
         setSidebarOpen(true)
       } else if (h === '#register') {
-        setSidebarOpen(false)
+        setSidebarVariant('get-started')
+        setGsInitialView('open-account')
+        setSidebarOpen(true)
       }
+      // For other hashes we do NOT auto-close — closeSidebar() handles that via direct calls
     }
     window.addEventListener('hashchange', syncHashToSidebar)
     syncHashToSidebar()
@@ -140,6 +163,7 @@ export function Header({
   useEffect(() => {
     const onGlobalOpenGetStarted = () => {
       setSidebarVariant('get-started')
+      setGsInitialView(undefined)
       setSidebarOpen(true)
     }
     window.addEventListener(OPEN_GET_STARTED_SIDEBAR_EVENT, onGlobalOpenGetStarted)
@@ -150,12 +174,10 @@ export function Header({
     const onOpenLanguage = () => openSidebar('language')
     window.addEventListener(OPEN_LANGUAGE_SIDEBAR_EVENT, onOpenLanguage)
     return () => window.removeEventListener(OPEN_LANGUAGE_SIDEBAR_EVENT, onOpenLanguage)
-  }, [])
+  }, [openSidebar])
 
   useEffect(() => {
-    const onCloseMainSidebar = () => {
-      closeSidebar()
-    }
+    const onCloseMainSidebar = () => closeSidebar()
     window.addEventListener(CLOSE_MAIN_SIDEBAR_EVENT, onCloseMainSidebar)
     return () => window.removeEventListener(CLOSE_MAIN_SIDEBAR_EVENT, onCloseMainSidebar)
   }, [closeSidebar])
@@ -166,7 +188,7 @@ export function Header({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [closeSidebar])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 0)
@@ -205,7 +227,7 @@ export function Header({
         </>
       ) : (
         <>
-          <button type="button" onClick={onLoginClick} className={linkClass}>
+          <button type="button" onClick={() => openSidebar('login')} className={linkClass}>
             {t.logIn}
           </button>
           <button
@@ -313,14 +335,15 @@ export function Header({
         setLanguage={setLanguage}
         languages={LANGUAGES}
         t={t}
-        onLoginClick={onLoginClick}
+        onLoginClick={() => openSidebar('login')}
         onLoginSuccess={onLoginSuccess}
         onOpenAccountRegisterSuccess={onOpenAccountRegisterSuccess}
-        onSwitchToRegister={onRegisterClick}
-        onOpenAccount={() => openSidebar('get-started')}
+        onSwitchToRegister={() => openSidebar('get-started', { getStartedView: 'open-account' })}
+        onOpenAccount={() => openSidebar('get-started', { getStartedView: 'open-account' })}
         onStartTrading={onStartTrading}
         onLogout={onLogout}
         user={user}
+        initialGetStartedView={gsInitialView}
       />
     </header>
   )

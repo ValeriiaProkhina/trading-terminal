@@ -20,10 +20,11 @@ import {
 import { sanitizeText } from '../../utils/sanitize';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
+import { PrivacyLegalIcon } from '../PrivacyLegalIcon';
 
-const DISCLAIMER = `Services may not be available to residents of certain jurisdictions, including jurisdictions subject to international sanctions or where local regulations prohibit the offering of financial products. By continuing, you confirm that you are not a resident of a restricted territory.`;
+const NOTICE_TEXT = 'EXT LTD is not onboarding clients who are residents of Russia, Singapore, the US, and certain other jurisdictions as determined by our internal policies.';
 
-const GDPR_NOTE = `We process your data in line with applicable data protection laws (including GDPR where relevant). For more information, see our Privacy Policy and Cookie Policy.`;
+const CONSENT_SUBMIT_TEXT = 'By clicking "Submit", I acknowledge that I agree to be contacted by EXT LTD via phone or email in relation to this subject. I acknowledge that my personal data will be processed in accordance with';
 
 const INVITE_DEBOUNCE_MS = 400;
 
@@ -31,12 +32,24 @@ export function OpenAccountDisclaimerFooter({ className }: { className?: string 
   return (
     <div
       className={cn(
-        'mt-10 max-w-prose shrink-0 border-t border-border/60 bg-background px-8 py-6',
+        'mt-auto shrink-0 border-t border-border/60 bg-background px-8 py-6',
         className,
       )}
     >
-      <p className="text-xs leading-relaxed text-muted-foreground">{DISCLAIMER}</p>
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{GDPR_NOTE}</p>
+      <p className="text-xs font-light leading-relaxed text-muted-foreground">
+        <strong className="font-medium">EXT LTD</strong> {NOTICE_TEXT.replace('EXT LTD ', '')}
+      </p>
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <p className="text-xs font-light leading-relaxed text-muted-foreground">
+          {CONSENT_SUBMIT_TEXT}{' '}
+          <a href="#" className="font-normal text-primary hover:underline">GDPR Compliance</a>
+          {' '}and{' '}
+          <a href="#" className="font-normal text-primary hover:underline">Cookie Declaration</a>.
+        </p>
+        <a href="#" className="shrink-0 text-muted-foreground transition-colors hover:text-accent focus:text-accent" aria-label="Privacy Protect">
+          <PrivacyLegalIcon className="w-[60px] opacity-[0.12] sm:w-[70px] aspect-[256/199]" />
+        </a>
+      </div>
     </div>
   );
 }
@@ -252,12 +265,22 @@ export function OpenAccountLeadForm({
     password.length >= 6 &&
     password === confirmPassword;
 
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
   const submitDisabled =
     !isCodeValid ||
     isVerifying ||
     isSubmitting ||
     !consent ||
-    !passwordOk;
+    !passwordOk ||
+    !emailOk;
+
+  if (import.meta.env.DEV) {
+    // eslint-disable-next-line no-console
+    console.debug('[OpenAccountForm] submitDisabled:', {
+      isCodeValid, isVerifying, isSubmitting, consent, passwordOk, emailOk, submitDisabled,
+    });
+  }
 
   const appearance = 'fintech' as const;
 

@@ -318,7 +318,6 @@ function SidebarMobileContent({
   }, [submenuParent, goBack])
 
   const handleLogin = () => {
-    onClose()
     onLoginClick?.()
   }
 
@@ -612,8 +611,11 @@ function SidebarGetStartedContent({
   const tn = translations[language].nav
 
   useEffect(() => {
-    if (!isOpen) setView('default')
-  }, [isOpen])
+    if (isOpen) {
+      // Re-apply initialView on each open (useState only works on first mount)
+      setView(initialView ?? 'default')
+    }
+  }, [isOpen, initialView])
 
   const goDefault = useCallback(() => setView('default'), [])
 
@@ -660,10 +662,7 @@ function SidebarGetStartedContent({
               <button
                 type="button"
                 className="group btn-base btn-chevron-current flex h-[59px] w-full items-center justify-center rounded-[6px] border-[1.5px] border-primary bg-transparent text-primary shadow-xs hover:border-primary-active hover:bg-primary/5 hover:text-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onClick={() => {
-                  setView('open-account');
-                  window.location.hash = '#register';
-                }}
+                onClick={() => setView('open-account')}
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                   {ta.openAccount}
@@ -726,10 +725,8 @@ function SidebarGetStartedContent({
                   <button
                     type="button"
                     className="font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
-                    onClick={() => {
-                      onClose()
-                      onLoginClick?.()
-                    }}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => onLoginClick?.()}
                   >
                     {ta.loginButton} →
                   </button>
