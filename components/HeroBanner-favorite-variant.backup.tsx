@@ -145,7 +145,7 @@ export function HeroBanner({
 
       {/* Content — slightly below center (55%) */}
       <div className={`absolute left-0 right-0 top-[55%] z-10 -translate-y-1/2 ${CONTAINER_CLASS}`}>
-        <div className="max-w-[min(100%,36rem)] lg:max-w-[34rem]">
+        <div className="max-w-[min(100%,36rem)] lg:max-w-[40rem]">
           <h1
             className="hero-title font-heading text-4xl font-light leading-[1.12] tracking-[-0.02em] text-white md:text-5xl xl:text-[3.25rem]"
             style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
@@ -177,7 +177,7 @@ export function HeroBanner({
               </div>
             ))}
           </div>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => onStartTradingClick?.()}
