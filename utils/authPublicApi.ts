@@ -21,7 +21,7 @@ function getAuthPrefix(): string {
     typeof import.meta !== 'undefined' &&
     (import.meta.env as Record<string, string | undefined>).VITE_PUBLIC_AUTH_PREFIX;
   const trimmed = typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
-  return trimmed || '/api/v1/auth';
+  return trimmed || '/api/auth';
 }
 
 function authUrl(path: 'verify-code' | 'register'): string {
