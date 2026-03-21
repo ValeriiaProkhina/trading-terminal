@@ -13,7 +13,7 @@ export const onRequest = async (context: {
   const url = new URL(request.url);
   const path = params.path || "";
 
-  const target = `${backend.replace(/\/+$/, "")}/api/${path}${url.search}`;
+  const target = `${backend.replace(/\/+$/, "")}/${path}${url.search}`;
 
   const headers = new Headers(request.headers);
   headers.delete("host");
