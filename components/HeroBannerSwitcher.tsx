@@ -12,12 +12,21 @@ const BANNER_COUNT = 4;
 type HeroBannerSwitcherProps = {
   language: Language;
   onContactClick?: () => void;
+  /** City skyline (favorite) primary CTA → login sidebar (#login) */
+  onStartTradingClick?: () => void;
+  /** City skyline (favorite) secondary CTA → Open Account sidebar (#register) */
+  onOpenAccountClick?: () => void;
 };
 
 /**
  * Renders exactly one hero variant at a time (no cross-fade). Default: favorite (city skyline) = index 3.
  */
-export function HeroBannerSwitcher({ language, onContactClick }: HeroBannerSwitcherProps) {
+export function HeroBannerSwitcher({
+  language,
+  onContactClick,
+  onStartTradingClick,
+  onOpenAccountClick,
+}: HeroBannerSwitcherProps) {
   const [currentIndex, setCurrentIndex] = useState(3);
 
   const go = (delta: number) => {
@@ -31,7 +40,13 @@ export function HeroBannerSwitcher({ language, onContactClick }: HeroBannerSwitc
       {currentIndex === 0 && <HeroBannerHitechHuman {...shared} />}
       {currentIndex === 1 && <HeroBannerCitySkyline {...shared} />}
       {currentIndex === 2 && <HeroBannerLightOffice {...shared} />}
-      {currentIndex === 3 && <HeroBannerFavorite {...shared} />}
+      {currentIndex === 3 && (
+        <HeroBannerFavorite
+          {...shared}
+          onStartTradingClick={onStartTradingClick}
+          onOpenAccountClick={onOpenAccountClick}
+        />
+      )}
 
       <div className="pointer-events-none absolute inset-0 z-[15] flex flex-col justify-between py-4 md:py-6">
         <div className="pointer-events-none flex min-h-0 flex-1 items-center justify-between px-1 md:px-3">

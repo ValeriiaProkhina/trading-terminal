@@ -288,7 +288,12 @@ function App() {
               element={
                 <div className="min-h-screen bg-light-section">
                   <Header {...headerProps} />
-                  <HeroBannerSwitcher language={language} onContactClick={() => setContactFormOpen(true)} />
+                  <HeroBannerSwitcher
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
+                  />
                   <InstrumentsGrid language={language} />
                   <CoreFeatures language={language} />
                   <ClientCategories language={language} />

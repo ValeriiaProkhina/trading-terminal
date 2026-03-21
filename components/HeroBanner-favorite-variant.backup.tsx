@@ -12,18 +12,48 @@ import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
 
+type FavoriteHeroCopy = {
+  favoriteBannerHeadlineLine1?: string;
+  favoriteBannerHeadlineLine2?: string;
+  favoriteBannerDescription?: string;
+  favoriteStatVolume?: string;
+  favoriteStatVolumeLabel?: string;
+  favoriteStatClients?: string;
+  favoriteStatClientsLabel?: string;
+  favoriteStatCountries?: string;
+  favoriteStatCountriesLabel?: string;
+  favoriteStatYear?: string;
+  favoriteStatYearLabel?: string;
+  startTrading?: string;
+  openAccountCta?: string;
+};
+
 interface HeroBannerProps {
   language: Language;
   onContactClick?: () => void;
+  onStartTradingClick?: () => void;
+  onOpenAccountClick?: () => void;
 }
 
-export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
-  const t = translations[language]?.hero ?? translations['en'].hero;
-  const bannerTitleRaw = (t as { bannerTitle?: string }).bannerTitle ?? 'Global. Prime. Broker.';
-  const titleParts = bannerTitleRaw.split(/\s+/).filter(Boolean);
-  const bannerSubheadline = (t as { bannerSubheadline?: string }).bannerSubheadline ?? 'FIFTEEN YEARS OF WEALTH';
-  const bannerDescription = (t as { bannerDescription?: string }).bannerDescription ?? '';
-  const contactUs = (t as { contactUs?: string }).contactUs ?? 'Contact Us';
+export function HeroBanner({
+  language,
+  onStartTradingClick,
+  onOpenAccountClick,
+}: HeroBannerProps) {
+  const t = (translations[language]?.hero ?? translations['en'].hero) as FavoriteHeroCopy;
+  const headlineLine1 = t.favoriteBannerHeadlineLine1 ?? 'Institutional Access';
+  const headlineLine2 = t.favoriteBannerHeadlineLine2 ?? 'for Private Capital';
+  const description =
+    t.favoriteBannerDescription ??
+    'Frontegra Strategies is a U.S. broker providing direct access to global equities, derivatives, commodities, and digital assets through professional institutional-grade trading infrastructure.';
+  const startTrading = t.startTrading ?? 'Start Trading';
+  const openAccountCta = t.openAccountCta ?? 'Open Account';
+  const stats: { value: string; label: string }[] = [
+    { value: t.favoriteStatVolume ?? '$1.2B+', label: t.favoriteStatVolumeLabel ?? 'Total Trading Volume' },
+    { value: t.favoriteStatClients ?? '15,000+', label: t.favoriteStatClientsLabel ?? 'Active Clients' },
+    { value: t.favoriteStatCountries ?? '42', label: t.favoriteStatCountriesLabel ?? 'Countries Served' },
+    { value: t.favoriteStatYear ?? '2011', label: t.favoriteStatYearLabel ?? 'Year Established' },
+  ];
 
   return (
     <>
@@ -115,41 +145,59 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
 
       {/* Content — slightly below center (55%) */}
       <div className={`absolute left-0 right-0 top-[55%] z-10 -translate-y-1/2 ${CONTAINER_CLASS}`}>
-        <div className="max-w-[510px]">
-          <h3
-            className="hero-eyebrow font-sans text-sm font-light uppercase text-white/90"
-            style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
-          >
-            {bannerSubheadline}
-          </h3>
+        <div className="max-w-[min(100%,36rem)] lg:max-w-[34rem]">
           <h1
-            className="hero-title mt-3 font-heading text-5xl font-[300] leading-[1.15] tracking-[-0.01em] text-white md:text-6xl xl:text-[4rem]"
+            className="hero-title font-heading text-4xl font-light leading-[1.12] tracking-[-0.02em] text-white md:text-5xl xl:text-[3.25rem]"
             style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
           >
-            {titleParts.map((part, i) => (
-              <span key={i}>{part}</span>
-            ))}
+            <span>{headlineLine1}</span>
+            <span>{headlineLine2}</span>
           </h1>
-          {bannerDescription && (
-            <p
-              className="hero-description mt-6 font-sans text-[15px] font-normal leading-body text-white/85 xl:text-[17px]"
-              style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
-            >
-              {bannerDescription}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={onContactClick}
-            className="hero-cta group mt-8 inline-flex h-[56px] items-center justify-center rounded bg-primary px-6 font-medium text-white shadow-md transition-[background-color,box-shadow] duration-200 ease-out hover:bg-primary/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
+          <p
+            className="hero-description mt-5 font-sans text-[15px] font-normal leading-body text-white/85 xl:text-[17px]"
+            style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
           >
-            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
-              {contactUs}
-            </span>
-            <span className="btn-chevron-wrap btn-chevron-wrap-5">
-              <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
-            </span>
-          </button>
+            {description}
+          </p>
+          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4 md:gap-x-8 md:gap-y-4">
+            {stats.map(({ value, label }, i) => (
+              <div key={i}>
+                <div
+                  className="font-heading text-2xl font-light tabular-nums text-white md:text-[1.75rem]"
+                  style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
+                >
+                  {value}
+                </div>
+                <div
+                  className="mt-1 max-w-[11rem] font-sans text-[11px] font-normal uppercase leading-snug tracking-wide text-white/70 md:text-xs"
+                  style={{ textShadow: '0 1px 2px rgba(0,0,0,0.35)' }}
+                >
+                  {label}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => onStartTradingClick?.()}
+              className="hero-cta group inline-flex h-[56px] min-w-[10rem] items-center justify-center rounded-md bg-primary px-6 font-medium text-white shadow-md transition-[background-color,box-shadow] duration-200 ease-out hover:bg-primary/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
+            >
+              <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                {startTrading}
+              </span>
+              <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAccountClick?.()}
+              className="hero-cta inline-flex h-[56px] min-w-[10rem] items-center justify-center rounded-md border border-white/35 bg-transparent px-6 font-medium text-white shadow-sm transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-white/50 hover:bg-white/10 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary"
+            >
+              {openAccountCta}
+            </button>
+          </div>
         </div>
       </div>
     </section>
