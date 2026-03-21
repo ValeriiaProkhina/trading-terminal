@@ -162,6 +162,7 @@ export type LoginFilledPasswordFieldProps = Omit<
   label: string;
   showPassword: boolean;
   onTogglePassword: () => void;
+  invalid?: boolean;
   appearance?: 'mui' | 'fintech';
 };
 
@@ -182,6 +183,7 @@ export function LoginFilledPasswordField({
   showPassword,
   onTogglePassword,
   title,
+  invalid = false,
   appearance = 'mui',
 }: LoginFilledPasswordFieldProps) {
   const [focused, setFocused] = useState(false);
@@ -190,7 +192,7 @@ export function LoginFilledPasswordField({
   const shrink = focused || hasValue;
 
   const shell =
-    appearance === 'fintech' ? loginFintechShellClassNames(false) : loginFilledShellClassNames(false);
+    appearance === 'fintech' ? loginFintechShellClassNames(invalid) : loginFilledShellClassNames(invalid);
   const inputCls = appearance === 'fintech' ? cn(fintechInputClass, 'pr-11') : cn(filledInputClass, 'pr-11');
   const labelMuted = appearance === 'fintech' ? 'text-gray-400' : 'text-muted';
   const labelFloated = appearance === 'fintech' ? 'text-gray-500' : undefined;

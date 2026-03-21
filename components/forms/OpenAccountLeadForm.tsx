@@ -70,6 +70,21 @@ export function OpenAccountLeadForm({
   const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
+
+  const emailError = emailTouched
+    ? !email.trim()
+      ? 'Required'
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      ? t.registerInvalidEmail
+      : ''
+    : '';
+  const passwordLenError =
+    passwordTouched && password.length > 0 && password.length < 6 ? t.passwordTooShort : '';
+  const confirmError =
+    confirmPassword.length > 0 && password !== confirmPassword ? t.passwordsDontMatch : '';
+
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const verifySeqRef = useRef(0);
 
@@ -151,6 +166,8 @@ export function OpenAccountLeadForm({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setEmailTouched(true);
+    setPasswordTouched(true);
 
     const errToast = (msg: string) =>
       toast.error(msg, {
@@ -277,16 +294,23 @@ export function OpenAccountLeadForm({
           )}
         </div>
 
-        <FloatingField
-          id={`${idPrefix}-email`}
-          label="Email*"
+        <div>
+          <FloatingField
+            id={`${idPrefix}-email`}
+            label="Email*"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setEmailTouched(true)}
             autoComplete="email"
             required
+            invalid={!!emailError}
             appearance={appearance}
-        />
+          />
+          {emailError && (
+            <p className="mt-1 text-xs text-destructive" role="alert">{emailError}</p>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1">
@@ -296,27 +320,39 @@ export function OpenAccountLeadForm({
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onBlur={() => setPasswordTouched(true)}
               required
               minLength={6}
               maxLength={72}
               autoComplete="new-password"
               title={t.maxCharsTitle}
+              invalid={!!passwordLenError}
               appearance={appearance}
             />
-            <p className="text-xs text-muted-foreground">{t.maxChars}</p>
+            {passwordLenError ? (
+              <p className="text-xs text-destructive" role="alert">{passwordLenError}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t.maxChars}</p>
+            )}
           </div>
-          <FloatingField
-            id={`${idPrefix}-confirm-password`}
-            label={`${t.confirmPassword} *`}
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            minLength={6}
-            maxLength={72}
-            autoComplete="new-password"
-            appearance={appearance}
-          />
+          <div className="space-y-1">
+            <FloatingField
+              id={`${idPrefix}-confirm-password`}
+              label={`${t.confirmPassword} *`}
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              minLength={6}
+              maxLength={72}
+              autoComplete="new-password"
+              invalid={!!confirmError}
+              appearance={appearance}
+            />
+            {confirmError && (
+              <p className="text-xs text-destructive" role="alert">{confirmError}</p>
+            )}
+          </div>
         </div>
 
         <div className="mt-4 flex items-start gap-3">

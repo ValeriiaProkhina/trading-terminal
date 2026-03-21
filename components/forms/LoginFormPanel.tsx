@@ -94,9 +94,16 @@ export function LoginFormPanel({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [fieldTouched, setFieldTouched] = useState({ username: false, password: false });
+
+  const usernameError = (submitAttempted || fieldTouched.username) && !username.trim();
+  const passwordError = (submitAttempted || fieldTouched.password) && !password;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitAttempted(true);
+    if (!username.trim() || !password) return;
     setLoading(true);
     try {
       const serverUrl = getServerUrl();
@@ -142,30 +149,48 @@ export function LoginFormPanel({
 
   return (
     <div className="font-sans text-[#242B2D] antialiased">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <LoginFilledInput
-          id="sidebar-login-username"
-          name="username"
-          label={t.usernameOrEmail}
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          disabled={loading}
-          autoComplete="username"
-          appearance={inputAppearance}
-        />
-        <LoginFilledPasswordField
-          id="sidebar-login-password"
-          name="password"
-          label={t.password}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={loading}
-          autoComplete="current-password"
-          showPassword={showPassword}
-          onTogglePassword={() => setShowPassword((v) => !v)}
-          appearance={inputAppearance}
-        />
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div>
+          <LoginFilledInput
+            id="sidebar-login-username"
+            name="username"
+            label={t.usernameOrEmail}
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            onBlur={() => setFieldTouched((prev) => ({ ...prev, username: true }))}
+            disabled={loading}
+            autoComplete="username"
+            invalid={usernameError}
+            appearance={inputAppearance}
+          />
+          {usernameError && (
+            <p className="mt-1 text-xs text-destructive" role="alert">
+              {(t as { required?: string }).required ?? 'This field is required'}
+            </p>
+          )}
+        </div>
+        <div>
+          <LoginFilledPasswordField
+            id="sidebar-login-password"
+            name="password"
+            label={t.password}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onBlur={() => setFieldTouched((prev) => ({ ...prev, password: true }))}
+            disabled={loading}
+            autoComplete="current-password"
+            invalid={passwordError}
+            showPassword={showPassword}
+            onTogglePassword={() => setShowPassword((v) => !v)}
+            appearance={inputAppearance}
+          />
+          {passwordError && (
+            <p className="mt-1 text-xs text-destructive" role="alert">
+              {(t as { required?: string }).required ?? 'This field is required'}
+            </p>
+          )}
+        </div>
 
         <SigninActions
           loading={loading}
