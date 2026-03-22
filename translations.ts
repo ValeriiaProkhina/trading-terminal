@@ -823,7 +823,9 @@ export const translations = {
         categoryLabel: 'Category',
         authorLabel: 'Author',
         readingTimeLabel: 'Reading time',
-        publishedLabel: 'Published'
+        publishedLabel: 'Published',
+        ctaLead: 'Start trading with institutional access',
+        ctaSupport: 'Open your account in minutes'
       }
     },
     footer: {
@@ -1681,7 +1683,9 @@ export const translations = {
         categoryLabel: 'Рубрика',
         authorLabel: 'Автор',
         readingTimeLabel: 'Время чтения',
-        publishedLabel: 'Дата'
+        publishedLabel: 'Дата',
+        ctaLead: 'Начните торговлю с институциональным доступом',
+        ctaSupport: 'Откройте счёт за несколько минут'
       }
     },
     footer: {
@@ -2539,7 +2543,9 @@ export const translations = {
         categoryLabel: 'Categoría',
         authorLabel: 'Autor',
         readingTimeLabel: 'Tiempo de lectura',
-        publishedLabel: 'Publicado'
+        publishedLabel: 'Publicado',
+        ctaLead: 'Opere con acceso institucional',
+        ctaSupport: 'Abra su cuenta en minutos'
       }
     },
     footer: {
@@ -3397,7 +3403,9 @@ export const translations = {
         categoryLabel: 'Kategoria',
         authorLabel: 'Autor',
         readingTimeLabel: 'Czas czytania',
-        publishedLabel: 'Data'
+        publishedLabel: 'Data',
+        ctaLead: 'Rozpocznij trading z dostępem instytucjonalnym',
+        ctaSupport: 'Otwórz konto w kilka minut'
       }
     },
     footer: {
