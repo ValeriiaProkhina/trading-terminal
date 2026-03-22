@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Language } from '../App';
@@ -54,41 +53,6 @@ function RelatedCard({ slug, image, title }: { slug: string; image: string; titl
   );
 }
 
-function ReadingProgressBar() {
-  const [pct, setPct] = useState(0);
-
-  useEffect(() => {
-    const update = () => {
-      const el = document.documentElement;
-      const scrollable = el.scrollHeight - el.clientHeight;
-      if (scrollable <= 0) {
-        setPct(0);
-        return;
-      }
-      setPct(Math.min(100, Math.max(0, (el.scrollTop / scrollable) * 100)));
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-
-  return (
-    <div
-      className="pointer-events-none fixed left-0 right-0 top-0 z-[60] h-0.5 bg-slate-200/90"
-      aria-hidden
-    >
-      <div
-        className="h-full bg-primary transition-[width] duration-150 ease-out"
-        style={{ width: `${pct}%` }}
-      />
-    </div>
-  );
-}
-
 /** Лёгкое стекло в духе вторичной hero-кнопки — для чипов на баннере */
 const HERO_BANNER_GLASS_CHIP =
   'rounded-md border border-white/20 bg-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,0.14)] backdrop-blur-md';
@@ -133,8 +97,6 @@ export function NewsArticlePage({ language }: NewsArticlePageProps) {
 
   return (
     <article className="relative bg-slate-50/50 text-foreground antialiased">
-      <ReadingProgressBar />
-
       <header className="relative w-full overflow-hidden">
         <div className="relative h-[320px] w-full md:h-[420px]">
           <img
