@@ -18,15 +18,15 @@ export function HeroFavoriteCopyBlock({
 
   return (
     <div className="hero-favorite-text-wrap max-w-[22rem] md:max-w-[32rem] lg:max-w-[40rem]">
-      <h1 className="hero-title font-heading text-[2.2rem] font-light leading-[1.08] tracking-[-0.03em] md:tracking-[-0.035em] md:text-5xl xl:text-[3.6rem]">
+      <h1 className="hero-title font-heading text-[1.85rem] font-light leading-[1.08] tracking-[-0.03em] sm:text-[2.2rem] md:tracking-[-0.035em] md:text-5xl xl:text-[3.6rem]">
         <span className="hero-reveal font-medium">{headlineWord1}</span>
         <span className="hero-reveal font-light">{headlineWord2}</span>
         <span className="hero-reveal-muted font-extralight">{headlineWord3}</span>
       </h1>
-      <p className="hero-description hero-reveal mt-4 max-w-[26rem] font-sans text-[14px] font-light leading-[1.55] text-white/70">
+      <p className="hero-description hero-reveal mt-3 sm:mt-4 max-w-[26rem] font-sans text-[14px] font-light leading-[1.55] text-white/70">
         {description}
       </p>
-      <div className="hero-favorite-stats-reveal hero-reveal w-fit relative mt-4 rounded-md border border-white/15 bg-white/[0.05] px-3 py-4 shadow-[0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-[3px] md:px-4">
+      <div className="hero-favorite-stats-reveal hero-reveal w-fit relative mt-3 sm:mt-4 rounded-md border border-white/15 bg-white/[0.05] px-3 py-4 shadow-[0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-[3px] md:px-4">
         <div className="grid w-full max-w-full grid-cols-2 gap-x-5 gap-y-4 md:max-w-[32rem] md:grid-cols-4 md:gap-x-8 md:gap-y-3">
           {stats.map(({ value, label }, i) => (
             <div key={i}>
@@ -40,7 +40,7 @@ export function HeroFavoriteCopyBlock({
           ))}
         </div>
       </div>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           onClick={() => onStartTradingClick?.()}

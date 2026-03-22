@@ -1,4 +1,5 @@
 import { Language } from '../App';
+import { Link } from 'react-router-dom';
 import { CONTAINER_CLASS } from '../config/layout';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
@@ -59,8 +60,8 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
             <p className="text-[15px] font-normal leading-body text-on-dark lg:text-[17px] mb-8 lg:max-w-[232px] 2xl:max-w-[248px]">
               Investment firms operating under the brand: LHCM Ltd – regulated by FCA (UK), XHK Ltd – licensed by SFC (Hong Kong), and EXT Ltd – licensed by CySEC (Cyprus).
             </p>
-            <a
-              href="#"
+            <Link
+              to="/about"
               className="group btn-base inline-flex h-[59px] items-center justify-center rounded border-[1.5px] border-primary-outline px-6 font-medium text-white hover:bg-primary-outline/15 focus-visible:bg-primary-outline/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-outline focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
             >
               <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
@@ -69,7 +70,7 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
               <span className="btn-chevron-wrap btn-chevron-wrap-5">
                 <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
               </span>
-            </a>
+            </Link>
           </div>
 
           {/* Right column 1/2 — reference structure */}

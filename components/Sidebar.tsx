@@ -172,7 +172,7 @@ function SidebarPanel({
         homeAriaLabel={homeAriaLabel}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden animate-in fade-in slide-in-from-right-6 duration-300 ease-out">
+      <div className="flex min-h-0 flex-1 flex-col animate-in fade-in slide-in-from-right-6 duration-300 ease-out">
         {variant === 'language' && (
           <SidebarLanguageContent
             language={language!}
@@ -641,7 +641,7 @@ function SidebarGetStartedContent({
   }, [view, publishHeader, goDefault])
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col">
       {view === 'default' && (
         <div
           key="gs-default"
@@ -682,7 +682,7 @@ function SidebarGetStartedContent({
           key="gs-contact"
           className="animate-in fade-in slide-in-from-right-2 flex min-h-0 flex-1 flex-col duration-200 ease-out"
         >
-          <div className="min-h-0 flex-1 overflow-y-auto px-8 py-8 lg:px-12">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-8 py-8 lg:px-12">
             <h1 className="mb-8 font-heading text-4xl font-light tracking-tight text-foreground">
               {th.contactUs}
             </h1>
@@ -711,7 +711,7 @@ function SidebarGetStartedContent({
           key="gs-open-account"
           className="animate-in fade-in slide-in-from-right-2 flex min-h-0 flex-1 flex-col duration-200 ease-out"
         >
-          <div className="min-h-0 flex-1 overflow-y-auto px-8 py-8 lg:px-12">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-8 py-8 lg:px-12">
             <h1 className="mb-8 font-heading text-4xl font-light tracking-tight text-foreground">
               {ta.openAccount}
             </h1>

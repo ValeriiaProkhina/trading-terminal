@@ -21,7 +21,7 @@ export function HeroBanner({
 
   return (
     <section
-      className="hero-favorite-variant-root hero-favorite-copy relative min-h-[75vh] overflow-hidden bg-dark-primary antialiased section-divider md:flex md:min-h-[720px] md:flex-col"
+      className="hero-favorite-variant-root hero-favorite-copy relative flex min-h-[min(100svh,735px)] flex-col overflow-hidden bg-dark-primary antialiased section-divider md:min-h-[720px]"
     >
       {/* Layer 1: City skyline — hero-city-skyline-640/1024/1920.webp (isolated zoom, slightly stronger than global) */}
       <img
@@ -43,7 +43,7 @@ export function HeroBanner({
       <div className="hero-favorite-text-contrast" aria-hidden />
 
       {/* Content — low on mobile (darker band); md+ in-flow + flex-centered */}
-      <div className="absolute bottom-0 left-0 right-0 z-10 flex w-full flex-col justify-end pt-6 pb-14 md:relative md:bottom-auto md:flex-1 md:justify-center md:pt-12 md:pb-0 lg:pt-14">
+      <div className="relative z-10 flex flex-1 w-full flex-col justify-end pt-6 pb-10 sm:pb-14 md:justify-center md:pt-12 md:pb-0 lg:pt-14">
         <div className={CONTAINER_CLASS}>
           <HeroFavoriteCopyBlock
             copy={copy}
