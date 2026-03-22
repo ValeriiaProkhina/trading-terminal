@@ -221,7 +221,7 @@ export function Header({
           <button type="button" onClick={onLogout} className={linkClass}>
             {t.logout}
           </button>
-          <button type="button" onClick={onStartTrading} className={ctaClass}>
+          <button type="button" onClick={onStartTrading} className="group btn-header-start-trading">
             {t.startTrading}
           </button>
         </>

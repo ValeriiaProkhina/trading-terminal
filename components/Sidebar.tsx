@@ -461,7 +461,7 @@ function SidebarMobileContent({
             </button>
             <button
               type="button"
-              className="flex flex-1 items-center justify-center rounded-none bg-primary text-[15px] font-semibold text-white transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="btn-sidebar-start-trading"
               onClick={() => {
                 onClose()
                 onStartTrading?.()

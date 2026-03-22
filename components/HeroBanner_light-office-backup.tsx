@@ -99,7 +99,7 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
           <h3 className="hero-eyebrow hero-banner-eyebrow-light font-sans text-label font-medium uppercase tracking-widest text-[#3a3a3a]">
             {bannerSubheadline}
           </h3>
-          <h1 className="hero-title hero-banner-heading-light mt-3 max-w-[min(100%,36rem)] font-heading text-hero font-light tracking-heading-1 text-[#141414] md:text-6xl xl:text-[4rem]">
+          <h1 className="hero-title hero-banner-heading-light mt-3 max-w-[min(100%,36rem)] font-heading text-4xl font-light leading-[1.12] tracking-heading-1 text-[#141414] md:text-5xl xl:text-[3.25rem]">
             {titleParts.map((part, i) => (
               <span key={i}>{part}</span>
             ))}

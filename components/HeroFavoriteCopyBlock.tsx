@@ -1,0 +1,64 @@
+import { ChevronRight } from 'lucide-react';
+import type { FavoriteHeroResolvedCopy } from './heroFavoriteCopy';
+
+type HeroFavoriteCopyBlockProps = {
+  copy: FavoriteHeroResolvedCopy;
+  onStartTradingClick?: () => void;
+  onOpenAccountClick?: () => void;
+};
+
+export function HeroFavoriteCopyBlock({
+  copy,
+  onStartTradingClick,
+  onOpenAccountClick,
+}: HeroFavoriteCopyBlockProps) {
+  const { headlineWord1, headlineWord2, headlineWord3, description, startTrading, openAccountCta, stats } = copy;
+
+  return (
+    <div className="hero-favorite-text-wrap max-w-[22rem] md:max-w-[32rem] lg:max-w-[40rem]">
+      <h1 className="hero-title font-heading text-[2.2rem] font-light leading-[1.08] tracking-[-0.03em] md:tracking-[-0.035em] md:text-5xl xl:text-[3.6rem]">
+        <span className="hero-reveal font-medium">{headlineWord1}</span>
+        <span className="hero-reveal font-light">{headlineWord2}</span>
+        <span className="hero-reveal-muted font-extralight">{headlineWord3}</span>
+      </h1>
+      <p className="hero-description hero-reveal mt-4 max-w-[26rem] font-sans text-[14px] font-light leading-[1.55] text-white/70">
+        {description}
+      </p>
+      <div className="hero-favorite-stats-reveal hero-reveal w-fit relative mt-4 rounded-md border border-white/15 bg-white/[0.05] px-3 py-4 shadow-[0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-[3px] md:px-4">
+        <div className="grid w-full max-w-full grid-cols-2 gap-x-5 gap-y-4 md:max-w-[32rem] md:grid-cols-4 md:gap-x-8 md:gap-y-3">
+          {stats.map(({ value, label }, i) => (
+            <div key={i}>
+              <div className="font-heading text-[1.4rem] font-light tabular-nums text-white md:text-[1.75rem]">
+                {value}
+              </div>
+              <div className="mt-1 max-w-[11rem] font-sans text-[11px] font-normal uppercase leading-tight tracking-wide text-white/50 md:text-xs">
+                {label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => onStartTradingClick?.()}
+          className="hero-cta hero-cta-primary hero-reveal group btn-hero-primary"
+        >
+          <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+            {startTrading}
+          </span>
+          <span className="btn-chevron-wrap btn-chevron-wrap-5">
+            <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenAccountClick?.()}
+          className="hero-cta hero-cta-secondary hero-reveal btn-hero-secondary"
+        >
+          {openAccountCta}
+        </button>
+      </div>
+    </div>
+  );
+}

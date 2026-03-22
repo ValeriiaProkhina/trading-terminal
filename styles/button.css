@@ -1,0 +1,38 @@
+/**
+ * Shared CTA styles (hero, header, sidebar).
+ * Imported from globals.css inside @tailwind components.
+ */
+@layer components {
+  /* Hero (dark): primary — Start trading */
+  .btn-hero-primary {
+    @apply inline-flex h-[56px] w-full items-center justify-center rounded-md bg-primary px-6 font-medium text-white shadow-[0_10px_28px_rgba(0,0,0,0.28)] transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-px hover:bg-primary/90 hover:shadow-[0_14px_32px_rgba(0,0,0,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary sm:w-auto;
+  }
+
+  /* Hero (dark): secondary — Open account */
+  .btn-hero-secondary {
+    @apply inline-flex h-[56px] w-full items-center justify-center rounded-md border border-white/30 bg-transparent px-6 font-medium text-white transition-[background-color,border-color] duration-200 ease-out hover:border-white/40 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-primary sm:w-auto;
+  }
+
+  /* Header bar — Start trading (logged in) */
+  .btn-header-start-trading {
+    @apply relative inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-none bg-primary px-5 text-[15px] font-medium leading-6 text-primary-foreground transition-colors duration-200 ease-out outline-none hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  /* Mobile sidebar footer — Start trading */
+  .btn-sidebar-start-trading {
+    @apply flex flex-1 items-center justify-center rounded-none bg-primary text-[15px] font-semibold text-white transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+  }
+
+  /**
+   * Primary CTA — rounded-xl, h-10 (напр. Start trading в сайдбаре статьи новостей).
+   * UI: `<Button size="wideXl" />` — см. `components/ui/button.tsx`.
+   */
+  .btn-primary-xl-full {
+    @apply inline-flex h-10 max-w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-6 text-sm font-medium text-primary-foreground outline-none transition-all hover:bg-primary/90 has-[>svg]:px-4 disabled:pointer-events-none disabled:opacity-50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50;
+  }
+
+  .btn-primary-xl-full svg {
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+}

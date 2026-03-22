@@ -54,7 +54,7 @@ export function Team({ language, onGetStartedClick }: TeamProps) {
                     alt=""
                     width={40}
                     height={40}
-                    className="h-10 w-10 shrink-0"
+                    className="h-10 w-10 shrink-0 [filter:drop-shadow(0_0_6px_rgba(100,241,187,0.4))]"
                   />
                   <p className="font-sans text-[0.9375rem] font-normal leading-body text-foreground 2xl:text-[1.0625rem]">
                     {text}

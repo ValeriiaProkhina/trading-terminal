@@ -25,7 +25,7 @@ export function loginFintechShellClassNames(invalid?: boolean) {
   return cn(
     'relative min-h-[52px] overflow-hidden rounded-lg border border-gray-200 bg-gray-50',
     'transition-all duration-200',
-    'hover:border-gray-300',
+    'hover:not(:focus-within):border-gray-300',
     'focus-within:bg-white focus-within:ring-2 focus-within:ring-offset-0',
     invalid
       ? 'border-destructive hover:border-destructive focus-within:border-destructive focus-within:ring-destructive/20'

@@ -33,20 +33,14 @@ export function HeroBannerSwitcher({
     setCurrentIndex((i) => (i + delta + BANNER_COUNT) % BANNER_COUNT);
   };
 
-  const shared = { language, onContactClick };
+  const shared = { language, onContactClick, onStartTradingClick, onOpenAccountClick };
 
   return (
-    <div className="relative">
+    <div className="relative z-0 isolate">
       {currentIndex === 0 && <HeroBannerHitechHuman {...shared} />}
       {currentIndex === 1 && <HeroBannerCitySkyline {...shared} />}
       {currentIndex === 2 && <HeroBannerLightOffice {...shared} />}
-      {currentIndex === 3 && (
-        <HeroBannerFavorite
-          {...shared}
-          onStartTradingClick={onStartTradingClick}
-          onOpenAccountClick={onOpenAccountClick}
-        />
-      )}
+      {currentIndex === 3 && <HeroBannerFavorite {...shared} />}
 
       <div className="pointer-events-none absolute inset-0 z-[15] flex flex-col justify-between py-4 md:py-6">
         <div className="pointer-events-none flex min-h-0 flex-1 items-center justify-between px-1 md:px-3">
