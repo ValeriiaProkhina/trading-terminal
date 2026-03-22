@@ -980,7 +980,7 @@ export const translations = {
       favoriteBannerHeadlineLine1: 'Институциональный доступ',
       favoriteBannerHeadlineLine2: 'для частного капитала',
       favoriteBannerDescription:
-        'Frontegra Strategies — U.S.-брокер с прямым доступом к глобальным акциям, деривативам, сырью и цифровым активам через профессиональную институциональную торговую инфраструктуру.',
+        'Frontegra Strategies — американский брокер, предоставляющий прямой доступ к глобальным акциям, деривативам, сырью и цифровым активам через профессиональную торговую инфраструктуру институционального уровня.',
       favoriteStatVolume: '$1.2B+',
       favoriteStatVolumeLabel: 'Совокупный объём торгов',
       favoriteStatClients: '15 000+',

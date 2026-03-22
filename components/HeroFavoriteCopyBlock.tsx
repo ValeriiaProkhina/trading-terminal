@@ -30,7 +30,7 @@ export function HeroFavoriteCopyBlock({
         <div className="grid w-full max-w-full grid-cols-2 gap-x-5 gap-y-4 md:max-w-[32rem] md:grid-cols-4 md:gap-x-8 md:gap-y-3">
           {stats.map(({ value, label }, i) => (
             <div key={i}>
-              <div className="font-heading text-[1.4rem] font-light tabular-nums text-white md:text-[1.75rem]">
+              <div className="font-heading text-[1.4rem] font-light tabular-nums text-white md:text-[1.75rem] whitespace-nowrap">
                 {value}
               </div>
               <div className="mt-1 max-w-[11rem] font-sans text-[11px] font-normal uppercase leading-tight tracking-wide text-white/50 md:text-xs">
