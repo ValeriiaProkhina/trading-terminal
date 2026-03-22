@@ -16,6 +16,7 @@ type HeroBannerSwitcherProps = {
   onStartTradingClick?: () => void;
   /** City skyline (favorite) secondary CTA → Open Account sidebar (#register) */
   onOpenAccountClick?: () => void;
+  user?: unknown;
 };
 
 /**
@@ -26,6 +27,7 @@ export function HeroBannerSwitcher({
   onContactClick,
   onStartTradingClick,
   onOpenAccountClick,
+  user,
 }: HeroBannerSwitcherProps) {
   const [currentIndex, setCurrentIndex] = useState(3);
 
@@ -33,7 +35,7 @@ export function HeroBannerSwitcher({
     setCurrentIndex((i) => (i + delta + BANNER_COUNT) % BANNER_COUNT);
   };
 
-  const shared = { language, onContactClick, onStartTradingClick, onOpenAccountClick };
+  const shared = { language, onContactClick, onStartTradingClick, onOpenAccountClick, user };
 
   return (
     <div className="relative z-0 isolate">

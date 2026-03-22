@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Language } from '../App'
 import { translations } from '../translations'
 import { ChevronRight, Globe } from 'lucide-react'
@@ -105,6 +105,7 @@ export function Header({
   onLogout,
 }: HeaderProps) {
   const t = translations[language].nav
+  const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarVariant, setSidebarVariant] = useState<'language' | 'get-started' | 'mobile' | 'login'>(
     'language',
@@ -145,6 +146,7 @@ export function Header({
       if (h === '#login') {
         const token = localStorage.getItem('auth_token')
         if (token) { window.location.hash = ''; return }
+        // #login hash is used by Start Trading button → open login sidebar
         setSidebarVariant('login')
         setGsInitialView(undefined)
         setSidebarOpen(true)
@@ -222,12 +224,17 @@ export function Header({
             {t.logout}
           </button>
           <button type="button" onClick={onStartTrading} className="group btn-header-start-trading">
-            {t.startTrading}
+            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+              {t.startTrading}
+            </span>
+            <span className="btn-chevron-wrap btn-chevron-wrap-5">
+              <ChevronRight className="h-4 w-4 btn-chevron-reveal" aria-hidden />
+            </span>
           </button>
         </>
       ) : (
         <>
-          <button type="button" onClick={() => openSidebar('login')} className={linkClass}>
+          <button type="button" onClick={() => navigate('/login')} className={linkClass}>
             {t.logIn}
           </button>
           <button
@@ -335,7 +342,11 @@ export function Header({
         setLanguage={setLanguage}
         languages={LANGUAGES}
         t={t}
-        onLoginClick={() => openSidebar('login')}
+        onLoginClick={() => {
+          // If already on the /login page — just close the sidebar
+          if (window.location.pathname === '/login') { closeSidebar(); return }
+          openSidebar('login')
+        }}
         onLoginSuccess={onLoginSuccess}
         onOpenAccountRegisterSuccess={onOpenAccountRegisterSuccess}
         onSwitchToRegister={() => openSidebar('get-started', { getStartedView: 'open-account' })}

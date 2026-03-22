@@ -71,7 +71,7 @@ export function ContentBanner({
   const useLink = Boolean(ctaTo);
   const useCustomButton = !useLink && typeof onCtaClick === 'function';
   const ctaClassName =
-    'inline-flex items-center justify-center rounded-button bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+    'hero-cta hero-cta-primary hero-reveal group btn-hero-primary !shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)] motion-reduce:!animate-none motion-reduce:!opacity-100 motion-reduce:!translate-y-0';
 
   return (
     <section
@@ -132,8 +132,13 @@ export function ContentBanner({
           </p>
           <div className="mt-8 md:mt-10">
             {useLink ? (
-              <CtaLink to={ctaTo!} className={ctaClassName}>
-                {ctaText}
+              <CtaLink to={ctaTo!} className={cn(ctaClassName, 'no-underline')}>
+                <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                  {ctaText}
+                </span>
+                <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                  <svg className="h-5 w-5 btn-chevron-reveal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                </span>
               </CtaLink>
             ) : (
               <button
@@ -141,7 +146,12 @@ export function ContentBanner({
                 className={ctaClassName}
                 onClick={useCustomButton ? onCtaClick : openGetStartedSidebar}
               >
-                {ctaText}
+                <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                  {ctaText}
+                </span>
+                <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                  <svg className="h-5 w-5 btn-chevron-reveal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                </span>
               </button>
             )}
           </div>

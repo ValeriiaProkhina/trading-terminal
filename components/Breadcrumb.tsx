@@ -17,6 +17,10 @@ type BreadcrumbProps = {
    * Внутри hero: мельче тип, без жирного текущего шага, ссылки `hover:text-foreground`.
    */
   embedded?: boolean;
+  /**
+   * Тёмный фон (напр. FAQ hero): ссылки и текст в белых оттенках.
+   */
+  onDark?: boolean;
 };
 
 /**
@@ -27,6 +31,7 @@ export function Breadcrumb({
   className,
   ariaLabel = 'Breadcrumb',
   embedded = false,
+  onDark = false,
 }: BreadcrumbProps) {
   if (!items.length) return null;
 
@@ -34,7 +39,8 @@ export function Breadcrumb({
     <nav aria-label={ariaLabel} className={cn(className)}>
       <ol
         className={cn(
-          'flex flex-wrap items-center gap-x-1 gap-y-1 text-muted-foreground',
+          'flex flex-wrap items-center gap-x-1 gap-y-1',
+          onDark ? 'text-white/60' : 'text-muted-foreground',
           embedded ? 'text-xs sm:text-sm' : 'text-sm',
         )}
       >
@@ -48,7 +54,11 @@ export function Breadcrumb({
                 <ChevronRight
                   className={cn(
                     'size-3.5 shrink-0',
-                    embedded ? 'text-muted-foreground opacity-50' : 'text-muted-foreground/50',
+                    onDark
+                      ? 'text-white/35'
+                      : embedded
+                        ? 'text-muted-foreground opacity-50'
+                        : 'text-muted-foreground/50',
                   )}
                   strokeWidth={2}
                   aria-hidden
@@ -58,8 +68,11 @@ export function Breadcrumb({
                 <Link
                   to={item.to!}
                   className={cn(
-                    'truncate rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                    embedded ? 'hover:text-foreground' : 'hover:text-accent',
+                    'truncate rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                    onDark
+                      ? 'focus-visible:ring-white hover:text-white'
+                      : 'focus-visible:ring-ring',
+                    !onDark && (embedded ? 'hover:text-foreground' : 'hover:text-accent'),
                   )}
                 >
                   {item.label}
@@ -68,7 +81,17 @@ export function Breadcrumb({
                 <span
                   className={cn(
                     'truncate',
-                    embedded ? 'text-muted-foreground' : isLast && 'font-medium text-inputUnderline',
+                    isLast
+                      ? onDark
+                        ? 'text-white/90'
+                        : embedded
+                          ? 'text-foreground/70'
+                          : 'font-medium text-inputUnderline'
+                      : onDark
+                        ? 'text-white/60'
+                        : embedded
+                          ? 'text-muted-foreground'
+                          : undefined,
                   )}
                   aria-current={isLast ? 'page' : undefined}
                 >

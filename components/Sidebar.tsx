@@ -7,7 +7,7 @@ import {
   useLayoutEffect,
   useState,
 } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { X, Globe, ChevronRight, ArrowLeft } from 'lucide-react'
 import { Language } from '../App'
 import { translations } from '../translations'
@@ -317,8 +317,11 @@ function SidebarMobileContent({
     return () => window.removeEventListener('keydown', onEsc, true)
   }, [submenuParent, goBack])
 
+  const navigate = useNavigate()
+
   const handleLogin = () => {
-    onLoginClick?.()
+    onClose()
+    navigate('/login')
   }
 
   const isLevel1 = !!submenuParent

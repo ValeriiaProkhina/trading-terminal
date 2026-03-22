@@ -8,12 +8,14 @@ interface HeroBannerProps {
   onContactClick?: () => void;
   onStartTradingClick?: () => void;
   onOpenAccountClick?: () => void;
+  user?: unknown;
 }
 
 export function HeroBanner({
   language,
   onStartTradingClick,
   onOpenAccountClick,
+  user,
 }: HeroBannerProps) {
   const copy = getFavoriteHeroCopy(language);
 
@@ -47,6 +49,7 @@ export function HeroBanner({
             copy={copy}
             onStartTradingClick={onStartTradingClick}
             onOpenAccountClick={onOpenAccountClick}
+            user={user}
           />
         </div>
       </div>

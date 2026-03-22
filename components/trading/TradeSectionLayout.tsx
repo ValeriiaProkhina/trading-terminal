@@ -12,10 +12,14 @@ export function TradeSectionLayout({
   language,
   setLanguage,
   headerProps,
+  user,
+  onStartTradingClick,
 }: {
   language: Language;
   setLanguage: (lang: Language) => void;
   headerProps: HeaderProps;
+  user?: unknown;
+  onStartTradingClick?: () => void;
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-light-section">
@@ -27,7 +31,7 @@ export function TradeSectionLayout({
           className="min-h-[50vh] min-w-0 flex-1 overflow-x-hidden bg-[#FAFAF9] md:border-l md:border-border"
           id="trade-main-content"
         >
-          <Outlet context={{ language }} />
+          <Outlet context={{ language, user, onStartTradingClick }} />
         </main>
       </div>
       <Footer language={language} setLanguage={setLanguage} />

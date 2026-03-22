@@ -58,6 +58,7 @@ export default {
         'dark-accent': '#0E1A22',
         'light-section': '#F7F9FB',
         'bg-dark': '#0b1117',
+        destructive: '#d4183d',
         'bg-dark-soft': '#111827',
         'bg-light': '#f6f7f8',
         primary: '#03594a',

@@ -12,6 +12,7 @@ const HERO_GRAIN_DATA_URL =
 
 interface NewsArticlePageProps {
   language: Language;
+  onStartTradingClick?: () => void;
 }
 
 function ArticleHeroGrain() {
@@ -75,7 +76,7 @@ function BackToHomeLink({ children }: { children: React.ReactNode }) {
 const SIDEBAR_GLASS_LIGHT =
   'rounded-xl border border-black/[0.05] bg-white/70 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-md';
 
-export function NewsArticlePage({ language }: NewsArticlePageProps) {
+export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePageProps) {
   const { slug } = useParams<{ slug: string }>();
   const article = getArticleBySlug(slug);
   const t = translations[language].pulse.article;
@@ -247,8 +248,9 @@ export function NewsArticlePage({ language }: NewsArticlePageProps) {
             </section>
 
             <section className={SIDEBAR_GLASS_LIGHT}>
-              <Link
-                to="/trade"
+              <button
+                type="button"
+                onClick={onStartTradingClick}
                 className="hero-cta hero-cta-primary hero-reveal group btn-hero-primary !w-full !shadow-none text-center no-underline hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)] sm:!w-full motion-reduce:!animate-none motion-reduce:!opacity-100 motion-reduce:!translate-y-0"
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
@@ -257,7 +259,7 @@ export function NewsArticlePage({ language }: NewsArticlePageProps) {
                 <span className="btn-chevron-wrap btn-chevron-wrap-5">
                   <ChevronRight className="h-5 w-5 btn-chevron-reveal" aria-hidden />
                 </span>
-              </Link>
+              </button>
             </section>
           </aside>
         </div>

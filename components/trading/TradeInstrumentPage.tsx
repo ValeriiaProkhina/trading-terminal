@@ -6,7 +6,7 @@ import { PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
 import { ContentBanner } from '../ContentBanner';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 
-type OutletCtx = { language: Language };
+type OutletCtx = { language: Language; user?: unknown; onStartTradingClick?: () => void };
 
 function footerTrading(language: Language): FooterTradingLabels | undefined {
   const t = (translations[language] ?? translations.en) as { footer?: { trading?: FooterTradingLabels } };
@@ -16,7 +16,7 @@ function footerTrading(language: Language): FooterTradingLabels | undefined {
 /** Empty shell for instrument-specific content (tables, filters, etc.). */
 export function TradeInstrumentPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { language } = useOutletContext<OutletCtx>();
+  const { language, user, onStartTradingClick } = useOutletContext<OutletCtx>();
   const ft = footerTrading(language);
 
   if (!isTradeInstrumentSlug(slug)) {
@@ -25,7 +25,7 @@ export function TradeInstrumentPage() {
 
   const item = TRADE_INSTRUMENT_NAV.find((i) => i.slug === slug)!;
   const title = ft?.[item.labelKey] ?? slug ?? item.slug;
-  const tNav = (translations[language] as { nav?: { getStarted?: string } }).nav;
+  const tNav = (translations[language] as { nav?: { getStarted?: string; startTrading?: string } }).nav;
   const tTrading = (translations[language] as { trading?: { contentBannerDescription?: string } }).trading;
 
   return (
@@ -37,7 +37,8 @@ export function TradeInstrumentPage() {
           tTrading?.contentBannerDescription ??
           'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.'
         }
-        ctaText={tNav?.getStarted ?? 'Get Started'}
+        ctaText={user ? (tNav?.startTrading ?? 'Start Trading') : (tNav?.getStarted ?? 'Get Started')}
+        onCtaClick={onStartTradingClick}
       />
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} pb-10 pt-10 lg:pb-14 lg:pt-12`}>

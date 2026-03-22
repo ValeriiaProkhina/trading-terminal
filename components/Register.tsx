@@ -172,7 +172,7 @@ export function Register({ onClose, onSuccess, onSwitchToLogin, language = 'en' 
               <div className="mt-1 text-sm text-green-600 dark:text-green-400">{t.codeValid}</div>
             )}
             {codeValid === false && (
-              <div className="mt-1 text-sm text-red-600 dark:text-red-400">{error || t.codeInvalid}</div>
+              <p className="mt-1 text-xs text-destructive" role="alert">{error || t.codeInvalid}</p>
             )}
           </div>
 

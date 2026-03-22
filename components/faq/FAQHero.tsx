@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '../ui/utils';
 import { AboutValidatedImage } from '../about/AboutValidatedImage';
@@ -14,9 +15,11 @@ type FAQHeroProps = {
   copy: FAQHeroStrings;
   /** Shorter strip on category pages; desktop height capped ~220px */
   compact?: boolean;
+  /** Хлебные крошки — отображаются только на полном (не compact) варианте. */
+  breadcrumbs?: ReactNode;
 };
 
-export function FAQHero({ copy, compact = false }: FAQHeroProps) {
+export function FAQHero({ copy, compact = false, breadcrumbs }: FAQHeroProps) {
   const [query, setQuery] = useState('');
 
   return (
@@ -48,7 +51,10 @@ export function FAQHero({ copy, compact = false }: FAQHeroProps) {
         )}
       >
         <div className={cn('mx-auto w-full max-w-[640px] text-center', compact && 'max-w-[560px]')}>
-          <h1
+            {!compact && breadcrumbs && (
+              <div className="mb-5 flex justify-center">{breadcrumbs}</div>
+            )}
+            <h1
             className={cn(
               'font-sans tracking-tight text-white',
               compact

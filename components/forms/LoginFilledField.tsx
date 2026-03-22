@@ -23,13 +23,13 @@ export function loginFilledShellClassNames(invalid?: boolean) {
  */
 export function loginFintechShellClassNames(invalid?: boolean) {
   return cn(
-    'relative min-h-[52px] overflow-hidden rounded-lg border border-gray-200 bg-gray-50',
+    'relative min-h-[52px] overflow-hidden rounded-lg border bg-gray-50',
     'transition-all duration-200',
-    'hover:not(:focus-within):border-gray-300',
-    'focus-within:bg-white focus-within:ring-2 focus-within:ring-offset-0',
+    // Always use the same green shadow on focus — error state shown via border only
+    'focus-within:bg-white focus-within:outline-none focus-within:shadow-[0_0_0_2px_rgba(3,89,74,0.18)]',
     invalid
-      ? 'border-destructive hover:border-destructive focus-within:border-destructive focus-within:ring-destructive/20'
-      : 'focus-within:border-primary focus-within:ring-primary/20',
+      ? 'border-destructive focus-within:border-destructive'
+      : 'border-gray-200 hover:border-primary/30 focus-within:border-primary/30',
   );
 }
 
@@ -37,7 +37,7 @@ const filledInputClass =
   'MuiInputBase-input MuiFilledInput-input block h-14 w-full bg-transparent px-4 pb-2 pt-6 text-base text-loginText outline-none disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
 
 const fintechInputClass =
-  'block min-h-[52px] w-full bg-transparent px-4 pb-2.5 pt-5 text-base text-gray-900 outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
+  'block min-h-[52px] w-full bg-transparent px-4 pb-2.5 pt-5 text-base text-gray-900 outline-none focus:outline-none focus-visible:outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
 
 export type LoginFilledInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -262,7 +262,7 @@ const filledTextareaClass =
   'MuiInputBase-input MuiFilledInput-input block min-h-[120px] w-full resize-y bg-transparent px-4 pb-3 pt-8 text-base text-loginText outline-none disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
 
 const fintechTextareaClass =
-  'block min-h-[120px] w-full resize-y bg-transparent px-4 pb-3 pt-7 text-base text-gray-900 outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
+  'block min-h-[120px] w-full resize-y bg-transparent px-4 pb-3 pt-7 text-base text-gray-900 outline-none focus:outline-none focus-visible:outline-none placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 read-only:opacity-90';
 
 export type LoginFilledTextareaProps = Omit<
   TextareaHTMLAttributes<HTMLTextAreaElement>,

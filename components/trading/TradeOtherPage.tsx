@@ -6,11 +6,11 @@ import { PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
 import { ContentBanner } from '../ContentBanner';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 
-type OutletCtx = { language: Language };
+type OutletCtx = { language: Language; user?: unknown; onStartTradingClick?: () => void };
 
 /** Placeholder for Trade menu items that are not under /trade/instruments/:slug */
 export function TradeOtherPage() {
-  const { language } = useOutletContext<OutletCtx>();
+  const { language, user, onStartTradingClick } = useOutletContext<OutletCtx>();
   const { pathname } = useLocation();
   const segment = pathname.replace(/^\/trade\/?/, '').replace(/\/$/, '');
 
@@ -24,7 +24,7 @@ export function TradeOtherPage() {
     return hrefPath === `trade/${segment}` || c.href === `/trade/${segment}`;
   });
   const title = child?.label ?? segment.replace(/-/g, ' ');
-  const tNav = (translations[language] as { nav?: { getStarted?: string } }).nav;
+  const tNav = (translations[language] as { nav?: { getStarted?: string; startTrading?: string } }).nav;
   const tTrading = (translations[language] as { trading?: { contentBannerDescription?: string } }).trading;
 
   return (
@@ -36,7 +36,8 @@ export function TradeOtherPage() {
           tTrading?.contentBannerDescription ??
           'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.'
         }
-        ctaText={tNav?.getStarted ?? 'Get Started'}
+        ctaText={user ? (tNav?.startTrading ?? 'Start Trading') : (tNav?.getStarted ?? 'Get Started')}
+        onCtaClick={onStartTradingClick}
       />
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} pb-10 pt-10 lg:pb-14 lg:pt-12`}>

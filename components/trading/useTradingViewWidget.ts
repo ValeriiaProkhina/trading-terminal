@@ -448,6 +448,16 @@ export function useTradingViewWidget({
           }
         } catch (_) {}
       }
+      // widget.setSymbol exists but internal chart state isn't ready yet — retry
+      if (updateSymbolRetryRef.current < MAX_UPDATE_SYMBOL_RETRIES) {
+        updateSymbolRetryRef.current++;
+        setTimeout(() => {
+          if (widgetRef.current && symbol === currentSymbolRef.current) {
+            updateSymbol(symbol);
+          }
+        }, 300);
+        return;
+      }
       console.error('❌ [updateSymbol] Error setting symbol:', err);
     }
   }, [widgetReady]);

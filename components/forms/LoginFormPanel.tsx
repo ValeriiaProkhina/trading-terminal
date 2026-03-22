@@ -145,7 +145,7 @@ export function LoginFormPanel({
 
   const openAccountText = (t as { openAccount?: string }).openAccount ?? 'Open an Account';
 
-  const inputAppearance = layout === 'sidebar' ? 'fintech' : 'mui';
+  const inputAppearance: 'fintech' | 'mui' = 'fintech';
 
   return (
     <div className="font-sans text-[#242B2D] antialiased">
@@ -166,7 +166,7 @@ export function LoginFormPanel({
           />
           {usernameError && (
             <p className="mt-1 text-xs text-destructive" role="alert">
-              {(t as { required?: string }).required ?? 'This field is required'}
+              {t.required}
             </p>
           )}
         </div>
@@ -187,7 +187,7 @@ export function LoginFormPanel({
           />
           {passwordError && (
             <p className="mt-1 text-xs text-destructive" role="alert">
-              {(t as { required?: string }).required ?? 'This field is required'}
+              {t.required}
             </p>
           )}
         </div>
@@ -214,36 +214,7 @@ export function LoginFormPanel({
         </button>
       </div>
 
-      {layout === 'page' ? (
-        <>
-          <div className="relative my-10 text-center">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200" />
-            </div>
-            <span className="relative bg-white px-4 text-[13px] uppercase tracking-wider text-[#6b7280]">
-              {(t as { orLoginWith?: string }).orLoginWith ?? 'or log in with'}
-            </span>
-          </div>
-          <div className="flex gap-4">
-            <button
-              type="button"
-              className="flex h-14 flex-1 items-center justify-center rounded-sm border border-[#E5E7EB] bg-white transition-colors hover:bg-gray-50"
-              aria-label="Log in with Google"
-              onClick={() => {}}
-            >
-              <img src="/icons/google.svg" alt="" className="size-6" width={24} height={24} />
-            </button>
-            <button
-              type="button"
-              className="flex h-14 flex-1 items-center justify-center rounded-sm border border-[#E5E7EB] bg-white transition-colors hover:bg-gray-50"
-              aria-label="Log in with Apple"
-              onClick={() => {}}
-            >
-              <img src="/icons/apple.svg" alt="" className="size-8" width={32} height={32} />
-            </button>
-          </div>
-        </>
-      ) : null}
+
     </div>
   );
 }

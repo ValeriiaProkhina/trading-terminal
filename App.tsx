@@ -27,6 +27,7 @@ import { AboutUsPage } from './components/about/AboutUsPage';
 import { FaqLayout } from './components/faq/FaqLayout';
 import { FaqIndexPage } from './components/faq/FaqIndexPage';
 import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
+import { LoginPage } from './components/LoginPage';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
@@ -135,9 +136,24 @@ function App() {
   };
 
   const openLogin = () => {
+    // Logged-in users → go straight to terminal
+    if (localStorage.getItem('auth_token')) {
+      updateCurrentPage('terminal');
+      return;
+    }
+    // If already on the /login page — just close the sidebar
+    if (window.location.pathname === '/login') {
+      window.location.hash = '';
+      return;
+    }
     window.location.hash = '#login';
   };
   const openRegister = () => {
+    // Logged-in users already have an account → go to terminal
+    if (localStorage.getItem('auth_token')) {
+      updateCurrentPage('terminal');
+      return;
+    }
     window.location.hash = '#register';
   };
   const closeRegister = () => {
@@ -237,7 +253,7 @@ function App() {
               element={
                 <div className="min-h-screen bg-light-section">
                   <Header {...headerProps} />
-                  <NewsArticlePage language={language} />
+                  <NewsArticlePage language={language} onStartTradingClick={openLogin} />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }
@@ -276,6 +292,8 @@ function App() {
                   language={language}
                   setLanguage={handleSetLanguage}
                   headerProps={headerProps}
+                  user={user}
+                  onStartTradingClick={openLogin}
                 />
               }
             >
@@ -293,6 +311,7 @@ function App() {
                     onContactClick={() => setContactFormOpen(true)}
                     onStartTradingClick={openLogin}
                     onOpenAccountClick={openRegister}
+                    user={user}
                   />
                   <InstrumentsGrid language={language} />
                   <CoreFeatures language={language} />
@@ -305,6 +324,20 @@ function App() {
                   <TrustedBroker language={language} />
                   <Awards language={language} />
                   <Pulse language={language} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                <div className="min-h-screen bg-loginBg">
+                  <Header {...headerProps} />
+                  <LoginPage
+                    language={language}
+                    onLoginSuccess={handleLoginSuccess}
+                    onOpenAccount={openRegister}
+                  />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }

@@ -5,12 +5,14 @@ type HeroFavoriteCopyBlockProps = {
   copy: FavoriteHeroResolvedCopy;
   onStartTradingClick?: () => void;
   onOpenAccountClick?: () => void;
+  user?: unknown;
 };
 
 export function HeroFavoriteCopyBlock({
   copy,
   onStartTradingClick,
   onOpenAccountClick,
+  user,
 }: HeroFavoriteCopyBlockProps) {
   const { headlineWord1, headlineWord2, headlineWord3, description, startTrading, openAccountCta, stats } = copy;
 
@@ -51,13 +53,15 @@ export function HeroFavoriteCopyBlock({
             <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
           </span>
         </button>
-        <button
-          type="button"
-          onClick={() => onOpenAccountClick?.()}
-          className="hero-cta hero-cta-secondary hero-reveal btn-hero-secondary"
-        >
-          {openAccountCta}
-        </button>
+        {!user && (
+          <button
+            type="button"
+            onClick={() => onOpenAccountClick?.()}
+            className="hero-cta hero-cta-secondary hero-reveal btn-hero-secondary"
+          >
+            {openAccountCta}
+          </button>
+        )}
       </div>
     </div>
   );

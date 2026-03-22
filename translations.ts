@@ -163,6 +163,7 @@ export const translations = {
       registerInvalidEmail: 'Please enter a valid email address.',
       invalidInviteCode: 'Invalid invite code',
       codeCheckError: 'Code verification error',
+      required: 'This field is required',
       legalFooterNotice:
         'By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.',
     },
@@ -1029,6 +1030,7 @@ export const translations = {
       registerInvalidEmail: 'Введите корректный адрес электронной почты.',
       invalidInviteCode: 'Неверный код приглашения',
       codeCheckError: 'Ошибка проверки кода',
+      required: 'Обязательное поле',
       legalFooterNotice:
         'Входя в систему или регистрируясь, вы соглашаетесь с Условиями использования и Политикой конфиденциальности. Раскрытие рисков.',
     },
@@ -1889,6 +1891,7 @@ export const translations = {
       registerInvalidEmail: 'Introduzca una dirección de correo válida.',
       invalidInviteCode: 'Código de invitación inválido',
       codeCheckError: 'Error de verificación del código',
+      required: 'Este campo es obligatorio',
       legalFooterNotice:
         'Al iniciar sesión o registrarse, acepta los Términos de uso y la Política de privacidad. Divulgación de riesgos.',
     },
@@ -2749,6 +2752,7 @@ export const translations = {
       registerInvalidEmail: 'Podaj prawidłowy adres e-mail.',
       invalidInviteCode: 'Nieprawidłowy kod zaproszenia',
       codeCheckError: 'Błąd weryfikacji kodu',
+      required: 'To pole jest wymagane',
       legalFooterNotice:
         'Logując się lub rejestrując, akceptujesz Warunki korzystania i Politykę prywatności. Ujawnienie ryzyka.',
     },
