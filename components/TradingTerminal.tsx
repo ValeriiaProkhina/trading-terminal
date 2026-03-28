@@ -16,6 +16,7 @@ import { formatPrice } from '../utils/formatPrice';
 import { savePreferencesToServer } from '../utils/savePreferences';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
+import { MarketStatus, getMarketStatus } from './TradingTerminal/utils/marketStatus';
 
 declare global {
   interface Window {
@@ -46,250 +47,6 @@ interface Instrument {
   minQuantity?: number;
 }
 
-// Утилита для проверки статуса рынка
-interface MarketStatus {
-  isOpen: boolean;
-  status: string;
-  description: string;
-}
-
-const getMarketStatus = (category?: string, exchange?: string): MarketStatus => {
-  const now = new Date();
-  const dayOfWeek = now.getUTCDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-  const hour = now.getUTCHours();
-  const minute = now.getUTCMinutes();
-  const currentTime = hour * 60 + minute; // время в минутах от начала дня UTC
-
-  // Crypto: всегда открыт (24/7)
-  if (category === 'crypto') {
-    return {
-      isOpen: true,
-      status: 'open',
-      description: '24/7'
-    };
-  }
-
-  // Forex, Commodities: 24/5 (понедельник 00:00 UTC - пятница 23:59 UTC)
-  if (category === 'forex' || category === 'commodity') {
-    if (dayOfWeek >= 1 && dayOfWeek <= 5) {
-      // Понедельник-пятница
-      return {
-        isOpen: true,
-        status: 'open',
-        description: '24/5'
-      };
-    } else {
-      // Выходные
-      return {
-        isOpen: false,
-        status: 'closed',
-        description: 'Closed (Weekend)'
-      };
-    }
-  }
-
-  // Indices: часы работы биржи (зависит от биржи)
-  if (category === 'indices') {
-    const exchangeUpper = (exchange || '').toUpperCase();
-    
-    // Определяем биржу и её часы работы
-    let isMarketOpen = false;
-    let marketDescription = '';
-
-    // США (NASDAQ, NYSE, AMEX): 14:30-21:00 UTC (9:30-16:00 EST)
-    if (exchangeUpper.includes('NASDAQ') || exchangeUpper.includes('NYSE') || exchangeUpper.includes('AMEX') || 
-        exchangeUpper.includes('US') || exchangeUpper.includes('NYSE') || exchangeUpper.includes('NASDAQ')) {
-      const marketOpen = 14 * 60 + 30; // 14:30 UTC
-      const marketClose = 21 * 60; // 21:00 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'US Market Hours';
-      } else {
-        marketDescription = 'US Market Closed';
-      }
-    }
-    // Европа (LSE, XETR, EURONEXT): 8:00-16:30 UTC (9:00-17:30 CET)
-    else if (exchangeUpper.includes('LSE') || exchangeUpper.includes('XETR') || exchangeUpper.includes('EURONEXT') || 
-             exchangeUpper.includes('LONDON') || exchangeUpper.includes('FRANKFURT') || exchangeUpper.includes('EUROPE')) {
-      const marketOpen = 8 * 60; // 8:00 UTC
-      const marketClose = 16 * 60 + 30; // 16:30 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'European Market Hours';
-      } else {
-        marketDescription = 'European Market Closed';
-      }
-    }
-    // Азия (TSE, HKEX, SSE): 1:00-7:00 UTC (10:00-16:00 JST/HKT/CST)
-    else if (exchangeUpper.includes('TSE') || exchangeUpper.includes('HKEX') || exchangeUpper.includes('SSE') || 
-             exchangeUpper.includes('TOKYO') || exchangeUpper.includes('HONG') || exchangeUpper.includes('SHANGHAI') ||
-             exchangeUpper.includes('ASIA')) {
-      const marketOpen = 1 * 60; // 1:00 UTC
-      const marketClose = 7 * 60; // 7:00 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'Asian Market Hours';
-      } else {
-        marketDescription = 'Asian Market Closed';
-      }
-    }
-    // По умолчанию для индексов: используем часы США
-    else {
-      const marketOpen = 14 * 60 + 30; // 14:30 UTC
-      const marketClose = 21 * 60; // 21:00 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'Market Hours';
-      } else {
-        marketDescription = 'Market Closed';
-      }
-    }
-
-    return {
-      isOpen: isMarketOpen,
-      status: isMarketOpen ? 'open' : 'closed',
-      description: marketDescription
-    };
-  }
-
-  // Stocks: часы фондового рынка (зависит от биржи)
-  if (category === 'stock' || category === 'stocks') {
-    const exchangeUpper = (exchange || '').toUpperCase();
-
-    let isMarketOpen = false;
-    let marketDescription = '';
-
-    // США (NASDAQ, NYSE, AMEX): 14:30-21:00 UTC (9:30-16:00 EST)
-    if (exchangeUpper.includes('NASDAQ') || exchangeUpper.includes('NYSE') || exchangeUpper.includes('AMEX')) {
-      const marketOpen = 14 * 60 + 30;
-      const marketClose = 21 * 60;
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'US Market Hours';
-      } else {
-        marketDescription = 'US Market Closed';
-      }
-    }
-    // Европа (LSE): 8:00-16:30 UTC
-    else if (exchangeUpper.includes('LSE') || exchangeUpper.includes('LON')) {
-      const marketOpen = 8 * 60;
-      const marketClose = 16 * 60 + 30;
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'European Market Hours';
-      } else {
-        marketDescription = 'European Market Closed';
-      }
-    }
-    // Азия (HKEX, TSE): 1:00-8:00 UTC
-    else if (exchangeUpper.includes('HKEX') || exchangeUpper.includes('TSE') || exchangeUpper.includes('HKG')) {
-      const marketOpen = 1 * 60;
-      const marketClose = 8 * 60;
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'Asian Market Hours';
-      } else {
-        marketDescription = 'Asian Market Closed';
-      }
-    }
-    // По умолчанию для акций: часы США
-    else {
-      const marketOpen = 14 * 60 + 30;
-      const marketClose = 21 * 60;
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'Market Hours';
-      } else {
-        marketDescription = 'Market Closed';
-      }
-    }
-
-    return {
-      isOpen: isMarketOpen,
-      status: isMarketOpen ? 'open' : 'closed',
-      description: marketDescription
-    };
-  }
-
-  // ETFs: часы фондового рынка (зависит от биржи)
-  if (category === 'etf') {
-    const exchangeUpper = (exchange || '').toUpperCase();
-    
-    // Определяем биржу и её часы работы
-    let isMarketOpen = false;
-    let marketDescription = '';
-
-    // США (NYSE, NASDAQ): 14:30-21:00 UTC (9:30-16:00 EST)
-    if (exchangeUpper.includes('NYSE') || exchangeUpper.includes('NASDAQ') || exchangeUpper.includes('NYSE') || 
-        exchangeUpper.includes('US') || exchangeUpper.includes('AMEX')) {
-      const marketOpen = 14 * 60 + 30; // 14:30 UTC
-      const marketClose = 21 * 60; // 21:00 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'US Market Hours';
-      } else {
-        marketDescription = 'US Market Closed';
-      }
-    }
-    // Европа (LSE, XETR, EURONEXT): 8:00-16:30 UTC (9:00-17:30 CET)
-    else if (exchangeUpper.includes('LSE') || exchangeUpper.includes('XETR') || exchangeUpper.includes('EURONEXT') || 
-             exchangeUpper.includes('LONDON') || exchangeUpper.includes('FRANKFURT') || exchangeUpper.includes('EUROPE')) {
-      const marketOpen = 8 * 60; // 8:00 UTC
-      const marketClose = 16 * 60 + 30; // 16:30 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'European Market Hours';
-      } else {
-        marketDescription = 'European Market Closed';
-      }
-    }
-    // Азия (TSE, HKEX, SSE): 1:00-7:00 UTC (10:00-16:00 JST/HKT/CST)
-    else if (exchangeUpper.includes('TSE') || exchangeUpper.includes('HKEX') || exchangeUpper.includes('SSE') || 
-             exchangeUpper.includes('TOKYO') || exchangeUpper.includes('HONG') || exchangeUpper.includes('SHANGHAI') ||
-             exchangeUpper.includes('ASIA')) {
-      const marketOpen = 1 * 60; // 1:00 UTC
-      const marketClose = 7 * 60; // 7:00 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'Asian Market Hours';
-      } else {
-        marketDescription = 'Asian Market Closed';
-      }
-    }
-    // По умолчанию для ETF: используем часы США
-    else {
-      const marketOpen = 14 * 60 + 30; // 14:30 UTC
-      const marketClose = 21 * 60; // 21:00 UTC
-      
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && currentTime >= marketOpen && currentTime < marketClose) {
-        isMarketOpen = true;
-        marketDescription = 'Market Hours';
-      } else {
-        marketDescription = 'Market Closed';
-      }
-    }
-
-    return {
-      isOpen: isMarketOpen,
-      status: isMarketOpen ? 'open' : 'closed',
-      description: marketDescription
-    };
-  }
-
-  // По умолчанию: закрыт
-  return {
-    isOpen: false,
-    status: 'closed',
-    description: 'Unknown'
-  };
-};
 
 // Генерируем случайные изменения цен для инструментов
 const generateChange = () => {
@@ -1095,7 +852,324 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
   );
 }
 
+
 // DepositSection удален - теперь используется DepositPanel из ./trading/DepositPanel
+
+function ProfileInfoCards({
+  username,
+  email,
+  t,
+}: {
+  username: string;
+  email?: string;
+  t: TradingTranslations;
+}) {
+  return (
+    <>
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+            <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
+              {t.profile?.username || 'Username'}
+            </p>
+            <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">{username}</p>
+          </div>
+        </div>
+      </div>
+
+      {email && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
+                {t.profile?.email || 'Email'}
+              </p>
+              <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">{email}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function ReferralCard({
+  referralCode,
+  referralProgramEnabled,
+  t,
+}: {
+  referralCode?: string | null;
+  referralProgramEnabled?: boolean;
+  t: TradingTranslations;
+}) {
+  if (!referralProgramEnabled || referralCode == null || referralCode === '') return null;
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm space-y-2">
+      <div className="flex items-center space-x-2 mb-2">
+        <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+          <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+        </div>
+        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          {t.referralYourCode || 'Your referral code'}
+        </p>
+      </div>
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-sm font-mono font-bold text-gray-900 dark:text-gray-100 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{referralCode}</span>
+        <button
+          type="button"
+          onClick={() => {
+            navigator.clipboard?.writeText(referralCode || '');
+            toast.success(t.referralCopied || 'Referral code copied!');
+          }}
+          className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg"
+        >
+          <Copy className="w-3.5 h-3.5" />
+          {t.referralYourCode || 'Copy code'}
+        </button>
+      </div>
+      <div className="pt-1 border-t border-gray-200 dark:border-gray-600">
+        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+          {t.referralYourLink || 'Your referral link'}
+        </p>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[11px] font-mono text-gray-700 dark:text-gray-300 truncate flex-1 min-w-0">
+            {typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname || '/'}?ref=${referralCode}` : `?ref=${referralCode}`}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const link = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname || '/'}?ref=${referralCode}` : `?ref=${referralCode}`;
+              navigator.clipboard?.writeText(link);
+              toast.success(t.referralLinkCopied || 'Referral link copied!');
+            }}
+            className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg flex-shrink-0"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            {t.referralYourLink || 'Copy link'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LogoutButton({
+  onClick,
+  label,
+}: {
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full group flex items-center justify-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-red-500 via-rose-500 to-pink-600 text-white rounded-lg text-xs font-semibold hover:from-red-600 hover:via-rose-600 hover:to-pink-700 transition-all shadow-md shadow-red-500/30"
+    >
+      <LogOut className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function ThemeToggleCard({
+  isDarkMode,
+  onToggle,
+  t,
+}: {
+  isDarkMode: boolean;
+  onToggle: () => void;
+  t: TradingTranslations;
+}) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center space-x-2">
+          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+            isDarkMode
+              ? 'bg-indigo-100 dark:bg-indigo-900/30'
+              : 'bg-yellow-100 dark:bg-yellow-900/30'
+          }`}>
+            {isDarkMode ? (
+              <Moon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            ) : (
+              <Sun className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
+            )}
+          </div>
+          <div>
+            <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.themeLabel || 'Theme'}</h3>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400">{isDarkMode ? (t.themeDark || 'Dark') : (t.themeLight || 'Light')}</p>
+          </div>
+        </div>
+        <div className={`relative w-12 h-6 rounded-full transition-all duration-300 shadow-inner ${
+          isDarkMode ? 'bg-indigo-600' : 'bg-gray-300'
+        }`}>
+          <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-300 ${
+            isDarkMode ? 'translate-x-5.5' : 'translate-x-0'
+          }`}></div>
+        </div>
+      </div>
+      <button
+        onClick={onToggle}
+        className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-700 rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
+      >
+        {t.switchTheme || 'Switch theme'}
+      </button>
+    </div>
+  );
+}
+
+function LanguageSelectorCard({
+  language,
+  onSelect,
+  t,
+}: {
+  language: Language;
+  onSelect: (code: Language) => void;
+  t: TradingTranslations;
+}) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+      <div className="flex items-center space-x-2 mb-3">
+        <div className="w-8 h-8 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+          <Globe className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+        </div>
+        <div>
+          <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.languageLabel || 'Language'}</h3>
+          <p className="text-[10px] text-gray-500 dark:text-gray-400">{t.languageOf || 'Interface'}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          { code: 'en' as Language, name: 'English', flag: '🇬🇧' },
+          { code: 'ru' as Language, name: 'Русский', flag: '🇷🇺' },
+          { code: 'es' as Language, name: 'Español', flag: '🇪🇸' },
+          { code: 'pl' as Language, name: 'Polski', flag: '🇵🇱' }
+        ].map((lang) => (
+          <button
+            key={lang.code}
+            onClick={() => onSelect(lang.code)}
+            className={`relative flex flex-col items-center justify-center space-y-1 px-2 py-2 rounded-lg border-2 transition-all ${
+              language === lang.code
+                ? 'border-purple-500 bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-md'
+                : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 hover:border-purple-300 dark:hover:border-purple-600 text-gray-700 dark:text-gray-300'
+            }`}
+          >
+            <span className="text-xl">{lang.flag}</span>
+            <span className={`text-[10px] font-semibold ${language === lang.code ? 'text-white' : 'text-gray-700 dark:text-gray-300'}`}>
+              {lang.name}
+            </span>
+            {language === lang.code && (
+              <div className="absolute top-1 right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center">
+                <Check className="w-2.5 h-2.5 text-purple-600" />
+              </div>
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ChartLoadingOverlay({ t }: { t: TradingTranslations }) {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900 bg-opacity-90 dark:bg-opacity-90 z-10">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+        <p className="text-gray-600 dark:text-gray-300">{t.loadingChart || 'Loading chart...'}</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">{t.loadingChartHint || 'This may take a few moments'}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-4 px-4 py-2 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+        >
+          {t.reloadIfStuck || 'Reload if stuck'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ProfilePanelTabs({
+  profileTab,
+  setProfileTab,
+  t,
+}: {
+  profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support';
+  setProfileTab: (tab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support') => void;
+  t: TradingTranslations;
+}) {
+  return (
+    <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 backdrop-blur-sm flex-shrink-0">
+      <div className="flex space-x-0.5 px-2 py-1.5">
+        <button
+          onClick={() => setProfileTab('profile')}
+          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+            profileTab === 'profile'
+              ? 'bg-blue-500 text-white shadow-sm'
+              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
+          }`}
+        >
+          <div className="flex items-center justify-center">
+            <User className={`w-3 h-3 flex-shrink-0 ${profileTab === 'profile' ? 'text-white' : ''}`} />
+          </div>
+        </button>
+        <button
+          onClick={() => setProfileTab('deposit')}
+          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+            profileTab === 'deposit'
+              ? 'bg-green-500 text-white shadow-sm'
+              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
+          }`}
+        >
+          <div className="flex items-center justify-center">
+            <Wallet className={`w-3 h-3 flex-shrink-0 ${profileTab === 'deposit' ? 'text-white' : ''}`} />
+          </div>
+        </button>
+        <button
+          onClick={() => setProfileTab('withdrawal')}
+          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+            profileTab === 'withdrawal'
+              ? 'bg-orange-500 text-white shadow-sm'
+              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
+          }`}
+        >
+          <div className="flex items-center justify-center">
+            <TrendingUp className={`w-3 h-3 rotate-180 flex-shrink-0 ${profileTab === 'withdrawal' ? 'text-white' : ''}`} />
+          </div>
+        </button>
+        <button
+          onClick={() => setProfileTab('settings')}
+          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+            profileTab === 'settings'
+              ? 'bg-purple-500 text-white shadow-sm'
+              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
+          }`}
+        >
+          <div className="flex items-center justify-center">
+            <Globe className={`w-3 h-3 flex-shrink-0 ${profileTab === 'settings' ? 'text-white' : ''}`} />
+          </div>
+        </button>
+        <button
+          onClick={() => setProfileTab('support')}
+          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group flex flex-col items-center justify-center gap-0.5 ${
+            profileTab === 'support'
+              ? 'bg-teal-500 text-white shadow-sm'
+              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
+          }`}
+          title={t.supportChat || 'Support Chat'}
+        >
+          <MessageCircle className={`w-3 h-3 flex-shrink-0 ${profileTab === 'support' ? 'text-white' : ''}`} />
+          <span className="leading-tight">{t.supportChatShort || 'Chat'}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage }: TradingTerminalProps = {}) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
@@ -1385,6 +1459,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [creditSigning, setCreditSigning] = useState(false);
   const [creditSignedAtLocal, setCreditSignedAtLocal] = useState<string | null>(null);
   const [showProfilePanel, setShowProfilePanel] = useState(false);
+  const [isProfileClosing, setIsProfileClosing] = useState(false);
   const [generalConfirm, setGeneralConfirm] = useState<{ title: string; message: string; danger?: boolean; confirmLabel?: string; onConfirm: () => void } | null>(null);
   const [avatarTs, setAvatarTs] = useState(() => Date.now());
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -3299,7 +3374,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, [showPortfolioPanel, selectedInstrument, widgetReady, updateChartSymbol, tvWidget, instruments, savedSelectedInstrument]);
 
   return (
-    <div className={`flex flex-col md:flex-row h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden ${isDarkMode ? 'dark' : ''}`}>
+    <div className={`flex flex-col md:flex-row h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden ${isDarkMode ? 'dark' : ''}${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
       {/* Left Sidebar - Dark Navigation */}
       <div className="hidden md:flex w-20 bg-gray-900 flex-col items-center py-4 space-y-2">
         <button 
@@ -4512,21 +4587,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     {/* Кастомный лейбл цены убран — используем встроенный TradingView price indicator на шкале Y */}
                   </div>
                   {/* Показываем спиннер поверх контейнера, пока виджет не готов */}
-                  {!widgetReady && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900 bg-opacity-90 dark:bg-opacity-90 z-10">
-                      <div className="text-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-                        <p className="text-gray-600 dark:text-gray-300">{t.loadingChart || 'Loading chart...'}</p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">{t.loadingChartHint || 'This may take a few moments'}</p>
-                        <button
-                          onClick={() => window.location.reload()}
-                          className="mt-4 px-4 py-2 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
-                        >
-                          {t.reloadIfStuck || 'Reload if stuck'}
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  {!widgetReady && <ChartLoadingOverlay t={t} />}
                 </>
               )}
             </div>
@@ -6439,9 +6500,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         </div>
       )}
 
+      {/* Profile Panel - Backdrop (mobile only) */}
+      {showProfilePanel && (
+        <div
+          className={`fixed inset-0 bg-black/50 z-40 md:hidden transition-opacity duration-300 ${showProfilePanel && !isProfileClosing ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          onClick={() => {
+            setIsProfileClosing(true);
+            setTimeout(() => { setShowProfilePanel(false); setIsProfileClosing(false); }, 300);
+          }}
+        />
+      )}
+
       {/* Profile Panel - Inline Sidebar */}
       {showProfilePanel && (
-        <div className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col flex-shrink-0 overflow-hidden h-full">
+        <div className={`fixed md:relative top-0 right-0 h-full w-[85%] max-w-sm bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden z-50 shadow-2xl transform transition-all duration-300 ease-out ${showProfilePanel && !isProfileClosing ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}`}>
           {/* Header with modern gradient */}
           <div className="relative bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-700 dark:via-indigo-700 dark:to-purple-700 px-4 py-3 flex items-center justify-between overflow-hidden flex-shrink-0">
             <div className="absolute inset-0 bg-black/10"></div>
@@ -6461,7 +6533,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             </div>
             <button
-              onClick={() => setShowProfilePanel(false)}
+              onClick={() => {
+                setIsProfileClosing(true);
+                setTimeout(() => { setShowProfilePanel(false); setIsProfileClosing(false); }, 300);
+              }}
               className="relative z-10 text-white/90 hover:text-white hover:bg-white/20 rounded-lg p-1.5 transition-all backdrop-blur-sm border border-white/20 flex-shrink-0 ml-2"
             >
               <X className="w-4 h-4" />
@@ -6469,70 +6544,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
 
           {/* Tabs - Compact Design */}
-          <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 backdrop-blur-sm flex-shrink-0">
-            <div className="flex space-x-0.5 px-2 py-1.5">
-              <button
-                onClick={() => setProfileTab('profile')}
-                className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-                  profileTab === 'profile'
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-                }`}
-              >
-                <div className="flex items-center justify-center">
-                  <User className={`w-3 h-3 flex-shrink-0 ${profileTab === 'profile' ? 'text-white' : ''}`} />
-                </div>
-              </button>
-              <button
-                onClick={() => setProfileTab('deposit')}
-                className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-                  profileTab === 'deposit'
-                    ? 'bg-green-500 text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-                }`}
-              >
-                <div className="flex items-center justify-center">
-                  <Wallet className={`w-3 h-3 flex-shrink-0 ${profileTab === 'deposit' ? 'text-white' : ''}`} />
-                </div>
-              </button>
-              <button
-                onClick={() => setProfileTab('withdrawal')}
-                className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-                  profileTab === 'withdrawal'
-                    ? 'bg-orange-500 text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-                }`}
-              >
-                <div className="flex items-center justify-center">
-                  <TrendingUp className={`w-3 h-3 rotate-180 flex-shrink-0 ${profileTab === 'withdrawal' ? 'text-white' : ''}`} />
-                </div>
-              </button>
-              <button
-                onClick={() => setProfileTab('settings')}
-                className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-                  profileTab === 'settings'
-                    ? 'bg-purple-500 text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-                }`}
-              >
-                <div className="flex items-center justify-center">
-                  <Globe className={`w-3 h-3 flex-shrink-0 ${profileTab === 'settings' ? 'text-white' : ''}`} />
-                </div>
-              </button>
-              <button
-                onClick={() => setProfileTab('support')}
-                className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group flex flex-col items-center justify-center gap-0.5 ${
-                  profileTab === 'support'
-                    ? 'bg-teal-500 text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-                }`}
-                title={t.supportChat || 'Support Chat'}
-              >
-                <MessageCircle className={`w-3 h-3 flex-shrink-0 ${profileTab === 'support' ? 'text-white' : ''}`} />
-                <span className="leading-tight">{t.supportChatShort || 'Chat'}</span>
-              </button>
-            </div>
-          </div>
+          <ProfilePanelTabs profileTab={profileTab} setProfileTab={setProfileTab} t={t} />
 
           <div className="flex-1 overflow-y-auto px-4 py-4">
             {/* Profile Tab */}
@@ -6654,85 +6666,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                 {/* Account Info Cards */}
                 <div className="space-y-2">
-                  <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
-                          {t.profile?.username || 'Username'}
-                        </p>
-                        <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">{effectiveUser.username}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {effectiveUser.email && (
-                    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
-                            {t.profile?.email || 'Email'}
-                          </p>
-                          <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">{effectiveUser.email}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  <ProfileInfoCards username={effectiveUser.username} email={effectiveUser.email} t={t} />
 
                   {/* Реферальный код и ссылка — только если программа включена в админке */}
-                  {effectiveUser?.referral_program_enabled && (effectiveUser.referral_code != null && effectiveUser.referral_code !== '') && (
-                    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm space-y-2">
-                      <div className="flex items-center space-x-2 mb-2">
-                        <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        </div>
-                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                          {t.referralYourCode || 'Your referral code'}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-mono font-bold text-gray-900 dark:text-gray-100 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{effectiveUser.referral_code}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(effectiveUser.referral_code || '');
-                            toast.success(t.referralCopied || 'Referral code copied!');
-                          }}
-                          className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                          {t.referralYourCode || 'Copy code'}
-                        </button>
-                      </div>
-                      <div className="pt-1 border-t border-gray-200 dark:border-gray-600">
-                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
-                          {t.referralYourLink || 'Your referral link'}
-                        </p>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-mono text-gray-700 dark:text-gray-300 truncate flex-1 min-w-0">
-                            {typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname || '/'}?ref=${effectiveUser.referral_code}` : `?ref=${effectiveUser.referral_code}`}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const link = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname || '/'}?ref=${effectiveUser.referral_code}` : `?ref=${effectiveUser.referral_code}`;
-                              navigator.clipboard?.writeText(link);
-                              toast.success(t.referralLinkCopied || 'Referral link copied!');
-                            }}
-                            className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg flex-shrink-0"
-                          >
-                            <Copy className="w-3.5 h-3.5" />
-                            {t.referralYourLink || 'Copy link'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  <ReferralCard referralCode={effectiveUser.referral_code} referralProgramEnabled={effectiveUser.referral_program_enabled} t={t} />
 
                 </div>
 
@@ -7105,7 +7042,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                 {/* Logout Button */}
                 {onLogout && (
-                  <button
+                  <LogoutButton
+                    label={t.profile?.logout || 'Logout'}
                     onClick={() => {
                       setGeneralConfirm({
                         title: t.profile?.logout || 'Logout',
@@ -7115,11 +7053,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         onConfirm: () => { setGeneralConfirm(null); onLogout(); setShowProfilePanel(false); },
                       });
                     }}
-                    className="w-full group flex items-center justify-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-red-500 via-rose-500 to-pink-600 text-white rounded-lg text-xs font-semibold hover:from-red-600 hover:via-rose-600 hover:to-pink-700 transition-all shadow-md shadow-red-500/30"
-                  >
-                    <LogOut className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                    <span>{t.profile?.logout || 'Logout'}</span>
-                  </button>
+                  />
                 )}
               </div>
             )}
@@ -7141,90 +7075,27 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             {profileTab === 'settings' && (
               <div className="space-y-4">
                 {/* Theme Toggle - Compact Card */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center space-x-2">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                        isDarkMode 
-                          ? 'bg-indigo-100 dark:bg-indigo-900/30' 
-                          : 'bg-yellow-100 dark:bg-yellow-900/30'
-                      }`}>
-                        {isDarkMode ? (
-                          <Moon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                        ) : (
-                          <Sun className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-                        )}
-                      </div>
-                      <div>
-                        <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.themeLabel || 'Theme'}</h3>
-                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{isDarkMode ? (t.themeDark || 'Dark') : (t.themeLight || 'Light')}</p>
-                      </div>
-                    </div>
-                    <div className={`relative w-12 h-6 rounded-full transition-all duration-300 shadow-inner ${
-                      isDarkMode ? 'bg-indigo-600' : 'bg-gray-300'
-                    }`}>
-                      <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-300 ${
-                        isDarkMode ? 'translate-x-5.5' : 'translate-x-0'
-                      }`}></div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const newDark = !isDarkMode;
-                      setIsDarkMode(newDark);
-                      savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
-                    }}
-                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-700 rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
-                  >
-                    {t.switchTheme || 'Switch theme'}
-                  </button>
-                </div>
+                <ThemeToggleCard
+                  isDarkMode={isDarkMode}
+                  onToggle={() => {
+                    const newDark = !isDarkMode;
+                    setIsDarkMode(newDark);
+                    savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
+                  }}
+                  t={t}
+                />
 
                 {/* Language Selection - Compact Grid */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <div className="w-8 h-8 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-                      <Globe className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.languageLabel || 'Language'}</h3>
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400">{t.languageOf || 'Interface'}</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { code: 'en' as Language, name: 'English', flag: '🇬🇧' },
-                      { code: 'ru' as Language, name: 'Русский', flag: '🇷🇺' },
-                      { code: 'es' as Language, name: 'Español', flag: '🇪🇸' },
-                      { code: 'pl' as Language, name: 'Polski', flag: '🇵🇱' }
-                    ].map((lang) => (
-                      <button
-                        key={lang.code}
-                        onClick={() => {
-                          if (setLanguage) {
-                            setLanguage(lang.code);
-                            localStorage.setItem('preferred_language', lang.code);
-                          }
-                        }}
-                        className={`relative flex flex-col items-center justify-center space-y-1 px-2 py-2 rounded-lg border-2 transition-all ${
-                          language === lang.code
-                            ? 'border-purple-500 bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-md'
-                            : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 hover:border-purple-300 dark:hover:border-purple-600 text-gray-700 dark:text-gray-300'
-                        }`}
-                      >
-                        <span className="text-xl">{lang.flag}</span>
-                        <span className={`text-[10px] font-semibold ${language === lang.code ? 'text-white' : 'text-gray-700 dark:text-gray-300'}`}>
-                          {lang.name}
-                        </span>
-                        {language === lang.code && (
-                          <div className="absolute top-1 right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center">
-                            <Check className="w-2.5 h-2.5 text-purple-600" />
-                          </div>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <LanguageSelectorCard
+                  language={language}
+                  onSelect={(code) => {
+                    if (setLanguage) {
+                      setLanguage(code);
+                      localStorage.setItem('preferred_language', code);
+                    }
+                  }}
+                  t={t}
+                />
               </div>
             )}
 
