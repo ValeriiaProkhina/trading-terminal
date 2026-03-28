@@ -163,7 +163,6 @@ export const translations = {
       registerInvalidEmail: 'Please enter a valid email address.',
       invalidInviteCode: 'Invalid invite code',
       codeCheckError: 'Code verification error',
-      required: 'This field is required',
       legalFooterNotice:
         'By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.',
     },
@@ -824,9 +823,7 @@ export const translations = {
         categoryLabel: 'Category',
         authorLabel: 'Author',
         readingTimeLabel: 'Reading time',
-        publishedLabel: 'Published',
-        ctaLead: 'Start trading with institutional access',
-        ctaSupport: 'Open your account in minutes'
+        publishedLabel: 'Published'
       }
     },
     footer: {
@@ -980,7 +977,7 @@ export const translations = {
       favoriteBannerHeadlineLine1: 'Институциональный доступ',
       favoriteBannerHeadlineLine2: 'для частного капитала',
       favoriteBannerDescription:
-        'Frontegra Strategies — американский брокер, предоставляющий прямой доступ к глобальным акциям, деривативам, сырью и цифровым активам через профессиональную торговую инфраструктуру институционального уровня.',
+        'Frontegra Strategies — U.S.-брокер с прямым доступом к глобальным акциям, деривативам, сырью и цифровым активам через профессиональную институциональную торговую инфраструктуру.',
       favoriteStatVolume: '$1.2B+',
       favoriteStatVolumeLabel: 'Совокупный объём торгов',
       favoriteStatClients: '15 000+',
@@ -1030,7 +1027,6 @@ export const translations = {
       registerInvalidEmail: 'Введите корректный адрес электронной почты.',
       invalidInviteCode: 'Неверный код приглашения',
       codeCheckError: 'Ошибка проверки кода',
-      required: 'Обязательное поле',
       legalFooterNotice:
         'Входя в систему или регистрируясь, вы соглашаетесь с Условиями использования и Политикой конфиденциальности. Раскрытие рисков.',
     },
@@ -1685,9 +1681,7 @@ export const translations = {
         categoryLabel: 'Рубрика',
         authorLabel: 'Автор',
         readingTimeLabel: 'Время чтения',
-        publishedLabel: 'Дата',
-        ctaLead: 'Начните торговлю с институциональным доступом',
-        ctaSupport: 'Откройте счёт за несколько минут'
+        publishedLabel: 'Дата'
       }
     },
     footer: {
@@ -1891,7 +1885,6 @@ export const translations = {
       registerInvalidEmail: 'Introduzca una dirección de correo válida.',
       invalidInviteCode: 'Código de invitación inválido',
       codeCheckError: 'Error de verificación del código',
-      required: 'Este campo es obligatorio',
       legalFooterNotice:
         'Al iniciar sesión o registrarse, acepta los Términos de uso y la Política de privacidad. Divulgación de riesgos.',
     },
@@ -2546,9 +2539,7 @@ export const translations = {
         categoryLabel: 'Categoría',
         authorLabel: 'Autor',
         readingTimeLabel: 'Tiempo de lectura',
-        publishedLabel: 'Publicado',
-        ctaLead: 'Opere con acceso institucional',
-        ctaSupport: 'Abra su cuenta en minutos'
+        publishedLabel: 'Publicado'
       }
     },
     footer: {
@@ -2752,7 +2743,6 @@ export const translations = {
       registerInvalidEmail: 'Podaj prawidłowy adres e-mail.',
       invalidInviteCode: 'Nieprawidłowy kod zaproszenia',
       codeCheckError: 'Błąd weryfikacji kodu',
-      required: 'To pole jest wymagane',
       legalFooterNotice:
         'Logując się lub rejestrując, akceptujesz Warunki korzystania i Politykę prywatności. Ujawnienie ryzyka.',
     },
@@ -3407,9 +3397,7 @@ export const translations = {
         categoryLabel: 'Kategoria',
         authorLabel: 'Autor',
         readingTimeLabel: 'Czas czytania',
-        publishedLabel: 'Data',
-        ctaLead: 'Rozpocznij trading z dostępem instytucjonalnym',
-        ctaSupport: 'Otwórz konto w kilka minut'
+        publishedLabel: 'Data'
       }
     },
     footer: {
