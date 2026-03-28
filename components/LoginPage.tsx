@@ -12,12 +12,18 @@ interface LoginPageProps {
 export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPageProps) {
   const navigate = useNavigate();
 
-  // If already authenticated — send to terminal
+  // If already authenticated — go to terminal without a hard reload
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
+    const userRaw = localStorage.getItem('user');
     if (token) {
-      window.location.replace('/#terminal');
+      try {
+        onLoginSuccess(token, userRaw ? JSON.parse(userRaw) : null);
+      } catch {
+        onLoginSuccess(token, null);
+      }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSuccess = (token: string, user: unknown) => {
