@@ -4391,14 +4391,47 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Sidebar Panels Container - Categories and Watchlist (row + single collapse) */}
       {!showPortfolioPanel && !showCreditConditionsPanel && !showReferralPanel && (
-        <div className="hidden md:flex h-full min-h-0 shrink-0 w-[min(560px,42vw)] max-w-[560px] min-w-0 overflow-hidden border-r border-gray-200 dark:border-gray-700">
-          <div className="relative flex h-full w-full min-h-0 min-w-0">
+        <div className={`relative hidden md:flex h-full min-h-0 shrink-0 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ${
+          isSidebarCollapsed ? 'w-0' : 'w-[min(560px,42vw)]'
+        }`}>
+          {/* Collapse/expand toggle button — pill tab overlapping sidebar border */}
+          <button
+  type="button"
+  onClick={() => setIsSidebarCollapsed((p) => !p)}
+  className={`absolute top-1/2 -translate-y-1/2 z-[60] 
+    flex items-center justify-center 
+    h-[72px] transition-all duration-300 group
+    bg-gray-800 dark:bg-[#1e222d] 
+   
+    hover:bg-[#00ffcc] dark:hover:bg-[#00ffcc]
+    border border-gray-600 dark:border-gray-700 
+  
+    hover:shadow-[0_0_25px_rgba(0,255,204,0.6)]
+    text-white transition-all duration-300 group
+    ${isSidebarCollapsed 
+      ? '-right-[12px] w-[12px] rounded-r-xl hover:w-[18px] hover:-right-[18px]' 
+      : '-right-[10px] w-[20px] rounded-full'
+    }`}
+  title={isSidebarCollapsed ? (t.expand || 'Expand') : (t.collapse || 'Collapse')}
+>
+  <div className={`transition-all duration-300 flex items-center justify-center 
+    ${isSidebarCollapsed ? 'mr-0.5' : 'mr-0.5'}
+    text-white/30 group-hover:text-black group-hover:opacity-100`
+  }>
+     {isSidebarCollapsed ? (
+       <ChevronRight className="w-3.5 h-3.5" />
+     ) : (
+       <ChevronLeft className="w-4 h-4" />
+     )}
+  </div>
+</button>
+
+          {/* Inner content — hidden when collapsed */}
+          <div className={`flex h-full w-full overflow-hidden transition-all duration-300 ${isSidebarCollapsed ? 'opacity-0 invisible' : 'opacity-100 visible'}`}>
             <div className="flex h-full flex-1 min-h-0 min-w-0">
               {/* Categories */}
               <div
-                className={`shrink-0 flex flex-col bg-white dark:bg-gray-800 transition-all duration-300 overflow-hidden ${
-                  isSidebarCollapsed ? 'w-0 border-r-0' : 'w-[220px] border-r border-gray-200 dark:border-gray-700'
-                }`}
+                className="shrink-0 flex flex-col bg-white dark:bg-gray-800 w-[220px] border-r border-gray-200 dark:border-gray-700"
               >
                 <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
                   <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider">{t.categoriesLabel || 'CATEGORIES'}</h2>
@@ -4751,16 +4784,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsSidebarCollapsed((p) => !p)}
-              className={`absolute top-1/2 -translate-y-1/2 z-50 bg-gray-800 hover:bg-gray-700 text-white rounded-full p-1 transition-all duration-300 ${
-                isSidebarCollapsed ? 'left-2' : 'left-[212px]'
-              }`}
-              title={isSidebarCollapsed ? (t.expand || 'Expand') : (t.collapse || 'Collapse')}
-            >
-              {isSidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-            </button>
           </div>
         </div>
       )}
@@ -7287,20 +7310,23 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Плавающая кнопка чата поддержки (можно закрыть) */}
       {!showFloatingSupportButton && (
-        <button
-          type="button"
-          onClick={showFloatingSupport}
-          className="fixed left-0 top-1/2 -translate-y-1/2 z-40 w-10 h-14 bg-teal-500 hover:bg-teal-600 text-white rounded-r-xl shadow-lg flex items-center justify-center border border-l-0 border-teal-600/50"
-          title={t.supportChat || 'Support Chat'}
-        >
-          <MessageCircle className="w-5 h-5" />
-        </button>
-      )}
+  <button
+  type="button"
+  onClick={() => { showFloatingSupport(); setShowFloatingChatPanel(true); }}
+  className="fixed bottom-6 right-6 z-[100] 
+    w-12 h-12 flex items-center justify-center 
+    bg-primary-outline hover:bg-[#52d4a5] text-black 
+    shadow-[0_0_20px_rgba(100,241,187,0.4)] 
+    rounded-full transition-all duration-300 hover:scale-110 active:scale-95"
+>
+  <MessageCircle className="w-6 h-6" />
+</button>
+)}
       {showFloatingSupportButton && (
-        <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
+        <div className="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-2">
           {showFloatingChatPanel ? (
             <div className="w-full max-w-sm bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col max-h-[70vh]">
-              <div className="flex items-center justify-between px-3 py-2 bg-teal-500 text-white flex-shrink-0">
+              <div className="flex items-center justify-between px-3 py-2 bg-primary-outline text-black flex-shrink-0">
                 <span className="text-sm font-semibold">{t.supportChat || 'Support Chat'}</span>
                 <div className="flex items-center gap-1">
                   <button
@@ -7386,22 +7412,23 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           ) : null}
           <div className="flex items-center gap-1">
             <button
-              type="button"
-              onClick={() => { setShowFloatingChatPanel(true); }}
-              className="flex items-center gap-2 px-4 py-3 bg-teal-500 hover:bg-teal-600 text-white rounded-xl shadow-lg font-medium text-sm"
-              title={t.supportChat || 'Support Chat'}
-            >
-              <MessageCircle className="w-5 h-5" />
-              <span>{t.supportChatShort || 'Chat'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={hideFloatingSupport}
-              className="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg shadow-lg"
-              title={t.chatHide || 'Hide chat button'}
-            >
-              <X className="w-4 h-4" />
-            </button>
+  type="button"
+  onClick={() => { setShowFloatingChatPanel(true); }}
+  className="flex items-center gap-2 px-4 py-3 bg-[#00ff88] hover:bg-[#00e67a] text-black rounded-xl shadow-[0_0_20px_rgba(0,255,136,0.3)] font-bold text-sm transition-all active:scale-95"
+  title={t.supportChat || 'Support Chat'}
+>
+  <MessageCircle className="w-5 h-5" />
+  <span>{t.supportChatShort || 'Chat'}</span>
+</button>
+
+<button
+  type="button"
+  onClick={hideFloatingSupport}
+  className="p-3 bg-gray-800 hover:bg-[#00ff88] border border-gray-700 hover:border-[#00ff88] text-gray-400 hover:text-black rounded-xl shadow-lg transition-all active:scale-95 group"
+  title={t.chatHide || 'Hide chat button'}
+>
+  <X className="w-4 h-4 transition-transform group-hover:rotate-90" />
+</button>
           </div>
         </div>
       )}
