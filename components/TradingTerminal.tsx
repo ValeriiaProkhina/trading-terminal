@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ArrowLeft, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, MessageCircle, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Camera, Trash2, Flag, Save } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ArrowLeft, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, MessageCircle, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Camera, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
@@ -17,6 +18,17 @@ import { savePreferencesToServer } from '../utils/savePreferences';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
 import { MarketStatus, getMarketStatus } from './TradingTerminal/utils/marketStatus';
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  favorites: Star,
+  forex: DollarSign,
+  crypto: Bitcoin,
+  stock: TrendingUp,
+  commodity: Package,
+  etf: BarChart3,
+  indices: BarChart3,
+  ipo: TrendingUp,
+};
 
 declare global {
   interface Window {
@@ -1274,10 +1286,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Дедлайн и статус ID задаются одним вызовом /api/auth/me при монтировании (см. loadMeOnce ниже)
   
   const [showMobileWatchlist, setShowMobileWatchlist] = useState(false);
-  const [isWatchlistCollapsed, setIsWatchlistCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [favoriteInstruments, setFavoriteInstruments] = useState<Set<string>>(new Set());
   const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false);
-  const [isCategoriesCollapsed, setIsCategoriesCollapsed] = useState(false);
   const [instruments, setInstruments] = useState<Instrument[]>([]);
   /** Общее число инструментов по текущему фильтру (с бэкенда). null = пагинация не поддерживается или ещё не загружено */
   const [instrumentsTotal, setInstrumentsTotal] = useState<number | null>(null);
@@ -3048,14 +3059,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   const categories = useMemo(() => {
     const allCategories = [
-      { id: 'favorites', icon: '⭐', label: t.categories.favorites },
-      { id: 'forex', icon: '💱', label: t.categories.currencies },
-      { id: 'crypto', icon: '₿', label: t.categories.crypto },
-      { id: 'stock', icon: '📈', label: t.stocksCategory || 'Stocks' },
-      { id: 'commodity', icon: '📦', label: t.categories.commodity || 'Commodities' },
-      { id: 'etf', icon: '📊', label: t.categories.etfs || 'ETF' },
-      { id: 'indices', icon: '📊', label: t.categories.indices },
-      { id: 'ipo', icon: '📈', label: 'IPO' }
+      { id: 'favorites', label: t.categories.favorites },
+      { id: 'forex', label: t.categories.currencies },
+      { id: 'crypto', label: t.categories.crypto },
+      { id: 'stock', label: t.stocksCategory || 'Stocks' },
+      { id: 'commodity', label: t.categories.commodity || 'Commodities' },
+      { id: 'etf', label: t.categories.etfs || 'ETF' },
+      { id: 'indices', label: t.categories.indices },
+      { id: 'ipo', label: 'IPO' }
     ];
     
     // Показываем только те категории, в которых есть инструменты и которые не отключены для пользователя (кроме favorites)
@@ -4378,44 +4389,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       </>)}
       {/* END OLD SIDEBAR */}
 
-      {/* Sidebar Panels Container - Categories and Watchlist stacked vertically */}
+      {/* Sidebar Panels Container - Categories and Watchlist (row + single collapse) */}
       {!showPortfolioPanel && !showCreditConditionsPanel && !showReferralPanel && (
-        <div className="hidden md:flex flex-col border-r border-gray-200 dark:border-gray-700 h-full overflow-hidden">
-          {/* Categories Panel - First (top) */}
-          <div className={`${isCategoriesCollapsed ? 'w-12' : 'w-[280px]'} bg-white dark:bg-gray-800 flex flex-col transition-all duration-300 border-b border-gray-200 dark:border-gray-700 flex-shrink-0`}>
-            {/* Categories Header */}
-            {!isCategoriesCollapsed ? (
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="flex items-center justify-between">
+        <div className="hidden md:flex h-full min-h-0 shrink-0 w-[min(560px,42vw)] max-w-[560px] min-w-0 overflow-hidden border-r border-gray-200 dark:border-gray-700">
+          <div className="relative flex h-full w-full min-h-0 min-w-0">
+            <div className="flex h-full flex-1 min-h-0 min-w-0">
+              {/* Categories */}
+              <div
+                className={`shrink-0 flex flex-col bg-white dark:bg-gray-800 transition-all duration-300 overflow-hidden ${
+                  isSidebarCollapsed ? 'w-0 border-r-0' : 'w-[220px] border-r border-gray-200 dark:border-gray-700'
+                }`}
+              >
+                <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
                   <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider">{t.categoriesLabel || 'CATEGORIES'}</h2>
-                  <button
-                    onClick={() => setIsCategoriesCollapsed(true)}
-                    className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                    title={t.collapse || 'Collapse'}
-                  >
-                    <ChevronLeft className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                  </button>
                 </div>
-              </div>
-            ) : (
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center">
-                <button
-                  onClick={() => setIsCategoriesCollapsed(false)}
-                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors mb-3"
-                  title={t.expand || 'Expand'}
-                >
-                  <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                </button>
-                <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider" style={{ writingMode: 'vertical-rl', textOrientation: 'mixed', transform: 'rotate(180deg)' }}>
-                  {t.categoriesLabel || 'CATEGORIES'}
-                </h2>
-              </div>
-            )}
-            
-            {/* Categories List */}
-            {!isCategoriesCollapsed && (
-              <div className="flex-shrink-0">
-                {categories.map((category) => (
+                <div className="flex-1 overflow-y-auto min-h-0">
+                  {categories.map((category) => {
+                    const CategoryIcon = CATEGORY_ICONS[category.id] || BarChart3;
+                    return (
                   <button
                     key={category.id}
                     onClick={() => {
@@ -4433,39 +4424,27 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         : 'text-gray-700 dark:text-gray-300'
                     }`}
                   >
-                    <span className="text-base">{category.icon}</span>
+                    <CategoryIcon className="w-4 h-4 flex-shrink-0" />
                     <span>{category.label}</span>
                   </button>
-                ))}
+                    );
+                  })}
+                </div>
               </div>
-            )}
-          </div>
 
-          {/* Watchlist Panel - Second (bottom) */}
-          <div className={`${isWatchlistCollapsed ? 'w-12' : 'w-[280px]'} bg-white dark:bg-gray-800 flex flex-col transition-all duration-300 flex-1 min-h-0`}>
-        {/* Watchlist Header */}
+              {/* Watchlist */}
+              <div className="flex-1 min-w-0 bg-white dark:bg-gray-800 flex flex-col min-h-0">
         <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-          {!isWatchlistCollapsed ? (
-            <>
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider">WATCHLIST</h2>
-                <div className="flex items-center gap-0.5">
-                  <button
-                    onClick={() => setRefreshInstrumentsTrigger(k => k + 1)}
-                    disabled={loadingInstruments}
-                    className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors disabled:opacity-50"
-                    title={t.refreshList || 'Refresh list'}
-                  >
-                    <RefreshCw className={`w-4 h-4 text-gray-400 dark:text-gray-500 ${loadingInstruments ? 'animate-spin' : ''}`} />
-                  </button>
-                  <button
-                    onClick={() => setIsWatchlistCollapsed(true)}
-                    className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                    title={t.collapse || 'Collapse'}
-                  >
-                    <ChevronLeft className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                  </button>
-                </div>
+                <button
+                  onClick={() => setRefreshInstrumentsTrigger(k => k + 1)}
+                  disabled={loadingInstruments}
+                  className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors disabled:opacity-50"
+                  title={t.refreshList || 'Refresh list'}
+                >
+                  <RefreshCw className={`w-4 h-4 text-gray-400 dark:text-gray-500 ${loadingInstruments ? 'animate-spin' : ''}`} />
+                </button>
               </div>
               {selectedCategory === 'stock' && (
                 <>
@@ -4519,31 +4498,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded text-sm text-gray-900 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:border-blue-400 focus:bg-white dark:focus:bg-gray-700"
                 />
               </div>
-            </>
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full py-4">
-              <button
-                onClick={() => setIsWatchlistCollapsed(false)}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors mb-3"
-                title={t.expand || 'Expand'}
-              >
-                <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-              </button>
-              <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider" style={{ writingMode: 'vertical-rl', textOrientation: 'mixed', transform: 'rotate(180deg)' }}>
-                WATCHLIST
-              </h2>
-            </div>
-          )}
         </div>
 
         {/* Instruments List - Компактный дизайн */}
-        {!isWatchlistCollapsed && (
         <div className="flex-1 overflow-y-auto min-h-0" style={{ 
           WebkitOverflowScrolling: 'touch',
           scrollbarWidth: 'thin',
           scrollbarColor: '#cbd5e1 transparent'
-        }}>
-          {loadingInstruments ? (
+        }}>{loadingInstruments ? (
             <div className="flex items-center justify-center py-8">
               <div className="text-sm text-gray-500">{t.loadingInstruments}</div>
             </div>
@@ -4787,7 +4749,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </>
           )}
         </div>
-        )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsSidebarCollapsed((p) => !p)}
+              className={`absolute top-1/2 -translate-y-1/2 z-50 bg-gray-800 hover:bg-gray-700 text-white rounded-full p-1 transition-all duration-300 ${
+                isSidebarCollapsed ? 'left-2' : 'left-[212px]'
+              }`}
+              title={isSidebarCollapsed ? (t.expand || 'Expand') : (t.collapse || 'Collapse')}
+            >
+              {isSidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       )}
