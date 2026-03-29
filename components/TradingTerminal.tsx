@@ -2353,17 +2353,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, [loadSupportChat]);
 
   useEffect(() => {
-    if (profileTab === 'support' && showProfilePanel) {
+    if (profileTab === 'support' && showDesktopPanel) {
       loadSupportChat();
     }
-  }, [profileTab, showProfilePanel, loadSupportChat]);
+  }, [profileTab, showDesktopPanel, loadSupportChat]);
 
   useEffect(() => {
     if (showFloatingChatPanel) loadSupportChat();
   }, [showFloatingChatPanel, loadSupportChat]);
 
   // Автообновление чата поддержки, пока он открыт (чтобы видеть ответы администратора)
-  const supportChatVisible = showFloatingChatPanel || (showProfilePanel && profileTab === 'support');
+  const supportChatVisible = showFloatingChatPanel || (showDesktopPanel && profileTab === 'support');
   useEffect(() => {
     if (!supportChatVisible) return;
     const interval = setInterval(() => loadSupportChat(), 5000);
@@ -3910,7 +3910,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         message: t.profile?.logoutConfirm || 'Are you sure you want to logout?',
                         danger: true,
                         confirmLabel: t.profile?.logout || 'Logout',
-                        onConfirm: () => { setGeneralConfirm(null); onLogout(); setShowProfilePanel(false); },
+                        onConfirm: () => { setGeneralConfirm(null); onLogout(); },
                       });
                     }}
                   />
@@ -4057,26 +4057,33 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       <div className="flex md:hidden items-center justify-between h-14 px-4 bg-gray-900 shrink-0 z-50">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setShowDesktopPanel(p => !p)}
+            onClick={() => {
+              if (!showDesktopPanel) setShowNotificationsPanel(false);
+              setShowDesktopPanel(p => !p);
+            }}
             className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
             title={showDesktopPanel ? 'Close' : 'Menu'}
           >
             {showDesktopPanel ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <a href="/" className="flex items-center">
-            <img src="/logo.svg" alt="Logo" className="h-6 w-auto" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+            <img src="/icons/frontegra-logo.svg" alt="Logo" className="h-6 w-auto" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
           </a>
         </div>
         <div className="flex items-center gap-3">
           <button
-            onClick={() => { setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
+            className={`p-1.5 rounded-lg transition-colors ${
+              !showPortfolioPanel
+                ? 'text-white bg-white/10'
+                : 'text-gray-400 hover:text-white hover:bg-white/10'
+            }`}
             title="Trade"
           >
             <TrendingUp className="w-5 h-5" />
           </button>
           <button
-            onClick={() => { setShowPortfolioPanel(true); setShowTradesPanel(false); setShowProfilePanel(false); setShowDesktopPanel(false); }}
+            onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); setShowDesktopPanel(false); }}
             className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
             title="Portfolio"
           >
@@ -4087,9 +4094,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               setShowNotificationsPanel(!showNotificationsPanel);
               if (!showNotificationsPanel) {
                 loadNotifications();
+                setShowDesktopPanel(false);
               }
             }}
-            className="relative p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            className={`relative p-1.5 rounded-lg transition-colors ${
+              showNotificationsPanel
+                ? 'text-white bg-white/10'
+                : 'text-gray-400 hover:text-white hover:bg-white/10'
+            }`}
             title="Notifications"
           >
             <Bell className="w-5 h-5" />
@@ -4103,7 +4115,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* terminal-sidebar-left */}
       <div className="hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-4 bg-gray-900 h-screen relative z-50">
         <button
-          onClick={() => setShowDesktopPanel(p => !p)}
+          onClick={() => {
+            if (!showDesktopPanel) setShowNotificationsPanel(false);
+            setShowDesktopPanel(p => !p);
+          }}
           className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
           title={showDesktopPanel ? 'Close' : 'Menu'}
         >
@@ -4111,14 +4126,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         </button>
         <div className="w-8 border-t border-gray-700" />
         <button
-          onClick={() => { setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
-          className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
+          className={`p-2 rounded-lg transition-colors ${
+            !showPortfolioPanel
+              ? 'text-white bg-white/10'
+              : 'text-gray-400 hover:text-white hover:bg-white/10'
+          }`}
           title="Trade"
         >
           <TrendingUp className="w-5 h-5" />
         </button>
         <button
-          onClick={() => { setShowPortfolioPanel(true); setShowTradesPanel(false); setShowProfilePanel(false); setShowDesktopPanel(false); }}
+          onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); setShowDesktopPanel(false); }}
           className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
           title="Portfolio"
         >
@@ -4129,9 +4148,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             setShowNotificationsPanel(!showNotificationsPanel);
             if (!showNotificationsPanel) {
               loadNotifications();
+              setShowDesktopPanel(false);
             }
           }}
-          className="relative p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          className={`relative p-2 rounded-lg transition-colors ${
+            showNotificationsPanel
+              ? 'text-white bg-white/10'
+              : 'text-gray-400 hover:text-white hover:bg-white/10'
+          }`}
           title="Notifications"
         >
           <Bell className="w-5 h-5" />
@@ -4781,7 +4805,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header Bar */}
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
-          <div className="flex items-center space-x-2 w-full md:w-auto">
+          <div className="flex items-center space-x-2 md:space-x-3 w-full md:w-auto min-w-0">
+            <a href="/" className="flex-shrink-0 flex items-center">
+              <img src="/icons/frontegra-logo.svg" alt="" className="h-6 md:h-8 w-auto max-w-[140px] md:max-w-[180px] object-contain object-left" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+            </a>
             {/* Mobile: Show instrument name */}
             {selectedInstrument && (
               <div className="md:hidden">
@@ -4886,7 +4913,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
             <button 
               onClick={() => {
-                setShowProfilePanel(true);
+                setShowDesktopPanel(true);
                 setProfileTab('deposit');
               }}
               className="px-4 py-1.5 bg-gray-800 text-white rounded text-sm hover:bg-gray-700 transition-colors"
@@ -4954,7 +4981,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <Search className="w-5 h-5 text-gray-400 dark:text-gray-500" />
             </button>
             <button 
-              onClick={() => setShowProfilePanel(true)}
+              onClick={() => setShowDesktopPanel(true)}
               className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
               title={t.profile?.profileSettings || 'Profile Settings'}
             >
