@@ -1459,6 +1459,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [creditSigning, setCreditSigning] = useState(false);
   const [creditSignedAtLocal, setCreditSignedAtLocal] = useState<string | null>(null);
   const [showProfilePanel, setShowProfilePanel] = useState(false);
+  const [showDesktopPanel, setShowDesktopPanel] = useState(false);
   const [isProfileClosing, setIsProfileClosing] = useState(false);
   const [generalConfirm, setGeneralConfirm] = useState<{ title: string; message: string; danger?: boolean; confirmLabel?: string; onConfirm: () => void } | null>(null);
   const [avatarTs, setAvatarTs] = useState(() => Date.now());
@@ -3373,9 +3374,799 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [showPortfolioPanel, selectedInstrument, widgetReady, updateChartSymbol, tvWidget, instruments, savedSelectedInstrument]);
 
+  const profileContent = (
+    <>
+
+          {/* Header with modern gradient */}
+          <div className="relative bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-700 dark:via-indigo-700 dark:to-purple-700 px-4 py-3 flex items-center justify-between overflow-hidden flex-shrink-0">
+            <div className="absolute inset-0 bg-black/10"></div>
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24"></div>
+            <div className="relative z-10 flex items-center space-x-2 flex-1 min-w-0">
+              <div className="w-8 h-8 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center border border-white/30 shadow-lg flex-shrink-0 overflow-hidden">
+                {effectiveUser?.avatar_url ? (
+                  <img src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-white font-bold text-sm">{(effectiveUser?.username || '?')[0].toUpperCase()}</span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-bold text-white truncate">{t.profile?.profileSettings || 'Profile Settings'}</h2>
+                <p className="text-[10px] text-white/80 truncate">{t.accountManagement || 'Account management'}</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowDesktopPanel(false)}
+              className="md:hidden relative z-10 text-white/90 hover:text-white hover:bg-white/20 rounded-lg p-1.5 transition-all backdrop-blur-sm border border-white/20 flex-shrink-0 ml-2"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Tabs - Compact Design */}
+          <ProfilePanelTabs profileTab={profileTab} setProfileTab={setProfileTab} t={t} />
+
+          <div className="flex-1 overflow-y-auto px-4 py-4">
+            {/* Profile Tab */}
+            {profileTab === 'profile' && !effectiveUser && (
+              <div className="py-8 text-center text-gray-500 dark:text-gray-400">
+                <p className="mb-3">{t.loadingProfile || 'Loading profile...'}</p>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const token = localStorage.getItem('auth_token');
+                    if (!token) return;
+                    try {
+                      const res = await fetch(`${getServerUrl()}/api/auth/me`, {
+                        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+                      });
+                      if (res.ok) {
+                        const data = await res.json();
+                        setDisplayUser(data);
+                        onUserUpdate?.(data);
+                      }
+                    } catch (_) {}
+                  }}
+                  className="text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400"
+                >
+                  {t.retryButton || 'Retry'}
+                </button>
+              </div>
+            )}
+            {profileTab === 'profile' && effectiveUser && (
+              <div className="space-y-4">
+                {/* User Avatar Card */}
+                <div className="relative bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-xl p-4 shadow-lg overflow-hidden">
+                    <div className="absolute inset-0 bg-black/10"></div>
+                  <div className="relative z-10">
+                    <div className="flex items-center space-x-3">
+                      <div className="relative group flex-shrink-0">
+                        <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-white/30 shadow-lg overflow-hidden">
+                          {effectiveUser.avatar_url ? (
+                            <img src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-white font-bold text-lg">{(effectiveUser.username || '?')[0].toUpperCase()}</span>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => avatarInputRef.current?.click()}
+                          disabled={avatarUploading}
+                          className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all cursor-pointer"
+                        >
+                          <Camera className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </button>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-sm font-bold text-white truncate">{effectiveUser.username}</h3>
+                        {effectiveUser.email && (
+                          <p className="text-xs text-white/80 truncate flex items-center space-x-1">
+                            <Mail className="w-3 h-3 flex-shrink-0" />
+                            <span className="truncate">{effectiveUser.email}</span>
+                          </p>
+                        )}
+                        <div className="flex items-center gap-2 mt-1">
+                          <button
+                            onClick={() => avatarInputRef.current?.click()}
+                            disabled={avatarUploading}
+                            className="text-[10px] text-white/70 hover:text-white underline"
+                          >
+                            {avatarUploading ? '...' : (t.profile?.changeAvatar || 'Change avatar')}
+                          </button>
+                          {effectiveUser.avatar_url && (
+                            <button
+                              onClick={async () => {
+                                const tk = localStorage.getItem('auth_token');
+                                if (!tk) return;
+                                try {
+                                  const res = await fetch(`${getServerUrl()}/api/user/avatar`, { method: 'DELETE', headers: { Authorization: `Bearer ${tk}` } });
+                                  if (res.ok) {
+                                    setAvatarTs(Date.now());
+                                    const meRes = await fetch(`${getServerUrl()}/api/auth/me`, { headers: { Authorization: `Bearer ${tk}` } });
+                                    if (meRes.ok) { const d = await meRes.json(); setDisplayUser(d); onUserUpdate?.(d); try { localStorage.setItem('user', JSON.stringify(d)); } catch {} }
+                                  }
+                                } catch {}
+                              }}
+                              className="text-[10px] text-red-200 hover:text-white flex items-center gap-0.5"
+                            >
+                              <Trash2 className="w-2.5 h-2.5" />
+                              {t.profile?.removeAvatar || 'Remove'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+                    <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12"></div>
+                  </div>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      const tk = localStorage.getItem('auth_token');
+                      if (!file || !tk) return;
+                      if (file.size > 5 * 1024 * 1024) { toast.error(t.profile?.avatarMaxSize || 'Max file size: 5 MB'); return; }
+                      setAvatarUploading(true);
+                      try {
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        const res = await fetch(`${getServerUrl()}/api/user/avatar`, { method: 'POST', headers: { Authorization: `Bearer ${tk}` }, body: fd });
+                        if (res.ok) {
+                          setAvatarTs(Date.now());
+                          const meRes = await fetch(`${getServerUrl()}/api/auth/me`, { headers: { Authorization: `Bearer ${tk}` } });
+                          if (meRes.ok) { const d = await meRes.json(); setDisplayUser(d); onUserUpdate?.(d); try { localStorage.setItem('user', JSON.stringify(d)); } catch {} }
+                        } else { toast.error(t.profile?.avatarError || 'Failed to upload avatar'); }
+                      } catch { toast.error(t.profile?.avatarError || 'Failed to upload avatar'); }
+                      finally { setAvatarUploading(false); if (avatarInputRef.current) avatarInputRef.current.value = ''; }
+                    }}
+                  />
+
+                {/* Account Info Cards */}
+                <div className="space-y-2">
+                  <ProfileInfoCards username={effectiveUser.username} email={effectiveUser.email} t={t} />
+
+                  {/* Реферальный код и ссылка — только если программа включена в админке */}
+                  <ReferralCard referralCode={effectiveUser.referral_code} referralProgramEnabled={effectiveUser.referral_program_enabled} t={t} />
+
+                </div>
+
+                {/* Edit profile: open form by button click */}
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+                  {!showEditProfileForm ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowEditProfileForm(true)}
+                      className="w-full flex items-center justify-center space-x-2 py-2.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span>{t.profile?.editProfile || 'Change login, email or password'}</span>
+                    </button>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                          {t.profile?.editProfile || 'Change login, email or password'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setShowEditProfileForm(false)}
+                          className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <form
+                        className="space-y-2"
+                        onSubmit={async (e) => {
+                      e.preventDefault();
+                      const token = localStorage.getItem('auth_token');
+                      if (!token) {
+                        toast.error(t.profile?.profileError || 'Not authenticated');
+                        return;
+                      }
+                      setProfileSaving(true);
+                      try {
+                        const serverUrl = getServerUrl();
+                        const body: Record<string, string> = {
+                          username: editUsername.trim(),
+                          email: editEmail.trim()
+                        };
+                        if (editNewPassword.trim()) {
+                          body.current_password = editCurrentPassword;
+                          body.new_password = editNewPassword.trim();
+                        }
+                        const res = await fetch(`${serverUrl}/api/auth/me`, {
+                          method: 'POST',
+                          headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                          },
+                          body: JSON.stringify(body)
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success !== false) {
+                          toast.success(t.profile?.profileSaved || 'Profile updated');
+                          setEditCurrentPassword('');
+                          setEditNewPassword('');
+                          setDisplayUser(data);
+                          if (onUserUpdate) onUserUpdate(data);
+                          setShowEditProfileForm(false);
+                          try {
+                            localStorage.setItem('user', JSON.stringify(data));
+                          } catch (_) {}
+                        } else {
+                          toast.error(data.error || t.profile?.profileError || 'Failed to update profile');
+                        }
+                      } catch (err) {
+                        toast.error(t.profile?.profileError || 'Failed to update profile');
+                      } finally {
+                        setProfileSaving(false);
+                      }
+                    }}
+                  >
+                    <input
+                      type="text"
+                      value={editUsername}
+                      onChange={(e) => setEditUsername(e.target.value)}
+                      placeholder={t.profile?.newUsername || 'New username'}
+                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                      required
+                    />
+                    <input
+                      type="email"
+                      value={editEmail}
+                      onChange={(e) => setEditEmail(e.target.value)}
+                      placeholder={t.profile?.newEmail || 'New email'}
+                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                      required
+                    />
+                    <input
+                      type="password"
+                      value={editCurrentPassword}
+                      onChange={(e) => setEditCurrentPassword(e.target.value)}
+                      placeholder={t.profile?.currentPassword || 'Current password (for change)'}
+                      autoComplete="current-password"
+                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                    />
+                    <input
+                      type="password"
+                      value={editNewPassword}
+                      onChange={(e) => setEditNewPassword(e.target.value)}
+                      placeholder={t.profile?.newPassword || 'New password (leave blank to keep)'}
+                      autoComplete="new-password"
+                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={profileSaving}
+                      className="w-full py-2 text-xs font-semibold bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+                    >
+                      {profileSaving ? '…' : (t.profile?.saveProfile || 'Save changes')}
+                    </button>
+                  </form>
+                    </>
+                  )}
+                </div>
+
+                {/* ID Verification Section */}
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
+                        {t.idVerification || 'ID Verification'}
+                      </p>
+                      <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
+                        {idVerificationStatus === 'approved'
+                          ? `✅ ${t.idVerified || 'Account verified'}`
+                          : idVerificationStatus === 'rejected'
+                          ? `❌ ${t.idRejected || 'Rejected'}`
+                          : idDocumentPath
+                          ? `⏳ ${t.idPending || 'Awaiting review'}`
+                          : (t.idUploadPrompt || 'Upload a document for verification')}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!idDocumentPath ? (
+                    <div>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                        {t.idUploadHint || 'Upload a document for verification (JPG, PNG, PDF, max 10MB)'}
+                      </p>
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.pdf"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+
+                          if (file.size > 10 * 1024 * 1024) {
+                            toast.error(t.idFileTooLarge || 'File size exceeds 10MB');
+                            return;
+                          }
+
+                          setUploadingId(true);
+                          try {
+                            const token = localStorage.getItem('auth_token');
+                            if (!token) {
+                              toast.error(t.authRequired || 'Authorization required');
+                              return;
+                            }
+
+                            const formData = new FormData();
+                            formData.append('file', file);
+
+                            const serverUrl = getServerUrl();
+                            const response = await fetch(`${serverUrl}/api/user/upload-id`, {
+                              method: 'POST',
+                              headers: {
+                                'Authorization': `Bearer ${token}`
+                              },
+                              body: formData
+                            });
+
+                            if (response.ok) {
+                              toast.success(t.idUploadSuccess || 'Document uploaded successfully');
+                              setIdDocumentPath('uploaded');
+                              setIdVerificationStatus('pending');
+                              loadIdStatus();
+                            } else {
+                              const error = await response.json();
+                              toast.error(error.error || t.idUploadError || 'Document upload error');
+                            }
+                          } catch (error) {
+                            if (import.meta.env.DEV) console.error('Error uploading ID:', error);
+                            toast.error(t.idUploadError || 'Document upload error');
+                          } finally {
+                            setUploadingId(false);
+                            e.target.value = '';
+                          }
+                        }}
+                        disabled={uploadingId}
+                        className="w-full text-xs text-gray-600 dark:text-gray-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-400"
+                      />
+                      {uploadingId && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t.loadingProfile || 'Loading...'}</p>
+                      )}
+                    </div>
+                  ) : idVerificationStatus === 'approved' ? (
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      {t.verifiedAccount || 'Your account is verified.'}
+                    </p>
+                  ) : idVerificationStatus === 'rejected' ? (
+                    <div className="space-y-2">
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        {t.idRejectedHint || 'Verification rejected. You can upload a new document.'}
+                      </p>
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.pdf"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (file.size > 10 * 1024 * 1024) {
+                            toast.error(t.idFileTooLarge || 'File size exceeds 10MB');
+                            return;
+                          }
+                          setUploadingId(true);
+                          try {
+                            const token = localStorage.getItem('auth_token');
+                            if (!token) return;
+                            const formData = new FormData();
+                            formData.append('file', file);
+                            const serverUrl = getServerUrl();
+                            const response = await fetch(`${serverUrl}/api/user/upload-id`, {
+                              method: 'POST',
+                              headers: { 'Authorization': `Bearer ${token}` },
+                              body: formData
+                            });
+                            if (response.ok) {
+                              toast.success(t.idUploadSuccess || 'Document uploaded');
+                              setIdDocumentPath('uploaded');
+                              setIdVerificationStatus('pending');
+                              loadIdStatus();
+                            } else {
+                              const err = await response.json();
+                              toast.error(err.error || t.idUploadError || 'Upload error');
+                            }
+                          } catch {
+                            toast.error(t.idUploadError || 'Upload error');
+                          } finally {
+                            setUploadingId(false);
+                            e.target.value = '';
+                          }
+                        }}
+                        disabled={uploadingId}
+                        className="w-full text-xs text-gray-600 dark:text-gray-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-400"
+                      />
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        {t.idDocUploaded || 'Document uploaded. Awaiting review.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const token = localStorage.getItem('auth_token');
+                          if (!token) {
+                            toast.error(t.authRequired || 'Authorization required');
+                            return;
+                          }
+                          try {
+                            const serverUrl = getServerUrl();
+                            const res = await fetch(`${serverUrl}/api/user/id-document`, {
+                              headers: { 'Authorization': `Bearer ${token}` }
+                            });
+                            if (!res.ok) {
+                              toast.error(t.idDownloadError || 'Failed to download document');
+                              return;
+                            }
+                            const contentType = res.headers.get('Content-Type') || 'application/pdf';
+                            const blob = await res.blob();
+                            const blobWithType = new Blob([blob], { type: contentType });
+                            const url = URL.createObjectURL(blobWithType);
+                            window.open(url, '_blank');
+                            setTimeout(() => URL.revokeObjectURL(url), 60000);
+                          } catch {
+                            toast.error(t.idUploadError || 'Document error');
+                          }
+                        }}
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer bg-transparent border-0 p-0"
+                      >
+                        <span>📄 {t.idViewDoc || 'View document'}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Personal Information */}
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Globe className="w-4 h-4 text-green-600 dark:text-green-400" />
+                    </div>
+                    <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                      {t.profile?.personalInfo || 'Personal Information'}
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <div>
+                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+                        <Phone className="w-3 h-3" />
+                        <span>{t.profile?.phone || 'Phone'}</span>
+                      </label>
+                      <input type="tel" value={personalPhone} onChange={(e) => setPersonalPhone(e.target.value)} placeholder="+1 234 567 890" className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                    </div>
+                    <div>
+                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+                        <MapPin className="w-3 h-3" />
+                        <span>{t.profile?.city || 'City'}</span>
+                      </label>
+                      <input type="text" value={personalCity} onChange={(e) => setPersonalCity(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                    </div>
+                    <div>
+                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+                        <Globe className="w-3 h-3" />
+                        <span>{t.profile?.country || 'Country'}</span>
+                      </label>
+                      <input type="text" value={personalCountry} onChange={(e) => setPersonalCountry(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                    </div>
+                    <div>
+                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+                        <Flag className="w-3 h-3" />
+                        <span>{t.profile?.citizenship || 'Citizenship'}</span>
+                      </label>
+                      <input type="text" value={personalCitizenship} onChange={(e) => setPersonalCitizenship(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={personalSaving}
+                    onClick={async () => {
+                      const tk = localStorage.getItem('auth_token');
+                      if (!tk) return;
+                      setPersonalSaving(true);
+                      try {
+                        const res = await fetch(`${getServerUrl()}/api/auth/me`, {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
+                          body: JSON.stringify({ phone: personalPhone, city: personalCity, country: personalCountry, citizenship: personalCitizenship })
+                        });
+                        if (res.ok) {
+                          const d = await res.json();
+                          toast.success(t.profile?.personalInfoSaved || 'Personal info saved');
+                          setDisplayUser(d);
+                          if (onUserUpdate) onUserUpdate(d);
+                          try { localStorage.setItem('user', JSON.stringify(d)); } catch {}
+                        } else {
+                          toast.error(t.profile?.personalInfoError || 'Failed to save');
+                        }
+                      } catch {
+                        toast.error(t.profile?.personalInfoError || 'Failed to save');
+                      } finally {
+                        setPersonalSaving(false);
+                      }
+                    }}
+                    className="w-full mt-3 flex items-center justify-center space-x-1.5 py-2 text-xs font-semibold bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 transition-colors"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{personalSaving ? (t.profile?.savingPersonalInfo || 'Saving...') : (t.profile?.savePersonalInfo || 'Save')}</span>
+                  </button>
+                </div>
+
+                {/* Logout Button */}
+                {onLogout && (
+                  <LogoutButton
+                    label={t.profile?.logout || 'Logout'}
+                    onClick={() => {
+                      setGeneralConfirm({
+                        title: t.profile?.logout || 'Logout',
+                        message: t.profile?.logoutConfirm || 'Are you sure you want to logout?',
+                        danger: true,
+                        confirmLabel: t.profile?.logout || 'Logout',
+                        onConfirm: () => { setGeneralConfirm(null); onLogout(); setShowProfilePanel(false); },
+                      });
+                    }}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Deposit Tab */}
+            {profileTab === 'deposit' && (
+              <DepositPanel 
+                language={language} 
+                token={localStorage.getItem('auth_token') || ''} 
+              />
+            )}
+
+            {/* Withdrawal Tab */}
+            {profileTab === 'withdrawal' && (
+              <WithdrawalSection language={language} user={user} balance={balance || 0} />
+            )}
+
+            {/* Settings Tab */}
+            {profileTab === 'settings' && (
+              <div className="space-y-4">
+                {/* Theme Toggle - Compact Card */}
+                <ThemeToggleCard
+                  isDarkMode={isDarkMode}
+                  onToggle={() => {
+                    const newDark = !isDarkMode;
+                    setIsDarkMode(newDark);
+                    savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
+                  }}
+                  t={t}
+                />
+
+                {/* Language Selection - Compact Grid */}
+                <LanguageSelectorCard
+                  language={language}
+                  onSelect={(code) => {
+                    if (setLanguage) {
+                      setLanguage(code);
+                      localStorage.setItem('preferred_language', code);
+                    }
+                  }}
+                  t={t}
+                />
+              </div>
+            )}
+
+            {/* Support Chat Tab */}
+            {profileTab === 'support' && (
+              <div className="space-y-4 flex flex-col h-full min-h-0">
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm flex-1 flex flex-col min-h-0">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <div className="w-8 h-8 bg-teal-100 dark:bg-teal-900/30 rounded-lg flex items-center justify-center">
+                      <MessageCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.supportChat || 'Support Chat'}</h3>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400">{t.chatWithAdmin || 'Chat with administrator'}</p>
+                    </div>
+                  </div>
+                  <div
+                    ref={supportChatListRef}
+                    className="flex-1 min-h-[200px] max-h-[280px] overflow-y-auto rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 p-3 mb-3"
+                  >
+                    {supportChatLoading ? (
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{t.loadingProfile || 'Loading...'}</p>
+                    ) : supportMessages.length === 0 ? (
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{t.chatNoMessages || 'No messages yet. Write to support — we will reply here.'}</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {supportMessages.map((m) => (
+                          <div
+                            key={m.id}
+                            className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}
+                          >
+                            <div className={`max-w-[85%] rounded-lg px-3 py-2 text-left ${
+                              m.is_from_staff
+                                ? 'bg-teal-100 dark:bg-teal-900/40 text-gray-900 dark:text-gray-100'
+                                : 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                            }`}>
+                              <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+                                {m.is_from_staff ? (t.supportStaffName || 'Support') : (m.sender_username || '')}
+                                {m.created_at && (
+                                  <span className="ml-1">
+                                    · {new Date(m.created_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })}
+                                  </span>
+                                )}
+                              </p>
+                              <p className="text-xs whitespace-pre-wrap break-words">{m.message}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {supportChatError && (
+                    <p className="text-xs text-red-500 dark:text-red-400 mb-2">{supportChatError}</p>
+                  )}
+                  <div className="flex gap-2">
+                    <textarea
+                      ref={supportChatInputRef}
+                      placeholder={t.chatPlaceholder || 'Type a message...'}
+                      rows={2}
+                      className="flex-1 min-h-[44px] rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-xs p-2 resize-y focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          const el = supportChatInputRef.current;
+                          if (el?.value?.trim()) {
+                            sendSupportMessage(el.value.trim());
+                            el.value = '';
+                          }
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const el = supportChatInputRef.current;
+                        if (el?.value?.trim()) {
+                          sendSupportMessage(el.value.trim());
+                          el.value = '';
+                        }
+                      }}
+                      disabled={supportChatSending}
+                      className="px-4 py-2 bg-teal-500 hover:bg-teal-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg self-end transition-colors"
+                    >
+                      {supportChatSending ? (t.chatSending || 'Sending...') : (t.chatSend || 'Send')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        
+    </>
+  );
+
   return (
-    <div className={`flex flex-col md:flex-row h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden ${isDarkMode ? 'dark' : ''}${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
-      {/* Left Sidebar - Dark Navigation */}
+    <>
+    <div className="flex flex-col md:flex-row h-screen w-full overflow-hidden relative">
+      {/* Mobile Header */}
+      <div className="flex md:hidden items-center justify-between h-14 px-4 bg-gray-900 shrink-0 z-50">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowDesktopPanel(p => !p)}
+            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            title={showDesktopPanel ? 'Close' : 'Menu'}
+          >
+            {showDesktopPanel ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+          <a href="/" className="flex items-center">
+            <img src="/logo.svg" alt="Logo" className="h-6 w-auto" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          </a>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => { setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
+            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            title="Trade"
+          >
+            <TrendingUp className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => { setShowPortfolioPanel(true); setShowTradesPanel(false); setShowProfilePanel(false); setShowDesktopPanel(false); }}
+            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            title="Portfolio"
+          >
+            <Briefcase className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => {
+              setShowNotificationsPanel(!showNotificationsPanel);
+              if (!showNotificationsPanel) {
+                loadNotifications();
+              }
+            }}
+            className="relative p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            title="Notifications"
+          >
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full"></span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* terminal-sidebar-left */}
+      <div className="hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-4 bg-gray-900 h-screen relative z-50">
+        <button
+          onClick={() => setShowDesktopPanel(p => !p)}
+          className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          title={showDesktopPanel ? 'Close' : 'Menu'}
+        >
+          {showDesktopPanel ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+        <div className="w-8 border-t border-gray-700" />
+        <button
+          onClick={() => { setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
+          className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          title="Trade"
+        >
+          <TrendingUp className="w-5 h-5" />
+        </button>
+        <button
+          onClick={() => { setShowPortfolioPanel(true); setShowTradesPanel(false); setShowProfilePanel(false); setShowDesktopPanel(false); }}
+          className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          title="Portfolio"
+        >
+          <Briefcase className="w-5 h-5" />
+        </button>
+        <button
+          onClick={() => {
+            setShowNotificationsPanel(!showNotificationsPanel);
+            if (!showNotificationsPanel) {
+              loadNotifications();
+            }
+          }}
+          className="relative p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          title="Notifications"
+        >
+          <Bell className="w-5 h-5" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+          )}
+        </button>
+        {/* <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors" title="Settings">
+          <Settings className="w-5 h-5" />
+        </button> */}
+      </div>
+
+      {/* Desktop profile panel */}
+      {showDesktopPanel && (
+        <div
+          className="hidden md:flex absolute top-0 h-full w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden"
+          style={{ left: '64px' }}
+        >
+          {profileContent}
+        </div>
+      )}
+
+      {/* Overlay — desktop only */}
+      {showDesktopPanel && (
+        <div
+          className="hidden md:block fixed inset-0 bg-black/40 z-30"
+          style={{ left: '64px' }}
+          onClick={() => setShowDesktopPanel(false)}
+        />
+      )}
+
+      {/* Main content */}
+      <div className={`flex-1 min-w-0 flex flex-col md:flex-row h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden ${isDarkMode ? 'dark' : ''}${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
+      {/* OLD SIDEBAR — temporary disabled */}
+      {/*
       <div className="hidden md:flex w-20 bg-gray-900 flex-col items-center py-4 space-y-2">
         <button 
           onClick={() => {
@@ -3466,8 +4257,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           );
         })}
       </div>
+      */}
 
-      {/* Mobile Menu Button */}
+      {/* OLD SIDEBAR — DISABLED */}
+      {false && (<>
       <div className="md:hidden bg-gray-900 text-white p-3 flex items-center justify-between">
         <button
           onClick={() => {
@@ -3558,6 +4351,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           })}
         </div>
       </div>
+      </>)}
+      {/* END OLD SIDEBAR */}
 
       {/* Sidebar Panels Container - Categories and Watchlist stacked vertically */}
       {!showPortfolioPanel && !showCreditConditionsPanel && !showReferralPanel && (
@@ -4097,20 +4892,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               className="px-4 py-1.5 bg-gray-800 text-white rounded text-sm hover:bg-gray-700 transition-colors"
             >
               {t.addFunds}
-            </button>
-            <button 
-              onClick={() => {
-                setShowNotificationsPanel(!showNotificationsPanel);
-                if (!showNotificationsPanel) {
-                  loadNotifications();
-                }
-              }}
-              className="relative text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
-            >
-              <Bell className="w-5 h-5" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-              )}
             </button>
             {/* Кнопка выхода */}
             {(() => {
@@ -6500,694 +7281,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         </div>
       )}
 
-      {/* Profile Panel - Backdrop (mobile only) */}
-      {showProfilePanel && (
-        <div
-          className={`fixed inset-0 bg-black/50 z-40 md:hidden transition-opacity duration-300 ${showProfilePanel && !isProfileClosing ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-          onClick={() => {
-            setIsProfileClosing(true);
-            setTimeout(() => { setShowProfilePanel(false); setIsProfileClosing(false); }, 300);
-          }}
-        />
-      )}
+      {/* Profile Panel backdrop — removed */}
 
-      {/* Profile Panel - Inline Sidebar */}
-      {showProfilePanel && (
-        <div className={`fixed md:relative top-0 right-0 h-full w-[85%] max-w-sm bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden z-50 shadow-2xl transform transition-all duration-300 ease-out ${showProfilePanel && !isProfileClosing ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}`}>
-          {/* Header with modern gradient */}
-          <div className="relative bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-700 dark:via-indigo-700 dark:to-purple-700 px-4 py-3 flex items-center justify-between overflow-hidden flex-shrink-0">
-            <div className="absolute inset-0 bg-black/10"></div>
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24"></div>
-            <div className="relative z-10 flex items-center space-x-2 flex-1 min-w-0">
-              <div className="w-8 h-8 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center border border-white/30 shadow-lg flex-shrink-0 overflow-hidden">
-                {effectiveUser?.avatar_url ? (
-                  <img src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-white font-bold text-sm">{(effectiveUser?.username || '?')[0].toUpperCase()}</span>
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-bold text-white truncate">{t.profile?.profileSettings || 'Profile Settings'}</h2>
-                <p className="text-[10px] text-white/80 truncate">{t.accountManagement || 'Account management'}</p>
-              </div>
-            </div>
-            <button
-              onClick={() => {
-                setIsProfileClosing(true);
-                setTimeout(() => { setShowProfilePanel(false); setIsProfileClosing(false); }, 300);
-              }}
-              className="relative z-10 text-white/90 hover:text-white hover:bg-white/20 rounded-lg p-1.5 transition-all backdrop-blur-sm border border-white/20 flex-shrink-0 ml-2"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Tabs - Compact Design */}
-          <ProfilePanelTabs profileTab={profileTab} setProfileTab={setProfileTab} t={t} />
-
-          <div className="flex-1 overflow-y-auto px-4 py-4">
-            {/* Profile Tab */}
-            {profileTab === 'profile' && !effectiveUser && (
-              <div className="py-8 text-center text-gray-500 dark:text-gray-400">
-                <p className="mb-3">{t.loadingProfile || 'Loading profile...'}</p>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const token = localStorage.getItem('auth_token');
-                    if (!token) return;
-                    try {
-                      const res = await fetch(`${getServerUrl()}/api/auth/me`, {
-                        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-                      });
-                      if (res.ok) {
-                        const data = await res.json();
-                        setDisplayUser(data);
-                        onUserUpdate?.(data);
-                      }
-                    } catch (_) {}
-                  }}
-                  className="text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400"
-                >
-                  {t.retryButton || 'Retry'}
-                </button>
-              </div>
-            )}
-            {profileTab === 'profile' && effectiveUser && (
-              <div className="space-y-4">
-                {/* User Avatar Card */}
-                <div className="relative bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-xl p-4 shadow-lg overflow-hidden">
-                    <div className="absolute inset-0 bg-black/10"></div>
-                  <div className="relative z-10">
-                    <div className="flex items-center space-x-3">
-                      <div className="relative group flex-shrink-0">
-                        <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-white/30 shadow-lg overflow-hidden">
-                          {effectiveUser.avatar_url ? (
-                            <img src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`} alt="" className="w-full h-full object-cover" />
-                          ) : (
-                            <span className="text-white font-bold text-lg">{(effectiveUser.username || '?')[0].toUpperCase()}</span>
-                          )}
-                        </div>
-                        <button
-                          onClick={() => avatarInputRef.current?.click()}
-                          disabled={avatarUploading}
-                          className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all cursor-pointer"
-                        >
-                          <Camera className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </button>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-bold text-white truncate">{effectiveUser.username}</h3>
-                        {effectiveUser.email && (
-                          <p className="text-xs text-white/80 truncate flex items-center space-x-1">
-                            <Mail className="w-3 h-3 flex-shrink-0" />
-                            <span className="truncate">{effectiveUser.email}</span>
-                          </p>
-                        )}
-                        <div className="flex items-center gap-2 mt-1">
-                          <button
-                            onClick={() => avatarInputRef.current?.click()}
-                            disabled={avatarUploading}
-                            className="text-[10px] text-white/70 hover:text-white underline"
-                          >
-                            {avatarUploading ? '...' : (t.profile?.changeAvatar || 'Change avatar')}
-                          </button>
-                          {effectiveUser.avatar_url && (
-                            <button
-                              onClick={async () => {
-                                const tk = localStorage.getItem('auth_token');
-                                if (!tk) return;
-                                try {
-                                  const res = await fetch(`${getServerUrl()}/api/user/avatar`, { method: 'DELETE', headers: { Authorization: `Bearer ${tk}` } });
-                                  if (res.ok) {
-                                    setAvatarTs(Date.now());
-                                    const meRes = await fetch(`${getServerUrl()}/api/auth/me`, { headers: { Authorization: `Bearer ${tk}` } });
-                                    if (meRes.ok) { const d = await meRes.json(); setDisplayUser(d); onUserUpdate?.(d); try { localStorage.setItem('user', JSON.stringify(d)); } catch {} }
-                                  }
-                                } catch {}
-                              }}
-                              className="text-[10px] text-red-200 hover:text-white flex items-center gap-0.5"
-                            >
-                              <Trash2 className="w-2.5 h-2.5" />
-                              {t.profile?.removeAvatar || 'Remove'}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
-                    <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12"></div>
-                  </div>
-                  <input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      const tk = localStorage.getItem('auth_token');
-                      if (!file || !tk) return;
-                      if (file.size > 5 * 1024 * 1024) { toast.error(t.profile?.avatarMaxSize || 'Max file size: 5 MB'); return; }
-                      setAvatarUploading(true);
-                      try {
-                        const fd = new FormData();
-                        fd.append('file', file);
-                        const res = await fetch(`${getServerUrl()}/api/user/avatar`, { method: 'POST', headers: { Authorization: `Bearer ${tk}` }, body: fd });
-                        if (res.ok) {
-                          setAvatarTs(Date.now());
-                          const meRes = await fetch(`${getServerUrl()}/api/auth/me`, { headers: { Authorization: `Bearer ${tk}` } });
-                          if (meRes.ok) { const d = await meRes.json(); setDisplayUser(d); onUserUpdate?.(d); try { localStorage.setItem('user', JSON.stringify(d)); } catch {} }
-                        } else { toast.error(t.profile?.avatarError || 'Failed to upload avatar'); }
-                      } catch { toast.error(t.profile?.avatarError || 'Failed to upload avatar'); }
-                      finally { setAvatarUploading(false); if (avatarInputRef.current) avatarInputRef.current.value = ''; }
-                    }}
-                  />
-
-                {/* Account Info Cards */}
-                <div className="space-y-2">
-                  <ProfileInfoCards username={effectiveUser.username} email={effectiveUser.email} t={t} />
-
-                  {/* Реферальный код и ссылка — только если программа включена в админке */}
-                  <ReferralCard referralCode={effectiveUser.referral_code} referralProgramEnabled={effectiveUser.referral_program_enabled} t={t} />
-
-                </div>
-
-                {/* Edit profile: open form by button click */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                  {!showEditProfileForm ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowEditProfileForm(true)}
-                      className="w-full flex items-center justify-center space-x-2 py-2.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      <span>{t.profile?.editProfile || 'Change login, email or password'}</span>
-                    </button>
-                  ) : (
-                    <>
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                          {t.profile?.editProfile || 'Change login, email or password'}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setShowEditProfileForm(false)}
-                          className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <form
-                        className="space-y-2"
-                        onSubmit={async (e) => {
-                      e.preventDefault();
-                      const token = localStorage.getItem('auth_token');
-                      if (!token) {
-                        toast.error(t.profile?.profileError || 'Not authenticated');
-                        return;
-                      }
-                      setProfileSaving(true);
-                      try {
-                        const serverUrl = getServerUrl();
-                        const body: Record<string, string> = {
-                          username: editUsername.trim(),
-                          email: editEmail.trim()
-                        };
-                        if (editNewPassword.trim()) {
-                          body.current_password = editCurrentPassword;
-                          body.new_password = editNewPassword.trim();
-                        }
-                        const res = await fetch(`${serverUrl}/api/auth/me`, {
-                          method: 'POST',
-                          headers: {
-                            'Authorization': `Bearer ${token}`,
-                            'Content-Type': 'application/json'
-                          },
-                          body: JSON.stringify(body)
-                        });
-                        const data = await res.json();
-                        if (res.ok && data.success !== false) {
-                          toast.success(t.profile?.profileSaved || 'Profile updated');
-                          setEditCurrentPassword('');
-                          setEditNewPassword('');
-                          setDisplayUser(data);
-                          if (onUserUpdate) onUserUpdate(data);
-                          setShowEditProfileForm(false);
-                          try {
-                            localStorage.setItem('user', JSON.stringify(data));
-                          } catch (_) {}
-                        } else {
-                          toast.error(data.error || t.profile?.profileError || 'Failed to update profile');
-                        }
-                      } catch (err) {
-                        toast.error(t.profile?.profileError || 'Failed to update profile');
-                      } finally {
-                        setProfileSaving(false);
-                      }
-                    }}
-                  >
-                    <input
-                      type="text"
-                      value={editUsername}
-                      onChange={(e) => setEditUsername(e.target.value)}
-                      placeholder={t.profile?.newUsername || 'New username'}
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
-                      required
-                    />
-                    <input
-                      type="email"
-                      value={editEmail}
-                      onChange={(e) => setEditEmail(e.target.value)}
-                      placeholder={t.profile?.newEmail || 'New email'}
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
-                      required
-                    />
-                    <input
-                      type="password"
-                      value={editCurrentPassword}
-                      onChange={(e) => setEditCurrentPassword(e.target.value)}
-                      placeholder={t.profile?.currentPassword || 'Current password (for change)'}
-                      autoComplete="current-password"
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
-                    />
-                    <input
-                      type="password"
-                      value={editNewPassword}
-                      onChange={(e) => setEditNewPassword(e.target.value)}
-                      placeholder={t.profile?.newPassword || 'New password (leave blank to keep)'}
-                      autoComplete="new-password"
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
-                    />
-                    <button
-                      type="submit"
-                      disabled={profileSaving}
-                      className="w-full py-2 text-xs font-semibold bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
-                    >
-                      {profileSaving ? '…' : (t.profile?.saveProfile || 'Save changes')}
-                    </button>
-                  </form>
-                    </>
-                  )}
-                </div>
-
-                {/* ID Verification Section */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
-                        {t.idVerification || 'ID Verification'}
-                      </p>
-                      <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
-                        {idVerificationStatus === 'approved'
-                          ? `✅ ${t.idVerified || 'Account verified'}`
-                          : idVerificationStatus === 'rejected'
-                          ? `❌ ${t.idRejected || 'Rejected'}`
-                          : idDocumentPath
-                          ? `⏳ ${t.idPending || 'Awaiting review'}`
-                          : (t.idUploadPrompt || 'Upload a document for verification')}
-                      </p>
-                    </div>
-                  </div>
-
-                  {!idDocumentPath ? (
-                    <div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
-                        {t.idUploadHint || 'Upload a document for verification (JPG, PNG, PDF, max 10MB)'}
-                      </p>
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-
-                          if (file.size > 10 * 1024 * 1024) {
-                            toast.error(t.idFileTooLarge || 'File size exceeds 10MB');
-                            return;
-                          }
-
-                          setUploadingId(true);
-                          try {
-                            const token = localStorage.getItem('auth_token');
-                            if (!token) {
-                              toast.error(t.authRequired || 'Authorization required');
-                              return;
-                            }
-
-                            const formData = new FormData();
-                            formData.append('file', file);
-
-                            const serverUrl = getServerUrl();
-                            const response = await fetch(`${serverUrl}/api/user/upload-id`, {
-                              method: 'POST',
-                              headers: {
-                                'Authorization': `Bearer ${token}`
-                              },
-                              body: formData
-                            });
-
-                            if (response.ok) {
-                              toast.success(t.idUploadSuccess || 'Document uploaded successfully');
-                              setIdDocumentPath('uploaded');
-                              setIdVerificationStatus('pending');
-                              loadIdStatus();
-                            } else {
-                              const error = await response.json();
-                              toast.error(error.error || t.idUploadError || 'Document upload error');
-                            }
-                          } catch (error) {
-                            if (import.meta.env.DEV) console.error('Error uploading ID:', error);
-                            toast.error(t.idUploadError || 'Document upload error');
-                          } finally {
-                            setUploadingId(false);
-                            e.target.value = '';
-                          }
-                        }}
-                        disabled={uploadingId}
-                        className="w-full text-xs text-gray-600 dark:text-gray-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-400"
-                      />
-                      {uploadingId && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t.loadingProfile || 'Loading...'}</p>
-                      )}
-                    </div>
-                  ) : idVerificationStatus === 'approved' ? (
-                    <p className="text-xs text-gray-600 dark:text-gray-400">
-                      {t.verifiedAccount || 'Your account is verified.'}
-                    </p>
-                  ) : idVerificationStatus === 'rejected' ? (
-                    <div className="space-y-2">
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
-                        {t.idRejectedHint || 'Verification rejected. You can upload a new document.'}
-                      </p>
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          if (file.size > 10 * 1024 * 1024) {
-                            toast.error(t.idFileTooLarge || 'File size exceeds 10MB');
-                            return;
-                          }
-                          setUploadingId(true);
-                          try {
-                            const token = localStorage.getItem('auth_token');
-                            if (!token) return;
-                            const formData = new FormData();
-                            formData.append('file', file);
-                            const serverUrl = getServerUrl();
-                            const response = await fetch(`${serverUrl}/api/user/upload-id`, {
-                              method: 'POST',
-                              headers: { 'Authorization': `Bearer ${token}` },
-                              body: formData
-                            });
-                            if (response.ok) {
-                              toast.success(t.idUploadSuccess || 'Document uploaded');
-                              setIdDocumentPath('uploaded');
-                              setIdVerificationStatus('pending');
-                              loadIdStatus();
-                            } else {
-                              const err = await response.json();
-                              toast.error(err.error || t.idUploadError || 'Upload error');
-                            }
-                          } catch {
-                            toast.error(t.idUploadError || 'Upload error');
-                          } finally {
-                            setUploadingId(false);
-                            e.target.value = '';
-                          }
-                        }}
-                        disabled={uploadingId}
-                        className="w-full text-xs text-gray-600 dark:text-gray-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-400"
-                      />
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
-                        {t.idDocUploaded || 'Document uploaded. Awaiting review.'}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const token = localStorage.getItem('auth_token');
-                          if (!token) {
-                            toast.error(t.authRequired || 'Authorization required');
-                            return;
-                          }
-                          try {
-                            const serverUrl = getServerUrl();
-                            const res = await fetch(`${serverUrl}/api/user/id-document`, {
-                              headers: { 'Authorization': `Bearer ${token}` }
-                            });
-                            if (!res.ok) {
-                              toast.error(t.idDownloadError || 'Failed to download document');
-                              return;
-                            }
-                            const contentType = res.headers.get('Content-Type') || 'application/pdf';
-                            const blob = await res.blob();
-                            const blobWithType = new Blob([blob], { type: contentType });
-                            const url = URL.createObjectURL(blobWithType);
-                            window.open(url, '_blank');
-                            setTimeout(() => URL.revokeObjectURL(url), 60000);
-                          } catch {
-                            toast.error(t.idUploadError || 'Document error');
-                          }
-                        }}
-                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer bg-transparent border-0 p-0"
-                      >
-                        <span>📄 {t.idViewDoc || 'View document'}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* Personal Information */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Globe className="w-4 h-4 text-green-600 dark:text-green-400" />
-                    </div>
-                    <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                      {t.profile?.personalInfo || 'Personal Information'}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <Phone className="w-3 h-3" />
-                        <span>{t.profile?.phone || 'Phone'}</span>
-                      </label>
-                      <input type="tel" value={personalPhone} onChange={(e) => setPersonalPhone(e.target.value)} placeholder="+1 234 567 890" className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
-                    </div>
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <MapPin className="w-3 h-3" />
-                        <span>{t.profile?.city || 'City'}</span>
-                      </label>
-                      <input type="text" value={personalCity} onChange={(e) => setPersonalCity(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
-                    </div>
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <Globe className="w-3 h-3" />
-                        <span>{t.profile?.country || 'Country'}</span>
-                      </label>
-                      <input type="text" value={personalCountry} onChange={(e) => setPersonalCountry(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
-                    </div>
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <Flag className="w-3 h-3" />
-                        <span>{t.profile?.citizenship || 'Citizenship'}</span>
-                      </label>
-                      <input type="text" value={personalCitizenship} onChange={(e) => setPersonalCitizenship(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={personalSaving}
-                    onClick={async () => {
-                      const tk = localStorage.getItem('auth_token');
-                      if (!tk) return;
-                      setPersonalSaving(true);
-                      try {
-                        const res = await fetch(`${getServerUrl()}/api/auth/me`, {
-                          method: 'PUT',
-                          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
-                          body: JSON.stringify({ phone: personalPhone, city: personalCity, country: personalCountry, citizenship: personalCitizenship })
-                        });
-                        if (res.ok) {
-                          const d = await res.json();
-                          toast.success(t.profile?.personalInfoSaved || 'Personal info saved');
-                          setDisplayUser(d);
-                          if (onUserUpdate) onUserUpdate(d);
-                          try { localStorage.setItem('user', JSON.stringify(d)); } catch {}
-                        } else {
-                          toast.error(t.profile?.personalInfoError || 'Failed to save');
-                        }
-                      } catch {
-                        toast.error(t.profile?.personalInfoError || 'Failed to save');
-                      } finally {
-                        setPersonalSaving(false);
-                      }
-                    }}
-                    className="w-full mt-3 flex items-center justify-center space-x-1.5 py-2 text-xs font-semibold bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 transition-colors"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>{personalSaving ? (t.profile?.savingPersonalInfo || 'Saving...') : (t.profile?.savePersonalInfo || 'Save')}</span>
-                  </button>
-                </div>
-
-                {/* Logout Button */}
-                {onLogout && (
-                  <LogoutButton
-                    label={t.profile?.logout || 'Logout'}
-                    onClick={() => {
-                      setGeneralConfirm({
-                        title: t.profile?.logout || 'Logout',
-                        message: t.profile?.logoutConfirm || 'Are you sure you want to logout?',
-                        danger: true,
-                        confirmLabel: t.profile?.logout || 'Logout',
-                        onConfirm: () => { setGeneralConfirm(null); onLogout(); setShowProfilePanel(false); },
-                      });
-                    }}
-                  />
-                )}
-              </div>
-            )}
-
-            {/* Deposit Tab */}
-            {profileTab === 'deposit' && (
-              <DepositPanel 
-                language={language} 
-                token={localStorage.getItem('auth_token') || ''} 
-              />
-            )}
-
-            {/* Withdrawal Tab */}
-            {profileTab === 'withdrawal' && (
-              <WithdrawalSection language={language} user={user} balance={balance || 0} />
-            )}
-
-            {/* Settings Tab */}
-            {profileTab === 'settings' && (
-              <div className="space-y-4">
-                {/* Theme Toggle - Compact Card */}
-                <ThemeToggleCard
-                  isDarkMode={isDarkMode}
-                  onToggle={() => {
-                    const newDark = !isDarkMode;
-                    setIsDarkMode(newDark);
-                    savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
-                  }}
-                  t={t}
-                />
-
-                {/* Language Selection - Compact Grid */}
-                <LanguageSelectorCard
-                  language={language}
-                  onSelect={(code) => {
-                    if (setLanguage) {
-                      setLanguage(code);
-                      localStorage.setItem('preferred_language', code);
-                    }
-                  }}
-                  t={t}
-                />
-              </div>
-            )}
-
-            {/* Support Chat Tab */}
-            {profileTab === 'support' && (
-              <div className="space-y-4 flex flex-col h-full min-h-0">
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm flex-1 flex flex-col min-h-0">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <div className="w-8 h-8 bg-teal-100 dark:bg-teal-900/30 rounded-lg flex items-center justify-center">
-                      <MessageCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.supportChat || 'Support Chat'}</h3>
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400">{t.chatWithAdmin || 'Chat with administrator'}</p>
-                    </div>
-                  </div>
-                  <div
-                    ref={supportChatListRef}
-                    className="flex-1 min-h-[200px] max-h-[280px] overflow-y-auto rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 p-3 mb-3"
-                  >
-                    {supportChatLoading ? (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{t.loadingProfile || 'Loading...'}</p>
-                    ) : supportMessages.length === 0 ? (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{t.chatNoMessages || 'No messages yet. Write to support — we will reply here.'}</p>
-                    ) : (
-                      <div className="space-y-2">
-                        {supportMessages.map((m) => (
-                          <div
-                            key={m.id}
-                            className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}
-                          >
-                            <div className={`max-w-[85%] rounded-lg px-3 py-2 text-left ${
-                              m.is_from_staff
-                                ? 'bg-teal-100 dark:bg-teal-900/40 text-gray-900 dark:text-gray-100'
-                                : 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
-                            }`}>
-                              <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                                {m.is_from_staff ? (t.supportStaffName || 'Support') : (m.sender_username || '')}
-                                {m.created_at && (
-                                  <span className="ml-1">
-                                    · {new Date(m.created_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })}
-                                  </span>
-                                )}
-                              </p>
-                              <p className="text-xs whitespace-pre-wrap break-words">{m.message}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  {supportChatError && (
-                    <p className="text-xs text-red-500 dark:text-red-400 mb-2">{supportChatError}</p>
-                  )}
-                  <div className="flex gap-2">
-                    <textarea
-                      ref={supportChatInputRef}
-                      placeholder={t.chatPlaceholder || 'Type a message...'}
-                      rows={2}
-                      className="flex-1 min-h-[44px] rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-xs p-2 resize-y focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault();
-                          const el = supportChatInputRef.current;
-                          if (el?.value?.trim()) {
-                            sendSupportMessage(el.value.trim());
-                            el.value = '';
-                          }
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const el = supportChatInputRef.current;
-                        if (el?.value?.trim()) {
-                          sendSupportMessage(el.value.trim());
-                          el.value = '';
-                        }
-                      }}
-                      disabled={supportChatSending}
-                      className="px-4 py-2 bg-teal-500 hover:bg-teal-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg self-end transition-colors"
-                    >
-                      {supportChatSending ? (t.chatSending || 'Sending...') : (t.chatSend || 'Send')}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* Profile Panel Inline Sidebar — content moved to profileContent const */}
 
       {/* Плавающая кнопка чата поддержки (можно закрыть) */}
       {!showFloatingSupportButton && (
@@ -7580,5 +7676,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
     </div>
+    </div>
+
+      {/* Mobile panel — outside overflow-hidden */}
+      <div
+        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-300 ${showDesktopPanel ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+      >
+        <div className="absolute inset-0 bg-black/50" onClick={() => setShowDesktopPanel(false)} />
+        <div
+          className={`absolute top-0 left-0 h-full w-full max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${showDesktopPanel ? 'translate-x-0' : '-translate-x-full'}`}
+        >
+          {profileContent}
+        </div>
+      </div>
+    </>
   );
 }
