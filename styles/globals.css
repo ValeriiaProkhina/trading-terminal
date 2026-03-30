@@ -7,6 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --header-height: 61px;
   --font-size: 16px;
   --leading-heading-desktop: 1.25;
   --btn-arrow-color: #64f1bb;  /* Chevron/arrow accent inside buttons */

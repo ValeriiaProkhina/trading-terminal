@@ -4106,6 +4106,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               if (!showNotificationsPanel) {
                 loadNotifications();
                 setShowDesktopPanel(false);
+                setShowFloatingChatPanel(false);
               }
             }}
             className={`relative p-1.5 rounded-lg transition-colors ${
@@ -4160,6 +4161,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             if (!showNotificationsPanel) {
               loadNotifications();
               setShowDesktopPanel(false);
+              setShowFloatingChatPanel(false);
             }
           }}
           className={`relative p-2 rounded-lg transition-colors ${
@@ -4177,6 +4179,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         {/* <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors" title="Settings">
           <Settings className="w-5 h-5" />
         </button> */}
+        <button
+          type="button"
+          onClick={() => { showFloatingSupport(); setShowFloatingChatPanel(true); setShowNotificationsPanel(false); }}
+          className={`p-2 rounded-lg transition-colors ${
+            showFloatingChatPanel
+              ? 'text-primary-outline bg-white/10'
+              : 'text-gray-400 hover:text-white hover:bg-white/10'
+          }`}
+          title={t.supportChat || 'Support Chat'}
+        >
+          <MessageCircle className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Desktop profile panel */}
@@ -4798,7 +4812,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main Trading Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className={`flex-1 flex flex-col min-w-0${(showFloatingChatPanel || showNotificationsPanel) ? ' md:pr-80' : ''}`}>
         {/* Top Header Bar */}
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
           <div className="flex items-center space-x-2 md:space-x-3 w-full md:w-auto min-w-0">
@@ -7308,24 +7322,123 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Profile Panel Inline Sidebar — content moved to profileContent const */}
 
-      {/* Плавающая кнопка чата поддержки (можно закрыть) */}
-      {!showFloatingSupportButton && (
-  <button
-  type="button"
-  onClick={() => { showFloatingSupport(); setShowFloatingChatPanel(true); }}
-  className="fixed bottom-6 right-6 z-[100] 
-    w-12 h-12 flex items-center justify-center 
-    bg-primary-outline hover:bg-[#52d4a5] text-black 
-    shadow-[0_0_20px_rgba(100,241,187,0.4)] 
-    rounded-full transition-all duration-300 hover:scale-110 active:scale-95"
->
-  <MessageCircle className="w-6 h-6" />
-</button>
-)}
-      {showFloatingSupportButton && (
-        <div className="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-2">
-          {showFloatingChatPanel ? (
-            <div className="w-full max-w-sm bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col max-h-[70vh]">
+      {/* Права панель: чат + нотифікації в одному контейнері */}
+      {(showFloatingChatPanel || showNotificationsPanel) && (
+        <div className="fixed right-0 top-[var(--header-height)] h-[calc(100vh-var(--header-height))] w-80 z-[60] border-l border-gray-800 bg-gray-900 flex flex-col transition-all">
+          {showNotificationsPanel ? (
+            /* Нотифікації */
+            <div className="w-full h-full flex flex-col" onClick={(e) => e.stopPropagation()}>
+              <div className="bg-gray-800 px-4 py-3 flex items-center justify-between flex-shrink-0 border-b border-gray-700">
+                <div className="flex items-center space-x-3">
+                  <Bell className="w-5 h-5 text-white" />
+                  <h2 className="text-base font-bold text-white">{t.notificationsTitle || 'Notifications'}</h2>
+                  {unreadCount > 0 && (
+                    <span className="bg-blue-500/30 text-blue-200 text-xs px-2 py-0.5 rounded-full font-semibold">
+                      {unreadCount} {t.notificationsNew || 'new'}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center space-x-1">
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={markAllAsRead}
+                      className="text-gray-400 hover:text-white text-xs px-2 py-1 hover:bg-white/10 rounded transition-all"
+                    >
+                      {t.markAllRead || 'Mark all as read'}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowNotificationsPanel(false)}
+                    className="text-gray-400 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition-all"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="flex-1 overflow-y-auto p-4">
+                {loadingNotifications ? (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                  </div>
+                ) : notifications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-12 text-center">
+                    <Bell className="w-12 h-12 text-gray-600 mb-4" />
+                    <p className="text-gray-400 font-medium">{t.noNotifications || 'No notifications'}</p>
+                    <p className="text-sm text-gray-500 mt-2">{t.noNotificationsHint || 'Your notifications will appear here'}</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {notifications.map((notification) => {
+                      const getTypeColor = (type: string) => {
+                        switch (type) {
+                          case 'success':
+                            return 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700';
+                          case 'warning':
+                            return 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700';
+                          case 'error':
+                            return 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700';
+                          case 'order':
+                            return 'bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700';
+                          case 'balance':
+                            return 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700';
+                          default:
+                            return 'bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600';
+                        }
+                      };
+                      return (
+                        <div
+                          key={notification.id}
+                          onClick={() => !notification.is_read && markAsRead(notification.id)}
+                          className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                            notification.is_read
+                              ? 'opacity-60'
+                              : 'opacity-100 shadow-sm hover:shadow-md'
+                          } ${getTypeColor(notification.type)}`}
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
+                              {notification.title}
+                            </h3>
+                            {!notification.is_read && (
+                              <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-1 ml-2"></div>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                            {notification.message?.replace(/\s+администратором\.?/g, (m: string) => m.endsWith('.') ? '.' : '') ?? notification.message}
+                          </p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                              {notification.created_at
+                                ? new Date(notification.created_at).toLocaleString('ru-RU', {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })
+                                : ''}
+                            </span>
+                            <span className={`text-xs px-2 py-0.5 rounded ${
+                              notification.type === 'success' ? 'bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200' :
+                              notification.type === 'warning' ? 'bg-yellow-200 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200' :
+                              notification.type === 'error' ? 'bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200' :
+                              notification.type === 'order' ? 'bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200' :
+                              notification.type === 'balance' ? 'bg-purple-200 dark:bg-purple-800 text-purple-800 dark:text-purple-200' :
+                              'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                            }`}>
+                              {notification.type}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* Чат підтримки */
+            <div className="w-full bg-transparent overflow-hidden flex flex-col h-full">
               <div className="flex items-center justify-between px-3 py-2 bg-primary-outline text-black flex-shrink-0">
                 <span className="text-sm font-semibold">{t.supportChat || 'Support Chat'}</span>
                 <div className="flex items-center gap-1">
@@ -7349,20 +7462,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
               <div
                 ref={supportChatListRef}
-                className="flex-1 min-h-[180px] max-h-[280px] overflow-y-auto p-3 bg-gray-50 dark:bg-gray-900/50"
+                className="flex-1 overflow-y-auto p-3 bg-gray-900/50"
               >
                 {supportChatLoading ? (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{t.loadingProfile || 'Loading...'}</p>
+                  <p className="text-xs text-gray-400">{t.loadingProfile || 'Loading...'}</p>
                 ) : supportMessages.length === 0 ? (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{t.chatNoMessages || 'No messages yet. Write to support.'}</p>
+                  <p className="text-xs text-gray-400">{t.chatNoMessages || 'No messages yet. Write to support.'}</p>
                 ) : (
                   <div className="space-y-2">
                     {supportMessages.map((m) => (
                       <div key={m.id} className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}>
                         <div className={`max-w-[90%] rounded-lg px-3 py-2 text-left text-xs ${
-                          m.is_from_staff ? 'bg-teal-100 dark:bg-teal-900/40' : 'bg-gray-200 dark:bg-gray-700'
-                        } text-gray-900 dark:text-gray-100`}>
-                          <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+                          m.is_from_staff ? 'bg-teal-900/50 text-teal-100' : 'bg-gray-700 text-gray-100'
+                        }`}>
+                          <p className="text-[10px] text-gray-400 mb-0.5">
                             {m.is_from_staff ? (t.supportStaffName || 'Support') : (m.sender_username || '')}
                             {m.created_at && ` · ${new Date(m.created_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })}`}
                           </p>
@@ -7374,14 +7487,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 )}
               </div>
               {supportChatError && (
-                <p className="text-xs text-red-500 px-3 pb-1">{supportChatError}</p>
+                <p className="text-xs text-red-400 px-3 pb-1">{supportChatError}</p>
               )}
-              <div className="flex gap-2 p-2 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
+              <div className="flex gap-2 p-2 border-t border-gray-700 flex-shrink-0">
                 <textarea
                   ref={supportChatInputRef}
                   placeholder={t.chatPlaceholderShort || 'Message...'}
                   rows={2}
-                  className="flex-1 min-h-[44px] rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-xs p-2 resize-y"
+                  className="flex-1 min-h-[44px] rounded-lg border border-gray-600 bg-gray-800 text-gray-100 text-xs p-2 resize-y placeholder-gray-500"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -7409,27 +7522,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </button>
               </div>
             </div>
-          ) : null}
-          <div className="flex items-center gap-1">
-            <button
-  type="button"
-  onClick={() => { setShowFloatingChatPanel(true); }}
-  className="flex items-center gap-2 px-4 py-3 bg-[#00ff88] hover:bg-[#00e67a] text-black rounded-xl shadow-[0_0_20px_rgba(0,255,136,0.3)] font-bold text-sm transition-all active:scale-95"
-  title={t.supportChat || 'Support Chat'}
->
-  <MessageCircle className="w-5 h-5" />
-  <span>{t.supportChatShort || 'Chat'}</span>
-</button>
-
-<button
-  type="button"
-  onClick={hideFloatingSupport}
-  className="p-3 bg-gray-800 hover:bg-[#00ff88] border border-gray-700 hover:border-[#00ff88] text-gray-400 hover:text-black rounded-xl shadow-lg transition-all active:scale-95 group"
-  title={t.chatHide || 'Hide chat button'}
->
-  <X className="w-4 h-4 transition-transform group-hover:rotate-90" />
-</button>
-          </div>
+          )}
         </div>
       )}
 
@@ -7444,125 +7537,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         onConfirm={() => generalConfirm?.onConfirm()}
         onCancel={() => setGeneralConfirm(null)}
       />
-
-      {/* Notifications Panel */}
-      {showNotificationsPanel && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowNotificationsPanel(false)}>
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md mx-4 max-h-[80vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
-            {/* Header */}
-            <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 dark:from-blue-700 dark:via-blue-600 dark:to-indigo-700 px-6 py-4 flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <Bell className="w-5 h-5 text-white" />
-                <h2 className="text-lg font-bold text-white">{t.notificationsTitle || 'Notifications'}</h2>
-                {unreadCount > 0 && (
-                  <span className="bg-white/30 text-white text-xs px-2 py-1 rounded-full font-semibold">
-                    {unreadCount} {t.notificationsNew || 'new'}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center space-x-2">
-                {unreadCount > 0 && (
-                  <button
-                    onClick={markAllAsRead}
-                    className="text-white/80 hover:text-white text-xs px-2 py-1 hover:bg-white/20 rounded transition-all"
-                  >
-                    {t.markAllRead || 'Mark all as read'}
-                  </button>
-                )}
-                <button
-                  onClick={() => setShowNotificationsPanel(false)}
-                  className="text-white/80 hover:text-white hover:bg-white/20 rounded-lg p-2 transition-all"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Notifications List */}
-            <div className="flex-1 overflow-y-auto p-4">
-              {loadingNotifications ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                </div>
-              ) : notifications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <Bell className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" />
-                  <p className="text-gray-500 dark:text-gray-400 font-medium">{t.noNotifications || 'No notifications'}</p>
-                  <p className="text-sm text-gray-400 dark:text-gray-500 mt-2">{t.noNotificationsHint || 'Your notifications will appear here'}</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {notifications.map((notification) => {
-                    const getTypeColor = (type: string) => {
-                      switch (type) {
-                        case 'success':
-                          return 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700';
-                        case 'warning':
-                          return 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700';
-                        case 'error':
-                          return 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700';
-                        case 'order':
-                          return 'bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700';
-                        case 'balance':
-                          return 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700';
-                        default:
-                          return 'bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600';
-                      }
-                    };
-
-                    return (
-                      <div
-                        key={notification.id}
-                        onClick={() => !notification.is_read && markAsRead(notification.id)}
-                        className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                          notification.is_read 
-                            ? 'opacity-60' 
-                            : 'opacity-100 shadow-sm hover:shadow-md'
-                        } ${getTypeColor(notification.type)}`}
-                      >
-                        <div className="flex items-start justify-between mb-2">
-                          <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
-                            {notification.title}
-                          </h3>
-                          {!notification.is_read && (
-                            <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-1 ml-2"></div>
-                          )}
-                        </div>
-                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                          {notification.message?.replace(/\s+администратором\.?/g, (m: string) => m.endsWith('.') ? '.' : '') ?? notification.message}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            {notification.created_at 
-                              ? new Date(notification.created_at).toLocaleString('ru-RU', {
-                                  day: '2-digit',
-                                  month: '2-digit',
-                                  year: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit'
-                                })
-                              : ''}
-                          </span>
-                          <span className={`text-xs px-2 py-0.5 rounded ${
-                            notification.type === 'success' ? 'bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200' :
-                            notification.type === 'warning' ? 'bg-yellow-200 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200' :
-                            notification.type === 'error' ? 'bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200' :
-                            notification.type === 'order' ? 'bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200' :
-                            notification.type === 'balance' ? 'bg-purple-200 dark:bg-purple-800 text-purple-800 dark:text-purple-200' :
-                            'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
-                          }`}>
-                            {notification.type}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Модальное окно «Поделиться сделкой» */}
       {shareOrder != null && (
