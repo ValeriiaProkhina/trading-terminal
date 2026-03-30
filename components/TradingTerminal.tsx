@@ -4125,73 +4125,112 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       </div>
 
       {/* terminal-sidebar-left */}
-      <div className="hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-4 bg-gray-900 h-screen relative z-50">
-        <button
-          onClick={() => {
-            if (!showDesktopPanel) setShowNotificationsPanel(false);
-            setShowDesktopPanel(p => !p);
-          }}
-          className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
-          title={showDesktopPanel ? 'Close' : 'Menu'}
-        >
-          {showDesktopPanel ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-        <div className="w-8 border-t border-gray-700" />
-        <button
-          onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
-          className={`p-2 rounded-lg transition-colors ${
-            !showPortfolioPanel
-              ? 'text-white bg-white/10'
-              : 'text-gray-400 hover:text-white hover:bg-white/10'
-          }`}
-          title="Trade"
-        >
-          <TrendingUp className="w-5 h-5" />
-        </button>
-        <button
-          onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); setShowDesktopPanel(false); }}
-          className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
-          title="Portfolio"
-        >
-          <Briefcase className="w-5 h-5" />
-        </button>
-        <button
-          onClick={() => {
-            setShowNotificationsPanel(!showNotificationsPanel);
-            if (!showNotificationsPanel) {
-              loadNotifications();
-              setShowDesktopPanel(false);
-              setShowFloatingChatPanel(false);
-            }
-          }}
-          className={`relative p-2 rounded-lg transition-colors ${
-            showNotificationsPanel
-              ? 'text-white bg-white/10'
-              : 'text-gray-400 hover:text-white hover:bg-white/10'
-          }`}
-          title="Notifications"
-        >
-          <Bell className="w-5 h-5" />
-          {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-          )}
-        </button>
-        {/* <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors" title="Settings">
-          <Settings className="w-5 h-5" />
-        </button> */}
-        <button
-          type="button"
-          onClick={() => { showFloatingSupport(); setShowFloatingChatPanel(true); setShowNotificationsPanel(false); }}
-          className={`p-2 rounded-lg transition-colors ${
-            showFloatingChatPanel
-              ? 'text-primary-outline bg-white/10'
-              : 'text-gray-400 hover:text-white hover:bg-white/10'
-          }`}
-          title={t.supportChat || 'Support Chat'}
-        >
-          <MessageCircle className="w-5 h-5" />
-        </button>
-      </div>
+<div className="hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-6 
+  bg-white dark:bg-dark-primary 
+  h-screen relative z-50 
+  border-r border-gray-200 dark:border-white/5">
+
+  {/* Menu Button */}
+  <button
+    onClick={() => {
+      if (!showDesktopPanel) setShowNotificationsPanel(false);
+      setShowDesktopPanel(p => !p);
+    }}
+    className="group p-2.5 rounded-lg 
+      text-gray-500 dark:text-gray-400
+
+      hover:text-primary dark:hover:text-primary-outline
+      hover:bg-primary/8 dark:hover:bg-primary-outline/10
+      hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30
+
+      hover:shadow-[0_0_6px_rgba(3,89,74,0.18)] 
+      dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]
+
+      transition-all duration-200"
+    title={showDesktopPanel ? 'Close' : 'Menu'}
+  >
+    {showDesktopPanel 
+      ? <X className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" /> 
+      : <Menu className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />}
+  </button>
+
+  <div className="w-8 border-t border-gray-200 dark:border-white/10 my-1" />
+
+  {/* Trade Button */}
+  <button
+    onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
+    className={`group p-2.5 rounded-lg transition-all duration-200 ${
+      !showPortfolioPanel
+        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
+    }`}
+    title="Trade"
+  >
+    <TrendingUp className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+  </button>
+
+  {/* Portfolio Button */}
+  <button
+    onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); setShowDesktopPanel(false); }}
+    className={`group p-2.5 rounded-lg transition-all duration-200 ${
+      showPortfolioPanel
+        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
+    }`}
+    title="Portfolio"
+  >
+    <Briefcase className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+  </button>
+
+  {/* Notifications Button */}
+  <button
+    onClick={() => {
+      setShowNotificationsPanel(!showNotificationsPanel);
+      if (!showNotificationsPanel) {
+        loadNotifications();
+        setShowDesktopPanel(false);
+        setShowFloatingChatPanel(false);
+      }
+    }}
+    className={`group relative p-2.5 rounded-lg transition-all duration-200 ${
+      showNotificationsPanel
+        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
+    }`}
+    title="Notifications"
+  >
+    <Bell className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+    {unreadCount > 0 && (
+      <span className="absolute top-2 right-2 w-2 h-2 
+        bg-primary dark:bg-primary-outline 
+        rounded-full 
+        shadow-[0_0_4px_rgba(3,89,74,0.5)] 
+        dark:shadow-[0_0_8px_rgba(100,241,187,0.8)]"></span>
+    )}
+  </button>
+
+  {/* Support Chat Button */}
+  <button
+    type="button"
+    onClick={() => {
+      if (showFloatingChatPanel) {
+        setShowFloatingChatPanel(false);
+      } else {
+        setShowNotificationsPanel(false);
+        showFloatingSupport();
+        setShowFloatingChatPanel(true);
+      }
+    }}
+    className={`group p-2.5 rounded-lg transition-all duration-200 ${
+      showFloatingChatPanel
+        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
+    }`}
+    title={t.supportChat || 'Support Chat'}
+  >
+    <MessageCircle className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+  </button>
+</div>
 
       {/* Desktop profile panel */}
       {showDesktopPanel && (
@@ -7324,7 +7363,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Права панель: чат + нотифікації в одному контейнері */}
       {(showFloatingChatPanel || showNotificationsPanel) && (
-        <div className="fixed right-0 top-[var(--header-height)] h-[calc(100vh-var(--header-height))] w-80 z-[60] border-l border-gray-800 bg-gray-900 flex flex-col transition-all">
+        <div className="fixed right-0 top-0 w-full max-w-80 h-full z-[60] border-l border-gray-800 bg-gray-900 flex flex-col transition-all">
           {showNotificationsPanel ? (
             /* Нотифікації */
             <div className="w-full h-full flex flex-col" onClick={(e) => e.stopPropagation()}>
