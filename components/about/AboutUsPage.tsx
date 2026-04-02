@@ -13,7 +13,7 @@ export type AboutUsPageProps = {
   onOpenAccountClick?: () => void;
 };
 
-const VALUE_ICONS = [Shield, Cpu, Globe2, Headphones] as const;
+const VALUE_ICONS = [Shield, Headphones, Cpu, Globe2] as const;
 
 export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: AboutUsPageProps) {
   const t = translations[language]?.aboutPage ?? translations.en.aboutPage;
@@ -26,11 +26,11 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
     { title: t.value4Title, body: t.value4Body },
   ] as const;
 
-  const stats = [
-    { value: t.stat1Value, label: t.stat1Label },
-    { value: t.stat2Value, label: t.stat2Label },
-    { value: t.stat3Value, label: t.stat3Label },
-    { value: t.stat4Value, label: t.stat4Label },
+  const principles = [
+    { title: t.principle1Title, body: t.principle1Body },
+    { title: t.principle2Title, body: t.principle2Body },
+    { title: t.principle3Title, body: t.principle3Body },
+    { title: t.principle4Title, body: t.principle4Body },
   ] as const;
 
   return (
@@ -51,10 +51,10 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
             <h1 className="font-sans text-3xl font-light leading-tight tracking-tight text-content-heading sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
               {t.heroTitle}
             </h1>
-            <div className="mt-6 max-w-xl space-y-3 font-sans text-base leading-relaxed text-muted sm:text-[17px]">
-              <p>{t.heroLine1}</p>
-              <p>{t.heroLine2}</p>
-              <p>{t.heroLine3}</p>
+            <div className="mt-6 max-w-xl space-y-4 font-sans leading-relaxed">
+              <p className="text-lg font-medium text-content-heading sm:text-xl">{t.heroLine1}</p>
+              <p className="text-base text-muted sm:text-[17px]">{t.heroLine2}</p>
+              <p className="text-base text-muted sm:text-[17px]">{t.heroLine3}</p>
             </div>
             {onContactClick && (
               <button
@@ -137,18 +137,52 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
         </div>
       </section>
 
-      {/* Stats */}
+      {/* Detail 1 — text left, image right */}
       <section className={`${CONTAINER_CLASS} py-16 md:py-20`}>
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-4 md:gap-8">
-          {stats.map((s) => (
-            <div key={s.label} className="text-center md:text-left">
-              <p className="font-sans text-4xl font-light tabular-nums tracking-tight text-content-heading sm:text-5xl">
-                {s.value}
-              </p>
-              <p className="mt-2 font-sans text-sm font-medium uppercase tracking-wider text-muted sm:text-[13px]">
-                {s.label}
-              </p>
-            </div>
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div>
+            <h2 className="font-sans text-2xl font-light text-content-heading sm:text-3xl">{t.detail1Heading}</h2>
+            <p className="mt-5 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.detail1P1}</p>
+            <p className="mt-4 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.detail1P2}</p>
+          </div>
+          <AboutValidatedImage
+            src={(ABOUT_UNSPLASH_SLIDES.at(-1) ?? ABOUT_UNSPLASH_SLIDES[0]!).src}
+            alt={(ABOUT_UNSPLASH_SLIDES.at(-1) ?? ABOUT_UNSPLASH_SLIDES[0]!).alt}
+            aspectClassName="aspect-[4/3] w-full rounded-2xl"
+            className="shadow-sm ring-1 ring-black/[0.06]"
+          />
+        </div>
+      </section>
+
+      {/* Detail 2 — image left, text right */}
+      <section className="border-y border-black/[0.06] bg-white/60 py-16 md:py-20">
+        <div className={`${CONTAINER_CLASS} grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16`}>
+          <AboutValidatedImage
+            src={ABOUT_LOCAL_HERO}
+            alt=""
+            aspectClassName="aspect-[4/3] w-full rounded-2xl"
+            className="shadow-sm ring-1 ring-black/[0.06]"
+          />
+          <div>
+            <h2 className="font-sans text-2xl font-light text-content-heading sm:text-3xl">{t.detail2Heading}</h2>
+            <p className="mt-5 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.detail2P1}</p>
+            <p className="mt-4 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.detail2P2}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Principles */}
+      <section className={`${CONTAINER_CLASS} py-16 md:py-20`}>
+        <h2 className="font-sans text-2xl font-light text-content-heading sm:text-3xl">{t.principlesHeading}</h2>
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+          {principles.map((p) => (
+            <article
+              key={p.title}
+              className="rounded-2xl border border-black/[0.06] bg-white/60 p-6 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <h3 className="font-sans text-lg font-medium text-content-heading">{p.title}</h3>
+              <p className="mt-2 font-sans text-[15px] leading-relaxed text-muted">{p.body}</p>
+            </article>
           ))}
         </div>
       </section>
