@@ -105,6 +105,53 @@ export const translations = {
       ctaHeading: 'Discover how Frontegra Strategies builds professional client relationships',
       ctaButton: 'Open an account',
     },
+    infrastructurePage: {
+      breadcrumbAbout: 'Our Infrastructure',
+      heroTitle: 'Our Infrastructure',
+      heroLine1: 'An organized environment for stable, consistent, and professional market activity',
+      heroLine2:
+        'At Frontegra Strategies, infrastructure is viewed as the foundation of the client experience. We pay attention not only to market access, but to how consistently processes are structured, how clear the operational logic is, and how stably the interaction environment is organized.',
+      heroLine3:
+        'Our goal is to build a professional foundation in which technology solutions, operational discipline, and client service work in concert and uphold a high standard of daily work.',
+      heroCta: 'Contact us',
+      introHeading: 'Infrastructure as a foundation of trust',
+      introP1:
+        'For a modern financial company, infrastructure is not just a technical platform and access to instruments. It is the entire system on which the client experience is built: the internal organization of processes, the stability of the environment, the logic of interaction, and the ability to maintain a clear and consistent working model.',
+      introP2:
+        'At Frontegra Strategies, we view infrastructure as the foundation of long-term client relationships. It sets the level of predictability, creates a sense of order, and forms a more mature and professional interaction environment.',
+      pillar1Title: 'Operational Resilience',
+      pillar1Body: 'We strive to structure processes so that the client environment remains consistent, organized, and reliable in day-to-day work.',
+      pillar2Title: 'Systematic Organization',
+      pillar2Body: 'Infrastructure is built not around individual functions, but around a shared interaction logic where each part complements another and upholds a unified standard of work.',
+      pillar3Title: 'Clear Processes',
+      pillar3Body: 'We ensure that interaction with the company remains transparent and structured, with key workflow stages logically organized and understandable to the client.',
+      pillar4Title: 'Professional Environment',
+      pillar4Body: 'We view infrastructure as part of the overall quality of service — from internal process discipline to the level of client support.',
+      detail1Heading: 'What we mean by infrastructure',
+      detail1P1:
+        'We understand infrastructure not as a set of technical elements, but as a holistic working environment. It encompasses everything that defines the quality of interaction with the company: the organization of internal processes, the stability of the operational model, the consistency of client support, and the overall standard of daily work.',
+      detail1P2:
+        'This approach allows us to create a more focused and professional system in which clients receive not just access to services, but a clear, structured, and reliable foundation for interaction.',
+      detail2Heading: 'Why this matters',
+      detail2P1:
+        'A client evaluates a company not only by its outward presentation or range of capabilities, but by how confidently and consistently the working environment itself is organized. When processes are structured, the logic of interaction is clear, and the company’s internal model is built systematically, this directly affects trust and the overall experience of collaboration.',
+      detail2P2:
+        'That is why at Frontegra Strategies, infrastructure is viewed as an important part of the professional standard — something that must support quality of work not occasionally, but on a permanent basis.',
+      principlesHeading: 'What our infrastructure is built on',
+      principle1Title: 'Stability',
+      principle1Body: 'The environment must support stable and predictable operations on a day-to-day basis.',
+      principle2Title: 'Consistency',
+      principle2Body: 'Every process must be embedded in a unified logic and correspond to the company’s overall standard.',
+      principle3Title: 'Clarity',
+      principle3Body: 'A clear organization of interaction helps the client feel confident and in control.',
+      principle4Title: 'Professional Approach',
+      principle4Body: 'Infrastructure must not merely be functional, but meet the expectations of a modern financial company.',
+      visionHeading: 'An environment designed for long-term work',
+      visionP1:
+        'We are focused on building infrastructure that supports not only current tasks, but the long-term quality of client interaction. It is important to us that the working environment remains mature, organized, and inherently stable — without unnecessary complexity, without overload, and with attention to the details that truly shape professional experience.',
+      ctaHeading: 'Discover how Frontegra Strategies infrastructure supports a high standard of client work',
+      ctaButton: 'Open an account',
+    },
     faqPage: {
       heroTitle: 'We are here to help',
       searchAriaLabel: 'Search help articles',
@@ -985,6 +1032,53 @@ export const translations = {
       ctaHeading: 'Узнайте, как Frontegra Strategies выстраивает профессиональную работу с клиентами',
       ctaButton: 'Открыть счёт',
     },
+    infrastructurePage: {
+      breadcrumbAbout: 'Наша инфраструктура',
+      heroTitle: 'Наша инфраструктура',
+      heroLine1: 'Организованная среда для стабильной, последовательной и профессиональной работы на рынке',
+      heroLine2:
+        'Во Frontegra Strategies инфраструктура рассматривается как основа клиентского опыта. Мы уделяем внимание не только доступу к рынкам, но и тому, насколько последовательно выстроены процессы, насколько понятна логика работы и насколько устойчиво организована сама среда взаимодействия.',
+      heroLine3:
+        'Наша задача — формировать профессиональную основу, в которой технологические решения, операционная дисциплина и клиентский сервис работают согласованно и поддерживают высокий стандарт ежедневной работы.',
+      heroCta: 'Связаться',
+      introHeading: 'Инфраструктура как основа доверия',
+      introP1:
+        'Для современной финансовой компании инфраструктура — это не только техническая платформа и доступ к инструментам. Это вся система, на которой строится клиентский опыт: внутренняя организация процессов, устойчивость среды, логика взаимодействия и способность поддерживать понятную и последовательную модель работы.',
+      introP2:
+        'Во Frontegra Strategies мы рассматриваем инфраструктуру как фундамент долгосрочных отношений с клиентом. Именно она задаёт уровень предсказуемости, создаёт ощущение порядка и формирует более зрелую и профессиональную среду взаимодействия.',
+      pillar1Title: 'Операционная устойчивость',
+      pillar1Body: 'Мы стремимся выстраивать процессы таким образом, чтобы клиентская среда оставалась последовательной, организованной и надёжной в ежедневной работе.',
+      pillar2Title: 'Системная организация',
+      pillar2Body: 'Инфраструктура строится не вокруг отдельных функций, а вокруг общей логики взаимодействия, где каждая часть дополняет другую и поддерживает единый стандарт работы.',
+      pillar3Title: 'Понятные процессы',
+      pillar3Body: 'Для нас важно, чтобы взаимодействие с компанией оставалось прозрачным и структурированным, а ключевые этапы работы были логично организованы и понятны клиенту.',
+      pillar4Title: 'Профессиональная среда',
+      pillar4Body: 'Мы рассматриваем инфраструктуру как часть общего качества обслуживания — от внутренней дисциплины процессов до уровня клиентского сопровождения.',
+      detail1Heading: 'Что мы вкладываем в понятие инфраструктуры',
+      detail1P1:
+        'Мы понимаем инфраструктуру не как набор технических элементов, а как целостную рабочую среду. В неё входит всё, что определяет качество взаимодействия с компанией: организация внутренних процессов, устойчивость операционной модели, последовательность клиентского сопровождения и общий стандарт повседневной работы.',
+      detail1P2:
+        'Такой подход позволяет создавать более собранную и профессиональную систему, в которой клиент получает не просто доступ к услугам, а понятную, структурированную и надёжную основу для взаимодействия.',
+      detail2Heading: 'Почему это имеет значение',
+      detail2P1:
+        'Клиент оценивает компанию не только по внешней подаче или набору возможностей, но и по тому, насколько уверенно и последовательно устроена сама среда работы. Когда процессы организованы, логика взаимодействия ясна, а внутренняя модель компании выстроена системно, это напрямую влияет на доверие и общий опыт сотрудничества.',
+      detail2P2:
+        'Именно поэтому во Frontegra Strategies инфраструктура рассматривается как важная часть профессионального стандарта — как то, что должно поддерживать качество работы не эпизодически, а на постоянной основе.',
+      principlesHeading: 'На чём строится наша инфраструктура',
+      principle1Title: 'Устойчивость',
+      principle1Body: 'Среда должна поддерживать стабильную и предсказуемую работу в ежедневном режиме.',
+      principle2Title: 'Последовательность',
+      principle2Body: 'Каждый процесс должен быть встроен в единую логику и соответствовать общему стандарту компании.',
+      principle3Title: 'Ясность',
+      principle3Body: 'Понятная организация взаимодействия помогает клиенту чувствовать уверенность и контроль.',
+      principle4Title: 'Профессиональный подход',
+      principle4Body: 'Инфраструктура должна быть не просто функциональной, а соответствовать ожиданиям от современной финансовой компании.',
+      visionHeading: 'Среда, рассчитанная на долгосрочную работу',
+      visionP1:
+        'Мы ориентированы на создание инфраструктуры, которая поддерживает не только текущие задачи, но и долгосрочное качество взаимодействия с клиентом. Для нас важно, чтобы среда работы оставалась зрелой, организованной и устойчивой по своей сути — без лишней сложности, без перегруженности и с вниманием к деталям, которые действительно формируют профессиональный опыт.',
+      ctaHeading: 'Узнайте, как инфраструктура Frontegra Strategies поддерживает высокий стандарт клиентской работы',
+      ctaButton: 'Открыть счёт',
+    },
     faqPage: {
       heroTitle: 'Мы здесь, чтобы помочь',
       searchAriaLabel: 'Поиск по статьям',
@@ -1859,6 +1953,53 @@ export const translations = {
       ctaHeading: 'Descubra cómo Frontegra Strategies construye un trabajo profesional con los clientes',
       ctaButton: 'Abrir una cuenta',
     },
+    infrastructurePage: {
+      breadcrumbAbout: 'Nuestra infraestructura',
+      heroTitle: 'Nuestra infraestructura',
+      heroLine1: 'Un entorno organizado para un trabajo de mercado estable, coherente y profesional',
+      heroLine2:
+        'En Frontegra Strategies, la infraestructura se considera la base de la experiencia del cliente. Prestamos atención no solo al acceso a los mercados, sino también a qué tan coherentemente están estructurados los procesos, qué tan clara es la lógica operativa y qué tan establemente está organizado el entorno de interacción.',
+      heroLine3:
+        'Nuestro objetivo es construir una base profesional en la que las soluciones tecnológicas, la disciplina operativa y el servicio al cliente funcionen de manera coordinada y mantengan un alto estándar de trabajo diario.',
+      heroCta: 'Contactar',
+      introHeading: 'La infraestructura como base de la confianza',
+      introP1:
+        'Para una empresa financiera moderna, la infraestructura no es solo una plataforma técnica y acceso a instrumentos. Es todo el sistema sobre el que se construye la experiencia del cliente: la organización interna de los procesos, la estabilidad del entorno, la lógica de interacción y la capacidad de mantener un modelo de trabajo claro y coherente.',
+      introP2:
+        'En Frontegra Strategies, consideramos la infraestructura como el fundamento de las relaciones a largo plazo con el cliente. Es ella quien establece el nivel de previsibilidad, crea una sensación de orden y forma un entorno de interacción más maduro y profesional.',
+      pillar1Title: 'Resiliencia operativa',
+      pillar1Body: 'Nos esforzamos por estructurar los procesos de manera que el entorno del cliente permanezca coherente, organizado y confiable en el trabajo diario.',
+      pillar2Title: 'Organización sistemática',
+      pillar2Body: 'La infraestructura se construye no alrededor de funciones individuales, sino alrededor de una lógica de interacción compartida donde cada parte complementa a otra y mantiene un estándar de trabajo unificado.',
+      pillar3Title: 'Procesos claros',
+      pillar3Body: 'Nos aseguramos de que la interacción con la empresa permanezca transparente y estructurada, con las etapas clave del flujo de trabajo organizadas lógicamente y comprensibles para el cliente.',
+      pillar4Title: 'Entorno profesional',
+      pillar4Body: 'Consideramos la infraestructura como parte de la calidad general del servicio — desde la disciplina interna de los procesos hasta el nivel de acompañamiento al cliente.',
+      detail1Heading: 'Lo que entendemos por infraestructura',
+      detail1P1:
+        'Entendemos la infraestructura no como un conjunto de elementos técnicos, sino como un entorno de trabajo integral. Abarca todo lo que define la calidad de la interacción con la empresa: la organización de los procesos internos, la estabilidad del modelo operativo, la coherencia del acompañamiento al cliente y el estándar general del trabajo diario.',
+      detail1P2:
+        'Este enfoque nos permite crear un sistema más enfocado y profesional en el que los clientes no reciben solo acceso a los servicios, sino una base clara, estructurada y confiable para la interacción.',
+      detail2Heading: 'Por qué esto es importante',
+      detail2P1:
+        'Un cliente evalúa una empresa no solo por su presentación externa o gama de capacidades, sino también por cuán segura y coherentemente está organizado el propio entorno de trabajo. Cuando los procesos están estructurados, la lógica de interacción es clara y el modelo interno de la empresa está construido sistemáticamente, esto influye directamente en la confianza y la experiencia general de colaboración.',
+      detail2P2:
+        'Por eso en Frontegra Strategies, la infraestructura se considera una parte importante del estándar profesional — algo que debe apoyar la calidad del trabajo no ocasionalmente, sino de forma permanente.',
+      principlesHeading: 'En qué se basa nuestra infraestructura',
+      principle1Title: 'Estabilidad',
+      principle1Body: 'El entorno debe apoyar operaciones estables y predecibles en el día a día.',
+      principle2Title: 'Coherencia',
+      principle2Body: 'Cada proceso debe estar integrado en una lógica unificada y corresponder al estándar general de la empresa.',
+      principle3Title: 'Claridad',
+      principle3Body: 'Una organización clara de la interacción ayuda al cliente a sentirse seguro y en control.',
+      principle4Title: 'Enfoque profesional',
+      principle4Body: 'La infraestructura no solo debe ser funcional, sino cumplir con las expectativas de una empresa financiera moderna.',
+      visionHeading: 'Un entorno diseñado para el trabajo a largo plazo',
+      visionP1:
+        'Estamos enfocados en construir una infraestructura que apoye no solo las tareas actuales, sino también la calidad a largo plazo de la interacción con el cliente. Es importante para nosotros que el entorno de trabajo permanezca maduro, organizado e inherentemente estable — sin complejidad innecesaria, sin sobrecarga y con atención a los detalles que realmente dan forma a la experiencia profesional.',
+      ctaHeading: 'Descubra cómo la infraestructura de Frontegra Strategies apoya un alto estándar de trabajo con clientes',
+      ctaButton: 'Abrir una cuenta',
+    },
     faqPage: {
       heroTitle: 'Estamos aquí para ayudarte',
       searchAriaLabel: 'Buscar en artículos de ayuda',
@@ -2731,6 +2872,53 @@ export const translations = {
       principle4Title: 'Długoterminowe nastawienie',
       principle4Body: 'Nastawieni jesteśmy na budowanie trwałych i profesjonalnych relacji z klientami, dla których liczy się systemowość i jakość środowiska.',
       ctaHeading: 'Dowiedz się, jak Frontegra Strategies buduje profesjonalną obsługę klientów',
+      ctaButton: 'Otwórz konto',
+    },
+    infrastructurePage: {
+      breadcrumbAbout: 'Nasza infrastruktura',
+      heroTitle: 'Nasza infrastruktura',
+      heroLine1: 'Zorganizowane środowisko dla stabilnej, spójnej i profesjonalnej pracy na rynku',
+      heroLine2:
+        'We Frontegra Strategies infrastruktura jest postrzegana jako podstawa doświadczenia klienta. Zwracamy uwagę nie tylko na dostęp do rynków, ale także na to, jak spójnie zbudowane są procesy, jak jasna jest logika operacyjna i jak stabilnie zorganizowane jest samo środowisko interakcji.',
+      heroLine3:
+        'Naszym celem jest tworzenie profesjonalnych podstaw, w których rozwiązania technologiczne, dyscyplina operacyjna i obsługa klienta działają w sposób skoordynowany i utrzymują wysoki standard codziennej pracy.',
+      heroCta: 'Kontakt',
+      introHeading: 'Infrastruktura jako fundament zaufania',
+      introP1:
+        'Dla nowoczesnej firmy finansowej infrastruktura to nie tylko platforma techniczna i dostęp do instrumentów. To cały system, na którym opiera się doświadczenie klienta: wewnętrzna organizacja procesów, stabilność środowiska, logika interakcji i zdolność do utrzymania jasnego i spójnego modelu pracy.',
+      introP2:
+        'We Frontegra Strategies postrzegamy infrastrukturę jako fundament długoterminowych relacji z klientem. To ona wyznacza poziom przewidywalności, tworzy poczucie porządku i kształtuje bardziej dojrzałe i profesjonalne środowisko interakcji.',
+      pillar1Title: 'Odporność operacyjna',
+      pillar1Body: 'Dążymy do strukturyzowania procesów tak, aby środowisko klienta pozostawało spójne, zorganizowane i niezawodne w codziennej pracy.',
+      pillar2Title: 'Systematyczna organizacja',
+      pillar2Body: 'Infrastruktura budowana jest nie wokół poszczególnych funkcji, ale wokół wspólnej logiki interakcji, gdzie każda część uzupełnia inną i podtrzymuje jednolity standard pracy.',
+      pillar3Title: 'Przejrzyste procesy',
+      pillar3Body: 'Dbamy o to, aby interakcja z firmą pozostawała przejrzysta i ustrukturyzowana, a kluczowe etapy pracy były logicznie zorganizowane i zrozumiałe dla klienta.',
+      pillar4Title: 'Profesjonalne środowisko',
+      pillar4Body: 'Postrzegamy infrastrukturę jako część ogólnej jakości usług — od wewnętrznej dyscypliny procesów do poziomu obsługi klienta.',
+      detail1Heading: 'Co rozumiemy przez infrastrukturę',
+      detail1P1:
+        'Rozumiemy infrastrukturę nie jako zestaw elementów technicznych, ale jako całościowe środowisko pracy. Obejmuje ona wszystko, co definiuje jakość interakcji z firmą: organizację procesów wewnętrznych, stabilność modelu operacyjnego, spójność obsługi klienta i ogólny standard codziennej pracy.',
+      detail1P2:
+        'Takie podejście pozwala tworzyć bardziej skoncentrowany i profesjonalny system, w którym klienci otrzymują nie tylko dostęp do usług, ale jasną, ustrukturyzowaną i niezawodną podstawę do interakcji.',
+      detail2Heading: 'Dlaczego to jest ważne',
+      detail2P1:
+        'Klient ocenia firmę nie tylko po jej zewnętrznej prezentacji czy zakresie możliwości, ale także po tym, jak pewnie i spójnie zorganizowane jest samo środowisko pracy. Kiedy procesy są ustrukturyzowane, logika interakcji jest jasna, a wewnętrzny model firmy zbudowany jest systemowo, ma to bezpośredni wpływ na zaufanie i ogólne doświadczenie współpracy.',
+      detail2P2:
+        'Dlatego we Frontegra Strategies infrastruktura jest postrzegana jako ważna część standardu profesjonalnego — coś, co musi wspierać jakość pracy nie sporadycznie, ale na stałe.',
+      principlesHeading: 'Na czym opiera się nasza infrastruktura',
+      principle1Title: 'Stabilność',
+      principle1Body: 'Środowisko musi wspierać stabilną i przewidywalną pracę na co dzień.',
+      principle2Title: 'Spójność',
+      principle2Body: 'Każdy proces musi być wbudowany w jednolitą logikę i odpowiadać ogólnemu standardowi firmy.',
+      principle3Title: 'Jasność',
+      principle3Body: 'Przejrzysta organizacja interakcji pomaga klientowi czuć się pewnie i mieć poczucie kontroli.',
+      principle4Title: 'Profesjonalne podejście',
+      principle4Body: 'Infrastruktura musi być nie tylko funkcjonalna, ale odpowiadać oczekiwaniom nowoczesnej firmy finansowej.',
+      visionHeading: 'Środowisko zaprojektowane z myślą o długoterminowej pracy',
+      visionP1:
+        'Koncentrujemy się na budowaniu infrastruktury, która wspiera nie tylko bieżące zadania, ale długoterminową jakość interakcji z klientem. Ważne jest dla nas, aby środowisko pracy pozostawało dojrzałe, zorganizowane i z natury stabilne — bez zbędnej złożoności, bez przeciążenia i z uwagą na szczegóły, które naprawdę kształtują profesjonalne doświadczenie.',
+      ctaHeading: 'Dowiedz się, jak infrastruktura Frontegra Strategies wspiera wysoki standard pracy z klientami',
       ctaButton: 'Otwórz konto',
     },
     faqPage: {
