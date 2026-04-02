@@ -8,6 +8,7 @@ import {
   TrendingUp,
   CircleDot,
   Briefcase,
+  Gem,
   Landmark,
   Wallet,
 } from 'lucide-react';
@@ -18,7 +19,8 @@ export type TradeSidebarLabelKey =
   | 'aggregation'
   | 'riskManagement'
   | 'stocksEtf'
-  | 'currenciesMetals'
+  | 'currencies'
+  | 'metals'
   | 'futures'
   | 'options'
   | 'funds'
@@ -47,7 +49,8 @@ export const TRADE_SIDEBAR_NAV: TradeSidebarNavItem[] = [
     icon: LineChart,
     showInstrumentsHeading: true,
   },
-  { labelKey: 'currenciesMetals', href: '/trade/instruments/currencies', icon: Coins },
+  { labelKey: 'currencies', href: '/trade/instruments/currencies', icon: Coins },
+  { labelKey: 'metals', href: '/trade/instruments/metals', icon: Gem },
   { labelKey: 'futures', href: '/trade/instruments/futures', icon: TrendingUp },
   { labelKey: 'options', href: '/trade/instruments/options', icon: CircleDot },
   { labelKey: 'funds', href: '/trade/funds', icon: Briefcase },
