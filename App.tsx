@@ -24,6 +24,7 @@ import { Register } from './components/Register';
 import { Toaster } from './components/ui/sonner';
 import { ContactUsSheet } from './components/ContactUsSheet';
 import { AboutUsPage } from './components/about/AboutUsPage';
+import { InfrastructurePage } from './components/about/InfrastructurePage';
 import { FaqLayout } from './components/faq/FaqLayout';
 import { FaqIndexPage } from './components/faq/FaqIndexPage';
 import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
@@ -264,6 +265,20 @@ function App() {
                 <div className="min-h-screen bg-light-section">
                   <Header {...headerProps} />
                   <AboutUsPage
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/infrastructure"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <InfrastructurePage
                     language={language}
                     onContactClick={() => setContactFormOpen(true)}
                     onOpenAccountClick={openRegister}

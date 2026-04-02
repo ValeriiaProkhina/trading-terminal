@@ -11,7 +11,7 @@ export type NavItemConfig = {
 /** About Us dropdown → single page for all items (for now). */
 const ABOUT_CHILD_HREFS: Record<string, string> = {
   whyFrontegra: '/about',
-  ourInfrastructure: '/about',
+  ourInfrastructure: '/infrastructure',
   technologyExecution: '/about',
   liquidityAggregation: '/about',
   legalDocs: '/about',
@@ -89,7 +89,7 @@ const NAV_STRUCTURE: NavItemConfig[] = [
 
 /** Homepage tile hrefs (InstrumentsGrid). */
 const HOMEPAGE_TILE_HREFS: Record<string, string> = {
-  infrastructure: '/about',
+  infrastructure: '/infrastructure',
   technologies: '/about',
   liquidity: '/trade/aggregation',
   terminal: '#',
