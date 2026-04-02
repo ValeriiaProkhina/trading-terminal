@@ -26,6 +26,7 @@ import { ContactUsSheet } from './components/ContactUsSheet';
 import { AboutUsPage } from './components/about/AboutUsPage';
 import { InfrastructurePage } from './components/about/InfrastructurePage';
 import { TechnologiesPage } from './components/about/TechnologiesPage';
+import { LiquidityPage } from './components/about/LiquidityPage';
 import { FaqLayout } from './components/faq/FaqLayout';
 import { FaqIndexPage } from './components/faq/FaqIndexPage';
 import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
@@ -294,6 +295,20 @@ function App() {
                 <div className="min-h-screen bg-light-section">
                   <Header {...headerProps} />
                   <TechnologiesPage
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/liquidity"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <LiquidityPage
                     language={language}
                     onContactClick={() => setContactFormOpen(true)}
                     onOpenAccountClick={openRegister}

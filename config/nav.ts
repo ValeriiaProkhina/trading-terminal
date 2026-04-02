@@ -13,7 +13,7 @@ const ABOUT_CHILD_HREFS: Record<string, string> = {
   whyFrontegra: '/about',
   ourInfrastructure: '/infrastructure',
   technologyExecution: '/technologies',
-  liquidityAggregation: '/about',
+  liquidityAggregation: '/liquidity',
   legalDocs: '/about',
   protectionOfFunds: '/about',
 };
@@ -91,7 +91,7 @@ const NAV_STRUCTURE: NavItemConfig[] = [
 const HOMEPAGE_TILE_HREFS: Record<string, string> = {
   infrastructure: '/infrastructure',
   technologies: '/technologies',
-  liquidity: '/trade/aggregation',
+  liquidity: '/liquidity',
   terminal: '#',
   instruments: '/trade/instruments/stocks-etf',
 };
