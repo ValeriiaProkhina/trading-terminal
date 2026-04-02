@@ -15,7 +15,7 @@ const ABOUT_CHILD_HREFS: Record<string, string> = {
   technologyExecution: '/technologies',
   liquidityAggregation: '/liquidity',
   legalDocs: '/about',
-  protectionOfFunds: '/about',
+  protectionOfFunds: '/funds-protection',
 };
 
 /** Trade dropdown → in-app routes (instruments use sidebar layout). */
