@@ -56,13 +56,13 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
               <p className="text-base text-muted sm:text-[17px]">{t.heroLine2}</p>
               <p className="text-base text-muted sm:text-[17px]">{t.heroLine3}</p>
             </div>
-            {onContactClick && (
+            {onOpenAccountClick && (
               <button
                 type="button"
-                onClick={onContactClick}
+                onClick={onOpenAccountClick}
                 className="mt-8 w-max rounded-md bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                {t.heroCta}
+                {translations[language].nav.getStarted}
               </button>
             )}
           </div>

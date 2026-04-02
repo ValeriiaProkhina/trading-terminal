@@ -165,7 +165,7 @@ export function Header({
   useEffect(() => {
     const onGlobalOpenGetStarted = () => {
       setSidebarVariant('get-started')
-      setGsInitialView(undefined)
+      setGsInitialView('open-account')
       setSidebarOpen(true)
     }
     window.addEventListener(OPEN_GET_STARTED_SIDEBAR_EVENT, onGlobalOpenGetStarted)
@@ -239,7 +239,7 @@ export function Header({
           </button>
           <button
             type="button"
-            onClick={() => openSidebar('get-started')}
+            onClick={() => openSidebar('get-started', { getStartedView: 'open-account' })}
             className={`${ctaClass} shadow-xs`}
           >
             <span className="transition-[margin] duration-200 ease-out group-hover:mr-1.5 group-focus-visible:mr-1.5">{t.getStarted}</span>
@@ -337,7 +337,7 @@ export function Header({
         isOpen={sidebarOpen}
         onClose={closeSidebar}
         variant={sidebarVariant}
-        onSwitchVariant={setSidebarVariant}
+        onSwitchVariant={(v) => v === 'get-started' ? openSidebar('get-started', { getStartedView: 'open-account' }) : setSidebarVariant(v)}
         language={language}
         setLanguage={setLanguage}
         languages={LANGUAGES}
