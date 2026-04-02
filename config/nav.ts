@@ -31,7 +31,7 @@ const TRADE_CHILD_HREFS: Record<string, string> = {
   options: '/trade/instruments/options',
   funds: '/trade/funds',
   bonds: '/trade/instruments/bonds',
-  crypto: '/trade/crypto',
+  crypto: '/trade/instruments/crypto',
 };
 
 const NAV_STRUCTURE: NavItemConfig[] = [

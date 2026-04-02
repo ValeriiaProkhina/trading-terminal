@@ -58,5 +58,5 @@ export const TRADE_SIDEBAR_NAV: TradeSidebarNavItem[] = [
   { labelKey: 'options', href: '/trade/instruments/options', icon: CircleDot },
   { labelKey: 'funds', href: '/trade/funds', icon: Briefcase },
   { labelKey: 'bonds', href: '/trade/instruments/bonds', icon: Landmark },
-  { labelKey: 'crypto', href: '/trade/crypto', icon: Wallet },
+  { labelKey: 'crypto', href: '/trade/instruments/crypto', icon: Wallet },
 ];
