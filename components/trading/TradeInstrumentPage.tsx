@@ -1,4 +1,4 @@
-import { BarChart2, Globe, TrendingUp, Zap } from 'lucide-react';
+import { BarChart2, Coins, Factory, Globe, TrendingUp, Zap } from 'lucide-react';
 import { Navigate, useOutletContext, useParams } from 'react-router-dom';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
@@ -199,7 +199,107 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
   );
 }
 
-/** Instrument page — rich content for stocks-etf and currencies, placeholder for all others. */
+type MetalsT = {
+  heroDescription: string;
+  introHeading: string;
+  introP1: string;
+  introP2: string;
+  feature1Title: string; feature1Body: string;
+  feature2Title: string; feature2Body: string;
+  feature3Title: string; feature3Body: string;
+  feature4Title: string; feature4Body: string;
+  block3Heading: string;
+  block3P1: string;
+  block3P2: string;
+  block4Heading: string;
+  block4P1: string;
+  block4P2: string;
+  ctaHeading: string;
+  ctaButton: string;
+};
+
+function getMetals(language: Language): MetalsT {
+  const t = translations[language] as unknown as { metalsPage?: MetalsT };
+  return t.metalsPage ?? (translations.en as unknown as { metalsPage: MetalsT }).metalsPage;
+}
+
+/** Rich content for metals slug. */
+function MetalsContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
+  const t = getMetals(language);
+  const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
+
+  const features = [
+    { title: t.feature1Title, body: t.feature1Body, Icon: Coins },
+    { title: t.feature2Title, body: t.feature2Body, Icon: Factory },
+    { title: t.feature3Title, body: t.feature3Body, Icon: TrendingUp },
+    { title: t.feature4Title, body: t.feature4Body, Icon: Globe },
+  ];
+
+  return (
+    <>
+      {/* Main content — white bg for contrast with gray-50/80 band below */}
+      <section className="bg-white">
+        <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-14 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
+
+          {/* Block 1 — Intro with heading */}
+          <div className="max-w-4xl space-y-4">
+            <h2 className="mb-6 font-sans text-3xl font-semibold text-foreground">{t.introHeading}</h2>
+            <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.introP1}</p>
+            <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.introP2}</p>
+          </div>
+
+          {/* Block 2 — 2×2 feature cards */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {features.map(({ title, body, Icon }) => (
+              <div key={title} className="rounded-2xl border border-border/60 bg-white p-8 shadow-sm">
+                <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                </div>
+                <h3 className="mb-2 font-sans text-[15px] font-semibold text-foreground">{title}</h3>
+                <p className="font-sans text-sm leading-relaxed text-muted-foreground">{body}</p>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      {/* Block 3 — Alternate background band */}
+      <section className="bg-gray-50/80 py-16">
+        <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-10`}>
+          <div className="max-w-4xl space-y-4">
+            <h2 className="font-sans text-xl font-medium text-foreground sm:text-2xl">{t.block3Heading}</h2>
+            <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block3P1}</p>
+            <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block3P2}</p>
+          </div>
+          <div className="max-w-4xl space-y-4">
+            <h2 className="font-sans text-xl font-medium text-foreground sm:text-2xl">{t.block4Heading}</h2>
+            <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block4P1}</p>
+            <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block4P2}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA — separated by border-t */}
+      <section className="border-t border-border bg-white">
+        <div className={`${PAGE_CONTENT_MAX_CLASS} py-12 text-center`}>
+          <h2 className="mx-auto max-w-lg whitespace-pre-line font-sans text-xl font-medium text-foreground sm:text-2xl">
+            {t.ctaHeading}
+          </h2>
+          <button
+            type="button"
+            onClick={onStartTradingClick}
+            className="mt-6 inline-flex rounded-md bg-primary px-8 py-3 text-[15px] font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            {t.ctaButton ?? tNav?.startTrading ?? 'Start Trading'}
+          </button>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** Instrument page — rich content for stocks-etf, currencies, and metals; placeholder for all others. */
 export function TradeInstrumentPage() {
   const { slug } = useParams<{ slug: string }>();
   const { language, user, onStartTradingClick } = useOutletContext<OutletCtx>();
@@ -216,8 +316,10 @@ export function TradeInstrumentPage() {
 
   const isStocksEtf = slug === 'stocks-etf';
   const isCurrencies = slug === 'currencies';
+  const isMetals = slug === 'metals';
   const stocksEtfT = isStocksEtf ? getStocksEtf(language) : null;
   const currenciesT = isCurrencies ? getCurrencies(language) : null;
+  const metalsT = isMetals ? getMetals(language) : null;
 
   return (
     <div className="pt-0">
@@ -229,7 +331,9 @@ export function TradeInstrumentPage() {
             ? (stocksEtfT?.heroDescription ?? tTrading?.contentBannerDescription ?? '')
             : isCurrencies
               ? (currenciesT?.heroDescription ?? tTrading?.contentBannerDescription ?? '')
-              : (tTrading?.contentBannerDescription ?? 'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.')
+              : isMetals
+                ? (metalsT?.heroDescription ?? tTrading?.contentBannerDescription ?? '')
+                : (tTrading?.contentBannerDescription ?? 'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.')
         }
         ctaText={user ? (tNav?.startTrading ?? 'Start Trading') : (tNav?.getStarted ?? 'Get Started')}
         onCtaClick={onStartTradingClick}
@@ -238,6 +342,8 @@ export function TradeInstrumentPage() {
         <StocksEtfContent language={language} onStartTradingClick={onStartTradingClick} />
       ) : isCurrencies ? (
         <CurrenciesContent language={language} onStartTradingClick={onStartTradingClick} />
+      ) : isMetals ? (
+        <MetalsContent language={language} onStartTradingClick={onStartTradingClick} />
       ) : (
         <section className="bg-gray-50">
           <div className={`${PAGE_CONTENT_MAX_CLASS} pb-10 pt-10 lg:pb-14 lg:pt-12`}>
