@@ -13,7 +13,108 @@ function footerTrading(language: Language): FooterTradingLabels | undefined {
   return t.footer?.trading;
 }
 
-/** Empty shell for instrument-specific content (tables, filters, etc.). */
+type StocksEtfT = {
+  heroDescription: string;
+  introP1: string;
+  introP2: string;
+  block2Heading: string;
+  block2P1: string;
+  block2P2: string;
+  feature1Title: string; feature1Body: string;
+  feature2Title: string; feature2Body: string;
+  feature3Title: string; feature3Body: string;
+  feature4Title: string; feature4Body: string;
+  block4Heading: string;
+  block4P1: string;
+  block4P2: string;
+  block5Heading: string;
+  block5P1: string;
+  block5P2: string;
+  ctaHeading: string;
+  ctaButton: string;
+};
+
+function getStocksEtf(language: Language): StocksEtfT {
+  const t = translations[language] as unknown as { stocksEtfPage?: StocksEtfT };
+  return t.stocksEtfPage ?? (translations.en as unknown as { stocksEtfPage: StocksEtfT }).stocksEtfPage;
+}
+
+/** Rich content for stocks-etf slug. */
+function StocksEtfContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
+  const t = getStocksEtf(language);
+  const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
+
+  const features = [
+    { title: t.feature1Title, body: t.feature1Body },
+    { title: t.feature2Title, body: t.feature2Body },
+    { title: t.feature3Title, body: t.feature3Body },
+    { title: t.feature4Title, body: t.feature4Body },
+  ];
+
+  return (
+    <section className="bg-gray-50">
+      <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
+
+        {/* Block 1 — intro */}
+        <div className="max-w-2xl space-y-4">
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.introP1}</p>
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.introP2}</p>
+        </div>
+
+        {/* Block 2 — heading + text */}
+        <div className="max-w-2xl space-y-4">
+          <h2 className="font-sans text-xl font-medium text-foreground sm:text-2xl">{t.block2Heading}</h2>
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block2P1}</p>
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block2P2}</p>
+        </div>
+
+        {/* Block 3 — 4 features grid */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((f) => (
+            <div
+              key={f.title}
+              className="rounded-xl border border-border bg-white px-5 py-5 shadow-sm"
+            >
+              <h3 className="font-sans text-[15px] font-semibold text-foreground">{f.title}</h3>
+              <p className="mt-2 font-sans text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Block 4 */}
+        <div className="max-w-2xl space-y-4">
+          <h2 className="font-sans text-xl font-medium text-foreground sm:text-2xl">{t.block4Heading}</h2>
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block4P1}</p>
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block4P2}</p>
+        </div>
+
+        {/* Block 5 */}
+        <div className="max-w-2xl space-y-4">
+          <h2 className="font-sans text-xl font-medium text-foreground sm:text-2xl">{t.block5Heading}</h2>
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block5P1}</p>
+          <p className="font-sans text-base leading-relaxed text-muted-foreground sm:text-[17px]">{t.block5P2}</p>
+        </div>
+
+        {/* CTA */}
+        <div className="rounded-xl border border-border bg-white px-8 py-10 text-center shadow-sm">
+          <h2 className="mx-auto max-w-lg whitespace-pre-line font-sans text-xl font-medium text-foreground sm:text-2xl">
+            {t.ctaHeading}
+          </h2>
+          <button
+            type="button"
+            onClick={onStartTradingClick}
+            className="mt-6 inline-flex rounded-md bg-primary px-8 py-3 text-[15px] font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            {t.ctaButton ?? tNav?.startTrading ?? 'Start Trading'}
+          </button>
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+/** Instrument page — rich content for stocks-etf, placeholder for all others. */
 export function TradeInstrumentPage() {
   const { slug } = useParams<{ slug: string }>();
   const { language, user, onStartTradingClick } = useOutletContext<OutletCtx>();
@@ -28,35 +129,43 @@ export function TradeInstrumentPage() {
   const tNav = (translations[language] as { nav?: { getStarted?: string; startTrading?: string } }).nav;
   const tTrading = (translations[language] as { trading?: { contentBannerDescription?: string } }).trading;
 
+  const isStocksEtf = slug === 'stocks-etf';
+  const stocksEtfT = isStocksEtf ? getStocksEtf(language) : null;
+
   return (
     <div className="pt-0">
       <ContentBanner
         breadcrumbs={<TradeBreadcrumbNav language={language} />}
         title={title}
         description={
-          tTrading?.contentBannerDescription ??
-          'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.'
+          isStocksEtf
+            ? (stocksEtfT?.heroDescription ?? tTrading?.contentBannerDescription ?? '')
+            : (tTrading?.contentBannerDescription ?? 'Access global markets with professional pricing, deep liquidity, and execution tailored to your strategy.')
         }
         ctaText={user ? (tNav?.startTrading ?? 'Start Trading') : (tNav?.getStarted ?? 'Get Started')}
         onCtaClick={onStartTradingClick}
       />
-      <section className="bg-gray-50">
-        <div className={`${PAGE_CONTENT_MAX_CLASS} pb-10 pt-10 lg:pb-14 lg:pt-12`}>
-          <p className="mb-6 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {(translations[language] as { trading?: { instruments?: string } }).trading?.instruments ??
-              'Trading instruments'}
-          </p>
-          <div
-            className="flex min-h-[320px] items-center justify-center rounded-lg border border-dashed border-border bg-white/60 px-6 py-16 text-center text-muted-foreground"
-            aria-hidden={false}
-          >
-            <p className="max-w-md text-sm leading-relaxed">
-              {(translations[language] as { trading?: { contentPlaceholder?: string } }).trading?.contentPlaceholder ??
-                'Content'}
+      {isStocksEtf ? (
+        <StocksEtfContent language={language} onStartTradingClick={onStartTradingClick} />
+      ) : (
+        <section className="bg-gray-50">
+          <div className={`${PAGE_CONTENT_MAX_CLASS} pb-10 pt-10 lg:pb-14 lg:pt-12`}>
+            <p className="mb-6 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              {(translations[language] as { trading?: { instruments?: string } }).trading?.instruments ??
+                'Trading instruments'}
             </p>
+            <div
+              className="flex min-h-[320px] items-center justify-center rounded-lg border border-dashed border-border bg-white/60 px-6 py-16 text-center text-muted-foreground"
+              aria-hidden={false}
+            >
+              <p className="max-w-md text-sm leading-relaxed">
+                {(translations[language] as { trading?: { contentPlaceholder?: string } }).trading?.contentPlaceholder ??
+                  'Content'}
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }
