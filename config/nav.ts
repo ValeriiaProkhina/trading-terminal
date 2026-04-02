@@ -12,7 +12,7 @@ export type NavItemConfig = {
 const ABOUT_CHILD_HREFS: Record<string, string> = {
   whyFrontegra: '/about',
   ourInfrastructure: '/infrastructure',
-  technologyExecution: '/about',
+  technologyExecution: '/technologies',
   liquidityAggregation: '/about',
   legalDocs: '/about',
   protectionOfFunds: '/about',
@@ -90,7 +90,7 @@ const NAV_STRUCTURE: NavItemConfig[] = [
 /** Homepage tile hrefs (InstrumentsGrid). */
 const HOMEPAGE_TILE_HREFS: Record<string, string> = {
   infrastructure: '/infrastructure',
-  technologies: '/about',
+  technologies: '/technologies',
   liquidity: '/trade/aggregation',
   terminal: '#',
   instruments: '/trade/instruments/stocks-etf',

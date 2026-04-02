@@ -152,6 +152,54 @@ export const translations = {
       ctaHeading: 'Discover how Frontegra Strategies infrastructure supports a high standard of client work',
       ctaButton: 'Open an account',
     },
+    technologiesPage: {
+      breadcrumbAbout: 'Technologies & Execution',
+      heroTitle: 'Technologies & Execution',
+      heroLine1: 'A technological environment where speed, stability, and execution quality work as a single system',
+      heroLine2:
+        'At Frontegra Strategies, technology is not viewed as a standalone element, but as the foundation of an organized and professional trading environment. We pay attention to execution quality, process resilience, and the overall logic of handling client orders to maintain a high standard of daily work.',
+      heroLine3:
+        'Our goal is to build an environment in which technology solutions, market access, and execution structure complement each other, creating a more understandable and consistent experience of interacting with the market.',
+      introHeading: 'Technologies that serve execution quality',
+      introP1:
+        'For a modern brokerage, technology matters not in itself, but as part of the overall working model. Clients evaluate not only the presence of a platform or functionality, but how consistently orders are processed, how stably the environment operates, and how professionally the execution process itself is organized.',
+      introP2:
+        'At Frontegra Strategies, we treat technology and execution as interconnected elements. It is this combination that shapes a more mature and structured trading environment, in which process clarity, order routing logic, and the overall standard of market interaction are what truly matter.',
+      pillar1Title: 'Execution Quality',
+      pillar1Body: 'We pay particular attention to ensuring that client order processing remains consistent, clear, and professionally organized.',
+      pillar2Title: 'Technological Resilience',
+      pillar2Body: 'The working environment must support platform stability, process predictability, and client confidence in daily interaction.',
+      pillar3Title: 'Liquidity Access',
+      pillar3Body: 'Execution relies on organized access to external market liquidity as an important part of the professional working model.',
+      pillar4Title: 'Routing Logic',
+      pillar4Body: 'Execution quality is defined not only by speed, but by how skillfully the path of a client order is structured within the overall execution model.',
+      detail1Heading: 'What we mean by execution',
+      detail1P1:
+        'We understand execution not as a technical formality, but as an important part of the overall client experience. For us, it is the set of processes on which the quality of market interaction depends: how orders are handled, execution logic, the consistency of internal procedures, and the resilience of the technological environment.',
+      detail1P2:
+        'That is why execution is viewed by us as part of a broader professional system in which every detail affects the overall outcome and the client’s perception of the quality of work.',
+      detail2Heading: 'Why this matters',
+      detail2P1:
+        'What matters to the client is not only access to instruments, but how confidently the execution environment itself operates. When orders are processed within a clear and organized model, and the technological foundation supports process stability and consistency, market interaction becomes more professional and predictable.',
+      detail2P2:
+        'It is precisely this approach that helps form a more mature standard of work — without unnecessary complexity, without overload, and with attention to the elements that truly define the quality of the trading environment.',
+      principlesHeading: 'What technologies and execution at Frontegra are built on',
+      principle1Title: 'Stability',
+      principle1Body: 'The technological environment must support reliable operation and predictability of key processes.',
+      principle2Title: 'Consistency',
+      principle2Body: 'Every order must be processed within a clear and organized execution model.',
+      principle3Title: 'Access Quality',
+      principle3Body: 'Organized access to liquidity is an essential part of a mature trading environment.',
+      principle4Title: 'Professional Standard',
+      principle4Body: 'Technology should not complicate interaction, but make it clearer, more focused, and more reliable.',
+      visionHeading: 'An environment designed for daily practice',
+      visionP1:
+        'We build the technological foundation so that it supports not only individual platform functions, but the overall quality of the client’s daily work. It is important to us that the environment remains clear, stable, and professionally organized at every stage of market interaction.',
+      visionP2:
+        'This approach allows us to unite technology, execution, and market access into a single system oriented toward long-term quality of client experience.',
+      ctaHeading: 'Discover how Frontegra Strategies maintains a high standard of technologies and execution',
+      ctaButton: 'Open an account',
+    },
     faqPage: {
       heroTitle: 'We are here to help',
       searchAriaLabel: 'Search help articles',
@@ -1079,6 +1127,54 @@ export const translations = {
       ctaHeading: 'Узнайте, как инфраструктура Frontegra Strategies поддерживает высокий стандарт клиентской работы',
       ctaButton: 'Открыть счёт',
     },
+    technologiesPage: {
+      breadcrumbAbout: 'Технологии и исполнение',
+      heroTitle: 'Технологии и исполнение',
+      heroLine1: 'Технологическая среда, в которой скорость, стабильность и качество исполнения работают как единая система',
+      heroLine2:
+        'Во Frontegra Strategies технологии рассматриваются не как отдельный элемент, а как основа организованной и профессиональной торговой среды. Мы уделяем внимание качеству исполнения, устойчивости процессов и общей логике обработки клиентских заявок, чтобы поддерживать высокий стандарт ежедневной работы.',
+      heroLine3:
+        'Наша задача — формировать среду, в которой технологические решения, рыночный доступ и структура исполнения дополняют друг друга, создавая более понятный и последовательный опыт взаимодействия с рынком.',
+      introHeading: 'Технологии, которые работают в интересах качества исполнения',
+      introP1:
+        'Для современной брокерской компании технологии важны не сами по себе, а как часть общей модели работы. Клиент оценивает не только наличие платформы или функционала, но и то, насколько последовательно обрабатываются заявки, насколько устойчиво работает среда и насколько профессионально организован сам процесс исполнения.',
+      introP2:
+        'Во Frontegra Strategies мы рассматриваем технологии и исполнение как взаимосвязанные элементы. Именно это сочетание формирует более зрелую и структурированную торговую среду, в которой важны ясность процессов, логика маршрутизации заявок и общий стандарт взаимодействия с рынком.',
+      pillar1Title: 'Качество исполнения',
+      pillar1Body: 'Мы уделяем особое внимание тому, чтобы обработка клиентских заявок оставалась последовательной, понятной и профессионально организованной.',
+      pillar2Title: 'Технологическая устойчивость',
+      pillar2Body: 'Среда работы должна поддерживать стабильность платформы, предсказуемость процессов и уверенность клиента в ежедневном взаимодействии.',
+      pillar3Title: 'Доступ к ликвидности',
+      pillar3Body: 'Исполнение опирается на организованный доступ к внешней рыночной ликвидности как важной части профессиональной модели работы.',
+      pillar4Title: 'Логика маршрутизации',
+      pillar4Body: 'Качество исполнения определяется не только скоростью, но и тем, насколько грамотно выстроен путь клиентской заявки внутри общей модели исполнения.',
+      detail1Heading: 'Что мы вкладываем в понятие исполнения',
+      detail1P1:
+        'Мы понимаем исполнение не как техническую формальность, а как важную часть общего клиентского опыта. Для нас это совокупность процессов, от которых зависит качество взаимодействия с рынком: организация обработки заявок, логика исполнения, последовательность внутренних процедур и устойчивость технологической среды.',
+      detail1P2:
+        'Именно поэтому исполнение рассматривается нами как часть более широкой профессиональной системы, в которой каждая деталь влияет на общий результат и восприятие клиентом качества работы.',
+      detail2Heading: 'Почему это имеет значение',
+      detail2P1:
+        'Клиенту важен не только доступ к инструментам, но и то, насколько уверенно работает сама среда исполнения. Когда заявки обрабатываются в рамках понятной и организованной модели, а технологическая основа поддерживает стабильность и последовательность процессов, взаимодействие с рынком становится более профессиональным и предсказуемым.',
+      detail2P2:
+        'Именно такой подход помогает формировать более зрелый стандарт работы — без лишней сложности, без перегруженности и с вниманием к тем элементам, которые действительно определяют качество торговой среды.',
+      principlesHeading: 'На чём строятся технологии и исполнение во Frontegra',
+      principle1Title: 'Стабильность',
+      principle1Body: 'Технологическая среда должна поддерживать устойчивую работу и предсказуемость ключевых процессов.',
+      principle2Title: 'Последовательность',
+      principle2Body: 'Каждая заявка должна обрабатываться в рамках понятной и организованной модели исполнения.',
+      principle3Title: 'Качество доступа',
+      principle3Body: 'Организованный доступ к ликвидности является важной частью зрелой торговой среды.',
+      principle4Title: 'Профессиональный стандарт',
+      principle4Body: 'Технологии должны не усложнять взаимодействие, а делать его более ясным, собранным и надёжным.',
+      visionHeading: 'Среда, рассчитанная на ежедневную практику',
+      visionP1:
+        'Мы выстраиваем технологическую основу таким образом, чтобы она поддерживала не только отдельные функции платформы, но и общее качество ежедневной работы клиента. Для нас важно, чтобы среда оставалась понятной, устойчивой и профессионально организованной на всех этапах взаимодействия с рынком.',
+      visionP2:
+        'Такой подход позволяет объединить технологию, исполнение и рыночный доступ в единую систему, ориентированную на долгосрочное качество клиентского опыта.',
+      ctaHeading: 'Узнайте, как Frontegra Strategies поддерживает высокий стандарт технологий и исполнения',
+      ctaButton: 'Открыть счёт',
+    },
     faqPage: {
       heroTitle: 'Мы здесь, чтобы помочь',
       searchAriaLabel: 'Поиск по статьям',
@@ -2000,6 +2096,54 @@ export const translations = {
       ctaHeading: 'Descubra cómo la infraestructura de Frontegra Strategies apoya un alto estándar de trabajo con clientes',
       ctaButton: 'Abrir una cuenta',
     },
+    technologiesPage: {
+      breadcrumbAbout: 'Tecnologías y ejecución',
+      heroTitle: 'Tecnologías y ejecución',
+      heroLine1: 'Un entorno tecnológico en el que velocidad, estabilidad y calidad de ejecución funcionan como un sistema único',
+      heroLine2:
+        'En Frontegra Strategies, la tecnología no se considera un elemento independiente, sino la base de un entorno de trading organizado y profesional. Prestamos atención a la calidad de ejecución, la resiliencia de los procesos y la lógica general del procesamiento de órdenes de clientes para mantener un alto estándar de trabajo diario.',
+      heroLine3:
+        'Nuestro objetivo es crear un entorno en el que las soluciones tecnológicas, el acceso al mercado y la estructura de ejecución se complementen mutuamente, creando una experiencia más comprensible y consistente de interacción con el mercado.',
+      introHeading: 'Tecnologías que sirven a la calidad de ejecución',
+      introP1:
+        'Para una empresa de broker moderna, la tecnología importa no por sí misma, sino como parte del modelo general de trabajo. Los clientes evalúan no solo la presencia de una plataforma o funcionalidad, sino cuán consistentemente se procesan las órdenes, cuán establemente opera el entorno y cuán profesionalmente está organizado el propio proceso de ejecución.',
+      introP2:
+        'En Frontegra Strategies, tratamos la tecnología y la ejecución como elementos interconectados. Es precisamente esta combinación la que da forma a un entorno de trading más maduro y estructurado, en el que la claridad de los procesos, la lógica de enrutamiento de órdenes y el estándar general de interacción con el mercado son lo que realmente importa.',
+      pillar1Title: 'Calidad de ejecución',
+      pillar1Body: 'Prestamos especial atención a garantizar que el procesamiento de órdenes de clientes permanezca consistente, claro y profesionalmente organizado.',
+      pillar2Title: 'Resiliencia tecnológica',
+      pillar2Body: 'El entorno de trabajo debe apoyar la estabilidad de la plataforma, la previsibilidad de los procesos y la confianza del cliente en la interacción diaria.',
+      pillar3Title: 'Acceso a liquidez',
+      pillar3Body: 'La ejecución se basa en el acceso organizado a la liquidez del mercado externo como parte importante del modelo de trabajo profesional.',
+      pillar4Title: 'Lógica de enrutamiento',
+      pillar4Body: 'La calidad de ejecución está definida no solo por la velocidad, sino por cuán hábilmente está estructurado el camino de una orden de cliente dentro del modelo de ejecución general.',
+      detail1Heading: 'Lo que entendemos por ejecución',
+      detail1P1:
+        'Entendemos la ejecución no como una formalidad técnica, sino como una parte importante de la experiencia general del cliente. Para nosotros, es el conjunto de procesos de los que depende la calidad de la interacción con el mercado: cómo se gestionan las órdenes, la lógica de ejecución, la consistencia de los procedimientos internos y la resiliencia del entorno tecnológico.',
+      detail1P2:
+        'Por eso la ejecución es vista por nosotros como parte de un sistema profesional más amplio en el que cada detalle afecta al resultado general y a la percepción del cliente de la calidad del trabajo.',
+      detail2Heading: 'Por qué esto importa',
+      detail2P1:
+        'Lo que importa al cliente no es solo el acceso a los instrumentos, sino cuán confiablemente opera el propio entorno de ejecución. Cuando las órdenes se procesan dentro de un modelo claro y organizado, y la base tecnológica apoya la estabilidad y consistencia de los procesos, la interacción con el mercado se vuelve más profesional y predecible.',
+      detail2P2:
+        'Es precisamente este enfoque el que ayuda a formar un estándar de trabajo más maduro — sin complejidad innecesaria, sin sobrecarga y con atención a los elementos que realmente definen la calidad del entorno de trading.',
+      principlesHeading: 'En qué se basan las tecnologías y la ejecución en Frontegra',
+      principle1Title: 'Estabilidad',
+      principle1Body: 'El entorno tecnológico debe apoyar la operación confiable y la previsibilidad de los procesos clave.',
+      principle2Title: 'Consistencia',
+      principle2Body: 'Cada orden debe procesarse dentro de un modelo de ejecución claro y organizado.',
+      principle3Title: 'Calidad de acceso',
+      principle3Body: 'El acceso organizado a la liquidez es una parte esencial de un entorno de trading maduro.',
+      principle4Title: 'Estándar profesional',
+      principle4Body: 'La tecnología no debe complicar la interacción, sino hacerla más clara, más enfocada y más confiable.',
+      visionHeading: 'Un entorno diseñado para la práctica diaria',
+      visionP1:
+        'Construimos la base tecnológica de manera que apoye no solo las funciones individuales de la plataforma, sino la calidad general del trabajo diario del cliente. Es importante para nosotros que el entorno permanezca claro, estable y profesionalmente organizado en todas las etapas de interacción con el mercado.',
+      visionP2:
+        'Este enfoque nos permite unir tecnología, ejecución y acceso al mercado en un sistema único orientado hacia la calidad a largo plazo de la experiencia del cliente.',
+      ctaHeading: 'Descubra cómo Frontegra Strategies mantiene un alto estándar de tecnologías y ejecución',
+      ctaButton: 'Abrir una cuenta',
+    },
     faqPage: {
       heroTitle: 'Estamos aquí para ayudarte',
       searchAriaLabel: 'Buscar en artículos de ayuda',
@@ -2919,6 +3063,54 @@ export const translations = {
       visionP1:
         'Koncentrujemy się na budowaniu infrastruktury, która wspiera nie tylko bieżące zadania, ale długoterminową jakość interakcji z klientem. Ważne jest dla nas, aby środowisko pracy pozostawało dojrzałe, zorganizowane i z natury stabilne — bez zbędnej złożoności, bez przeciążenia i z uwagą na szczegóły, które naprawdę kształtują profesjonalne doświadczenie.',
       ctaHeading: 'Dowiedz się, jak infrastruktura Frontegra Strategies wspiera wysoki standard pracy z klientami',
+      ctaButton: 'Otwórz konto',
+    },
+    technologiesPage: {
+      breadcrumbAbout: 'Technologie i realizacja',
+      heroTitle: 'Technologie i realizacja',
+      heroLine1: 'Środowisko technologiczne, w którym szybkość, stabilność i jakość realizacji działają jako jeden system',
+      heroLine2:
+        'We Frontegra Strategies technologia nie jest postrzegana jako osobny element, ale jako podstawa zorganizowanego i profesjonalnego środowiska tradingowego. Zwracamy uwagę na jakość realizacji, odporność procesów i ogólną logikę obsługi zleceń klientów, aby utrzymać wysoki standard codziennej pracy.',
+      heroLine3:
+        'Naszym celem jest tworzenie środowiska, w którym rozwiązania technologiczne, dostęp do rynku i struktura realizacji uzupełniają się nawzajem, tworząc bardziej zrozumiałe i spójne doświadczenie interakcji z rynkiem.',
+      introHeading: 'Technologie, które służą jakości realizacji',
+      introP1:
+        'Dla nowoczesnej firmy brokerskiej technologia liczy się nie sama w sobie, ale jako część ogólnego modelu pracy. Klienci oceniają nie tylko obecność platformy czy funkcjonalności, ale jak spójnie są przetwarzane zlecenia, jak stabilnie działa środowisko i jak profesjonalnie zorganizowany jest sam proces realizacji.',
+      introP2:
+        'We Frontegra Strategies traktujemy technologię i realizację jako wzajemnie powiązane elementy. To właśnie ta kombinacja kształtuje bardziej dojrzałe i ustrukturyzowane środowisko tradingowe, w którym przejrzystość procesów, logika trasowania zleceń i ogólny standard interakcji z rynkiem są tym, co naprawdę ma znaczenie.',
+      pillar1Title: 'Jakość realizacji',
+      pillar1Body: 'Przykładamy szczególną uwagę do tego, aby obsługa zleceń klientów pozostawała spójna, jasna i profesjonalnie zorganizowana.',
+      pillar2Title: 'Odporność technologiczna',
+      pillar2Body: 'Środowisko pracy musi wspierać stabilność platformy, przewidywalność procesów i pewność klienta w codziennej interakcji.',
+      pillar3Title: 'Dostęp do płynności',
+      pillar3Body: 'Realizacja opiera się na zorganizowanym dostępie do zewnętrznej płynności rynkowej jako ważnej części profesjonalnego modelu pracy.',
+      pillar4Title: 'Logika trasowania',
+      pillar4Body: 'Jakość realizacji jest określona nie tylko szybkością, ale tym, jak umiejętnie jest skonstruowana ścieżka zlecenia klienta w ramach ogólnego modelu realizacji.',
+      detail1Heading: 'Co rozumiemy przez realizację',
+      detail1P1:
+        'Rozumiemy realizację nie jako formalność techniczną, ale jako ważną część ogólnego doświadczenia klienta. Dla nas to zespół procesów, od których zależy jakość interakcji z rynkiem: obsługa zleceń, logika realizacji, spójność procedur wewnętrznych i odporność środowiska technologicznego.',
+      detail1P2:
+        'Dlatego realizacja jest przez nas postrzegana jako część szerszego systemu profesjonalnego, w którym każdy detal wpływa na ogólny wynik i postrzeganie przez klienta jakości pracy.',
+      detail2Heading: 'Dlaczego to jest ważne',
+      detail2P1:
+        'Klientowi ważny jest nie tylko dostęp do instrumentów, ale to, jak pewnie działa samo środowisko realizacji. Kiedy zlecenia są przetwarzane w ramach jasnego i zorganizowanego modelu, a baza technologiczna wspiera stabilność i spójność procesów, interakcja z rynkiem staje się bardziej profesjonalna i przewidywalna.',
+      detail2P2:
+        'Właśnie takie podejście pomaga kształtować bardziej dojrzały standard pracy — bez zbędnej złożoności, bez przeciążenia i z uwagą na elementy, które naprawdę definiują jakość środowiska tradingowego.',
+      principlesHeading: 'Na czym opierają się technologie i realizacja we Frontegra',
+      principle1Title: 'Stabilność',
+      principle1Body: 'Środowisko technologiczne musi wspierać niezawodną pracę i przewidywalność kluczowych procesów.',
+      principle2Title: 'Spójność',
+      principle2Body: 'Każde zlecenie musi być przetwarzane w ramach jasnego i zorganizowanego modelu realizacji.',
+      principle3Title: 'Jakość dostępu',
+      principle3Body: 'Zorganizowany dostęp do płynności jest istotną częścią dojrzałego środowiska tradingowego.',
+      principle4Title: 'Profesjonalny standard',
+      principle4Body: 'Technologia nie powinna komplikować interakcji, ale czynić ją bardziej przejrzystą, bardziej skupioną i bardziej niezawodną.',
+      visionHeading: 'Środowisko zaprojektowane z myślą o codziennej praktyce',
+      visionP1:
+        'Budujemy bazę technologiczną w taki sposób, aby wspierała nie tylko poszczególne funkcje platformy, ale ogólną jakość codziennej pracy klienta. Ważne jest dla nas, aby środowisko pozostawało jasne, stabilne i profesjonalnie zorganizowane na wszystkich etapach interakcji z rynkiem.',
+      visionP2:
+        'Takie podejście pozwala nam połączyć technologię, realizację i dostęp do rynku w jeden system zorientowany na długoterminową jakość doświadczenia klienta.',
+      ctaHeading: 'Dowiedz się, jak Frontegra Strategies utrzymuje wysoki standard technologii i realizacji',
       ctaButton: 'Otwórz konto',
     },
     faqPage: {
