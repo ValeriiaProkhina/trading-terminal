@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BarChart2,
   BookOpen,
   Layers,
   Shield,
@@ -19,6 +20,7 @@ export type TradeSidebarLabelKey =
   | 'aggregation'
   | 'riskManagement'
   | 'stocksEtf'
+  | 'indices'
   | 'currencies'
   | 'metals'
   | 'futures'
@@ -49,6 +51,7 @@ export const TRADE_SIDEBAR_NAV: TradeSidebarNavItem[] = [
     icon: LineChart,
     showInstrumentsHeading: true,
   },
+  { labelKey: 'indices', href: '/trade/instruments/indices', icon: BarChart2 },
   { labelKey: 'currencies', href: '/trade/instruments/currencies', icon: Coins },
   { labelKey: 'metals', href: '/trade/instruments/metals', icon: Gem },
   { labelKey: 'futures', href: '/trade/instruments/futures', icon: TrendingUp },

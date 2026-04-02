@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { LineChart, Coins, TrendingUp, CircleDot, Gem, Landmark } from 'lucide-react';
+import { BarChart2, LineChart, Coins, TrendingUp, CircleDot, Gem, Landmark } from 'lucide-react';
 
 /** Left rail for Trading Instruments — order matches product spec. */
 export const TRADE_INSTRUMENT_NAV: {
@@ -9,6 +9,7 @@ export const TRADE_INSTRUMENT_NAV: {
   icon: LucideIcon;
 }[] = [
   { slug: 'stocks-etf', labelKey: 'stocks', icon: LineChart },
+  { slug: 'indices', labelKey: 'indices', icon: BarChart2 },
   { slug: 'currencies', labelKey: 'currencies', icon: Coins },
   { slug: 'futures', labelKey: 'futures', icon: TrendingUp },
   { slug: 'options', labelKey: 'options', icon: CircleDot },
@@ -19,6 +20,7 @@ export const TRADE_INSTRUMENT_NAV: {
 /** For TypeScript: footer trading labels we use for sidebar titles */
 export type FooterTradingLabels = {
   stocks: string;
+  indices: string;
   currencies: string;
   futures: string;
   options: string;
