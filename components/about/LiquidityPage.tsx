@@ -3,6 +3,7 @@ import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { CONTAINER_CLASS } from '../../config/layout';
 import { Breadcrumb } from '../Breadcrumb';
+import { cn } from '../ui/utils';
 import { AboutValidatedImage } from './AboutValidatedImage';
 
 export type LiquidityPageProps = {
@@ -60,79 +61,121 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 
       {/* ── HERO — full-width image, white gradient from left, dark text ── */}
       <section className="relative overflow-hidden border-b border-black/[0.05]">
-        {/* Background image — fills the full section */}
-        <AboutValidatedImage
-          src="/images/liquidity-page/liquidity-hero.PNG"
-          alt=""
-          className="absolute inset-0 h-full w-full"
-          imgClassName="h-full w-full object-cover object-[70%_center]"
+
+  {/* Background image — mobile: calmer left area; desktop: focal point right */}
+  <AboutValidatedImage
+    src="/images/liquidity-page/liquidity-hero.PNG"
+    alt=""
+    className="absolute inset-0 h-full w-full"
+    imgClassName="h-full w-full object-cover object-[20%_center] lg:object-[90%_center]"
+  />
+
+  {/* Desktop: very subtle L→R veil (no solid white block) */}
+  <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-white/80 via-white/40 to-transparent lg:block" />
+
+  {/* Mobile: локальний градієнт лише під текстом — права частина фото без вибілення */}
+  <div className="pointer-events-none absolute inset-y-0 left-0 w-[70%] bg-gradient-to-r from-white/80 via-white/50 to-transparent lg:hidden" />
+
+  {/* Content */}
+  <div
+    className={`relative z-10 ${CONTAINER_CLASS} flex min-h-[340px] items-center py-10 lg:min-h-[380px] lg:py-12`}
+  >
+    <div className="max-w-[520px]">
+      {/* Breadcrumb */}
+      <div className="mb-3 [&_*]:!text-black/40 [&_a:hover]:!text-primary">
+        <Breadcrumb
+          embedded
+          ariaLabel={translations[language]?.breadcrumb?.ariaLabel}
+          items={[
+            { label: menuHome, to: '/' },
+            { label: t.breadcrumbAbout },
+          ]}
         />
-        {/* Desktop: soft white-left gradient */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white via-white/60 to-transparent"
-          aria-hidden
-        />
-        {/* Mobile: top-to-bottom wash keeps image visible but text legible */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/80 to-white/60 lg:hidden"
-          aria-hidden
-        />
-        {/* Content */}
-        <div className={`relative z-10 ${CONTAINER_CLASS} flex min-h-[480px] flex-col justify-center py-24 lg:min-h-[520px] lg:py-28 lg:pl-16 xl:pl-24`}>
-          <div className="max-w-[460px]">
-            <div className="[&_*]:!text-black/40 [&_*]:!tracking-wide [&_a:hover]:!text-primary">
-              <Breadcrumb
-                embedded
-                ariaLabel={translations[language]?.breadcrumb?.ariaLabel}
-                className="mb-8"
-                items={[
-                  { label: menuHome, to: '/' },
-                  { label: t.breadcrumbAbout },
-                ]}
-              />
-            </div>
-            <div className="mb-6 h-[2px] w-10 bg-primary/60" />
-            <h1 className="font-heading text-[40px] font-light leading-[1.15] tracking-[-0.01em] text-[#1f2933] md:text-[48px]">
-              {t.heroTitle}
-            </h1>
-            <div className="mt-7 space-y-4 font-sans leading-relaxed">
-              <p className="text-[18px] font-medium text-content-heading">{t.heroLine1}</p>
-              <p className="text-[16px] leading-relaxed text-black/60">{t.heroLine2}</p>
-              <p className="text-[16px] leading-relaxed text-black/60">{t.heroLine3}</p>
-            </div>
-            {onOpenAccountClick && (
-              <button
-                type="button"
-                onClick={onOpenAccountClick}
-                className="mt-8 w-max rounded-md bg-primary px-5 py-2.5 text-[14px] font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                {translations[language].nav.getStarted}
-              </button>
+      </div>
+
+      {/* Accent line */}
+      <div className="mb-2 h-[2px] w-8 bg-primary/70" />
+
+      {/* Title */}
+      <h1 className="font-heading text-[34px] font-light leading-[1.15] tracking-[-0.01em] text-[#1f2933] md:text-[42px]">
+        {t.heroTitle}
+      </h1>
+
+      {/* Text */}
+      <div className="mt-3 space-y-2">
+        <p className="text-[15px] font-medium text-content-heading">
+          {t.heroLine1}
+        </p>
+
+        <p className="text-[14px] leading-relaxed text-black/60">
+          {t.heroLine2}
+        </p>
+
+        <p className="text-[14px] leading-relaxed text-black/60">
+          {t.heroLine3}
+        </p>
+      </div>
+
+      {/* CTA — ті самі класи, що primary CTA в ContentBanner (homepage / trade hero) */}
+      {onOpenAccountClick && (
+        <div className="mt-6 md:mt-8">
+          <button
+            type="button"
+            onClick={onOpenAccountClick}
+            className={cn(
+              'hero-cta hero-cta-primary hero-reveal group btn-hero-primary',
+              '!shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)]',
+              'motion-reduce:!animate-none motion-reduce:!opacity-100 motion-reduce:!translate-y-0',
             )}
-          </div>
+          >
+            <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+              {translations[language]?.nav?.startTrading ?? 'Start Trading'}
+            </span>
+            <span className="btn-chevron-wrap btn-chevron-wrap-5">
+              <svg
+                className="h-5 w-5 btn-chevron-reveal"
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </span>
+          </button>
         </div>
-      </section>
+      )}
+    </div>
+  </div>
+</section>
 
       {/* ── BLOCK 2: External Liquidity — text left, image right ── */}
       <section className={`${CONTAINER_CLASS} py-24 md:py-32`}>
-        <div className="grid gap-16 lg:grid-cols-2 lg:items-center lg:gap-20">
+        <div className="grid gap-16 lg:grid-cols-2 lg:items-center lg:gap-24">
           <div>
             <h2 className="font-heading text-2xl font-light tracking-tight text-content-heading sm:text-3xl md:text-[2rem]">
               {t.introHeading}
             </h2>
             <p className="mt-6 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.introP1}</p>
-            <p className="mt-4 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.introP2}</p>
+            <p className="mt-5 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.introP2}</p>
           </div>
           {/* Image with gradient mask fading in from white on its left edge */}
           <div className="relative">
             <AboutValidatedImage
-              src="/images/liquidity-page/liquidity-intro.JPG"
+              src="/images/liquidity-intro.PNG"
               alt=""
-              aspectClassName="aspect-[4/3] w-full rounded-2xl"
-              imgClassName="transition duration-700 ease-out hover:scale-[1.03]"
+              aspectClassName="aspect-[4/3] w-full rounded-xl"
+              imgClassName="transition duration-700 ease-out hover:scale-[1.02] opacity-[0.95]"
             />
             <div
-              className="pointer-events-none absolute inset-y-0 left-0 w-2/5 rounded-l-2xl bg-gradient-to-r from-white to-transparent"
+              className="pointer-events-none absolute inset-y-0 left-0 w-[70%] bg-gradient-to-r from-white via-white/80 to-transparent lg:hidden"
+              aria-hidden
+            />
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-white via-white/70 to-transparent hidden lg:block"
               aria-hidden
             />
           </div>
