@@ -23,7 +23,7 @@ export const ABOUT_UNSPLASH_SLIDES: { src: string; alt: string }[] = [
 ];
 
 /** Local hero (converted WebP). */
-export const ABOUT_LOCAL_HERO = '/images/about-hero.webp';
+export const ABOUT_LOCAL_HERO = '/images/about-page/hero.PNG';
 
 /** Bundled neutral fallback if remote or local hero fails. */
 export const ABOUT_IMAGE_FALLBACK = '/images/fallback.jpg';

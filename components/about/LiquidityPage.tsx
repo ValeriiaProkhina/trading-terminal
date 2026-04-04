@@ -213,31 +213,22 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 </section>
 
       {/* ── BLOCK 2: External Liquidity — text left, image right ── */}
-      <section className={`${CONTAINER_CLASS} py-24 md:py-32`}>
-        <div className="grid gap-16 lg:grid-cols-2 lg:items-center lg:gap-24">
+      <section className={`${CONTAINER_CLASS} about-section-py-lg`}>
+        <div className="about-grid-2col-balanced">
           <div>
-            <h2 className="font-heading text-2xl font-light tracking-tight text-content-heading sm:text-3xl md:text-[2rem]">
-              {t.introHeading}
-            </h2>
-            <p className="mt-6 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.introP1}</p>
-            <p className="mt-5 font-sans text-base leading-relaxed text-muted sm:text-[17px]">{t.introP2}</p>
+            <h2 className="about-heading-intro">{t.introHeading}</h2>
+            <p className="about-body-paragraph mt-6">{t.introP1}</p>
+            <p className="about-body-paragraph mt-5">{t.introP2}</p>
           </div>
-          {/* Image with gradient mask fading in from white on its left edge */}
           <div className="relative">
             <AboutValidatedImage
               src="/images/liquidity-intro.PNG"
               alt=""
               aspectClassName="aspect-[4/3] w-full rounded-xl"
-              imgClassName="transition duration-700 ease-out hover:scale-[1.02] opacity-[0.95]"
+              imgClassName="about-image-hover-block2"
             />
-            <div
-              className="pointer-events-none absolute inset-y-0 left-0 w-[70%] bg-gradient-to-r from-white via-white/80 to-transparent lg:hidden"
-              aria-hidden
-            />
-            <div
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-white via-white/70 to-transparent hidden lg:block"
-              aria-hidden
-            />
+            <div className="about-image-mask-intro-mobile" aria-hidden />
+            <div className="about-image-mask-intro-desktop" aria-hidden />
           </div>
         </div>
       </section>
@@ -245,7 +236,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
     {/* ── BLOCK 3: Why it matters — clean compact premium ── */}
 <section
   id="execution-quality"
-  className="relative border-y border-black/[0.03] bg-[#FAFAF9] py-14 md:py-16"
+  className="about-section-py-sm relative border-y border-black/[0.03] bg-[#FAFAF9]"
   aria-labelledby="liquidity-why-heading"
 >
   {/* subtle grid */}
@@ -261,65 +252,30 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
   </div>
 
   <div className={`relative z-10 ${CONTAINER_CLASS}`}>
-    <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+    <div className="about-grid-2col-asymmetric">
+      <div className="about-sticky-insight">
+        <div className="about-insight-divider-v" />
 
-      {/* 🟢 LEFT */}
-      <div className="lg:sticky lg:top-28 lg:self-start space-y-4 relative">
-        
-        {/* single vertical divider */}
-        <div className="hidden lg:block absolute right-[-28px] top-1 h-[100px] w-px bg-gradient-to-b from-primary/60 via-primary/30 to-transparent" />
-
-        <div className="flex items-center gap-2">
-          <span className="h-[5px] w-[5px] rounded-full bg-primary" />
-          <span className="text-[10px] uppercase tracking-[0.28em] text-primary/70">
-            Insight
-          </span>
+        <div className="about-label-row">
+          <span className="about-label-dot" />
+          <span className="about-label-text tracking-[0.28em]">Insight</span>
         </div>
 
-        <h2
-          id="liquidity-why-heading"
-          className="
-            font-heading
-            text-[24px] md:text-[30px]
-            font-light
-            leading-[1.2]
-            tracking-tight
-            text-[#1f2933]
-          "
-        >
+        <h2 id="liquidity-why-heading" className="about-heading-why">
           {t.whyHeading}
         </h2>
       </div>
 
-      {/* 🔵 RIGHT */}
-      <div className="space-y-4 max-w-[520px]">
-        
-        {/* main statement */}
-        <p className="
-          text-[15px] md:text-[16px]
-          leading-[1.55]
-          text-[#1f2933]
-        ">
-          {t.whyP1}
-        </p>
-
-        {/* supporting */}
-        <p className="
-          text-[14px]
-          leading-[1.6]
-          text-muted/70
-        ">
-          {t.whyP2}
-        </p>
-
+      <div className="about-content-max-md about-stack-sm">
+        <p className="about-prose-statement">{t.whyP1}</p>
+        <p className="about-prose-support">{t.whyP2}</p>
       </div>
-
     </div>
   </div>
 </section>
 
      {/* ── BLOCK 4: Tier-1 Providers ── */}
-     <section id="tier1-liquidity" className="relative overflow-hidden py-24 md:py-32">
+     <section id="tier1-liquidity" className="about-section-py-lg relative overflow-hidden">
   {/* Background */}
   <div className="absolute inset-0 z-0">
     <AboutValidatedImage
@@ -334,59 +290,21 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
   <div className={`relative z-10 ${CONTAINER_CLASS}`}>
     
     {/* Glass Card */}
-    <div
-      className="
-        relative
-        rounded-[32px]
-        border border-white/40
-        bg-white/10
-        p-8 md:p-14
-        backdrop-blur-xl
-        shadow-xl
-        lg:flex lg:items-center lg:gap-16
-
-        before:absolute before:inset-0
-        before:rounded-[32px]
-        before:bg-gradient-to-br
-        before:from-white/20 before:to-transparent
-        before:opacity-50
-        before:z-0
-      "
-    >
+    <div className="about-glass-panel-photo">
       
-      {/* Content wrapper (above ::before) */}
-      <div className="relative z-10 lg:flex lg:items-center lg:gap-16 w-full">
-        
-        {/* Text */}
-        <div className="lg:max-w-[40%]">
-          <h2 className="font-heading text-2xl font-light tracking-tight text-[#1f2933] md:text-[2.5rem] leading-tight">
-            {t.tier1Heading}
-          </h2>
-          <p className="mt-6 font-sans text-base leading-relaxed text-[#1f2933]/70">
-            {t.tier1P1}
-          </p>
+      <div className="about-glass-inner-flex">
+        <div className="about-tier1-copy-col">
+          <h2 className="about-glass-photo-heading">{t.tier1Heading}</h2>
+          <p className="about-glass-photo-lead">{t.tier1P1}</p>
         </div>
 
-        {/* Logos */}
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-0 lg:flex-1">
+        <div className="about-tier1-logo-grid">
           {TIER1_PROVIDERS.map((p) => (
-            <div
-              key={p.name}
-              className="
-                group flex h-24 items-center justify-center
-                rounded-xl border border-white/30 bg-white/10 px-6
-                transition-all duration-300
-                hover:bg-white/30 hover:shadow-lg
-              "
-            >
+            <div key={p.name} className="group about-logo-tile-photo">
               <img
                 src={p.logo}
                 alt={p.name}
-                className="
-                  h-10 w-full object-contain opacity-90
-                  transition-transform duration-500
-                  group-hover:scale-110 group-hover:opacity-100
-                "
+                className="about-logo-tile-img"
                 loading="lazy"
               />
             </div>
@@ -399,8 +317,8 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 </section>
 
      {/* ── BLOCK 5: Key Pillars — enhanced depth & geometry ── */}
-<section className={`${CONTAINER_CLASS} py-20 md:py-24`}>
-  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+<section className={`${CONTAINER_CLASS} about-section-py-md`}>
+  <div className="about-pillars-grid">
     {pillars.map((item, i) => {
       const iconSrc = PILLAR_ICON_SRC[i] ?? PILLAR_ICON_SRC[0];
 
@@ -408,20 +326,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
         <article
           key={item.title}
           className={cn(
-            `
-            group
-            relative overflow-hidden
-            rounded-2xl
-            border border-black/[0.04]
-            bg-white/80 backdrop-blur-sm
-            p-6
-
-            shadow-[0_10px_30px_rgba(0,0,0,0.06)]
-            transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
-
-            hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)]
-            hover:-translate-y-[2px]
-          `,
+            'group about-card-pillar',
             (i === 0 || i === 2) && 'cursor-pointer hover:ring-1 hover:ring-primary/20',
           )}
           {...(i === 0 || i === 2
@@ -442,73 +347,23 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
             : {})}
         >
 
-          {/* subtle gradient base */}
-          <div className="
-            absolute inset-0
-            bg-gradient-to-br from-primary/[0.04] to-transparent
-          " />
+          <div className="about-card-pillar-layer-base" />
 
-          {/* ✨ radial glow */}
-          <div className="
-            pointer-events-none absolute -right-10 -top-10
-            h-32 w-32 rounded-full
-            bg-primary/[0.08]
-            blur-2xl
-            opacity-0
-            transition duration-500
-            group-hover:opacity-100
-          " />
+          <div className="about-card-pillar-layer-radial" />
 
-          {/* ✨ diagonal accent */}
-          <div className="
-            pointer-events-none absolute inset-0
-            bg-[linear-gradient(120deg,transparent_40%,rgba(3,89,74,0.06)_50%,transparent_60%)]
-            opacity-0
-            transition duration-700
-            group-hover:opacity-100
-          " />
+          <div className="about-card-pillar-layer-sheen" />
 
           {/* content */}
           <div className="relative z-10">
 
             {/* icon */}
-            <div className="
-              mb-4 flex size-11 items-center justify-center
-              rounded-lg
-              border border-primary/20
-              bg-primary/5
-
-              transition-all duration-300
-              group-hover:bg-primary/10
-              group-hover:scale-[1.05]
-            ">
-              <img
-                src={iconSrc}
-                alt=""
-                className="
-                  size-7 object-contain opacity-90
-                  transition duration-300
-                  group-hover:opacity-100
-                "
-                loading="lazy"
-              />
+            <div className="about-card-pillar-icon-shell">
+              <img src={iconSrc} alt="" className="about-card-pillar-icon-img" loading="lazy" />
             </div>
 
-            {/* title */}
-            <h3 className="
-              font-heading text-[15px] font-medium
-              tracking-tight text-content-heading
-            ">
-              {item.title}
-            </h3>
+            <h3 className="about-card-pillar-title">{item.title}</h3>
 
-            {/* text */}
-            <p className="
-              mt-2 text-[13.5px] leading-relaxed
-              text-muted
-            ">
-              {item.body}
-            </p>
+            <p className="about-card-pillar-body">{item.body}</p>
 
           </div>
         </article>
@@ -518,90 +373,58 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 </section>
 
      {/* ── BLOCK 6: Model Core — compact continuation ── */}
-<section className="border-t border-black/[0.04] bg-[#FAFAF9] py-16 md:py-20">
-  <div className={`${CONTAINER_CLASS} grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14`}>
-    
-    {/* Image: avoid opacity-0/translate-y (conflicts with animate forwards) */}
-    <div className="relative [animation:fadeUp_1.15s_cubic-bezier(0.22,1,0.36,1)_forwards] motion-reduce:[animation:none] motion-reduce:opacity-100">
+<section className="about-section-py-compact border-t border-black/[0.04] bg-[#FAFAF9]">
+  <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
+    <div className="about-image-detail-animate-wrap">
       <AboutValidatedImage
         src="/images/liquidity-page/liquidity-detail.JPG"
         alt=""
         aspectClassName="aspect-[5/3] w-full rounded-2xl"
-        imgClassName="opacity-[0.95] transition duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:scale-[1.02] hover:opacity-100"
+        imgClassName="about-image-hover-detail"
       />
-      
-      <div
-        className="pointer-events-none absolute inset-y-0 right-0 w-1/3 rounded-r-2xl bg-gradient-to-l from-[#FAFAF9] via-[#FAFAF9]/80 to-transparent"
-        aria-hidden
-      />
+
+      <div className="about-image-mask-bg-right" aria-hidden />
     </div>
 
-    {/* Content */}
-    <div className="max-w-[480px]">
-      
-      {/* label */}
-      <div className="mb-3 flex animate-fadeUp items-center gap-2 motion-reduce:animate-none motion-reduce:opacity-100 [animation-delay:100ms]">
-        <span className="h-[5px] w-[5px] rounded-full bg-primary" />
-        <span className="text-[10px] uppercase tracking-[0.3em] text-primary/70">
-          Infrastructure
-        </span>
+    <div className="about-content-max-sm">
+      <div className={cn('about-label-row mb-3 about-motion-fadeup', '[animation-delay:100ms]')}>
+        <span className="about-label-dot" />
+        <span className="about-label-text tracking-[0.3em]">Infrastructure</span>
       </div>
 
-      {/* title */}
-      <h2 className="font-heading animate-fadeUp text-[24px] font-light leading-[1.2] tracking-tight text-content-heading motion-reduce:animate-none motion-reduce:opacity-100 md:text-[28px] [animation-delay:150ms]">
+      <h2 className={cn('about-heading-detail about-motion-fadeup', '[animation-delay:150ms]')}>
         {t.detail1Heading}
       </h2>
 
-      {/* text 1 */}
-      <p className="mt-5 animate-fadeUp font-sans text-[15px] leading-relaxed text-muted motion-reduce:animate-none motion-reduce:opacity-100 [animation-delay:250ms]">
-        {t.detail1P1}
-      </p>
+      <p className={cn('about-body-muted-15 mt-5 about-motion-fadeup', '[animation-delay:250ms]')}>{t.detail1P1}</p>
 
-      {/* text 2 */}
-      <p className="mt-3 animate-fadeUp font-sans text-[15px] leading-relaxed text-muted motion-reduce:animate-none motion-reduce:opacity-100 [animation-delay:350ms]">
-        {t.detail1P2}
-      </p>
+      <p className={cn('about-body-muted-15 mt-3 about-motion-fadeup', '[animation-delay:350ms]')}>{t.detail1P2}</p>
     </div>
-
   </div>
 </section>
 
       {/* ── BLOCK 7: Quality Support — Editorial Summary (Static Version) ── */}
-<section className="relative overflow-hidden bg-white py-20 md:py-28 border-t border-black/[0.03]">
+<section className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white">
   <div className={`${CONTAINER_CLASS}`}>
-    
-    {/* Heading */}
-    <div className="max-w-4xl">
-      <div className="flex items-center gap-3 mb-6">
-        <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(3,89,74,0.4)]" />
-        <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60">Execution Quality</span>
+    <div className="about-content-heading-row">
+      <div className="about-label-row-glow">
+        <span className="about-label-dot-glow" />
+        <span className="about-label-text-bold">Execution Quality</span>
       </div>
-      <h2 className="font-heading text-[28px] md:text-[38px] font-light leading-[1.1] tracking-tight text-[#1f2933]">
-        {t.visionHeading}
-      </h2>
+      <h2 className="about-heading-editorial">{t.visionHeading}</h2>
     </div>
 
-    {/* Two-column content */}
-    <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-24 items-start">
-      
-      {/* Left column */}
+    <div className="about-grid-2col-editorial">
       <div className="relative">
-        <p className="font-sans text-[16px] md:text-[17px] leading-[1.7] text-black/70 font-light">
-          {t.visionP1}
-        </p>
-        
-        {/* Static accent line */}
-        <div className="mt-10 hidden lg:block h-px w-full bg-gradient-to-r from-primary/30 via-primary/5 to-transparent" />
+        <p className="about-prose-editorial">{t.visionP1}</p>
+
+        <div className="about-divider-h-accent" />
       </div>
 
-      {/* Right column: glass callout */}
-      <div className="relative rounded-2xl border border-primary/10 bg-primary/[0.02] p-8 md:p-10 backdrop-blur-sm overflow-hidden">
-        {/* Inner gradient depth */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,rgba(3,89,74,0.06),transparent_70%)] pointer-events-none" />
-        
-        <p className="relative z-10 font-sans text-[16px] md:text-[17px] leading-[1.7] text-[#1f2933] font-medium italic opacity-90">
-          {t.visionP2}
-        </p>
+      <div className="about-callout-soft">
+        <div className="about-callout-soft-bg" />
+
+        <p className="about-prose-pullquote">{t.visionP2}</p>
       </div>
 
     </div>
@@ -610,212 +433,90 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 
     {/* ── BLOCK 8: Execution Model — clean premium ── */}
 <section
-  className="relative overflow-hidden border-t border-black/[0.03] bg-white py-20 md:py-28"
+  className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white"
   aria-labelledby="liquidity-model-heading"
 >
-  {/* subtle background glow */}
-  <div className="pointer-events-none absolute inset-0 -z-10">
-    <div
-      className="
-        absolute left-1/2 top-1/2 h-[600px] w-[900px]
-        -translate-x-1/2 -translate-y-1/2
-        bg-[radial-gradient(circle_at_center,rgba(3,89,74,0.04),transparent_70%)]
-        blur-3xl
-      "
-    />
+  <div className="about-bg-glow-mint-wrap">
+    <div className="about-bg-glow-mint-blob" />
   </div>
 
   <div className={`${CONTAINER_CLASS}`}>
-    <div className="grid gap-16 lg:grid-cols-2 lg:items-center lg:gap-24">
+    <div className="about-grid-2col-balanced">
       
       {/* 🔴 LEFT: Image */}
       <div className="relative group">
-        <div
-          className="
-            relative overflow-hidden rounded-3xl
-            border border-black/[0.04]
-            shadow-[0_30px_60px_rgba(0,0,0,0.06)]
-          "
-        >
+        <div className="about-image-frame-premium">
           <AboutValidatedImage
             src="/images/CC5FEB0C-FE91-421A-AE97-7F0E472C9C05.JPG"
             alt=""
             aspectClassName="aspect-[5/3] md:aspect-[16/10] w-full"
-            imgClassName="
-              brightness-[1.06]
-              contrast-[0.94]
-              saturate-[0.92]
-              opacity-[0.96]
-
-              transition duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)]
-
-              group-hover:scale-[1.045]
-              group-hover:brightness-[1.08]
-              group-hover:opacity-100
-            "
+            imgClassName="about-image-execution-img"
           />
 
-          {/* subtle light fade */}
-          <div
-            className="
-              pointer-events-none absolute inset-y-0 left-0 w-[45%]
-              bg-gradient-to-r from-white/40 via-white/10 to-transparent
-            "
-          />
+          <div className="about-image-fade-left-soft" />
 
-          {/* inner highlight */}
-          <div
-            className="
-              pointer-events-none absolute inset-0
-              bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.25),transparent_60%)]
-              opacity-60
-            "
-          />
+          <div className="about-image-highlight-radial" />
         </div>
 
-        {/* glow accent */}
-        <div
-          className="
-            pointer-events-none absolute -bottom-12 -right-12
-            h-48 w-48 rounded-full bg-primary/10 blur-3xl
-            opacity-70
-            transition duration-700
-            group-hover:scale-110 group-hover:opacity-90
-          "
-        />
+        <div className="about-frame-glow-blob" />
       </div>
 
-      {/* 🔵 RIGHT: Content */}
-      <div className="max-w-[520px] space-y-10 lg:sticky lg:top-32 lg:self-start">
-
-        {/* Header */}
-        <div className="space-y-5">
-          <div className="flex items-center gap-2">
-            <span className="h-[6px] w-[6px] rounded-full bg-primary shadow-[0_0_6px_rgba(3,89,74,0.4)]" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-primary/60">
-              Execution Model
-            </span>
+      <div className={cn('about-content-max-md about-stack-lg', 'about-sticky-aside')}>
+        <div className="about-stack-md">
+          <div className="about-label-row-model">
+            <span className="about-label-dot-model" />
+            <span className="about-label-text-model">Execution Model</span>
           </div>
 
-          <h2
-            id="liquidity-model-heading"
-            className="
-              font-heading
-              text-[28px] md:text-[38px]
-              font-light leading-[1.15]
-              tracking-tight text-[#1f2933]
-            "
-          >
+          <h2 id="liquidity-model-heading" className="about-heading-model">
             {t.accentsHeading}
           </h2>
         </div>
 
-        {/* List */}
-        <ul className="relative space-y-10 pl-8">
-          
-          {/* vertical line */}
-          <div className="absolute left-0 top-2 bottom-2 w-px bg-gradient-to-b from-primary/40 via-primary/20 to-transparent" />
+        <div className="about-list-accent-wrap">
+          <div className="about-divider-v-accent" aria-hidden />
 
+          <ul className="about-list-stack-accent">
           {accents.map((a, i) => {
             const iconSrc = PILLAR_ICON_SRC[i] ?? PILLAR_ICON_SRC[0];
 
             return (
               <li key={a.title} className="relative">
-                <div className="flex items-start gap-5">
-                  
-                  {/* icon */}
-                  <img
-                    src={iconSrc}
-                    alt=""
-                    className="
-                      mt-[2px]
-                      size-[22px] md:size-[24px]
-                      shrink-0 object-contain
+                <div className="about-row-icon-gap">
+                  <img src={iconSrc} alt="" className="about-list-item-icon" loading="lazy" />
 
-                      opacity-90
-                      scale-[1.02]
-
-                      drop-shadow-[0_2px_6px_rgba(3,89,74,0.15)]
-                    "
-                    loading="lazy"
-                  />
-
-                  {/* text */}
                   <div>
-                    <h3
-                      className="
-                        font-heading text-[15px] font-medium
-                        tracking-tight text-content-heading
-                      "
-                    >
-                      {a.title}
-                    </h3>
+                    <h3 className="about-list-item-title">{a.title}</h3>
 
-                    <p
-                      className="
-                        mt-1 text-[14px] leading-relaxed
-                        text-muted/85
-                      "
-                    >
-                      {a.body}
-                    </p>
+                    <p className="about-list-item-body">{a.body}</p>
                   </div>
                 </div>
               </li>
             );
           })}
-        </ul>
-
+          </ul>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
      {/* ── FINAL CTA — Refined Compact Premium ── */}
-<section className="relative overflow-hidden bg-[#061c18] py-20 md:py-24">
+<section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
 
-<div className="pointer-events-none absolute inset-0">
-  <div className="
-    absolute left-1/2 top-1/2
-    h-[420px] w-[700px]
-    -translate-x-1/2 -translate-y-1/2
-    bg-primary/20 blur-[120px]
-    opacity-60
-  " />
+<div className="about-bg-cta-glow-wrap">
+  <div className="about-bg-cta-glow-blob" />
 </div>
 
 <div className={`${CONTAINER_CLASS} relative z-10`}>
   
-  <div className="
-    relative mx-auto max-w-4xl
+  <div className="about-glass-cta-shell">
 
-    rounded-[24px]  
-    border border-white/10
-    bg-white/[0.03]
-    backdrop-blur-xl
-
-    px-6 py-12 md:px-12 md:py-14 
-
-    shadow-[0_30px_80px_rgba(0,0,0,0.4)]
-  ">
-
-    <div className="
-      pointer-events-none absolute inset-0 rounded-[24px]
-      bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.1),transparent_60%)]
-    " />
+    <div className="about-glass-cta-highlight" />
 
     <div className="relative z-10 text-center">
 
-      <h2 className="
-        mx-auto max-w-2xl
-        font-heading
-        text-[26px] md:text-[34px] 
-        font-light leading-[1.2]
-        tracking-tight
-        text-white
-      ">
-        {t.ctaHeading}
-      </h2>
+      <h2 className="about-cta-heading">{t.ctaHeading}</h2>
 
       {onOpenAccountClick && (
         <div className="mt-6 flex justify-center md:mt-8">

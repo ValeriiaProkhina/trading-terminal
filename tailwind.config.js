@@ -134,7 +134,7 @@ export default {
         button: '6px',
       },
       maxWidth: {
-        'nav-list': '660px',
+        'nav-list': '720px',
         /** Container: 1520px content + padding. Content area = 1520px. */
         container: '1568px', // 1520 + 48 (px-6)
         'container-md': '1600px', // 1520 + 80 (px-10)
