@@ -50,7 +50,7 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
       {/* ── Hero — full-bleed + glass overlay (matches AboutUsPage) ── */}
       <section className="relative overflow-hidden border-b border-black/[0.05]">
         <AboutValidatedImage
-          src="/images/infrastructure-page/background.png"
+          src="/images/infrastructure-page/background.webp"
           alt=""
           className="absolute inset-0 h-full w-full"
           imgClassName="h-full w-full object-cover object-center"
@@ -269,6 +269,20 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
         className="about-section-py-editorial border-y border-black/[0.03] bg-white"
       >
         <div className={`${CONTAINER_CLASS} about-grid-2col-balanced`}>
+        <div className="about-content-max-md about-stack-md">
+            <div className="about-label-row mb-3">
+              <span className="about-label-dot" />
+              <span className="about-label-text tracking-[0.3em]">CLIENT SERVICE</span>
+            </div>
+
+            <h2 className="about-heading-why">{t.detail2Heading}</h2>
+
+            <div className="about-divider-h-accent" />
+
+            <p className="about-prose-statement">{t.detail2P1}</p>
+
+            <p className="about-prose-support">{t.detail2P2}</p>
+          </div>
           <div className="relative group">
             <div className="absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(circle_at_70%_40%,rgba(0,0,0,0.04),transparent_70%)]" />
 
@@ -287,20 +301,7 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
             <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/40" />
           </div>
 
-          <div className="about-content-max-md about-stack-md">
-            <div className="about-label-row mb-3">
-              <span className="about-label-dot" />
-              <span className="about-label-text tracking-[0.3em]">CLIENT SERVICE</span>
-            </div>
-
-            <h2 className="about-heading-why">{t.detail2Heading}</h2>
-
-            <div className="about-divider-h-accent" />
-
-            <p className="about-prose-statement">{t.detail2P1}</p>
-
-            <p className="about-prose-support">{t.detail2P2}</p>
-          </div>
+          
         </div>
       </section>
 
