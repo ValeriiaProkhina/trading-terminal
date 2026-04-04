@@ -136,8 +136,12 @@ export function Header({
   const closeSidebar = useCallback(() => {
     setSidebarOpen(false)
     const h = window.location.hash
-    if (h === '#login' || h === '#register') window.location.hash = ''
-  }, [])
+    if (h === '#login' || h === '#register') {
+      // navigate with replace removes hash cleanly (/path, not /path#)
+      // and avoids browser-native scroll that window.location.hash = '' triggers
+      navigate(window.location.pathname + window.location.search, { replace: true })
+    }
+  }, [navigate])
 
   // ─── Hash sync (for external navigation: URL bar, back button, page buttons) ──
   useEffect(() => {

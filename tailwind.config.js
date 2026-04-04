@@ -160,16 +160,31 @@ export default {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(-50%)' },
         },
+      
         'article-enter': {
           '0%': { opacity: '0', transform: 'translateY(10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        /** Radix Accordion / Collapsible sets `--radix-collapsible-content-height` on the content node */
+      
+        /** NEW — універсальний fade-up (те що тобі треба) */
+        fadeUp: {
+          '0%': {
+            opacity: '0',
+            transform: 'translateY(16px)',
+          },
+          '100%': {
+            opacity: '1',
+            transform: 'translateY(0)',
+          },
+        },
+      
+        /** Radix Accordion / Collapsible */
         'accordion-down': {
           from: { height: '0', opacity: '0.92' },
           to: { height: 'var(--radix-collapsible-content-height)', opacity: '1' },
         },
-        /** Чуть длиннее и с лёгким fade — плавнее ощущается закрытие (футер и др. аккордеоны) */
+      
+        /** smoother close */
         'accordion-up': {
           from: {
             height: 'var(--radix-collapsible-content-height)',
@@ -177,13 +192,26 @@ export default {
           },
           to: { height: '0', opacity: '0.88' },
         },
+      
+        /** Liquidity Block 3 line animation */
+        scan: {
+          '0%': { top: '-100%' },
+          '100%': { top: '100%' },
+        },
       },
+      
       animation: {
         marquee: 'marquee 40s linear infinite',
         'article-enter': 'article-enter 0.5s ease-out forwards',
+      
+        /** NEW */
+        fadeUp: 'fadeUp 0.6s ease-out forwards',
+
+        /** Liquidity Block 8 — vertical “flow” line on accent cards */
+        'pillar-line-scan': 'scan 5s ease-in-out infinite',
+      
         'accordion-down': 'accordion-down 0.38s cubic-bezier(0.32, 0.72, 0, 1) forwards',
-        'accordion-up':
-          'accordion-up 0.52s cubic-bezier(0.33, 1, 0.68, 1) forwards',
+        'accordion-up': 'accordion-up 0.52s cubic-bezier(0.33, 1, 0.68, 1) forwards',
       },
       backgroundImage: {
         /** Dark section backgrounds — replaces inline style gradients */
