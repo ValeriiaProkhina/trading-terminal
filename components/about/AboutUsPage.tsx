@@ -5,7 +5,14 @@ import { Breadcrumb } from '../Breadcrumb';
 import { cn } from '../ui/utils';
 import { AboutValidatedImage } from './AboutValidatedImage';
 import { AboutPhotoCarousel } from './AboutPhotoCarousel';
-import { ABOUT_LOCAL_HERO, ABOUT_UNSPLASH_SLIDES } from './aboutMedia';
+import {
+  ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE,
+  ABOUT_DETAIL_INFRASTRUCTURE_IMAGE,
+  ABOUT_INTRO_SECTION_IMAGE,
+  ABOUT_LOCAL_HERO,
+  ABOUT_PRINCIPLES_VISUAL_IMAGE,
+  ABOUT_US_CAROUSEL_SLIDES,
+} from './aboutMedia';
 
 export type AboutUsPageProps = {
   language: Language;
@@ -20,6 +27,9 @@ const ABOUT_VALUE_ICON_SRC = [
   '/icons/core-api.svg',
   '/icons/core-transparent.svg',
 ] as const;
+
+/** valueKeys[i] → in-page section id for pillar tile navigation */
+const VALUE_TILE_SECTION_IDS = ['transparency', 'service', 'transparency', 'long-term'] as const;
 
 export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: AboutUsPageProps) {
   const t = translations[language]?.aboutPage ?? translations.en.aboutPage;
@@ -39,7 +49,7 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
     { title: t.principle4Title, body: t.principle4Body },
   ] as const;
 
-  const lastSlide = ABOUT_UNSPLASH_SLIDES[ABOUT_UNSPLASH_SLIDES.length - 1] ?? ABOUT_UNSPLASH_SLIDES[0]!;
+  const principlesEyebrow = t.principlesHeading.split(/[,\s]/)[0]?.trim() || 'Principles';
 
   return (
     <main className="min-h-screen bg-[#FAFAF9] text-foreground">
@@ -190,7 +200,7 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
       {/* Carousel */}
       <section className={`${CONTAINER_CLASS} about-section-py-md`}>
         <AboutPhotoCarousel
-          slides={ABOUT_UNSPLASH_SLIDES}
+          slides={ABOUT_US_CAROUSEL_SLIDES}
           ariaLabel={t.carouselLabel}
           prevLabel={t.prevSlide}
           nextLabel={t.nextSlide}
@@ -198,125 +208,312 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
         />
       </section>
 
-      {/* Intro two columns */}
       <section className={`${CONTAINER_CLASS} about-section-py-lg`}>
-        <div className="about-grid-2col-balanced">
-          <div className="about-stack-md">
-            <h2 className="about-heading-intro">{t.introHeading}</h2>
-            <p className="about-body-paragraph">{t.introP1}</p>
-            <p className="about-body-paragraph">{t.introP2}</p>
-          </div>
-          <div className="relative">
-            <AboutValidatedImage
-              src={ABOUT_UNSPLASH_SLIDES[0]!.src}
-              alt={ABOUT_UNSPLASH_SLIDES[0]!.alt}
-              aspectClassName="aspect-[4/3] w-full rounded-xl"
-              className="about-image-rounded"
-              imgClassName="about-image-hover-block2"
-            />
-            <div className="about-image-mask-intro-mobile" aria-hidden />
-            <div className="about-image-mask-intro-desktop" aria-hidden />
-          </div>
-        </div>
-      </section>
+  <div className="about-grid-2col-balanced">
+    
+    <div className="about-stack-md">
 
-      {/* Values — Liquidity pillar system */}
-      <section className="about-section-py-md border-y border-black/[0.03] bg-white">
+      {/* LABEL */}
+      <div className="about-label-row mb-3">
+        <span className="about-label-dot" />
+        <span className="about-label-text tracking-[0.3em]">
+          Approach
+        </span>
+      </div>
+
+      <h2 className="about-heading-intro">{t.introHeading}</h2>
+
+      <p className="about-body-paragraph">{t.introP1}</p>
+      <p className="about-body-paragraph">{t.introP2}</p>
+    </div>
+
+    <div className="relative">
+      <AboutValidatedImage
+        src={ABOUT_INTRO_SECTION_IMAGE.src}
+        alt={ABOUT_INTRO_SECTION_IMAGE.alt}
+        aspectClassName="aspect-[4/3] w-full rounded-xl"
+        imgClassName="about-image-hover-block2"
+      />
+
+      {/* Desktop gradient — lighter & shorter */}
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 hidden lg:block"
+        style={{
+          width: '32%',
+          background: `linear-gradient(
+            to right,
+            #FAFAF9 0%,
+            rgba(250,250,249,0.85) 30%,
+            rgba(250,250,249,0.4) 55%,
+            rgba(250,250,249,0) 75%
+          )`,
+        }}
+      />
+
+      {/* Mobile gradient */}
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 lg:hidden"
+        style={{
+          width: '50%',
+          background: `linear-gradient(
+            to right,
+            #FAFAF9 0%,
+            rgba(250,250,249,0.9) 35%,
+            rgba(250,250,249,0.5) 60%,
+            rgba(250,250,249,0) 80%
+          )`,
+        }}
+      />
+    </div>
+
+  </div>
+</section>
+
+      {/* Values — pillar tiles: section chrome = Liquidity block 6; card hover = Liquidity block 5 (clickable pillars) */}
+      <section className="about-section-py-compact border-t border-black/[0.04] bg-[#FAFAF9]">
         <div className={CONTAINER_CLASS}>
           <div className="about-pillars-grid">
             {valueKeys.map((item, i) => {
               const iconSrc = ABOUT_VALUE_ICON_SRC[i] ?? ABOUT_VALUE_ICON_SRC[0];
+              const sectionId = VALUE_TILE_SECTION_IDS[i] ?? VALUE_TILE_SECTION_IDS[0];
               return (
-                <article key={item.title} className="group about-card-pillar">
-                  <div className="about-card-pillar-layer-base" />
-                  <div className="about-card-pillar-layer-radial" />
-                  <div className="about-card-pillar-layer-sheen" />
+                <a
+                  key={item.title}
+                  href={`#${sectionId}`}
+                  className="block"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                  }}
+                >
+                  <article
+                    className={cn(
+                      'group about-card-pillar',
+                      'cursor-pointer hover:ring-1 hover:ring-primary/20',
+                    )}
+                  >
+                    <div className="about-card-pillar-layer-base" />
+                    <div className="about-card-pillar-layer-radial" />
+                    <div className="about-card-pillar-layer-sheen" />
 
-                  <div className="relative z-10">
-                    <div className="about-card-pillar-icon-shell">
-                      <img src={iconSrc} alt="" className="about-card-pillar-icon-img" loading="lazy" />
+                    <div className="relative z-10">
+                      <div className="about-card-pillar-icon-shell">
+                        <img src={iconSrc} alt="" className="about-card-pillar-icon-img" loading="lazy" />
+                      </div>
+                      <h3 className="about-card-pillar-title">{item.title}</h3>
+                      <p className="about-card-pillar-body">{item.body}</p>
                     </div>
-                    <h3 className="about-card-pillar-title">{item.title}</h3>
-                    <p className="about-card-pillar-body">{item.body}</p>
-                  </div>
-                </article>
+                  </article>
+                </a>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Detail 1 — text left, image right */}
-      <section className={`${CONTAINER_CLASS} about-section-py-editorial`}>
-        <div className="about-grid-2col-balanced">
-          <div className="about-content-max-md about-stack-md">
-            <h2 className="about-heading-why">{t.detail1Heading}</h2>
-            <div className="about-divider-h-accent" />
-            <p className="about-prose-statement">{t.detail1P1}</p>
-            <p className="about-prose-support">{t.detail1P2}</p>
-          </div>
-          <div className="relative">
-            <AboutValidatedImage
-              src={lastSlide.src}
-              alt={lastSlide.alt}
-              aspectClassName="aspect-[5/3] w-full rounded-2xl"
-              className="about-image-rounded"
-              imgClassName="about-image-hover-block2"
-            />
-            <div className="about-image-mask-intro-mobile" aria-hidden />
-            <div className="about-image-mask-intro-desktop" aria-hidden />
-          </div>
-        </div>
-      </section>
+      {/* Detail 1 — two-column editorial: lead copy (left) + supporting photo (right). In-page anchor: #transparency */}
+      <section id="transparency" className={`${CONTAINER_CLASS} about-section-py-editorial`}>
+  <div className="about-grid-2col-balanced">
 
-      {/* Detail 2 — image left, text right */}
-      <section className="about-section-py-editorial border-y border-black/[0.03] bg-white">
-        <div className={`${CONTAINER_CLASS} about-grid-2col-balanced`}>
-          <div className="relative">
-            <AboutValidatedImage
-              src={ABOUT_LOCAL_HERO}
-              alt=""
-              aspectClassName="aspect-[5/3] w-full rounded-2xl"
-              className="about-image-rounded"
-              imgClassName="about-image-hover-block2"
-            />
-            <div className="about-image-mask-bg-right" aria-hidden />
-          </div>
-          <div className="about-content-max-md about-stack-md">
-            <h2 className="about-heading-why">{t.detail2Heading}</h2>
-            <div className="about-divider-h-accent" />
-            <p className="about-prose-statement">{t.detail2P1}</p>
-            <p className="about-prose-support">{t.detail2P2}</p>
-          </div>
-        </div>
-      </section>
+    {/* TEXT */}
+    <div className="about-content-max-md about-stack-md">
 
-      {/* Principles — pillar system */}
-      <section className={`${CONTAINER_CLASS} about-section-py-lg`}>
-        <div className="about-stack-lg">
-          <h2 className="about-heading-intro">{t.principlesHeading}</h2>
-          <div className="about-pillars-grid">
+      {/* LABEL */}
+      <div className="about-label-row mb-3">
+        <span className="about-label-dot" />
+        <span className="about-label-text tracking-[0.3em]">
+          TRANSPARENCY
+        </span>
+      </div>
+
+      <h2 className="about-heading-why">{t.detail1Heading}</h2>
+      <div className="about-divider-h-accent" />
+
+      <p className="about-prose-statement">{t.detail1P1}</p>
+      <p className="about-prose-support">{t.detail1P2}</p>
+    </div>
+
+    {/* IMAGE — same treatment as Detail 2 (#service) */}
+    <div className="relative group">
+
+      {/* subtle glow */}
+      <div className="absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(circle_at_70%_40%,rgba(0,0,0,0.04),transparent_70%)]" />
+
+      <AboutValidatedImage
+        src={ABOUT_DETAIL_INFRASTRUCTURE_IMAGE.src}
+        alt={ABOUT_DETAIL_INFRASTRUCTURE_IMAGE.alt}
+        aspectClassName="aspect-[5/3] w-full rounded-2xl"
+        className="shadow-[0_20px_60px_rgba(0,0,0,0.06)]"
+        imgClassName="
+          about-image-hover-block2
+          transition-transform duration-700 ease-out
+          group-hover:scale-[1.03]
+        "
+      />
+
+      {/* glass edge */}
+      <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/40" />
+
+    </div>
+
+  </div>
+</section>
+      {/* Detail 2 — two-column editorial: photo (left) + lead copy (right). In-page anchor: #service */}
+<section
+  id="service"
+  className="about-section-py-editorial border-y border-black/[0.03] bg-white"
+>
+  <div className={`${CONTAINER_CLASS} about-grid-2col-balanced`}>
+
+    {/* IMAGE — same treatment as Detail 1 (#transparency) */}
+    <div className="relative group">
+
+      {/* subtle glow */}
+      <div className="absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(circle_at_70%_40%,rgba(0,0,0,0.04),transparent_70%)]" />
+
+      <AboutValidatedImage
+        src={ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE.src}
+        alt={ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE.alt}
+        aspectClassName="aspect-[5/3] w-full rounded-2xl"
+        className="shadow-[0_20px_60px_rgba(0,0,0,0.06)]"
+        imgClassName="
+          about-image-hover-block2
+          transition-transform duration-700 ease-out
+          group-hover:scale-[1.03]
+        "
+      />
+
+      {/* glass edge */}
+      <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/40" />
+
+    </div>
+
+    {/* TEXT */}
+    <div className="about-content-max-md about-stack-md">
+
+      {/* LABEL */}
+      <div className="about-label-row mb-3">
+        <span className="about-label-dot" />
+        <span className="about-label-text tracking-[0.3em]">
+          CLIENT SERVICE
+        </span>
+      </div>
+
+      <h2 className="about-heading-why">{t.detail2Heading}</h2>
+
+      <div className="about-divider-h-accent" />
+
+      <p className="about-prose-statement">
+        {t.detail2P1}
+      </p>
+
+      <p className="about-prose-support">
+        {t.detail2P2}
+      </p>
+
+    </div>
+
+  </div>
+</section>
+
+<section
+  id="long-term"
+  className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white"
+  aria-labelledby="about-principles-heading"
+>
+  <div className="about-bg-glow-mint-wrap">
+    <div className="about-bg-glow-mint-blob" />
+  </div>
+
+  <div className={`${CONTAINER_CLASS}`}>
+    <div className="about-grid-2col-balanced">
+
+  
+
+      {/* TEXT */}
+      <div
+        className={cn(
+          'w-full max-w-[720px]',
+          'flex flex-col gap-7',
+          'about-sticky-aside'
+        )}
+      >
+        <div className="about-stack-md">
+          <div className="about-label-row-model">
+            <span className="about-label-dot-model" />
+
+            <span className="about-label-text-model uppercase tracking-[0.3em]">
+              PRINCIPLES
+            </span>
+          </div>
+
+          <h2
+            id="about-principles-heading"
+            className="about-heading-model max-w-[520px] !mb-5"
+          >
+            {t.principlesHeading}
+          </h2>
+        </div>
+
+        <div className="about-list-accent-wrap">
+          <div className="about-divider-v-accent" aria-hidden />
+
+          <ul className="about-list-stack-accent grid xl:grid-cols-2 gap-x-10 gap-y-6">
             {principles.map((p, i) => {
               const iconSrc = ABOUT_VALUE_ICON_SRC[i] ?? ABOUT_VALUE_ICON_SRC[0];
-              return (
-                <article key={p.title} className="group about-card-pillar">
-                  <div className="about-card-pillar-layer-base" />
-                  <div className="about-card-pillar-layer-radial" />
-                  <div className="about-card-pillar-layer-sheen" />
 
-                  <div className="relative z-10">
-                    <div className="about-card-pillar-icon-shell">
-                      <img src={iconSrc} alt="" className="about-card-pillar-icon-img" loading="lazy" />
+              return (
+                <li key={p.title} className="relative !mt-0">
+                  <div className="about-row-icon-gap">
+                    <img
+                      src={iconSrc}
+                      alt=""
+                      className="about-list-item-icon"
+                      loading="lazy"
+                    />
+
+                    <div>
+                      <h3 className="about-list-item-title">
+                        {p.title}
+                      </h3>
+
+                      <p className="about-list-item-body leading-[1.6]">
+                        {p.body}
+                      </p>
                     </div>
-                    <h3 className="about-card-pillar-title">{p.title}</h3>
-                    <p className="about-card-pillar-body">{p.body}</p>
                   </div>
-                </article>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
-      </section>
+      </div>
+      {/* IMAGE */}
+      <div className="relative group">
+        <div className="about-image-frame-premium">
+          <AboutValidatedImage
+            src={ABOUT_PRINCIPLES_VISUAL_IMAGE.src}
+            alt={ABOUT_PRINCIPLES_VISUAL_IMAGE.alt}
+            aspectClassName="aspect-[5/3] md:aspect-[16/10] w-full"
+            imgClassName="about-image-execution-img"
+          />
+
+          <div className="about-image-fade-left-soft" />
+          <div className="about-image-highlight-radial" />
+        </div>
+
+        <div className="about-frame-glow-blob" />
+      </div>
+
+    </div>
+  </div>
+</section>
 
       {/* CTA — Liquidity glass system */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">

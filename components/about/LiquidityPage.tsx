@@ -18,9 +18,6 @@ const PILLAR_ICON_SRC = [
   '/icons/core-transparent.svg',
 ] as const;
 
-/** Block 8 hero — glass facade / geometric close-up (place file in public/images/liquidity-page/) */
-const LIQUIDITY_PILLARS_IMAGE_SRC = '/images/liquidity-page/Image_26.JPG';
-
 const TIER1_PROVIDERS = [
   { name: 'Citi',            logo: '/images/liquidity-page/logos/citi-1.svg' },
   { name: 'Bank of America', logo: '/images/liquidity-page/logos/bank-of-america-logo.svg' },
@@ -67,7 +64,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 
 {/* Background image */}
 <AboutValidatedImage
-  src="/images/liquidity-page/liquidity-hero.PNG"
+  src="/images/liquidity-page/liquidity-hero.webp"
   alt=""
   className="absolute inset-0 h-full w-full"
   imgClassName="h-full w-full object-cover object-[20%_center] lg:object-[90%_center]"
@@ -222,7 +219,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
           </div>
           <div className="relative">
             <AboutValidatedImage
-              src="/images/liquidity-intro.PNG"
+              src="/images/liquidity-page/liquidity-intro.webp"
               alt=""
               aspectClassName="aspect-[4/3] w-full rounded-xl"
               imgClassName="about-image-hover-block2"
@@ -279,7 +276,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
   {/* Background */}
   <div className="absolute inset-0 z-0">
     <AboutValidatedImage
-      src="/images/liquidity-page/liquidity-why.jpg"
+      src="/images/liquidity-page/liquidity-why.webp"
       alt=""
       className="h-full w-full"
       imgClassName="h-full w-full object-cover"
@@ -377,7 +374,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
   <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
     <div className="about-image-detail-animate-wrap">
       <AboutValidatedImage
-        src="/images/liquidity-page/liquidity-detail.JPG"
+        src="/images/liquidity-page/liquidity-detail.webp"
         alt=""
         aspectClassName="aspect-[5/3] w-full rounded-2xl"
         imgClassName="about-image-hover-detail"
@@ -447,7 +444,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
       <div className="relative group">
         <div className="about-image-frame-premium">
           <AboutValidatedImage
-            src="/images/CC5FEB0C-FE91-421A-AE97-7F0E472C9C05.JPG"
+            src="/images/liquidity-page/liquidity-execution-model.webp"
             alt=""
             aspectClassName="aspect-[5/3] md:aspect-[16/10] w-full"
             imgClassName="about-image-execution-img"
