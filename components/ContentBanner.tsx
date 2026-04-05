@@ -27,6 +27,11 @@ export type ContentBannerProps = {
   /** Над заголовком (напр. хлебные крошки) — уже внутри hero, слева. */
   breadcrumbs?: ReactNode;
   /**
+   * Фон hero (`<picture>`: webp + fallback). За замовчуванням — глобальний маркетинговий банер.
+   * Для підпунктів меню «Торговля» передавайте `TRADE_CONTENT_BANNER_BACKGROUND` (`components/trading/tradeContentBannerMedia`).
+   */
+  background?: { webp: string; fallback: string };
+  /**
    * Явный URL для CTA → рендерится `<Link>` (React Router).
    * Не передавайте, если нужен сайдбар Get Started или свой `onCtaClick`.
    */
@@ -67,7 +72,10 @@ export function ContentBanner({
   onCtaClick,
   className,
   breadcrumbs,
+  background,
 }: ContentBannerProps) {
+  const bannerWebp = background?.webp ?? BANNER_BG_WEBP;
+  const bannerFallback = background?.fallback ?? BANNER_BG_JPG;
   const useLink = Boolean(ctaTo);
   const useCustomButton = !useLink && typeof onCtaClick === 'function';
   const ctaClassName =
@@ -84,9 +92,9 @@ export function ContentBanner({
       {/* Full-bleed background — no horizontal padding on this layer */}
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
         <picture className="absolute inset-0 block">
-          <source type="image/webp" srcSet={BANNER_BG_WEBP} />
+          <source type="image/webp" srcSet={bannerWebp} />
           <img
-            src={BANNER_BG_JPG}
+            src={bannerFallback}
             alt=""
             className="h-full w-full object-cover object-center opacity-[0.48] saturate-[0.88]"
             decoding="async"

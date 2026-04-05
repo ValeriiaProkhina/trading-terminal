@@ -311,7 +311,6 @@ function App() {
                   <Header {...headerProps} />
                   <LiquidityPage
                     language={language}
-                    onContactClick={() => setContactFormOpen(true)}
                     onOpenAccountClick={openRegister}
                   />
                   <Footer language={language} setLanguage={handleSetLanguage} />

@@ -180,6 +180,7 @@ export const translations = {
         'We understand execution not as a technical formality, but as an important part of the overall client experience. For us, it is the set of processes on which the quality of market interaction depends: how orders are handled, execution logic, the consistency of internal procedures, and the resilience of the technological environment.',
       detail1P2:
         'That is why execution is viewed by us as part of a broader professional system in which every detail affects the overall outcome and the client’s perception of the quality of work.',
+      detail2Label: 'Insight',
       detail2Heading: 'Why this matters',
       detail2P1:
         'What matters to the client is not only access to instruments, but how confidently the execution environment itself operates. When orders are processed within a clear and organized model, and the technological foundation supports process stability and consistency, market interaction becomes more professional and predictable.',
@@ -246,11 +247,20 @@ export const translations = {
     fundsProtectionPage: {
       breadcrumbAbout: 'Protection of Funds',
       heroTitle: 'Protection of Funds',
+      heroImageAlt:
+        'Low-angle view of a modern glass office tower with the sky reflected in the facade, evoking a secure institutional environment for client assets.',
       heroSubtitle: 'A multi-layered approach to protecting client assets and maintaining a resilient brokerage environment',
       heroP1: 'At Frontegra Strategies, the protection of client funds is part of the overall professional standard of working with clients. We pay attention not only to market access and execution quality, but also to how consistently the mechanisms of insurance coverage, asset segregation, internal controls, and risk management are organised.',
       heroP2: 'Our goal is to create an environment in which the safety of client assets is supported not by a single formal mechanism, but by a combination of established processes and protective elements.',
       coverageHeading: 'A multi-layered system of client asset protection',
-      coverageP1: 'Within the brokerage infrastructure in use, client asset protection includes SIPC coverage of up to $500,000, including up to $250,000 for cash positions, as well as additional insurance coverage through Lloyd\'s of London of up to $30,000,000, of which up to $900,000 may relate to cash positions. The aggregate limit of insurance payments does not exceed $150,000,000. This coverage applies to the risk of broker-dealer insolvency, not to a decline in the market value of assets; futures and options on futures are not included.',
+      coverageP1Lead:
+        'Within the brokerage infrastructure in use, client asset protection includes SIPC coverage of up to $500,000, including up to $250,000 for cash positions, as well as additional insurance coverage through Lloyd\'s of London of up to $30,000,000, of which up to $900,000 may relate to cash positions. The aggregate limit of insurance payments does not exceed $150,000,000.',
+      coverageP1Support:
+        'This coverage applies to the risk of broker-dealer insolvency, not to a decline in the market value of assets; futures and options on futures are not included.',
+      coverageSectionImageAlt:
+        'Professionals collaborating in a modern brokerage office, evoking the institutional setting where SIPC and supplemental insurance coverage protect client assets.',
+      modelSectionImageAlt:
+        'Professional workspace suggesting disciplined operations and the institutional setting behind client fund protection principles.',
       accent1Title: 'Daily segregation',
       accent1Body: 'Client funds and liabilities are calculated and set aside on a daily basis, which enhances predictability and reduces interim operational risk.',
       accent2Title: 'Real-time risk control',
@@ -1358,6 +1368,7 @@ export const translations = {
         'Мы понимаем исполнение не как техническую формальность, а как важную часть общего клиентского опыта. Для нас это совокупность процессов, от которых зависит качество взаимодействия с рынком: организация обработки заявок, логика исполнения, последовательность внутренних процедур и устойчивость технологической среды.',
       detail1P2:
         'Именно поэтому исполнение рассматривается нами как часть более широкой профессиональной системы, в которой каждая деталь влияет на общий результат и восприятие клиентом качества работы.',
+      detail2Label: 'Контекст',
       detail2Heading: 'Почему это имеет значение',
       detail2P1:
         'Клиенту важен не только доступ к инструментам, но и то, насколько уверенно работает сама среда исполнения. Когда заявки обрабатываются в рамках понятной и организованной модели, а технологическая основа поддерживает стабильность и последовательность процессов, взаимодействие с рынком становится более профессиональным и предсказуемым.',
@@ -1424,11 +1435,20 @@ export const translations = {
     fundsProtectionPage: {
       breadcrumbAbout: 'Защита средств',
       heroTitle: 'Защита средств',
+      heroImageAlt:
+        'Современное стеклянное офисное здание, снятое снизу вверх, с отражением неба в фасаде — образ надёжной институциональной среды для защиты средств клиентов.',
       heroSubtitle: 'Многоуровневый подход к защите клиентских активов и устойчивости брокерской среды',
       heroP1: 'Во Frontegra Strategies защита средств является частью общего профессионального стандарта работы с клиентом. Мы уделяем внимание не только доступу к рынкам и качеству исполнения, но и тому, насколько последовательно организованы механизмы страховой защиты, сегрегации активов, внутреннего контроля и управления риском.',
       heroP2: 'Наша задача — формировать среду, в которой сохранность клиентских активов поддерживается не одним формальным механизмом, а совокупностью выстроенных процессов и защитных элементов.',
       coverageHeading: 'Многоуровневая система защиты клиентских активов',
-      coverageP1: 'В рамках используемой брокерской инфраструктуры защита клиентских активов включает покрытие SIPC до 500 000 USD, в том числе до 250 000 USD по наличным позициям, а также дополнительное страховое покрытие при сотрудничестве с Lloyd’s of London до 30 000 000 USD, из которых до 900 000 USD может относиться к наличным позициям. Совокупный лимит страховых выплат не превышает 150 000 000 USD. При этом такое покрытие относится к риску банкротства брокера-дилера, а не к снижению рыночной стоимости активов; фьючерсы и опционы на фьючерсы в него не входят.',
+      coverageP1Lead:
+        'В рамках используемой брокерской инфраструктуры защита клиентских активов включает покрытие SIPC до 500,000 USD, в том числе до 250,000 USD по наличным позициям, а также дополнительное страховое покрытие при сотрудничестве с Lloyd\'s of London до 30,000,000 USD, из которых до 900,000 USD может относиться к наличным позициям. Совокупный лимит страховых выплат не превышает 150,000,000 USD.',
+      coverageP1Support:
+        'При этом такое покрытие относится к риску банкротства брокера-дилера, а не к снижению рыночной стоимости активов; фьючерсы и опционы на фьючерсы в него не входят.',
+      coverageSectionImageAlt:
+        'Специалисты в современном брокерском офисе — образ институциональной среды, в которой действуют покрытие SIPC и дополнительное страхование клиентских активов.',
+      modelSectionImageAlt:
+        'Профессиональное рабочее пространство, передающее дисциплинированные операции и институциональный контекст принципов защиты средств клиентов.',
       accent1Title: 'Ежедневная сегрегация',
       accent1Body: 'Клиентские средства и обязательства рассчитываются и откладываются на ежедневной основе, что усиливает предсказуемость и снижает промежуточный операционный риск.',
       accent2Title: 'Контроль риска в реальном времени',
@@ -2530,6 +2550,7 @@ export const translations = {
         'Entendemos la ejecución no como una formalidad técnica, sino como una parte importante de la experiencia general del cliente. Para nosotros, es el conjunto de procesos de los que depende la calidad de la interacción con el mercado: cómo se gestionan las órdenes, la lógica de ejecución, la consistencia de los procedimientos internos y la resiliencia del entorno tecnológico.',
       detail1P2:
         'Por eso la ejecución es vista por nosotros como parte de un sistema profesional más amplio en el que cada detalle afecta al resultado general y a la percepción del cliente de la calidad del trabajo.',
+      detail2Label: 'Perspectiva',
       detail2Heading: 'Por qué esto importa',
       detail2P1:
         'Lo que importa al cliente no es solo el acceso a los instrumentos, sino cuán confiablemente opera el propio entorno de ejecución. Cuando las órdenes se procesan dentro de un modelo claro y organizado, y la base tecnológica apoya la estabilidad y consistencia de los procesos, la interacción con el mercado se vuelve más profesional y predecible.',
@@ -2596,11 +2617,20 @@ export const translations = {
     fundsProtectionPage: {
       breadcrumbAbout: 'Protección de fondos',
       heroTitle: 'Protección de fondos',
+      heroImageAlt:
+        'Torre de oficinas de cristal moderna vista desde abajo, con el cielo reflejado en la fachada, evocando un entorno institucional seguro para los activos del cliente.',
       heroSubtitle: 'Un enfoque multinivel para proteger los activos de los clientes y mantener un entorno de corretaje resiliente',
       heroP1: 'En Frontegra Strategies, la protección de los fondos de los clientes es parte del estándar profesional general de trabajo con los clientes. Prestamos atención no solo al acceso a los mercados y la calidad de ejecución, sino también a cuán consistentemente están organizados los mecanismos de cobertura de seguros, segregación de activos, controles internos y gestión de riesgos.',
       heroP2: 'Nuestro objetivo es crear un entorno en el que la seguridad de los activos del cliente sea respaldada no por un único mecanismo formal, sino por una combinación de procesos establecidos y elementos de protección.',
       coverageHeading: 'Un sistema multinivel de protección de activos del cliente',
-      coverageP1: 'Dentro de la infraestructura de corretaje utilizada, la protección de los activos del cliente incluye cobertura SIPC de hasta $500,000, incluyendo hasta $250,000 para posiciones en efectivo, así como cobertura de seguro adicional a través de Lloyd\'s of London de hasta $30,000,000, de los cuales hasta $900,000 pueden relacionarse con posiciones en efectivo. El límite agregado de los pagos del seguro no supera los $150,000,000. Esta cobertura se aplica al riesgo de insolvencia del broker-dealer, no a una disminución en el valor de mercado de los activos; los futuros y las opciones sobre futuros no están incluidos.',
+      coverageP1Lead:
+        'Dentro de la infraestructura de corretaje utilizada, la protección de los activos del cliente incluye cobertura SIPC de hasta $500,000, incluyendo hasta $250,000 para posiciones en efectivo, así como cobertura de seguro adicional a través de Lloyd\'s of London de hasta $30,000,000, de los cuales hasta $900,000 pueden relacionarse con posiciones en efectivo. El límite agregado de los pagos del seguro no supera los $150,000,000.',
+      coverageP1Support:
+        'Esta cobertura se aplica al riesgo de insolvencia del broker-dealer, no a una disminución en el valor de mercado de los activos; los futuros y las opciones sobre futuros no están incluidos.',
+      coverageSectionImageAlt:
+        'Profesionales colaborando en una oficina de corretaje moderna, evocando el entorno institucional donde la cobertura SIPC y el seguro complementario protegen los activos del cliente.',
+      modelSectionImageAlt:
+        'Entorno de trabajo profesional que evoca operaciones disciplinadas y el marco institucional de los principios de protección de fondos del cliente.',
       accent1Title: 'Segregación diaria',
       accent1Body: 'Los fondos y pasivos de los clientes se calculan y reservan diariamente, lo que mejora la previsibilidad y reduce el riesgo operacional intermedio.',
       accent2Title: 'Control de riesgo en tiempo real',
@@ -3702,6 +3732,7 @@ export const translations = {
         'Rozumiemy realizację nie jako formalność techniczną, ale jako ważną część ogólnego doświadczenia klienta. Dla nas to zespół procesów, od których zależy jakość interakcji z rynkiem: obsługa zleceń, logika realizacji, spójność procedur wewnętrznych i odporność środowiska technologicznego.',
       detail1P2:
         'Dlatego realizacja jest przez nas postrzegana jako część szerszego systemu profesjonalnego, w którym każdy detal wpływa na ogólny wynik i postrzeganie przez klienta jakości pracy.',
+      detail2Label: 'Kontekst',
       detail2Heading: 'Dlaczego to jest ważne',
       detail2P1:
         'Klientowi ważny jest nie tylko dostęp do instrumentów, ale to, jak pewnie działa samo środowisko realizacji. Kiedy zlecenia są przetwarzane w ramach jasnego i zorganizowanego modelu, a baza technologiczna wspiera stabilność i spójność procesów, interakcja z rynkiem staje się bardziej profesjonalna i przewidywalna.',
@@ -3768,11 +3799,20 @@ export const translations = {
     fundsProtectionPage: {
       breadcrumbAbout: 'Ochrona środków',
       heroTitle: 'Ochrona środków',
+      heroImageAlt:
+        'Nowoczesna szklana wieża biurowa widziana od dołu, z niebem odbitym w elewacji, nawiązująca do bezpiecznego środowiska instytucjonalnego dla aktywów klientów.',
       heroSubtitle: 'Wielopoziomowe podejście do ochrony aktywów klientów i utrzymania odpornego środowiska brokerskiego',
       heroP1: 'W Frontegra Strategies ochrona środków klientów jest częścią ogólnego profesjonalnego standardu pracy z klientami. Zwracamy uwagę nie tylko na dostęp do rynków i jakość realizacji, ale także na to, jak konsekwentnie zorganizowane są mechanizmy ubezpieczenia, segregacji aktywów, kontroli wewnętrznej i zarządzania ryzykiem.',
       heroP2: 'Naszym celem jest stworzenie środowiska, w którym bezpieczeństwo aktywów klientów jest wspierane nie przez jeden formalny mechanizm, ale przez kombinację ustalonych procesów i elementów ochronnych.',
       coverageHeading: 'Wielopoziomowy system ochrony aktywów klientów',
-      coverageP1: 'W ramach używanej infrastruktury brokerskiej ochrona aktywów klientów obejmuje ubezpieczenie SIPC do $500,000, w tym do $250,000 dla pozycji gotówkowych, a także dodatkowe ubezpieczenie przez Lloyd\'s of London do $30,000,000, z czego do $900,000 może dotyczyć pozycji gotówkowych. Łączny limit wypłat ubezpieczeniowych nie przekracza $150,000,000. Ubezpieczenie to dotyczy ryzyka niewypłacalności brokera-dealera, a nie spadku wartości rynkowej aktywów; kontrakty terminowe i opcje na kontrakty terminowe nie są objęte.',
+      coverageP1Lead:
+        'W ramach używanej infrastruktury brokerskiej ochrona aktywów klientów obejmuje ubezpieczenie SIPC do $500,000, w tym do $250,000 dla pozycji gotówkowych, a także dodatkowe ubezpieczenie przez Lloyd\'s of London do $30,000,000, z czego do $900,000 może dotyczyć pozycji gotówkowych. Łączny limit wypłat ubezpieczeniowych nie przekracza $150,000,000.',
+      coverageP1Support:
+        'Ubezpieczenie to dotyczy ryzyka niewypłacalności brokera-dealera, a nie spadku wartości rynkowej aktywów; kontrakty terminowe i opcje na kontrakty terminowe nie są objęte.',
+      coverageSectionImageAlt:
+        'Specjaliści we współczesnym biurze brokerskim — obraz środowiska instytucjonalnego, w którym obowiązują ochrona SIPC i dodatkowe ubezpieczenie aktywów klientów.',
+      modelSectionImageAlt:
+        'Profesjonalna przestrzeń robocza sugerująca zdyscyplinowane operacje i instytucjonalne tło zasad ochrony środków klientów.',
       accent1Title: 'Dzienna segregacja',
       accent1Body: 'Środe k i zobowiązania klientów są obliczane i odkładane na bazie dziennej, co zwiększa przewidywalność i zmniejsza bieżące ryzyko operacyjne.',
       accent2Title: 'Kontrola ryzyka w czasie rzeczywistym',

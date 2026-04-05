@@ -5,6 +5,7 @@ import { getNavItems } from '../../config/nav';
 import { PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
 import { ContentBanner } from '../ContentBanner';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
+import { TRADE_CONTENT_BANNER_BACKGROUND } from './tradeContentBannerMedia';
 
 type OutletCtx = { language: Language; user?: unknown; onStartTradingClick?: () => void };
 
@@ -30,6 +31,7 @@ export function TradeOtherPage() {
   return (
     <div className="pt-0">
       <ContentBanner
+        background={TRADE_CONTENT_BANNER_BACKGROUND}
         breadcrumbs={<TradeBreadcrumbNav language={language} />}
         title={title}
         description={

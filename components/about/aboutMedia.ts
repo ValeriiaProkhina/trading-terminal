@@ -40,7 +40,7 @@ export const ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE = {
   alt: 'Bright professional workspace focused on collaboration, clear communication, and high-touch client relationships',
 } as const;
 
-/** About Us — Principles section hero image (Liquidity-style editorial column). */
+/** About Us — Principles section hero image (Liquidity-style editorial column). Not used in the photo carousel. */
 export const ABOUT_PRINCIPLES_VISUAL_IMAGE = {
   src: '/images/about-page/about-principles-visual.webp',
   alt: 'Architectural interior with strong lines and calm lighting, echoing discipline, clarity, and long-term orientation',
@@ -53,7 +53,7 @@ export const ABOUT_US_TEAM_CHARTS_OVERHEAD_IMAGE = {
 } as const;
 
 /**
- * About Us carousel (no duplicate hero; excludes team-collaboration-data slide).
+ * About Us carousel: core about-page shots plus infrastructure, liquidity, and funds-protection imagery.
  * (Other pages keep using `ABOUT_UNSPLASH_SLIDES`.)
  */
 export const ABOUT_US_CAROUSEL_SLIDES: { src: string; alt: string }[] = [
@@ -61,7 +61,22 @@ export const ABOUT_US_CAROUSEL_SLIDES: { src: string; alt: string }[] = [
   { ...ABOUT_DETAIL_INFRASTRUCTURE_IMAGE },
   { ...ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE },
   { ...ABOUT_US_TEAM_CHARTS_OVERHEAD_IMAGE },
-  { ...ABOUT_PRINCIPLES_VISUAL_IMAGE },
+  {
+    src: '/images/infrastructure-page/infrastructure-intro-collaboration.webp',
+    alt: 'Team members collaborating in a bright modern office with glass partitions and open workspace',
+  },
+  {
+    src: '/images/liquidity-page/liquidity-intro.JPG',
+    alt: 'Wide interior of a professional financial environment with clean lines and natural light',
+  },
+  {
+    src: '/images/funds-protection-page/funds-protection-coverage.webp',
+    alt: 'Professionals in a brokerage office setting aligned with institutional client asset protection',
+  },
+  {
+    src: '/images/funds-protection-page/9873B47D-0EA0-4906-B199-6B891044DE3B.JPG',
+    alt: 'Glass-walled meeting room with colleagues working together in a corporate office',
+  },
 ];
 
 /** Local hero (converted WebP). */

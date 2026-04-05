@@ -6,6 +6,7 @@ import { isTradeInstrumentSlug, TRADE_INSTRUMENT_NAV, type FooterTradingLabels }
 import { PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
 import { ContentBanner } from '../ContentBanner';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
+import { TRADE_CONTENT_BANNER_BACKGROUND } from './tradeContentBannerMedia';
 
 type OutletCtx = { language: Language; user?: unknown; onStartTradingClick?: () => void };
 
@@ -560,6 +561,7 @@ export function TradeInstrumentPage() {
   return (
     <div className="pt-0">
       <ContentBanner
+        background={TRADE_CONTENT_BANNER_BACKGROUND}
         breadcrumbs={<TradeBreadcrumbNav language={language} />}
         title={title}
         description={
