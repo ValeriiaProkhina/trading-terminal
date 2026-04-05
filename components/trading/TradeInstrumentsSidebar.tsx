@@ -18,7 +18,9 @@ function instrumentsSectionTitle(language: Language): string {
 }
 
 function tradeMenuLabel(language: Language): string {
-  const root = (translations[language] ?? translations.en) as { nav?: { menu?: { trade?: string } } };
+  const root = (translations[language] ?? translations.en) as {
+    nav?: { menu?: { trade?: string } };
+  };
   return root.nav?.menu?.trade ?? 'Trade';
 }
 
@@ -27,50 +29,56 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
   const sectionTitle = instrumentsSectionTitle(language);
   const tradeLabel = tradeMenuLabel(language);
 
-  const linkClassDesktop = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'flex flex-col items-center justify-center gap-1.5 rounded-lg px-1.5 py-2.5 text-[10px] font-medium leading-tight transition-colors duration-200',
-      'text-muted-foreground hover:bg-primary/5 hover:text-primary',
-      isActive && 'bg-primary/10 text-primary',
-    );
-
-  const iconClassDesktop = (isActive: boolean) =>
-    cn('size-6 shrink-0 stroke-[1.5]', isActive ? 'text-primary' : 'text-muted-foreground');
-
-  const linkClassMobile = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'flex w-[4.85rem] shrink-0 flex-col items-center gap-1 rounded-md px-2 py-2 text-center text-[9px] font-medium leading-tight',
-      isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground',
-    );
-
   return (
     <>
-      {/* Mobile: horizontal scroll, section divider before markets */}
+      {/* Mobile — compact icon rail */}
       <nav
-        className="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface-frost px-2 py-2 md:hidden"
+        className="
+          md:hidden
+          flex items-center gap-2
+          overflow-x-auto
+          px-3 py-3
+          border-b border-black/[0.04]
+          bg-surface-frost
+        "
         aria-label={tradeLabel}
       >
         {TRADE_SIDEBAR_NAV.map((item) => {
           const label = labels?.[item.labelKey] ?? item.labelKey;
           const Icon = item.icon;
+
           return (
             <Fragment key={item.href}>
               {item.showInstrumentsHeading && (
-                <div
-                  className="flex shrink-0 flex-col justify-center border-l border-border/70 pl-2 pr-1"
-                  aria-hidden
-                >
-                  <span className="max-w-[3.25rem] text-[8px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground">
-                    {sectionTitle}
-                  </span>
-                </div>
+                <div className="mx-1 h-6 w-px shrink-0 bg-border/70" />
               )}
-              <NavLink to={item.href} end title={label} className={linkClassMobile}>
+
+              <NavLink to={item.href} end title={label}>
                 {({ isActive }) => (
-                  <>
-                    <Icon className="size-5 shrink-0" aria-hidden />
-                    <span className="line-clamp-3">{label}</span>
-                  </>
+                  <div
+                    className={cn(
+                      `
+                      flex h-10 w-10 shrink-0 items-center justify-center
+                      rounded-lg
+                      cursor-pointer
+                      transition-all duration-200
+                      active:scale-[0.96]
+                      `,
+                      isActive
+                        ? 'bg-primary/10 scale-[1.02] ring-1 ring-primary/20'
+                        : 'bg-black/[0.02]'
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        `
+                        size-5 stroke-[1.6]
+                        transition-colors duration-200
+                        `,
+                        isActive ? 'text-primary' : 'text-muted-foreground'
+                      )}
+                    />
+                  </div>
                 )}
               </NavLink>
             </Fragment>
@@ -78,30 +86,92 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
         })}
       </nav>
 
-      {/* Desktop: vertical rail */}
+      {/* Desktop — editorial sidebar */}
       <aside
-        className="hidden w-[92px] shrink-0 flex-col border-b border-border bg-surface-frost py-3 md:flex lg:w-[100px] lg:py-4"
+        className="
+          hidden md:flex shrink-0
+          w-[220px]
+          flex-col
+          border-r border-black/[0.05]
+          bg-white
+          pt-6 pb-6
+        "
         aria-label={tradeLabel}
       >
-        <nav className="flex max-h-[calc(100vh-8rem)] flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-2">
+        <nav className="flex flex-col gap-1 px-4">
           {TRADE_SIDEBAR_NAV.map((item) => {
             const label = labels?.[item.labelKey] ?? item.labelKey;
             const Icon = item.icon;
+
             return (
               <Fragment key={item.href}>
                 {item.showInstrumentsHeading && (
-                  <p className="mb-1 mt-2 border-t border-border/60 pt-3 text-center text-[7px] font-semibold uppercase leading-snug tracking-wide text-muted-foreground">
-                    {sectionTitle}
-                  </p>
+                  <div className="mt-6 mb-2 px-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground/60">
+                      {sectionTitle}
+                    </p>
+                  </div>
                 )}
-                <NavLink to={item.href} end title={label} className={linkClassDesktop}>
+
+                <NavLink to={item.href} end title={label}>
                   {({ isActive }) => (
-                    <>
-                      <Icon className={iconClassDesktop(isActive)} aria-hidden />
-                      <span className="line-clamp-4 max-w-[4.85rem] text-center text-[8.5px] leading-tight">
+                    <div
+                      className={cn(
+                        `
+                        group relative flex items-center gap-3
+                        rounded-lg px-3 py-2.5
+                        transition-all duration-200
+                        `,
+                        isActive
+                          ? 'bg-primary/[0.06] scale-[1.02]'
+                          : 'hover:bg-black/[0.03] hover:scale-[1.015]'
+                      )}
+                    >
+                      {/* left indicator */}
+                      <div
+                        className={cn(
+                          `
+                          absolute left-0 top-1/2 h-[60%] w-[2px]
+                          -translate-y-1/2 rounded-full
+                          transition-all duration-200
+                          `,
+                          isActive
+                            ? 'bg-primary opacity-100'
+                            : 'bg-transparent opacity-0 group-hover:opacity-40'
+                        )}
+                      />
+
+                      {/* icon */}
+                      <div
+                        className={cn(
+                          `
+                          flex h-8 w-8 items-center justify-center
+                          rounded-md
+                          transition-all duration-200
+                          `,
+                          isActive
+                            ? 'text-primary'
+                            : 'text-muted-foreground group-hover:text-foreground'
+                        )}
+                      >
+                        <Icon className="size-4.5 stroke-[1.6]" />
+                      </div>
+
+                      {/* label */}
+                      <span
+                        className={cn(
+                          `
+                          text-[13px] leading-tight
+                          transition-colors duration-200
+                          `,
+                          isActive
+                            ? 'text-[#1f2933] font-medium'
+                            : 'text-muted-foreground group-hover:text-[#1f2933]'
+                        )}
+                      >
                         {label}
                       </span>
-                    </>
+                    </div>
                   )}
                 </NavLink>
               </Fragment>
