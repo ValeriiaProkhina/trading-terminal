@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { TradeSectionLayout } from './components/trading/TradeSectionLayout';
 import { TradeInstrumentPage } from './components/trading/TradeInstrumentPage';
 import { TradeOtherPage } from './components/trading/TradeOtherPage';
+import { TradingPlatformPage } from './components/trading/TradingPlatformPage';
 import { Header } from './components/Header';
 import { HeroBannerSwitcher } from './components/HeroBannerSwitcher';
 import { InstrumentsGrid } from './components/InstrumentsGrid';
@@ -327,6 +328,16 @@ function App() {
                     onContactClick={() => setContactFormOpen(true)}
                     onOpenAccountClick={openLogin}
                   />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/trading-platform"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <TradingPlatformPage language={language} onStartTradingClick={openLogin} />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }

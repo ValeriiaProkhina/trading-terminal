@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Language } from '../App';
 import { translations } from '../translations';
@@ -24,21 +24,26 @@ function CtaLink({
   to,
   className,
   children,
+  ...linkRest
 }: {
   to: string;
   className: string;
   children: ReactNode;
-}) {
+} & Omit<ComponentPropsWithoutRef<typeof Link>, 'to' | 'className' | 'children'>) {
   if (to.includes('#')) {
     const [pathname, hashPart] = to.split('#');
     return (
-      <Link to={{ pathname: pathname || '/', hash: hashPart || undefined }} className={className}>
+      <Link
+        to={{ pathname: pathname || '/', hash: hashPart || undefined }}
+        className={className}
+        {...linkRest}
+      >
         {children}
       </Link>
     );
   }
   return (
-    <Link to={to} className={className}>
+    <Link to={to} className={className} {...linkRest}>
       {children}
     </Link>
   );
@@ -65,6 +70,10 @@ export function ContentBanner({
 
   const ctaClassName =
     'hero-cta hero-cta-primary hero-reveal group btn-hero-primary !shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)] motion-reduce:!animate-none motion-reduce:!opacity-100 motion-reduce:!translate-y-0';
+
+  /** Match About hero: accent line moves only when the primary CTA is hovered, not the whole glass block. */
+  const accentLineHoverClass =
+    'group-has-[[data-content-banner-cta]:hover]/hero:translate-x-[180%]';
 
   return (
     <section
@@ -131,17 +140,15 @@ export function ContentBanner({
               </div>
             )}
 
-            {/* Accent line */}
+            {/* Accent line — animates on CTA hover only (see About hero) */}
             <div className="mb-5 relative h-px w-full overflow-hidden">
               <div
-                className="
-                  absolute left-0 top-0 h-full w-24 md:w-32
-                  bg-gradient-to-r from-primary via-primary/40 to-transparent
-                  opacity-70
-                  transition-transform duration-1000
-                  ease-[cubic-bezier(0.22,1,0.36,1)]
-                  group-hover/hero:translate-x-[140%]
-                "
+                className={cn(
+                  'absolute left-0 top-0 h-full w-24 md:w-32',
+                  'bg-gradient-to-r from-primary via-primary/40 to-transparent',
+                  'opacity-70 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  accentLineHoverClass,
+                )}
               />
             </div>
 
@@ -165,7 +172,11 @@ export function ContentBanner({
             {/* CTA */}
             <div className="mt-6 md:mt-8">
               {useLink ? (
-                <CtaLink to={ctaTo!} className={cn(ctaClassName, 'no-underline')}>
+                <CtaLink
+                  to={ctaTo!}
+                  className={cn(ctaClassName, 'no-underline')}
+                  data-content-banner-cta
+                >
                   <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                     {linkOrButtonLabel}
                   </span>
@@ -184,7 +195,12 @@ export function ContentBanner({
                   </span>
                 </CtaLink>
               ) : (
-                <button type="button" className={ctaClassName} onClick={openOpenAccountFlow}>
+                <button
+                  type="button"
+                  className={ctaClassName}
+                  data-content-banner-cta
+                  onClick={openOpenAccountFlow}
+                >
                   <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                     {openAccountLabel}
                   </span>

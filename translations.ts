@@ -308,6 +308,81 @@ export const translations = {
       ctaHeading: 'Get access to stocks and ETFs\nin a professional trading environment',
       ctaButton: 'Start Trading',
     },
+    abookPage: {
+      heroTitle: '100% A-Book model',
+      heroSubtitle:
+        'A transparent execution environment where the firm\'s interests are fully aligned with client outcomes',
+      introP1:
+        'Frontegra Strategies operates exclusively under a 100% A-Book model — every client position is hedged with external counterparties. This means the firm acts solely as an intermediary, providing direct access to market liquidity without interfering in price formation.',
+      introP2:
+        'We do not assume clients\' market risk or act as the counterparty to their trades. Our business model is built solely on execution commissions, which makes us directly invested in our clients\' long-term success and trading activity.',
+      heroButton: 'Open an account',
+      block2Label: 'Execution integrity',
+      block2Heading: 'No conflict of interest as our operating standard',
+      block2P1:
+        'In traditional models (B-Book), the broker may act as the client\'s counterparty, where one party\'s profit becomes the other\'s loss. We fully exclude this scenario: under a 100% A-Book model, your orders are routed directly to tier-one and follow-on liquidity providers.',
+      block2P2:
+        'This approach removes any incentive to degrade execution quality, cancel profitable trades, or impose arbitrary trading restrictions. We build an environment where the firm\'s focus is infrastructure quality, order processing speed, and stable access to the interbank market.',
+      feature1Title: 'Direct access (STP)',
+      feature1Body:
+        'All orders are passed straight to the external execution environment without a dealing desk or internal filtering.',
+      feature2Title: 'Quote purity',
+      feature2Body:
+        'Clients receive market prices directly from liquidity providers, supporting a transparent and predictable spread.',
+      feature3Title: 'Technological neutrality',
+      feature3Body:
+        'With no proprietary trading inventory, we maintain a neutral service model for any trading strategy.',
+      feature4Title: 'Operational resilience',
+      feature4Body:
+        'Execution is structured so the firm does not accumulate market losses internally, supporting overall financial stability.',
+      block4Label: 'Professional focus',
+      block4Heading: 'Psychological comfort and professional confidence',
+      block4P1:
+        'Understanding how trades are executed is critical for a professional trader. An A-Book model removes the psychological barrier of “trading against the broker.” Clients can trust that a profitable strategy will not face artificial obstacles, and that the firm will strive for best execution.',
+      block4P2:
+        'That transparency forms the foundation of trust, letting clients focus on market analysis and their ideas while knowing orders are handled by an automated, impartial system.',
+      block5Heading: 'Systemic resilience and risk management',
+      block5P1:
+        'A 100% A-Book model helps shield the client environment from systemic risks tied to sharp market moves. Because the firm is not the counterparty to trades, it avoids exposures that often destabilise brokers running mixed models during high volatility.',
+      block5P2:
+        'For clients, this means operating in a legally and operationally clean environment. Our role is to maintain a reliable link between your platform and the global market, upholding high standards of execution and stability.',
+      ctaHeading: 'Trade in a transparent environment\nwithout conflicts of interest',
+      ctaButton: 'Start trading',
+    },
+    tradingPlatformPage: {
+      heroTitle: 'Frontegra platform',
+      heroSubtitle:
+        'An intuitive environment for global markets: instant execution, professional analytics, and full control of your positions.',
+      introP1:
+        'The Frontegra platform — a technology hub for traders who value speed and interface clarity. Web-based architecture gives you immediate access to equities, FX, and other assets from any device without losing functionality.',
+      introP2: '',
+      heroButton: 'Open an account',
+      block2Heading: 'Uncompromising speed in every operation',
+      block2P1:
+        'We rethought online trading around ergonomics and transparency. The Frontegra platform combines institutional market depth with the ease of a modern web interface.',
+      block2P2:
+        'Quotes stream in real time directly from liquidity providers, supporting order execution with minimal latency.',
+      feature1Title: 'Full synchronisation',
+      feature1Body:
+        'Your workspace is available through any browser. Settings, charts, and positions live in the cloud and update instantly across all your devices.',
+      feature2Title: 'One-click trading',
+      feature2Body:
+        'Place orders directly from the charting UI for an immediate response to market events and volatility.',
+      feature3Title: 'Cybersecurity',
+      feature3Body:
+        'Multi-layer encryption and banking-grade data-protection protocols for institutional peace of mind.',
+      feature4Title: 'Analytical flexibility',
+      feature4Body:
+        'Configure trading modules and technical analysis tools to match the parameters of your strategy.',
+      visualHeading: 'Clarity at every scale',
+      visualBody:
+        'A disciplined, glass-forward interface keeps attention on price, liquidity, and risk — with seamless web-based access on any screen size.',
+      block5Heading: 'In command from anywhere in the world',
+      block5P1:
+        'The flexibility of the Frontegra platform means you are not tied to a desk. The high-performance web build delivers full terminal-grade capability on tablet or smartphone, preserving the security posture and execution speed you expect.',
+      ctaHeading: 'Trade on the Frontegra platform\nwith institutional-grade workflows',
+      ctaButton: 'Start trading',
+    },
     indicesPage: {
       heroDescription: 'A market that reflects the overall direction of the economy, investor sentiment, and capital flows between sectors',
       introP1: 'Frontegra Strategies provides access to trading in indices \u2014 one of the most indicative segments of the global market. Indices allow you to work not with a single company, but with an entire market, sector, or group of the largest issuers combined in a single market structure.',
@@ -1496,6 +1571,81 @@ export const translations = {
       ctaHeading: 'Получите доступ к акциям и ETF\nв рамках профессиональной торговой среды',
       ctaButton: 'Начать торговлю',
     },
+    abookPage: {
+      heroTitle: '100% A-Book модель',
+      heroSubtitle:
+        'Прозрачная среда исполнения, где интересы компании полностью синхронизированы с результатами клиента',
+      introP1:
+        'Frontegra Strategies работает по исключительной A-Book модели — при которой каждая клиентская позиция хеджируется на внешних контрагентах. Это означает, что компания выступает в роли посредника, обеспечивая прямой доступ к рыночной ликвидности без вмешательства в процесс ценообразования.',
+      introP2:
+        'Мы не принимаем на себя рыночный риск клиента и не выступаем противоположной стороной в сделках. Наша бизнес-модель строится исключительно на комиссии за исполнение, что делает нас прямо заинтересованными в долгосрочном успехе и торговой активности наших клиентов.',
+      heroButton: 'Открыть счёт',
+      block2Label: 'Модель исполнения',
+      block2Heading: 'Отсутствие конфликта интересов как стандарт работы',
+      block2P1:
+        'В традиционных моделях (B-Book) брокер может выступать контрагентом клиента, где прибыль одного становится убытком другого. Мы полностью исключаем этот сценарий: в модели 100% A-Book ваши заявки выводятся напрямую на поставщиков ликвидности первого и последующих уровней.',
+      block2P2:
+        'Такой подход устраняет любые стимулы для ухудшения условий исполнения, отмены прибыльных сделок или введения ограничений на торговлю. Мы создаём среду, в которой фокус компании направлен на качество инфраструктуры, скорость обработки заявок и стабильность доступа к межбанковскому рынку.',
+      feature1Title: 'Прямой доступ (STP)',
+      feature1Body:
+        'Все торговые приказы передаются напрямую во внешнюю среду исполнения без участия дилинга или внутренних фильтров.',
+      feature2Title: 'Чистота котировок',
+      feature2Body:
+        'Клиент получает рыночные цены напрямую от поставщиков ликвидности, что обеспечивает прозрачный и предсказуемый спред.',
+      feature3Title: 'Технологическая нейтральность',
+      feature3Body:
+        'Отсутствие проприетарного торгового инвентаря позволяет нам сохранять нейтральную модель обслуживания любых торговых стратегий.',
+      feature4Title: 'Операционная надёжность',
+      feature4Body:
+        'Модель исполнения исключает риск накопления рыночных убытков внутри компании, что усиливает общую финансовую устойчивость брокерской среды.',
+      block4Label: 'Профессиональный фокус',
+      block4Heading: 'Психологический комфорт и профессиональная уверенность',
+      block4P1:
+        'Понимание того, как именно исполняются сделки, является критическим фактором для профессионального трейдера. Работа по модели A-Book снимает психологический барьер «борьбы против брокера». Клиент уверен, что его прибыльная стратегия не встретит искусственных препятствий, а компания приложит максимум усилий для обеспечения лучшего исполнения.',
+      block4P2:
+        'Именно такая прозрачность формирует фундамент доверия, позволяя клиенту сосредоточиться на анализе рынка и реализации своих торговых идей, зная, что исполнение заявок доверено автоматизированной и беспристрастной системе.',
+      block5Heading: 'Системная устойчивость и управление рисками',
+      block5P1:
+        'Использование 100% A-Book модели защищает клиентскую среду от системных рисков, связанных с резкими рыночными движениями. Поскольку компания не выступает контрагентом по сделкам, она не несёт рисков, которые часто приводят к финансовой нестабильности брокеров, работающих по смешанным моделям в периоды высокой волатильности.',
+      block5P2:
+        'Для клиента это означает работу в юридически и операционно чистой среде. Наша задача — обеспечить бесперебойную связь между вашей торговой платформой и глобальным рынком, поддерживая высокий стандарт исполнения и сохранности торговой среды.',
+      ctaHeading: 'Торгуйте в прозрачной среде\nбез конфликта интересов',
+      ctaButton: 'Начать торговлю',
+    },
+    tradingPlatformPage: {
+      heroTitle: 'Платформа Frontegra',
+      heroSubtitle:
+        'Интуитивная среда для работы на мировых рынках: мгновенное исполнение, профессиональная аналитика и полный контроль активов.',
+      introP1:
+        'Платформа Frontegra — это технологический хаб, созданный для трейдеров, которые выбирают скорость и чистоту интерфейсных решений. Веб-ориентированная архитектура позволяет мгновенно получить доступ к торговле акциями, валютами и другими активами с любого устройства без потери функциональности.',
+      introP2: '',
+      heroButton: 'Открыть счёт',
+      block2Heading: 'Бескомпромиссная скорость в каждой операции',
+      block2P1:
+        'Мы переосмыслили опыт онлайн-трейдинга, сосредоточившись на эргономике и прозрачности. Платформа Frontegra объединяет институциональную глубину рынка с лёгкостью современного веб-интерфейса.',
+      block2P2:
+        'Котировки транслируются в реальном времени напрямую от поставщиков ликвидности, обеспечивая исполнение ордеров с нулевой задержкой.',
+      feature1Title: 'Полная синхронизация',
+      feature1Body:
+        'Ваше рабочее место доступно через любой браузер. Все настройки, графики и позиции сохраняются в облаке и мгновенно обновляются на всех ваших устройствах.',
+      feature2Title: 'Торговля в один клик',
+      feature2Body:
+        'Быстрое выставление заявок непосредственно из графического интерфейса для моментальной реакции на рыночные события и волатильность.',
+      feature3Title: 'Кибербезопасность',
+      feature3Body:
+        'Использование многоуровневых протоколов шифрования и систем защиты данных банковского уровня для вашего спокойствия.',
+      feature4Title: 'Аналитическая гибкость',
+      feature4Body:
+        'Настраивайте торговые модули и инструменты технического анализа под индивидуальные параметры вашей стратегии.',
+      visualHeading: 'Ясность на любом масштабе',
+      visualBody:
+        'Сдержанная «стеклянная» визуальная система удерживает фокус на цене, ликвидности и риске — через веб-доступ с любого экрана, без привязки к отдельным приложениям.',
+      block5Heading: 'Контроль в любой точке мира',
+      block5P1:
+        'Гибкость платформы Frontegra позволяет вам не быть привязанным к офису. Высокопроизводительная веб-версия обеспечивает полноценный функционал терминала на планшете или смартфоне, сохраняя привычный уровень безопасности и скорости исполнения.',
+      ctaHeading: 'Торгуйте на платформе Frontegra\nс инструментами институционального уровня',
+      ctaButton: 'Начать торговлю',
+    },
     indicesPage: {
       heroDescription: 'Рынок, который отражает общее направление экономики, настроения инвесторов и движение капитала между секторами',
       introP1: 'Frontegra Strategies предоставляет доступ к торговле индексами — одному из самых показательных сегментов глобального рынка. Индексы позволяют работать не с одной компанией, а с целым рынком, сектором или группой крупнейших эмитентов, объединённых в единую рыночную структуру.',
@@ -2678,6 +2828,81 @@ export const translations = {
       ctaHeading: 'Obtenga acceso a acciones y ETF\nen un entorno de trading profesional',
       ctaButton: 'Comenzar a operar',
     },
+    abookPage: {
+      heroTitle: 'Modelo 100% A-Book',
+      heroSubtitle:
+        'Un entorno de ejecución transparente donde los intereses de la firma están plenamente alineados con los resultados del cliente',
+      introP1:
+        'Frontegra Strategies opera exclusivamente bajo un modelo 100% A-Book — cada posición del cliente se cubre con contrapartes externas. La firma actúa únicamente como intermediaria, ofreciendo acceso directo a la liquidez del mercado sin interferir en la formación de precios.',
+      introP2:
+        'No asumimos el riesgo de mercado del cliente ni actuamos como contraparte de sus operaciones. Nuestro modelo se basa únicamente en comisiones de ejecución, lo que nos alinea directamente con el éxito a largo plazo y la actividad de trading de nuestros clientes.',
+      heroButton: 'Abrir una cuenta',
+      block2Label: 'Integridad de ejecución',
+      block2Heading: 'Ausencia de conflicto de intereses como estándar operativo',
+      block2P1:
+        'En modelos tradicionales (B-Book), el bróker puede ser la contraparte del cliente, donde la ganancia de uno es la pérdida del otro. Lo excluimos por completo: con 100% A-Book, sus órdenes se envían directamente a proveedores de liquidez de primer nivel y posteriores.',
+      block2P2:
+        'Este enfoque elimina incentivos para degradar la ejecución, cancelar operaciones rentables o imponer restricciones arbitrarias. Construimos un entorno centrado en la calidad de la infraestructura, la velocidad de procesamiento y el acceso estable al mercado interbancario.',
+      feature1Title: 'Acceso directo (STP)',
+      feature1Body:
+        'Todas las órdenes se transmiten directamente al entorno externo de ejecución sin mesa de operaciones ni filtros internos.',
+      feature2Title: 'Pureza de cotizaciones',
+      feature2Body:
+        'El cliente recibe precios de mercado directamente de los proveedores de liquidez, con un spread transparente y predecible.',
+      feature3Title: 'Neutralidad tecnológica',
+      feature3Body:
+        'Sin inventario de trading propietario, mantenemos un modelo de servicio neutral para cualquier estrategia.',
+      feature4Title: 'Resiliencia operacional',
+      feature4Body:
+        'La ejecución evita acumular pérdidas de mercado dentro de la firma, reforzando la estabilidad financiera del entorno.',
+      block4Label: 'Enfoque profesional',
+      block4Heading: 'Comodidad psicológica y confianza profesional',
+      block4P1:
+        'Entender cómo se ejecutan las operaciones es crítico para un trader profesional. El modelo A-Book elimina la barrera psicológica de “operar contra el bróker”. El cliente confía en que una estrategia rentable no encontrará obstáculos artificiales y en que la firma buscará la mejor ejecución.',
+      block4P2:
+        'Esa transparencia es la base de la confianza y permite centrarse en el análisis y las ideas, sabiendo que las órdenes las gestiona un sistema automatizado e imparcial.',
+      block5Heading: 'Resiliencia sistémica y gestión de riesgos',
+      block5P1:
+        'El modelo 100% A-Book ayuda a proteger el entorno del cliente frente a riesgos sistémicos ligados a movimientos bruscos del mercado. Al no ser contraparte, la firma evita exposiciones que a menudo desestabilizan a brókers con modelos mixtos en alta volatilidad.',
+      block5P2:
+        'Para el cliente, implica operar en un entorno jurídica y operativamente limpio. Nuestra función es mantener un vínculo fiable entre su plataforma y el mercado global, con altos estándares de ejecución y estabilidad.',
+      ctaHeading: 'Opere en un entorno transparente\nsin conflictos de intereses',
+      ctaButton: 'Comenzar a operar',
+    },
+    tradingPlatformPage: {
+      heroTitle: 'Plataforma Frontegra',
+      heroSubtitle:
+        'Un entorno intuitivo para los mercados globales: ejecución instantánea, analítica profesional y control pleno de sus posiciones.',
+      introP1:
+        'La plataforma Frontegra — un hub tecnológico para traders que priorizan la velocidad y la claridad de interfaz. La arquitectura web ofrece acceso inmediato a acciones, FX y otros activos desde cualquier dispositivo sin perder funcionalidad.',
+      introP2: '',
+      heroButton: 'Abrir una cuenta',
+      block2Heading: 'Velocidad sin concesiones en cada operación',
+      block2P1:
+        'Replantamos la experiencia de trading en línea con ergonomía y transparencia. La plataforma Frontegra combina profundidad institucional con la ligereza de una interfaz web moderna.',
+      block2P2:
+        'Las cotizaciones fluyen en tiempo real desde los proveedores de liquidez, con ejecución de órdenes con latencia mínima.',
+      feature1Title: 'Sincronización completa',
+      feature1Body:
+        'Su puesto de trabajo está disponible en cualquier navegador. Ajustes, gráficos y posiciones viven en la nube y se actualizan al instante en todos sus dispositivos.',
+      feature2Title: 'Trading en un clic',
+      feature2Body:
+        'Envíe órdenes directamente desde el entorno gráfico para reaccionar al instante a eventos y volatilidad.',
+      feature3Title: 'Ciberseguridad',
+      feature3Body:
+        'Cifrado multinivel y protocolos de protección de datos de nivel bancario para operar con tranquilidad.',
+      feature4Title: 'Flexibilidad analítica',
+      feature4Body:
+        'Configure módulos de trading y herramientas de análisis técnico según los parámetros de su estrategia.',
+      visualHeading: 'Claridad a cualquier escala',
+      visualBody:
+        'Un sistema visual sobrio tipo cristal mantiene el foco en precio, liquidez y riesgo — acceso web coherente en cualquier tamaño de pantalla.',
+      block5Heading: 'Control desde cualquier lugar del mundo',
+      block5P1:
+        'La flexibilidad de la plataforma Frontegra le libera del escritorio. La versión web de alto rendimiento ofrece capacidad de terminal completa en tableta o smartphone, preservando seguridad y velocidad de ejecución.',
+      ctaHeading: 'Opere en la plataforma Frontegra\ncon flujos de nivel institucional',
+      ctaButton: 'Comenzar a operar',
+    },
     indicesPage: {
       heroDescription: 'Un mercado que refleja la dirección general de la economía, el sentimiento de los inversores y el flujo de capital entre sectores',
       introP1: 'Frontegra Strategies proporciona acceso al trading de índices — uno de los segmentos más representativos del mercado global. Los índices permiten trabajar no con una sola empresa, sino con un mercado entero, un sector o un grupo de los mayores emisores combinados en una estructura de mercado única.',
@@ -3858,6 +4083,81 @@ export const translations = {
       block5P1: 'Handel akcjami i ETF daje możliwość pracy z jednym z najbardziej zrozumiałych, a jednocześnie najszerszych segmentów rynku globalnego. Można tu skupić się zarówno na poszczególnych historiach korporacyjnych, jak i na większych tematach rynkowych — indeksach, sektorach, regionach i długoterminowych trendach.',
       block5P2: 'Dla klienta oznacza to dostęp do rynku, gdzie pomysł handlowy można oprzeć zarówno na fundamentalnej ocenie spółki, jak i na szerszej logice ruchu całego segmentu gospodarczego.',
       ctaHeading: 'Uzyskaj dostęp do akcji i ETF\nw profesjonalnym środowisku handlowym',
+      ctaButton: 'Rozpocznij handel',
+    },
+    abookPage: {
+      heroTitle: 'Model 100% A-Book',
+      heroSubtitle:
+        'Przejrzyste środowisko wykonania, w którym interesy firmy są w pełni zsynchronizowane z wynikami klienta',
+      introP1:
+        'Frontegra Strategies działa wyłącznie w modelu 100% A-Book — każda pozycja klienta jest zabezpieczana u zewnętrznych kontrahentów. Firma pełni wyłącznie rolę pośrednika, zapewniając bezpośredni dostęp do rynkowej płynności bez ingerencji w kształtowanie cen.',
+      introP2:
+        'Nie przejmujemy ryzyka rynkowego klienta ani nie występujemy jako strona przeciwna w transakcjach. Model biznesowy opiera się wyłącznie na prowizjach od wykonania, co sprawia, że jesteśmy bezpośrednio zainteresowani długoterminowym sukcesem i aktywnością handlową klientów.',
+      heroButton: 'Otwórz konto',
+      block2Label: 'Integralność wykonania',
+      block2Heading: 'Brak konfliktu interesów jako standard pracy',
+      block2P1:
+        'W tradycyjnych modelach (B-Book) broker może być kontrahentem klienta, gdzie zysk jednej strony jest stratą drugiej. Całkowicie wykluczamy ten scenariusz: w modelu 100% A-Book zlecenia trafiają bezpośrednio do dostawców płynności pierwszego i kolejnych poziomów.',
+      block2P2:
+        'Podejście to usuwa bodźce do pogarszania jakości wykonania, anulowania zyskownych transakcji czy arbitralnych ograniczeń handlu. Tworzymy środowisko, w którym firma koncentruje się na jakości infrastruktury, szybkości obsługi zleceń i stabilnym dostępie do rynku międzybankowego.',
+      feature1Title: 'Bezpośredni dostęp (STP)',
+      feature1Body:
+        'Wszystkie zlecenia przekazywane są bezpośrednio do zewnętrznego środowiska wykonania bez udziału deski dealerskiej czy wewnętrznych filtrów.',
+      feature2Title: 'Czystość notowań',
+      feature2Body:
+        'Klient otrzymuje ceny rynkowe bezpośrednio od dostawców płynności, co zapewnia przejrzysty i przewidywalny spread.',
+      feature3Title: 'Neutralność technologiczna',
+      feature3Body:
+        'Brak własnego inwentarza handlowego pozwala zachować neutralny model obsługi dowolnych strategii.',
+      feature4Title: 'Niezawodność operacyjna',
+      feature4Body:
+        'Model wykonania wyklucza ryzyko kumulacji strat rynkowych wewnątrz firmy, wzmacniając ogólną stabilność finansową środowiska brokerskiego.',
+      block4Label: 'Profesjonalny fokus',
+      block4Heading: 'Komfort psychologiczny i pewność zawodowa',
+      block4P1:
+        'Zrozumienie sposobu realizacji transakcji jest kluczowe dla profesjonalnego tradera. Model A-Book usuwa barierę psychologiczną „walki z brokerem”. Klient wie, że zyskowna strategia nie napotka sztucznych przeszkód, a firma dołoży starań o najlepsze wykonanie.',
+      block4P2:
+        'Taka przejrzystość buduje fundament zaufania i pozwala skupić się na analizie rynku i pomysłach handlowych, wiedząc, że zlecenia obsługuje zautomatyzowany, bezstronny system.',
+      block5Heading: 'Odporność systemowa i zarządzanie ryzykiem',
+      block5P1:
+        'Model 100% A-Book chroni środowisko klienta przed ryzykami systemowymi związanymi z gwałtownymi ruchami rynku. Ponieważ firma nie jest kontrahentem transakcji, nie ponosi ekspozycji często destabilizujących brokerów o modelach mieszanych w okresach wysokiej zmienności.',
+      block5P2:
+        'Dla klienta oznacza to pracę w środowisku prawnie i operacyjnie czystym. Naszym zadaniem jest niezawodne połączenie między platformą a globalnym rynkiem przy wysokim standardzie wykonania i stabilności.',
+      ctaHeading: 'Handluj w przejrzystym środowisku\nbez konfliktu interesów',
+      ctaButton: 'Rozpocznij handel',
+    },
+    tradingPlatformPage: {
+      heroTitle: 'Platforma Frontegra',
+      heroSubtitle:
+        'Intuicyjne środowisko na globalnych rynkach: błyskawiczne wykonanie, analityka profesjonalna i pełna kontrola nad pozycjami.',
+      introP1:
+        'Platforma Frontegra — technologiczny hub dla traderów, którzy cenią szybkość i przejrzystość interfejsu. Architektura webowa zapewnia natychmiastowy dostęp do akcji, FX i innych aktywów z dowolnego urządzenia bez utraty funkcjonalności.',
+      introP2: '',
+      heroButton: 'Otwórz konto',
+      block2Heading: 'Bezkompromisowa szybkość w każdej operacji',
+      block2P1:
+        'Na nowo zaprojektowaliśmy trading online wokół ergonomii i przejrzystości. Platforma Frontegra łączy instytucjonalną głębokość rynku z lekkością nowoczesnego interfejsu webowego.',
+      block2P2:
+        'Notowania płyną w czasie rzeczywistym bezpośrednio od dostawców płynności, co wspiera realizację zleceń przy minimalnym opóźnieniu.',
+      feature1Title: 'Pełna synchronizacja',
+      feature1Body:
+        'Stanowisko pracy dostępne w każdej przeglądarce. Ustawienia, wykresy i pozycje są w chmurze i natychmiast widoczne na wszystkich urządzeniach.',
+      feature2Title: 'Handel jednym kliknięciem',
+      feature2Body:
+        'Składaj zlecenia bezpośrednio z interfejsu wykresów, aby reagować na zdarzenia i zmienność bez zwłoki.',
+      feature3Title: 'Cyberbezpieczeństwo',
+      feature3Body:
+        'Wielowarstwowe szyfrowanie i protokoły ochrony danych na poziomie bankowym dla spokoju operacyjnego.',
+      feature4Title: 'Elastyczność analityczna',
+      feature4Body:
+        'Konfiguruj moduły handlowe i narzędzia analizy technicznej pod parametry swojej strategii.',
+      visualHeading: 'Przejrzystość w każdej skali',
+      visualBody:
+        'Dyscyplinowany, „szklany” interfejs utrzymuje fokus na cenie, płynności i ryzyku — spójny dostęp webowy na każdym ekranie.',
+      block5Heading: 'Kontrola z dowolnego miejsca na świecie',
+      block5P1:
+        'Elastyczność platformy Frontegra zwalnia Cię z biurka. Wysokowydajna wersja webowa zapewnia pełną funkcjonalność terminala na tablecie lub smartfonie, zachowując poziom bezpieczeństwa i szybkości wykonania.',
+      ctaHeading: 'Handluj na platformie Frontegra\nz przepływami klasy instytucjonalnej',
       ctaButton: 'Rozpocznij handel',
     },
     indicesPage: {

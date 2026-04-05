@@ -282,10 +282,10 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
 
 {/* BACKGROUND */}
 <div className="absolute inset-0">
-  <div className="w-full h-full relative overflow-hidden rounded-2xl">
+  <div className="w-full h-full relative overflow-hidden">
 
     <AboutValidatedImage
-      src="/images/liquidity-page/liquidity-why.webp"
+      src="/images/trading/stocks-b5.webp"
       alt=""
       className="h-full w-full"
       imgClassName="
@@ -507,16 +507,12 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
               </div>
             </div>
           </section>
-
-        </div>
-      </section>
-
-      {/* Block 5 — image background */}
+          {/* Block 5 — image background */}
       <section className="relative py-20 lg:py-24">
         <div className="absolute inset-0">
           <div className="w-full h-full relative overflow-hidden rounded-2xl">
             <AboutValidatedImage
-              src="/images/liquidity-page/liquidity-detail.webp"
+              src="/images/trading/currencies-block5-global-finance-flow.webp"
               alt=""
               className="h-full w-full"
               imgClassName="h-full w-full object-cover brightness-[0.82] contrast-[1.1] saturate-[0.9]"
@@ -542,6 +538,11 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
           </div>
         </div>
       </section>
+
+        </div>
+      </section>
+
+      
 
       {/* CTA */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
@@ -667,15 +668,12 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
             </div>
           </section>
 
-        </div>
-      </section>
-
-      {/* Block 4 — image background (closing editorial section) */}
+          {/* Block 4 — image background (closing editorial section) */}
       <section className="relative py-20 lg:py-24">
         <div className="absolute inset-0">
           <div className="w-full h-full relative overflow-hidden rounded-2xl">
             <AboutValidatedImage
-              src="/images/liquidity-page/liquidity-execution-model.webp"
+              src="/images/trading/metals-b4.webp"
               alt=""
               className="h-full w-full"
               imgClassName="h-full w-full object-cover brightness-[0.82] contrast-[1.1] saturate-[0.9]"
@@ -701,6 +699,11 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
           </div>
         </div>
       </section>
+
+        </div>
+      </section>
+
+      
 
       {/* CTA */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
@@ -791,23 +794,33 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
           </div>
 
           {/* Block 2 — editorial 2-col */}
-          <section className="relative py-14 md:py-16">
-            <div className="absolute inset-0 bg-gray-50/70" />
-            <div className="relative grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-12 items-start">
-              <div className="space-y-5 lg:sticky lg:top-24 h-fit">
-                <div className="flex items-center gap-2">
-                  <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                  <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">Market insight</span>
-                </div>
-                <h2 className="text-[22px] sm:text-[24px] font-medium leading-tight text-[#1f2933] tracking-[-0.01em]">{t.block2Heading}</h2>
-                <div className="h-px w-12 bg-gradient-to-r from-primary/50 to-transparent" />
-              </div>
-              <div className="max-w-[640px] space-y-6">
-                <p className="text-[16px] leading-[1.75] text-[#1f2933]/85">{t.block2P1}</p>
-                <p className="text-[15.5px] leading-[1.7] text-muted-foreground">{t.block2P2}</p>
-              </div>
-            </div>
-          </section>
+<section className="relative py-16 md:py-20 bg-white overflow-hidden">
+  {/* 🟢 Додаємо делікатну сітку на фоні */}
+  <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none" 
+       style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v1H0zM0 0v40h1V0z' fill='%2303594A' fill-rule='evenodd'/%3E%3C/svg%3E")` }} 
+  />
+
+  <div className={`${PAGE_CONTENT_MAX_CLASS} relative z-10 grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-16 items-start`}>
+    <div className="space-y-6 lg:sticky lg:top-32">
+      <div className="flex items-center gap-2">
+        <span className="h-[1px] w-8 bg-primary/40" />
+        <span className="text-[10px] tracking-[0.3em] uppercase text-primary/60 font-semibold">Market insight</span>
+      </div>
+      <h2 className="font-heading text-[24px] md:text-[28px] font-light leading-tight text-[#1f2933] tracking-tight">
+        {t.block2Heading}
+      </h2>
+    </div>
+    
+    <div className="max-w-[600px] space-y-8 border-l border-black/[0.03] pl-10">
+      <p className="text-[17px] leading-relaxed text-[#1f2933]/90 font-medium italic">
+        {t.block2P1}
+      </p>
+      <p className="text-[15.5px] leading-relaxed text-muted-foreground font-light">
+        {t.block2P2}
+      </p>
+    </div>
+  </div>
+</section>
 
           {/* Feature cards */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -847,68 +860,169 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
               </div>
             </div>
           </section>
+          {/* Block 5 — metals (enhanced typography) */}
+<section className="relative py-20 lg:py-24">
 
-        </div>
-      </section>
+{/* BACKGROUND */}
+<div className="absolute inset-0">
+  <div className="w-full h-full relative overflow-hidden">
 
-      {/* Block 5 — image background */}
-      <section className="relative py-20 lg:py-24">
-        <div className="absolute inset-0">
-          <div className="w-full h-full relative overflow-hidden rounded-2xl">
-            <AboutValidatedImage
-              src="/images/liquidity-page/liquidity-why.webp"
-              alt=""
-              className="h-full w-full"
-              imgClassName="h-full w-full object-cover brightness-[0.82] contrast-[1.1] saturate-[0.9]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-          </div>
-        </div>
-        <div className={`relative z-10 ${CONTAINER_CLASS}`}>
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="max-w-md text-white">
-              <div className="flex items-center gap-2 mb-5">
-                <span className="h-[3px] w-[3px] rounded-full bg-white/70" />
-                <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">Structural standard</span>
-              </div>
-              <h2 className="text-[28px] sm:text-[32px] font-medium leading-[1.3] mb-6">{t.block5Heading}</h2>
-              <p className="text-[16px] leading-[1.7] text-white/85">{t.block5P1}</p>
-            </div>
-            <div className="max-w-md ml-auto rounded-2xl border border-white/40 bg-white/80 backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.12)] p-8 md:p-10">
-              <p className="text-[16px] leading-[1.7] text-[#1f2933]/80 mb-6">{t.block5P2}</p>
-              <div className="h-px w-12 bg-primary/40" />
-            </div>
-          </div>
-        </div>
-      </section>
+    <AboutValidatedImage
+      src="/images/liquidity-page/liquidity-why.webp"
+      alt=""
+      className="h-full w-full"
+      imgClassName="
+        h-full w-full object-cover
+        brightness-[0.7] contrast-[1.2] saturate-[0.85]
+      "
+    />
 
+    {/* deeper contrast for metals */}
+    <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+
+    {/* subtle metallic light */}
+    <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.08)_0%,transparent_40%)]" />
+  </div>
+</div>
+
+{/* CONTENT */}
+<div className={`relative z-10 ${CONTAINER_CLASS}`}>
+  <div className="grid lg:grid-cols-2 gap-14 items-center">
+
+    {/* LEFT */}
+    <div className="max-w-md text-white">
+
+      {/* label */}
+      <div className="flex items-center gap-2 mb-6">
+        <span className="h-[4px] w-[4px] rounded-full bg-white/80" />
+        <span className="text-[10.5px] uppercase tracking-[0.38em] text-white/60 font-medium">
+        Structural standard
+        </span>
+      </div>
+
+      {/* heading — більш “важкий” */}
+      <h2
+        className="
+          text-[32px] sm:text-[38px]
+          font-medium
+          leading-[1.15]
+          tracking-[-0.02em]
+          text-white
+          mb-6
+        "
+      >
+        {t.block5Heading}
+      </h2>
+
+      {/* divider */}
+      <div className="h-px w-20 bg-gradient-to-r from-white/70 via-white/30 to-transparent mb-6" />
+
+      {/* paragraph */}
+      <p
+        className="
+          text-[17px]
+          leading-[1.75]
+          text-white/85
+          font-light
+        "
+      >
+        {t.block5P1}
+      </p>
+
+    </div>
+
+    {/* RIGHT — glass card */}
+    <div
+      className="
+        max-w-md ml-auto
+        rounded-2xl
+        border border-white/30
+        bg-white/75
+        backdrop-blur-xl
+        shadow-[0_25px_80px_rgba(0,0,0,0.2)]
+        p-9 md:p-11
+      "
+    >
+
+      {/* stronger paragraph */}
+      <p
+        className="
+          text-[17.5px]
+          leading-[1.85]
+          text-[#1f2933]/90
+          font-light
+          mb-6
+        "
+      >
+        {t.block5P2}
+      </p>
+
+      {/* metallic divider */}
+      <div className="h-px w-16 bg-gradient-to-r from-primary via-primary/40 to-transparent" />
+
+    </div>
+
+  </div>
+</div>
+</section>
       {/* Block 6 — summary section with mini-cards */}
-      <section className="bg-gray-50 py-16">
-        <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-10`}>
-          <div className="max-w-[760px] space-y-5">
-            <h2 className="text-[22px] sm:text-[26px] font-medium leading-[1.25] tracking-[-0.01em] text-[#1f2933]">{t.block6Heading}</h2>
-            <p className="text-[16px] leading-[1.75] text-[#1f2933]/85">{t.block6P1}</p>
-            <p className="text-[15.5px] leading-[1.7] text-muted-foreground">{t.block6P2}</p>
+<section className="bg-[#FAFAF9] py-20 lg:py-24 border-t border-black/[0.03]">
+  <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-16`}>
+    
+    {/* Text content with improved hierarchy */}
+    <div className="max-w-[720px] space-y-6">
+      <h2 className="font-heading text-[26px] sm:text-[32px] font-light leading-[1.15] tracking-[-0.02em] text-[#1f2933]">
+        {t.block6Heading}
+      </h2>
+      
+      <div className="space-y-5">
+        <p className="text-[17px] md:text-[18px] leading-[1.6] text-[#1f2933]/90 font-medium">
+          {t.block6P1}
+        </p>
+        
+        <div className="h-px w-12 bg-primary/20" /> {/* Делікатний роздільник між думками */}
+        
+        <p className="text-[15px] md:text-[16px] leading-[1.7] text-[#1f2933]/50 font-light">
+          {t.block6P2}
+        </p>
+      </div>
+    </div>
+
+    {/* Block 6 — Cards section */}
+<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+  {cards.map((c) => (
+    <div key={c.title} className="
+      group relative rounded-2xl border border-black/[0.03] bg-white 
+      p-7 transition-all duration-500 
+      hover:shadow-[0_20px_40px_rgba(0,0,0,0.04)] hover:-translate-y-1
+    ">
+      {/* 🟢 Змінюємо акцентну лінію: вона росте при ховері */}
+      <div className="absolute left-0 top-8 bottom-8 w-[2px] bg-primary/20 transition-all duration-500 group-hover:top-0 group-hover:bottom-0 group-hover:bg-primary" />
+      
+      <div className="relative z-10 pl-2">
+        <div className="flex items-center gap-4 mb-5">
+          <div className="p-2 rounded-lg bg-primary/[0.03] group-hover:bg-primary/[0.08] transition-colors">
+            <img src={c.icon} alt="" className="h-5 w-5 opacity-70 group-hover:opacity-100 transition-opacity" />
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {cards.map((c) => (
-              <div key={c.title} className="relative rounded-xl border border-black/[0.04] bg-white px-5 py-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
-                <div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.04),transparent_60%)]" />
-                <div className="absolute left-0 top-4 bottom-4 w-[2px] bg-primary/60 rounded-full" />
-                <div className="relative z-10 pl-4">
-                  <div className="flex items-start gap-3">
-                    <img src={c.icon} alt="" className="mt-[2px] h-5 w-5 shrink-0 object-contain opacity-80" loading="lazy" decoding="async" />
-                    <h3 className="font-sans text-[14.5px] font-medium leading-snug text-[#1f2933]">{c.title}</h3>
-                  </div>
-                  <div className="mt-3 h-px w-10 bg-gradient-to-r from-primary/30 to-transparent" />
-                  <p className="mt-3 text-[13px] leading-[1.6] text-[#1f2933]/60">{c.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <h3 className="font-sans text-[15px] font-semibold text-[#1f2933] tracking-tight">{c.title}</h3>
+        </div>
+        <p className="text-[13.5px] leading-relaxed text-[#1f2933]/50 font-light group-hover:text-[#1f2933]/70 transition-colors">
+          {c.body}
+        </p>
+      </div>
+    </div>
+  ))}
+</div>
+  </div>
+</section>
+
         </div>
       </section>
+
+      
+
+      
 
       {/* CTA */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
@@ -1044,15 +1158,12 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
             </div>
           </section>
 
-        </div>
-      </section>
-
-      {/* Block 5 — image background */}
+          {/* Block 5 — image background */}
       <section className="relative py-20 lg:py-24">
         <div className="absolute inset-0">
-          <div className="w-full h-full relative overflow-hidden rounded-2xl">
+          <div className="w-full h-full relative overflow-hidden rounded-xl">
             <AboutValidatedImage
-              src="/images/about-page/about-detail-client-experience.webp"
+              src="/images/trading/crypto-b5.webp"
               alt=""
               className="h-full w-full"
               imgClassName="h-full w-full object-cover brightness-[0.82] contrast-[1.1] saturate-[0.9]"
@@ -1078,6 +1189,11 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
           </div>
         </div>
       </section>
+
+        </div>
+      </section>
+
+      
 
       {/* CTA */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
