@@ -17,7 +17,9 @@ import { ExchangesMap } from './components/ExchangesMap';
 import { TrustedBroker } from './components/TrustedBroker';
 import { Awards } from './components/Awards';
 import { Pulse } from './components/Pulse';
+import { PressLogosMarquee } from './components/PressLogosMarquee';
 import { NewsArticlePage } from './components/NewsArticlePage';
+import { NewsPage } from './components/news/NewsPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Footer } from './components/Footer';
 import { TradingTerminal } from './components/TradingTerminal';
@@ -254,6 +256,16 @@ function App() {
           />
           <Routes>
             <Route
+              path="/news"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <NewsPage language={language} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
               path="/news/:slug"
               element={
                 <div className="min-h-screen bg-light-section">
@@ -394,6 +406,7 @@ function App() {
                   <TrustedBroker language={language} />
                   <Awards language={language} />
                   <Pulse language={language} />
+                  <PressLogosMarquee />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }

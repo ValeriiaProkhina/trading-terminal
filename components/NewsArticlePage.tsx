@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Language } from '../App';
@@ -28,11 +29,27 @@ function ArticleHeroGrain() {
   );
 }
 
+/** Bold only the segment before the first ` — ` (aligned with TradeInstrumentPage intro). */
+function renderIntroLead(text: string) {
+  const sep = ' — ';
+  const i = text.indexOf(sep);
+  if (i === -1) return text;
+  const lead = text.slice(0, i);
+  const rest = text.slice(i + sep.length);
+  return (
+    <>
+      <span className="font-medium text-[#1f2933]">{lead}</span>
+      {sep}
+      {rest}
+    </>
+  );
+}
+
 function RelatedCard({ slug, image, title }: { slug: string; image: string; title: string }) {
   return (
     <Link
       to={`/news/${slug}`}
-      className="group flex gap-3 rounded-xl border border-black/[0.06] bg-white/80 p-2.5 no-underline shadow-sm transition-all duration-200 hover:border-primary/20 hover:bg-white hover:shadow-md"
+      className="group flex gap-3 rounded-xl border border-black/[0.04] bg-white/60 p-2.5 no-underline shadow-none transition-all duration-200 hover:border-primary/15 hover:bg-white/80 hover:shadow-sm"
     >
       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
         <img
@@ -74,7 +91,7 @@ function BackToHomeLink({ children }: { children: React.ReactNode }) {
 }
 
 const SIDEBAR_GLASS_LIGHT =
-  'rounded-xl border border-black/[0.05] bg-white/70 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-md';
+  'rounded-xl border border-black/[0.04] bg-white/60 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-lg';
 
 export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePageProps) {
   const { slug } = useParams<{ slug: string }>();
@@ -85,11 +102,11 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
   const related = NEWS_ARTICLES.filter((a) => a.slug !== article?.slug).slice(0, 4);
 
   const articleBodyTypography =
-    'max-w-none text-lg leading-[1.8] text-slate-600 [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 [&_a]:hover:underline';
+    'max-w-none text-[16px] leading-[1.75] text-[#1f2933]/80 [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 [&_a]:hover:underline';
 
   if (!article) {
     return (
-      <main className="relative min-h-[50vh] bg-slate-50/50 px-6 py-24 text-center text-foreground antialiased">
+      <main className="relative min-h-[50vh] bg-gradient-to-b from-white to-gray-50 px-6 py-24 text-center text-foreground antialiased">
         <p className="font-heading text-lg text-slate-600 mb-6">{t.notFound}</p>
         <BackToHomeLink>{t.backHome}</BackToHomeLink>
       </main>
@@ -97,7 +114,7 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
   }
 
   return (
-    <article className="relative bg-slate-50/50 text-foreground antialiased">
+    <article className="relative bg-gradient-to-b from-white to-gray-50 text-foreground antialiased">
       <header className="relative w-full overflow-hidden">
         <div className="relative h-[320px] w-full md:h-[420px]">
           <img
@@ -149,47 +166,60 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
       <div className={`${CONTAINER_CLASS} pb-16 pt-8 md:pb-24 md:pt-10`}>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
           <div className="min-w-0 w-full">
-            <div className="rounded-2xl border border-black/[0.06] bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] md:p-10 opacity-0 motion-safe:animate-article-enter motion-reduce:animate-none motion-reduce:opacity-100">
+            <div className="rounded-2xl border border-black/[0.04] bg-gradient-to-b from-white to-gray-50/80 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-[2px] md:p-12 opacity-0 motion-safe:animate-article-enter motion-reduce:animate-none motion-reduce:opacity-100">
               <BackToHomeLink>{t.backToHomeNav}</BackToHomeLink>
 
-              <p className="mb-8 border-l-4 border-primary/30 pl-6 text-xl font-medium leading-[1.8] text-slate-700 md:text-[1.35rem]">
-                {article.lead}
+              <p className="mb-8 text-[20px] font-light leading-[1.7] tracking-[-0.01em] text-[#1f2933]/75">
+                {renderIntroLead(article.lead)}
               </p>
 
-              <div className={articleBodyTypography}>
-                <p className="mb-6">{article.content}</p>
+              <div className="pt-2">
+                <div className="h-px w-16 bg-gradient-to-r from-primary/40 to-transparent" />
+              </div>
 
-                {article.blocks.map((block, i) => {
-                  if (block.type === 'p') {
+              <div className={articleBodyTypography}>
+                <p className="mb-5">{article.content}</p>
+
+                {(() => {
+                  let seenH2 = false;
+                  return article.blocks.map((block, i) => {
+                    if (block.type === 'p') {
+                      return (
+                        <p key={i} className="mb-5 last:mb-0">
+                          {block.text}
+                        </p>
+                      );
+                    }
+                    if (block.type === 'h2') {
+                      const showDivider = seenH2;
+                      seenH2 = true;
+                      return (
+                        <Fragment key={i}>
+                          {showDivider ? (
+                            <div className="my-8 h-px w-12 bg-gradient-to-r from-primary/40 to-transparent" />
+                          ) : null}
+                          <h2
+                            className={`font-heading mb-4 text-[22px] font-medium tracking-[-0.01em] text-[#1f2933] ${showDivider ? 'mt-0' : 'mt-12'}`}
+                          >
+                            {block.text}
+                          </h2>
+                        </Fragment>
+                      );
+                    }
                     return (
-                      <p key={i} className="mb-6 last:mb-0">
-                        {block.text}
-                      </p>
-                    );
-                  }
-                  if (block.type === 'h2') {
-                    return (
-                      <h2
+                      <ul
                         key={i}
-                        className={`font-heading text-2xl font-semibold leading-snug tracking-tight text-slate-900 mb-4 ${i === 0 ? 'mt-0' : 'mt-10'}`}
+                        className="mb-5 list-disc space-y-3 pl-6 text-[#1f2933]/80 marker:text-primary marker:font-semibold last:mb-0"
                       >
-                        {block.text}
-                      </h2>
+                        {block.items.map((item, j) => (
+                          <li key={j} className="pl-1 leading-[1.75]">
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
                     );
-                  }
-                  return (
-                    <ul
-                      key={i}
-                      className="mb-6 list-disc space-y-3 pl-6 text-slate-600 marker:text-primary marker:font-semibold last:mb-0"
-                    >
-                      {block.items.map((item, j) => (
-                        <li key={j} className="pl-1 leading-[1.8]">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  );
-                })}
+                  });
+                })()}
               </div>
             </div>
           </div>

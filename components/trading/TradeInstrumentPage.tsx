@@ -16,6 +16,47 @@ function footerTrading(language: Language): FooterTradingLabels | undefined {
   return t.footer?.trading;
 }
 
+type TradeInstrumentFeatureTileProps = {
+  title: string;
+  body: string;
+  icon: string;
+};
+
+/** One shell for all 4-up feature / summary tiles on instrument pages (static look + shared left-accent hover). */
+function TradeInstrumentFeatureTile({ title, body, icon }: TradeInstrumentFeatureTileProps) {
+  return (
+    <div
+      className={cn(
+        'group relative rounded-xl border border-black/[0.04] bg-white px-5 py-5',
+        'shadow-[0_6px_20px_rgba(0,0,0,0.04)]',
+      )}
+    >
+      <div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.04),transparent_60%)]" />
+      <div
+        className={cn(
+          'absolute left-0 top-4 bottom-4 w-[2px] rounded-full bg-primary/60',
+          'transition-all duration-300 ease-out',
+          'group-hover:top-3 group-hover:bottom-3 group-hover:w-[3px] group-hover:bg-primary',
+        )}
+      />
+      <div className="relative z-10 pl-4">
+        <div className="flex items-start gap-3">
+          <img
+            src={icon}
+            alt=""
+            className="mt-[2px] h-5 w-5 shrink-0 object-contain opacity-80"
+            loading="lazy"
+            decoding="async"
+          />
+          <h3 className="font-sans text-[14.5px] font-medium leading-snug text-[#1f2933]">{title}</h3>
+        </div>
+        <div className="mt-3 h-px w-10 bg-gradient-to-r from-primary/30 to-transparent" />
+        <p className="mt-3 text-[13px] leading-[1.6] text-[#1f2933]/60">{body}</p>
+      </div>
+    </div>
+  );
+}
+
 type StocksEtfT = {
   heroDescription: string;
   introP1: string;
@@ -190,45 +231,7 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
        {/* Block 3 — Trading features (premium calm) */}
 <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
   {features.map((f) => (
-    <div
-      key={f.title}
-      className="
-        relative rounded-xl border border-black/[0.04] bg-white
-        px-5 py-5
-        shadow-[0_6px_20px_rgba(0,0,0,0.04)]
-      "
-    >
-      {/* subtle surface glow */}
-      <div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.04),transparent_60%)]" />
-
-      {/* left accent */}
-      <div className="absolute left-0 top-4 bottom-4 w-[2px] bg-primary/60 rounded-full" />
-
-      <div className="relative z-10 pl-4">
-        {/* icon + title */}
-        <div className="flex items-start gap-3">
-          <img
-            src={f.icon}
-            alt=""
-            className="mt-[2px] h-5 w-5 shrink-0 object-contain opacity-80"
-            loading="lazy"
-            decoding="async"
-          />
-
-          <h3 className="font-sans text-[14.5px] font-medium leading-snug text-[#1f2933]">
-            {f.title}
-          </h3>
-        </div>
-
-        {/* divider */}
-        <div className="mt-3 h-px w-10 bg-gradient-to-r from-primary/30 to-transparent" />
-
-        {/* body */}
-        <p className="mt-3 text-[13px] leading-[1.6] text-[#1f2933]/60">
-          {f.body}
-        </p>
-      </div>
-    </div>
+    <TradeInstrumentFeatureTile key={f.title} title={f.title} body={f.body} icon={f.icon} />
   ))}
 </div>
 
@@ -472,18 +475,7 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
           {/* Block 3 — feature cards */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {features.map((f) => (
-              <div key={f.title} className="relative rounded-xl border border-black/[0.04] bg-white px-5 py-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
-                <div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.04),transparent_60%)]" />
-                <div className="absolute left-0 top-4 bottom-4 w-[2px] bg-primary/60 rounded-full" />
-                <div className="relative z-10 pl-4">
-                  <div className="flex items-start gap-3">
-                    <img src={f.icon} alt="" className="mt-[2px] h-5 w-5 shrink-0 object-contain opacity-80" loading="lazy" decoding="async" />
-                    <h3 className="font-sans text-[14.5px] font-medium leading-snug text-[#1f2933]">{f.title}</h3>
-                  </div>
-                  <div className="mt-3 h-px w-10 bg-gradient-to-r from-primary/30 to-transparent" />
-                  <p className="mt-3 text-[13px] leading-[1.6] text-[#1f2933]/60">{f.body}</p>
-                </div>
-              </div>
+              <TradeInstrumentFeatureTile key={f.title} title={f.title} body={f.body} icon={f.icon} />
             ))}
           </div>
 
@@ -634,18 +626,7 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
           {/* Feature cards */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {features.map((f) => (
-              <div key={f.title} className="relative rounded-xl border border-black/[0.04] bg-white px-5 py-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
-                <div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.04),transparent_60%)]" />
-                <div className="absolute left-0 top-4 bottom-4 w-[2px] bg-primary/60 rounded-full" />
-                <div className="relative z-10 pl-4">
-                  <div className="flex items-start gap-3">
-                    <img src={f.icon} alt="" className="mt-[2px] h-5 w-5 shrink-0 object-contain opacity-80" loading="lazy" decoding="async" />
-                    <h3 className="font-sans text-[14.5px] font-medium leading-snug text-[#1f2933]">{f.title}</h3>
-                  </div>
-                  <div className="mt-3 h-px w-10 bg-gradient-to-r from-primary/30 to-transparent" />
-                  <p className="mt-3 text-[13px] leading-[1.6] text-[#1f2933]/60">{f.body}</p>
-                </div>
-              </div>
+              <TradeInstrumentFeatureTile key={f.title} title={f.title} body={f.body} icon={f.icon} />
             ))}
           </div>
 
@@ -825,18 +806,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
           {/* Feature cards */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {features.map((f) => (
-              <div key={f.title} className="relative rounded-xl border border-black/[0.04] bg-white px-5 py-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
-                <div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.04),transparent_60%)]" />
-                <div className="absolute left-0 top-4 bottom-4 w-[2px] bg-primary/60 rounded-full" />
-                <div className="relative z-10 pl-4">
-                  <div className="flex items-start gap-3">
-                    <img src={f.icon} alt="" className="mt-[2px] h-5 w-5 shrink-0 object-contain opacity-80" loading="lazy" decoding="async" />
-                    <h3 className="font-sans text-[14.5px] font-medium leading-snug text-[#1f2933]">{f.title}</h3>
-                  </div>
-                  <div className="mt-3 h-px w-10 bg-gradient-to-r from-primary/30 to-transparent" />
-                  <p className="mt-3 text-[13px] leading-[1.6] text-[#1f2933]/60">{f.body}</p>
-                </div>
-              </div>
+              <TradeInstrumentFeatureTile key={f.title} title={f.title} body={f.body} icon={f.icon} />
             ))}
           </div>
 
@@ -989,29 +959,10 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
       </div>
     </div>
 
-    {/* Block 6 — Cards section */}
-<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    {/* Block 6 — Cards section (same tile shell as feature grid) */}
+<div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
   {cards.map((c) => (
-    <div key={c.title} className="
-      group relative rounded-2xl border border-black/[0.03] bg-white 
-      p-7 transition-all duration-500 
-      hover:shadow-[0_20px_40px_rgba(0,0,0,0.04)] hover:-translate-y-1
-    ">
-      {/* 🟢 Змінюємо акцентну лінію: вона росте при ховері */}
-      <div className="absolute left-0 top-8 bottom-8 w-[2px] bg-primary/20 transition-all duration-500 group-hover:top-0 group-hover:bottom-0 group-hover:bg-primary" />
-      
-      <div className="relative z-10 pl-2">
-        <div className="flex items-center gap-4 mb-5">
-          <div className="p-2 rounded-lg bg-primary/[0.03] group-hover:bg-primary/[0.08] transition-colors">
-            <img src={c.icon} alt="" className="h-5 w-5 opacity-70 group-hover:opacity-100 transition-opacity" />
-          </div>
-          <h3 className="font-sans text-[15px] font-semibold text-[#1f2933] tracking-tight">{c.title}</h3>
-        </div>
-        <p className="text-[13.5px] leading-relaxed text-[#1f2933]/50 font-light group-hover:text-[#1f2933]/70 transition-colors">
-          {c.body}
-        </p>
-      </div>
-    </div>
+    <TradeInstrumentFeatureTile key={c.title} title={c.title} body={c.body} icon={c.icon} />
   ))}
 </div>
   </div>
@@ -1122,18 +1073,7 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
           {/* Feature cards */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {features.map((f) => (
-              <div key={f.title} className="relative rounded-xl border border-black/[0.04] bg-white px-5 py-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
-                <div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.04),transparent_60%)]" />
-                <div className="absolute left-0 top-4 bottom-4 w-[2px] bg-primary/60 rounded-full" />
-                <div className="relative z-10 pl-4">
-                  <div className="flex items-start gap-3">
-                    <img src={f.icon} alt="" className="mt-[2px] h-5 w-5 shrink-0 object-contain opacity-80" loading="lazy" decoding="async" />
-                    <h3 className="font-sans text-[14.5px] font-medium leading-snug text-[#1f2933]">{f.title}</h3>
-                  </div>
-                  <div className="mt-3 h-px w-10 bg-gradient-to-r from-primary/30 to-transparent" />
-                  <p className="mt-3 text-[13px] leading-[1.6] text-[#1f2933]/60">{f.body}</p>
-                </div>
-              </div>
+              <TradeInstrumentFeatureTile key={f.title} title={f.title} body={f.body} icon={f.icon} />
             ))}
           </div>
 

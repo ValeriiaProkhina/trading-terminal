@@ -18,6 +18,13 @@ const ABOUT_CHILD_HREFS: Record<string, string> = {
   protectionOfFunds: '/funds-protection',
 };
 
+/** News dropdown → single `/news` page with `tab` query. */
+const NEWS_CHILD_HREFS: Record<string, string> = {
+  marketNews: '/news?tab=market',
+  latestEvents: '/news?tab=events',
+  economicCalendar: '/news?tab=calendar',
+};
+
 /** Trade dropdown → in-app routes (instruments use sidebar layout). */
 const TRADE_CHILD_HREFS: Record<string, string> = {
   abook: '/trade/abook',
@@ -93,6 +100,7 @@ const NAV_STRUCTURE: NavItemConfig[] = [
 
 /** Homepage tile hrefs (InstrumentsGrid). */
 const HOMEPAGE_TILE_HREFS: Record<string, string> = {
+  about: '/about',
   infrastructure: '/infrastructure',
   technologies: '/technologies',
   liquidity: '/liquidity',
@@ -102,6 +110,7 @@ const HOMEPAGE_TILE_HREFS: Record<string, string> = {
 
 /** Homepage tile label keys — drives InstrumentsGrid tiles. */
 export const TRADE_MENU_GRID_LABEL_KEYS: string[] = [
+  'about',
   'infrastructure',
   'technologies',
   'liquidity',
@@ -146,7 +155,9 @@ export function getNavItems(language: Language): NavItemResolved[] {
             ? TRADE_CHILD_HREFS[c.labelKey] ?? '#'
             : item.id === 'aboutUs'
               ? ABOUT_CHILD_HREFS[c.labelKey] ?? '/about'
-              : '#',
+              : item.id === 'news'
+                ? NEWS_CHILD_HREFS[c.labelKey] ?? '/news'
+                : '#',
       }));
     }
     return {

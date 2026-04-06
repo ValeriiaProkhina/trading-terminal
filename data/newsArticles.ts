@@ -12,6 +12,26 @@ export type ArticleBlock =
   | { type: 'h2'; text: string }
   | { type: 'ul'; items: string[] };
 
+/** Which tab on `/news` lists this article (economic calendar uses `ECONOMIC_CALENDAR_ROWS`). */
+export type NewsPulseTab = 'market' | 'events';
+
+export type CalendarImpact = 'low' | 'medium' | 'high';
+
+/** Demo economic calendar rows — replace with API feed when available. */
+export interface EconomicCalendarRow {
+  id: string;
+  /** Local session time label, e.g. "08:30" */
+  time: string;
+  dateIso: string;
+  /** Region / market tag shown in the chip (e.g. US, EU, AS, GL). */
+  countryCode: string;
+  title: string;
+  impact: CalendarImpact;
+  previous?: string;
+  forecast?: string;
+  actual?: string;
+}
+
 /** Categories: Markets | Insights | Risk | Fintech | Events */
 export interface NewsArticle {
   slug: string;
@@ -20,6 +40,9 @@ export interface NewsArticle {
   dateIso: string;
   image: string;
   category: string;
+  pulseTab: NewsPulseTab;
+  /** Shown prominently on the events tab (e.g. session time). */
+  eventSchedule?: string;
   title: string;
   description: string;
   lead: string;
@@ -30,6 +53,97 @@ export interface NewsArticle {
   content: string;
 }
 
+export const ECONOMIC_CALENDAR_ROWS: EconomicCalendarRow[] = [
+  {
+    id: 'binance-perp-listing',
+    time: '11:30',
+    dateIso: '2026-03-11',
+    countryCode: 'AS',
+    title: 'Binance Lists New Perpetual Futures Pair',
+    impact: 'medium',
+    previous: 'Rumored',
+    forecast: 'Confirmed',
+    actual: 'Live',
+  },
+  {
+    id: 'solana-maintenance',
+    time: '06:00',
+    dateIso: '2026-03-11',
+    countryCode: 'GL',
+    title: 'Solana Network Scheduled Maintenance Window',
+    impact: 'low',
+    previous: 'v1.18',
+    forecast: 'Patch',
+    actual: '—',
+  },
+  {
+    id: 'token-unlock-sample',
+    time: '16:00',
+    dateIso: '2026-03-11',
+    countryCode: 'GL',
+    title: 'Major Layer-2 Token Unlock (Cliff)',
+    impact: 'high',
+    previous: '1.1B locked',
+    forecast: '96M release',
+    actual: '—',
+  },
+  {
+    id: 'btc-etf-decision',
+    time: '14:00',
+    dateIso: '2026-03-12',
+    countryCode: 'US',
+    title: 'SEC Decision Window: BTC Spot ETF Filing',
+    impact: 'high',
+    previous: 'Delayed',
+    forecast: 'Approval expected',
+    actual: '—',
+  },
+  {
+    id: 'eth-prague-upgrade',
+    time: '09:00',
+    dateIso: '2026-03-12',
+    countryCode: 'EU',
+    title: 'Ethereum Network Upgrade (Prague)',
+    impact: 'high',
+    previous: 'Testnet complete',
+    forecast: 'Mainnet launch',
+    actual: '—',
+  },
+  {
+    id: 'coinbase-roadmap-listing',
+    time: '17:00',
+    dateIso: '2026-03-12',
+    countryCode: 'US',
+    title: 'Coinbase Spot Listing (Roadmap Asset)',
+    impact: 'medium',
+    previous: 'Under review',
+    forecast: 'Go-live',
+    actual: '—',
+  },
+  {
+    id: 'btc-quarterly-expiry',
+    time: '08:00',
+    dateIso: '2026-03-13',
+    countryCode: 'GL',
+    title: 'BTC Quarterly Options & Perp Funding Reset',
+    impact: 'medium',
+    previous: '$8.2B notional',
+    forecast: 'Max pain $62K',
+    actual: '—',
+  },
+  {
+    id: 'fomc-liquidity',
+    time: '14:00',
+    dateIso: '2026-03-13',
+    countryCode: 'US',
+    title: 'FOMC Rate Decision (Liquidity / Risk Assets)',
+    impact: 'high',
+    previous: '4.50%',
+    forecast: 'Hold 4.50%',
+    actual: '—',
+  },
+];
+
 export const NEWS_ARTICLES: NewsArticle[] = [
   {
     slug: 'from-abraham-accords-to-ai-ftas-trading-the-new-middle-east',
@@ -38,6 +152,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Insights',
+    pulseTab: 'market',
     title: 'Middle East Stocks Pull In Global Capital',
     description:
       'Accords and new trade routes widen the equity opportunity set beyond oil — FX and headlines still move prices.',
@@ -84,6 +199,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Markets',
+    pulseTab: 'market',
     title: 'Calm Volatility Masks Hidden Liquidity Risk',
     description:
       'Crowded trades and ETF structures can gap when one corridor or factor book unwinds fast.',
@@ -122,6 +238,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Markets',
+    pulseTab: 'market',
     title: 'Europe Still Prices Energy Shocks Into Curves',
     description:
       'Gas and power forwards show how quickly supply stress can feed through to inflation prints.',
@@ -160,6 +277,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Events',
+    pulseTab: 'events',
+    eventSchedule: '17 Mar, 19:00 CST',
     title: 'Mexico City: LatAm Rates Briefing for Institutions',
     description:
       '17 Mar, 19:00 — LatAm rates, Mexico access, and execution for professional investors.',
@@ -198,6 +317,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Markets',
+    pulseTab: 'market',
     title: 'ETF Flows Move Dealer Inventory and Factor Tilts',
     description:
       'Creation data and single-stock liquidity matter when size hits a stressed secondary market.',
@@ -236,6 +356,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Risk',
+    pulseTab: 'market',
     title: 'One Risk Book, One Set of Limits and Stress Tests',
     description:
       'Unified limits and live P&L beat spreadsheets when correlations gap and leadership needs answers fast.',
@@ -274,6 +395,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Fintech',
+    pulseTab: 'market',
     title: 'Cloud and APIs Trim FX Cost and Latency',
     description:
       'Modular stacks speed rollouts; contracts, keys, and data rights still decide what reaches production.',
@@ -312,6 +434,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     image:
       'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Markets',
+    pulseTab: 'market',
     title: 'Asia Session: Size Trades When Liquidity Overlaps',
     description:
       'Depth is best when Tokyo and Hong Kong align; watch USD funding and mainland headline risk.',
@@ -340,6 +463,46 @@ export const NEWS_ARTICLES: NewsArticle[] = [
       {
         type: 'p',
         text: 'As electronic liquidity grows, relationship-driven blocks still matter for size in less transparent names. Hybrid workflows are the institutional norm.',
+      },
+    ],
+  },
+  {
+    slug: 'singapore-derivatives-and-risk-symposium-2026',
+    date: 'Apr 2, 2026',
+    dateIso: '2026-04-02',
+    image:
+      'https://images.unsplash.com/photo-1560439514-4e349503c36f?auto=format&fit=crop&w=1600&h=900&q=80',
+    category: 'Events',
+    pulseTab: 'events',
+    eventSchedule: '2 Apr, 18:30 SGT',
+    title: 'Singapore: Derivatives Workflow and Cross-Asset Risk',
+    description:
+      'Half-day symposium for professional participants — listed derivatives, margin, and real-time risk in multi-asset books.',
+    lead: 'A concise institutional session on how listed derivatives, clearing, and cross-asset risk reporting fit together for APAC desks.',
+    readingTime: '2 min read',
+    author: 'Frontegra Research',
+    content:
+      'Short placeholder content for article page: agenda, eligibility, and RSVP for the Singapore symposium.',
+    blocks: [
+      {
+        type: 'p',
+        text: 'Sessions cover listed equity and index derivatives, FX overlays, and how margin models interact with treasury policy. Chatham House rules apply; attendance is limited to eligible counterparties.',
+      },
+      {
+        type: 'h2',
+        text: 'Focus areas',
+      },
+      {
+        type: 'ul',
+        items: [
+          'Cross-asset stress and limit frameworks.',
+          'Connectivity between OMS, risk, and clearing.',
+          'Regulatory themes affecting APAC listed markets.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'RSVP through your coverage representative.',
       },
     ],
   },

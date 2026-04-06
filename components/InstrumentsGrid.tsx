@@ -7,7 +7,7 @@ interface InstrumentsGridProps {
   language?: Language;
 }
 
-/** Client categories tiles = first 6 links from header nav «Trade» (`getTradeMenuGridItems`). */
+/** Homepage category tiles: About Us first, then infrastructure / tech / liquidity / terminal / instruments (`getTradeMenuGridItems`). */
 export function InstrumentsGrid({ language = 'en' }: InstrumentsGridProps) {
   const tiles = getTradeMenuGridItems(language);
 

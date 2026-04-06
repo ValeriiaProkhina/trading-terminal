@@ -58,15 +58,15 @@ function RegionContent({ group }: { group: RegionGroup }) {
       {group.cities.map(({ city, exchanges }) => {
         const isAccent = city === ACCENT_CITY_NAME;
         return (
-          <div key={city}>
+           <div key={city} className="group cursor-default">
             <div className="flex items-center gap-2">
               <span
-                className="h-[6px] w-[6px] shrink-0 rounded-full bg-primary shadow-[0_0_6px_rgba(3,89,74,0.4)]"
+  className="h-[6px] w-[6px] shrink-0 rounded-full bg-primary shadow-[0_0_6px_rgba(3,89,74,0.4)] transition-all duration-300 group-hover:scale-125"
                 aria-hidden
               />
               <p
                 className={`font-heading text-base font-semibold ${
-                  isAccent ? 'text-primary' : 'text-muted'
+                  isAccent ? 'text-primary' : 'text-foreground/70'
                 }`}
               >
                 {city}
@@ -75,7 +75,7 @@ function RegionContent({ group }: { group: RegionGroup }) {
             {/* 6px точка + gap-2 — список бирж под текстом города */}
             <ul className="mt-1 flex flex-col gap-0.5 pl-[14px]">
               {exchanges.map((ex) => (
-                <li key={ex} className="font-heading text-sm font-normal text-muted">
+                <li key={ex} className="font-heading text-sm font-normal text-foreground/70">
                   {ex}
                 </li>
               ))}
@@ -89,19 +89,30 @@ function RegionContent({ group }: { group: RegionGroup }) {
 
 function MarqueeLogo({ name, src, scale = 1 }: { name: string; src: string; scale?: number }) {
   const scaled = scale !== 1;
+
   return (
     <div
-      className={`flex h-10 max-h-10 w-[104px] max-w-[104px] shrink-0 items-center justify-center px-1 opacity-70 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0 ${
-        scaled ? 'z-[1] overflow-visible' : 'overflow-hidden'
-      }`}
+      className={`
+        group
+        flex h-14 w-[140px] shrink-0 items-center justify-center
+        transition-all duration-500
+        ${scaled ? 'z-[1]' : ''}
+      `}
       aria-label={name}
     >
       <img
         src={src}
         alt=""
-        className="max-h-10 max-w-full h-full w-full origin-center object-contain object-center"
+        className="
+          max-h-10 w-full object-contain
+
+          opacity-80 
+          transition-all duration-500
+
+          group-hover:opacity-100
+          group-hover:scale-105
+        "
         style={scaled ? { transform: `scale(${scale})` } : undefined}
-        loading="lazy"
       />
     </div>
   );
@@ -230,15 +241,38 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
           </h2>
 
           {isDesktop ? (
-            <div className="exchanges-map-regions-shade mb-16 max-w-md rounded-sm pl-3 sm:pl-4 py-4">
+            <div
+            className="
+              exchanges-map-regions-shade
+              mb-16 max-w-md
+          
+              rounded-2xl
+              px-5 py-5
+          
+              bg-white/40
+              backdrop-blur-xl
+          
+              border border-white/40
+              shadow-[0_8px_30px_rgba(0,0,0,0.08)]
+          
+              relative overflow-hidden
+            "
+          >
+            <div
+  className="pointer-events-none absolute inset-0 opacity-40"
+  style={{
+    background:
+      'radial-gradient(circle at 20% 20%, rgba(3,89,74,0.15), transparent 60%)',
+  }}
+/>
               {REGIONS.map((group, index) => (
                 <div
                   key={group.id}
                   className={
-                    index > 0 ? 'mt-4 border-t border-primary/20 pt-4' : undefined
+                    index > 0 ? 'mt-4 border-t border-primary/40 pt-4' : undefined
                   }
                 >
-                  <h3 className="mb-2 font-heading text-xs font-medium uppercase tracking-widest text-foreground/70">
+                  <h3 className="mb-2 font-heading text-xs font-medium uppercase text-foreground/60 tracking-[0.12em]">
                     {regionTitle(group)}
                   </h3>
                   <RegionContent group={group} />
@@ -287,8 +321,11 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
           )}
         </div>
 
-        <div className="relative z-10 overflow-hidden bg-transparent">
-          <div className="animate-marquee-exchanges flex w-max min-h-[52px] flex-nowrap items-center gap-14 py-1.5 md:min-h-14 md:gap-16 md:py-2">
+        <div className="relative mt-10 overflow-hidden">
+        
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/[0.06] via-transparent to-primary/[0.06]" />
+
+          <div className="relative animate-marquee-exchanges flex w-max items-center gap-16 py-4">
             {Array.from({ length: MARQUEE_SEGMENTS }, (_, seg) =>
               MARQUEE_ITEMS.map((item, j) => (
                 <MarqueeLogo

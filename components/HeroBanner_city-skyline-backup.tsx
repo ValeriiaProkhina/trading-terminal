@@ -70,6 +70,7 @@ export function HeroBanner({
       <div className={`absolute left-0 right-0 top-[55%] z-10 -translate-y-1/2 ${CONTAINER_CLASS}`}>
         <HeroFavoriteCopyBlock
           copy={copy}
+          language={language}
           onStartTradingClick={onStartTradingClick}
           onOpenAccountClick={onOpenAccountClick}
           user={user}

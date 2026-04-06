@@ -3,6 +3,7 @@ import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
 
 import { CONTAINER_CLASS } from '../config/layout';
+import { TRADING_PLATFORMS_DEVICES_SRC } from '../config/tradingPlatformSectionMedia';
 
 const FEATURES = [
   {
@@ -106,7 +107,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
               aria-hidden
             />
             <img
-              src="/images/devices.webp"
+              src={TRADING_PLATFORMS_DEVICES_SRC}
               alt=""
               aria-hidden
               className="relative z-[1] w-full object-contain object-left xl:max-h-full xl:object-center"

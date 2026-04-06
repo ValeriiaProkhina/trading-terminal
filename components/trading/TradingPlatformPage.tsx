@@ -7,12 +7,6 @@ import { cn } from '../ui/utils';
 import { ContentBanner } from '../ContentBanner';
 import { Breadcrumb } from '../Breadcrumb';
 import { AboutValidatedImage } from '../about/AboutValidatedImage';
-import { ABOUT_LOCAL_HERO } from '../about/aboutMedia';
-
-const PLATFORM_HERO_BG = {
-  webp: ABOUT_LOCAL_HERO,
-  fallback: '/images/background1.JPG',
-} as const;
 
 /** Bold only the segment before the first ` — ` (inclusive of the dash in copy). */
 function renderIntroLead(text: string) {
@@ -47,6 +41,7 @@ export type TradingPlatformPageT = {
   feature3Body: string;
   feature4Title: string;
   feature4Body: string;
+  visualGlassLabel: string;
   visualHeading: string;
   visualBody: string;
   block5Heading: string;
@@ -55,12 +50,11 @@ export type TradingPlatformPageT = {
   ctaButton: string;
 };
 
-const PLATFORM_VISUAL_IMAGE = '/images/trading/currencies-block5-global-finance-flow.webp';
-const PLATFORM_BLOCK5_BG = '/images/trading/currencies-block5-global-finance-flow.webp';
+const PLATFORM_VISUAL_IMAGE = '/images/trading/trading-platform-workspace-visual.webp';
+const PLATFORM_BLOCK5_BG = '/images/trading/trading-platform-global-access-bg.webp';
 
 /** Section eyebrow labels stay in English across locales (UI chrome). */
 const PLATFORM_BLOCK2_LABEL = 'Market insight';
-const PLATFORM_VISUAL_LABEL = 'Workspace';
 const PLATFORM_BLOCK5_LABEL = 'Global access';
 
 const FEATURE_ICONS: LucideIcon[] = [Monitor, Zap, ShieldCheck, Layout];
@@ -101,15 +95,13 @@ export function TradingPlatformPage({
     <main className="min-h-screen bg-white text-foreground">
       <ContentBanner
         language={language}
-        background={PLATFORM_HERO_BG}
+        visualTheme="platform"
         breadcrumbs={
-          <div className="[&_*]:!text-black/50 [&_a:hover]:!text-primary">
-            <Breadcrumb
-              embedded
-              ariaLabel={breadcrumbAria}
-              items={[{ label: menuHome, to: '/' }, { label: menuPlatform }]}
-            />
-          </div>
+          <Breadcrumb
+            embedded
+            ariaLabel={breadcrumbAria}
+            items={[{ label: menuHome, to: '/' }, { label: menuPlatform }]}
+          />
         }
         title={t.heroTitle}
         description={t.heroSubtitle}
@@ -215,91 +207,136 @@ export function TradingPlatformPage({
             })}
           </div>
 
-          {/* Visual — single frame */}
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center">
-            <div className="space-y-5">
-              <div className="flex items-center gap-2">
-                <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground/60">
-                  {PLATFORM_VISUAL_LABEL}
-                </span>
-              </div>
-              <h2 className="font-heading text-[26px] font-light leading-tight tracking-tight text-[#1f2933] md:text-[30px]">
-                {t.visualHeading}
-              </h2>
-              <p className="max-w-[520px] text-[15.5px] font-light leading-[1.75] tracking-tight text-muted-foreground">
-                {t.visualBody}
-              </p>
-              <div className="h-px w-14 bg-gradient-to-r from-primary/45 to-transparent" />
-            </div>
-            <div className="about-image-rounded relative overflow-hidden shadow-[0_24px_60px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.05]">
-              <AboutValidatedImage
-                src={PLATFORM_VISUAL_IMAGE}
-                alt=""
-                className="aspect-[16/10] w-full sm:aspect-[5/3]"
-                imgClassName="h-full w-full object-cover object-center"
-              />
-            </div>
-          </div>
+           {/* Visual — Workspace (Refined, structured) */}
+           {/* Visual — Workspace (Glass-aligned) */}
+<div className="grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+  
+  {/* TEXT */}
+  <div className="space-y-5">
+    <div className="flex items-center gap-2">
+      <span className="h-px w-8 bg-primary/40" />
+      <span className="text-[10px] uppercase tracking-[0.3em] text-primary/60">
+        {t.visualGlassLabel}
+      </span>
+    </div>
+
+    <h2 className="font-heading text-[30px] md:text-[34px] font-light leading-tight text-[#1f2933]">
+      {t.visualHeading}
+    </h2>
+
+    <p className="max-w-[480px] text-[15.5px] font-light leading-[1.7] text-[#1f2933]/70">
+      {t.visualBody}
+    </p>
+
+    <div className="h-px w-14 bg-gradient-to-r from-primary/50 to-transparent" />
+  </div>
+
+  {/* VISUAL */}
+  <div
+    className={cn(
+      "relative overflow-hidden rounded-2xl",
+      "ring-1 ring-black/[0.05]",
+      "shadow-[0_30px_80px_rgba(0,0,0,0.10)]"
+    )}
+  >
+    <AboutValidatedImage
+      src={PLATFORM_VISUAL_IMAGE}
+      alt=""
+      className="w-full aspect-[5/3]"
+      imgClassName="
+        h-full w-full object-cover object-center
+        contrast-[1.05] saturate-[0.98]
+      "
+    />
+
+  
+    <div className="pointer-events-none absolute inset-0 
+      bg-[radial-gradient(circle_at_60%_40%,rgba(255,255,255,0.10),transparent_60%)]" 
+    />
+    <div className="absolute bottom-5 left-5 right-5 rounded-xl px-5 py-4
+      backdrop-blur-[18px]
+      bg-white/30 border border-white/40
+    ">
+      <div className="text-[13px] text-[#1f2933]/70">
+        Real-time execution. Multi-device access.
+      </div>
+    </div>
+  </div>
+
+</div>
         </div>
       </section>
 
-      {/* Block 5 — single glass panel over image */}
-      <section className="bg-gray-50">
-        <div className={`${PAGE_CONTENT_MAX_CLASS} py-20 lg:py-24`}>
-          <div className="relative py-20 lg:py-24">
-            <div className="absolute inset-0">
-              <div className="relative h-full w-full overflow-hidden rounded-2xl ring-1 ring-black/[0.04]">
-                <AboutValidatedImage
-                  src={PLATFORM_BLOCK5_BG}
-                  alt=""
-                  className="h-full w-full"
-                  imgClassName="h-full w-full object-cover brightness-[1.02] contrast-[1.02] saturate-[0.92]"
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-r from-white/[0.88] via-white/45 to-white/18"
-                  aria-hidden
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-br from-stone-100/35 via-transparent to-stone-200/25"
-                  aria-hidden
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-t from-stone-100/40 via-transparent to-white/25"
-                  aria-hidden
-                />
-              </div>
+      {/* Block 5 */}
+<section className="bg-white overflow-hidden">
+  <div className={`${PAGE_CONTENT_MAX_CLASS} py-12 lg:py-20`}>
+    
+    <div className="relative">
+      
+      {/* BACKGROUND IMAGE */}
+      <div className="relative overflow-hidden rounded-2xl">
+        <AboutValidatedImage
+          src={PLATFORM_BLOCK5_BG}
+          alt=""
+          className="w-full"
+          imgClassName="
+            w-full h-full object-cover object-center
+            aspect-[16/6] md:aspect-[16/5]   /* 🔑 головний фікс висоти */
+          "
+        />
+
+        {/* VERY subtle depth (не затемнення!) */}
+        <div className="pointer-events-none absolute inset-0 
+          bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.06),transparent_70%)]" 
+        />
+      </div>
+
+      {/* GLASS PANEL */}
+      <div className="absolute inset-0 flex items-center justify-center px-4">
+        <div
+          className={cn(
+            'w-full max-w-xl text-center',
+            'rounded-2xl px-8 py-10 md:px-12 md:py-12',
+
+            /* 🟢 справжнє “дороге” скло */
+            'bg-white/20 backdrop-blur-[24px]',
+            'border border-white/40',
+
+            /* 🟢 легка глибина */
+            'shadow-[0_20px_60px_rgba(0,0,0,0.08)]'
+          )}
+        >
+          {/* subtle highlight */}
+          <div className="absolute inset-0 rounded-2xl 
+            bg-gradient-to-br from-white/30 via-transparent to-white/10 pointer-events-none" 
+          />
+
+          <div className="relative z-10">
+            <div className="mb-4 flex items-center justify-center gap-2">
+              <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
+              <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-[#1f2933]/50">
+                {PLATFORM_BLOCK5_LABEL}
+              </span>
             </div>
-            <div className={`relative z-10 flex justify-center px-4 ${CONTAINER_CLASS}`}>
-              <div
-                className={cn(
-                  'about-glass-panel-photo w-full max-w-2xl',
-                  '!backdrop-blur-[20px]',
-                )}
-              >
-                <div className="about-glass-inner-flex">
-                  <div className="w-full">
-                    <div className="mb-5 flex items-center gap-2">
-                      <span className="h-[3px] w-[3px] rounded-full bg-primary" />
-                      <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-[#1f2933]/45">
-                        {PLATFORM_BLOCK5_LABEL}
-                      </span>
-                    </div>
-                    <h2 className="font-heading mb-6 text-[28px] font-light leading-[1.3] tracking-tight text-[#1f2933] sm:text-[32px]">
-                      {t.block5Heading}
-                    </h2>
-                    <p className="text-[16px] font-light leading-[1.7] tracking-tight text-[#1f2933]/78">
-                      {t.block5P1}
-                    </p>
-                    <div className="mt-8 h-px w-12 bg-gradient-to-r from-primary/45 to-primary/10" />
-                  </div>
-                </div>
-              </div>
+
+            <h2 className="font-heading mb-4 text-[28px] md:text-[34px] font-light leading-tight tracking-tight text-[#1f2933]">
+              {t.block5Heading}
+            </h2>
+
+            <p className="mx-auto max-w-md text-[15.5px] font-light leading-relaxed text-[#1f2933]/70">
+              {t.block5P1}
+            </p>
+
+            <div className="mt-6 flex justify-center">
+              <div className="h-px w-16 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
+    </div>
+  </div>
+</section>
       {/* CTA */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
         <div className="about-bg-cta-glow-wrap">

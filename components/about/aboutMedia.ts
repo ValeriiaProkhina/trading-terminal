@@ -57,7 +57,6 @@ export const ABOUT_US_TEAM_CHARTS_OVERHEAD_IMAGE = {
  * (Other pages keep using `ABOUT_UNSPLASH_SLIDES`.)
  */
 export const ABOUT_US_CAROUSEL_SLIDES: { src: string; alt: string }[] = [
-  { ...ABOUT_INTRO_SECTION_IMAGE },
   { ...ABOUT_DETAIL_INFRASTRUCTURE_IMAGE },
   { ...ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE },
   { ...ABOUT_US_TEAM_CHARTS_OVERHEAD_IMAGE },

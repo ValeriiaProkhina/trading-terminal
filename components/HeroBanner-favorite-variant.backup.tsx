@@ -47,6 +47,7 @@ export function HeroBanner({
         <div className={CONTAINER_CLASS}>
           <HeroFavoriteCopyBlock
             copy={copy}
+            language={language}
             onStartTradingClick={onStartTradingClick}
             onOpenAccountClick={onOpenAccountClick}
             user={user}

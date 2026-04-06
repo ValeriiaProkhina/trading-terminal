@@ -529,6 +529,47 @@ html {
     0 0 40px rgba(0, 0, 0, 0.2);
 }
 
+/* Russian: denser headline — English unchanged (wrapper omits .lang-ru) */
+.hero-favorite-copy .lang-ru .hero-title {
+  line-height: 1.05;
+  letter-spacing: -0.042em;
+}
+
+@media (min-width: 640px) {
+  .hero-favorite-copy .lang-ru .hero-title {
+    letter-spacing: -0.045em;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-favorite-copy .lang-ru .hero-title {
+    letter-spacing: -0.05em;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-favorite-copy .lang-ru .hero-title {
+    letter-spacing: -0.052em;
+  }
+}
+
+.hero-favorite-copy .lang-ru .hero-title span {
+  display: block;
+}
+
+.hero-favorite-copy .lang-ru .hero-title span.hero-reveal:nth-child(1) {
+  font-weight: 500;
+}
+
+.hero-favorite-copy .lang-ru .hero-title span.hero-reveal:nth-child(2) {
+  font-weight: 300;
+}
+
+.hero-favorite-copy .lang-ru .hero-title span.hero-reveal-muted {
+  font-weight: 200;
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .hero-favorite-copy .hero-title span {
   display: block;
   will-change: opacity, transform;

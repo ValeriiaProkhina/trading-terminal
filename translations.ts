@@ -26,6 +26,7 @@ export const translations = {
           protectionOfFunds: 'Protection of Funds',
         },
         homepageTiles: {
+          about: 'About Us',
           infrastructure: 'Infrastructure',
           technologies: 'Technologies',
           liquidity: 'Liquidity',
@@ -57,6 +58,32 @@ export const translations = {
     },
     breadcrumb: {
       ariaLabel: 'Breadcrumb',
+    },
+    newsPage: {
+      breadcrumbNews: 'Pulse',
+      heroTitle: 'Frontegra Pulse',
+      heroDescription:
+        'Market briefings, institutional events, and a curated economic calendar — one editorial view of what matters for the session.',
+      tabsNavLabel: 'News categories',
+      tabs: {
+        market: 'Market News',
+        events: 'Latest Events',
+        calendar: 'Economic Calendar',
+      },
+      calendarColumnTime: 'Time',
+      calendarColumnRegion: 'Region',
+      calendarColumnEvent: 'Release',
+      calendarColumnImpact: 'Impact',
+      impactLow: 'Low',
+      impactMedium: 'Medium',
+      impactHigh: 'High',
+      calendarToday: 'Today',
+      calendarPrev: 'Prev:',
+      calendarFcst: 'Fcst:',
+      calendarAct: 'Act:',
+      emptyMarket: 'No market articles yet.',
+      emptyEvents: 'No events listed yet.',
+      emptyCalendar: 'No calendar entries yet.',
     },
     aboutPage: {
       breadcrumbHome: 'Home',
@@ -350,38 +377,40 @@ export const translations = {
       ctaButton: 'Start trading',
     },
     tradingPlatformPage: {
-      heroTitle: 'Frontegra platform',
+      heroTitle: 'Frontegra Trading Platform',
       heroSubtitle:
-        'An intuitive environment for global markets: instant execution, professional analytics, and full control of your positions.',
+        'A web-based trading environment designed for real-time execution, analytical clarity, and full control across markets.',
       introP1:
-        'The Frontegra platform — a technology hub for traders who value speed and interface clarity. Web-based architecture gives you immediate access to equities, FX, and other assets from any device without losing functionality.',
-      introP2: '',
-      heroButton: 'Open an account',
-      block2Heading: 'Uncompromising speed in every operation',
+        'Frontegra platform — a structured trading environment built for speed, clarity, and precision in live market conditions.',
+      introP2:
+        'Web-based architecture provides consistent access to instruments, data, and execution tools across devices without compromising performance.',
+      heroButton: 'Open Account',
+      block2Heading: 'Execution without friction',
       block2P1:
-        'We rethought online trading around ergonomics and transparency. The Frontegra platform combines institutional market depth with the ease of a modern web interface.',
+        'Market data is delivered in real time from liquidity providers, ensuring immediate response to price movement and order flow.',
       block2P2:
-        'Quotes stream in real time directly from liquidity providers, supporting order execution with minimal latency.',
-      feature1Title: 'Full synchronisation',
+        'Interface design reduces noise and keeps focus on execution, pricing, and risk visibility.',
+      feature1Title: 'Cross-device workspace',
       feature1Body:
-        'Your workspace is available through any browser. Settings, charts, and positions live in the cloud and update instantly across all your devices.',
-      feature2Title: 'One-click trading',
+        'Access your trading environment from any browser. Layouts, charts, and positions remain synchronized in real time.',
+      feature2Title: 'Instant execution',
       feature2Body:
-        'Place orders directly from the charting UI for an immediate response to market events and volatility.',
-      feature3Title: 'Cybersecurity',
+        'Orders are placed directly from the interface with immediate response to market changes and volatility.',
+      feature3Title: 'Security architecture',
       feature3Body:
-        'Multi-layer encryption and banking-grade data-protection protocols for institutional peace of mind.',
+        'Multi-layer protection protocols ensure data integrity and operational stability at all times.',
       feature4Title: 'Analytical flexibility',
       feature4Body:
-        'Configure trading modules and technical analysis tools to match the parameters of your strategy.',
-      visualHeading: 'Clarity at every scale',
+        'Configure tools and modules to match your strategy, with full control over data and visualization.',
+      visualGlassLabel: 'Workspace',
+      visualHeading: 'Clarity in motion',
       visualBody:
-        'A disciplined, glass-forward interface keeps attention on price, liquidity, and risk — with seamless web-based access on any screen size.',
-      block5Heading: 'In command from anywhere in the world',
+        'A focused interface keeps attention on price, liquidity, and risk — supported by real-time execution and seamless access across devices.',
+      block5Heading: 'In control, wherever you are',
       block5P1:
-        'The flexibility of the Frontegra platform means you are not tied to a desk. The high-performance web build delivers full terminal-grade capability on tablet or smartphone, preserving the security posture and execution speed you expect.',
-      ctaHeading: 'Trade on the Frontegra platform\nwith institutional-grade workflows',
-      ctaButton: 'Start trading',
+        'Full platform functionality is available through the browser on any device, maintaining execution speed and system stability.',
+      ctaHeading: 'Trade with institutional-grade tools in a controlled environment',
+      ctaButton: 'Start Trading',
     },
     indicesPage: {
       heroDescription: 'A market that reflects the overall direction of the economy, investor sentiment, and capital flows between sectors',
@@ -1313,13 +1342,46 @@ export const translations = {
         aboutUsChildren: { whyFrontegra: 'Почему Frontegra', ourInfrastructure: 'Наша инфраструктура', technologyExecution: 'Технологии и исполнение', liquidityAggregation: 'Агрегация ликвидности', legalDocs: 'Юридическая документация', protectionOfFunds: 'Защита средств' },
         tradeChildren: { abook: '100%-A-Book', aggregation: 'Агрегация ликвидности', riskManagement: 'Управление рисками', stocksEtf: 'Акции и ETF', indices: 'Индексы', currencies: 'Валюты', metals: 'Металлы', futures: 'Фьючерсы', options: 'Опционы', funds: 'Фонды', bonds: 'Облигации', crypto: 'Криптовалюты' },
         newsChildren: { marketNews: 'Рыночные новости', latestEvents: 'Последние события', economicCalendar: 'Экономический календарь' },
-        homepageTiles: { infrastructure: 'Инфраструктура', technologies: 'Технологии', liquidity: 'Ликвидность', terminal: 'Терминал', instruments: 'Инструменты' },
+        homepageTiles: {
+          about: 'О компании',
+          infrastructure: 'Инфраструктура',
+          technologies: 'Технологии',
+          liquidity: 'Ликвидность',
+          terminal: 'Терминал',
+          instruments: 'Инструменты',
+        },
         back: 'Назад',
         home: 'Главная',
       },
     },
     breadcrumb: {
       ariaLabel: 'Хлебные крошки',
+    },
+    newsPage: {
+      breadcrumbNews: 'Пульс',
+      heroTitle: 'Frontegra Pulse',
+      heroDescription:
+        'Рыночные материалы, события для институциональных клиентов и отобранный экономический календарь — единая редакционная лента перед сессией.',
+      tabsNavLabel: 'Разделы новостей',
+      tabs: {
+        market: 'Рыночные новости',
+        events: 'Последние события',
+        calendar: 'Экономический календарь',
+      },
+      calendarColumnTime: 'Время',
+      calendarColumnRegion: 'Регион',
+      calendarColumnEvent: 'Событие',
+      calendarColumnImpact: 'Влияние',
+      impactLow: 'Низкое',
+      impactMedium: 'Среднее',
+      impactHigh: 'Высокое',
+      calendarToday: 'Сегодня',
+      calendarPrev: 'Пред.:',
+      calendarFcst: 'Прогн.:',
+      calendarAct: 'Факт:',
+      emptyMarket: 'Пока нет рыночных материалов.',
+      emptyEvents: 'Событий пока нет.',
+      emptyCalendar: 'Записей календаря пока нет.',
     },
     aboutPage: {
       breadcrumbHome: 'Главная',
@@ -1613,37 +1675,39 @@ export const translations = {
       ctaButton: 'Начать торговлю',
     },
     tradingPlatformPage: {
-      heroTitle: 'Платформа Frontegra',
+      heroTitle: 'Торговая платформа Frontegra',
       heroSubtitle:
-        'Интуитивная среда для работы на мировых рынках: мгновенное исполнение, профессиональная аналитика и полный контроль активов.',
+        'Веб-среда для торговли, ориентированная на исполнение в реальном времени, аналитическую ясность и полный контроль над операциями.',
       introP1:
-        'Платформа Frontegra — это технологический хаб, созданный для трейдеров, которые выбирают скорость и чистоту интерфейсных решений. Веб-ориентированная архитектура позволяет мгновенно получить доступ к торговле акциями, валютами и другими активами с любого устройства без потери функциональности.',
-      introP2: '',
+        'Платформа Frontegra — структурированная торговая среда, созданная для точного и быстрого исполнения в условиях реального рынка.',
+      introP2:
+        'Веб-архитектура обеспечивает стабильный доступ к инструментам, данным и операциям с любого устройства без потери производительности.',
       heroButton: 'Открыть счёт',
-      block2Heading: 'Бескомпромиссная скорость в каждой операции',
+      block2Heading: 'Исполнение без задержек',
       block2P1:
-        'Мы переосмыслили опыт онлайн-трейдинга, сосредоточившись на эргономике и прозрачности. Платформа Frontegra объединяет институциональную глубину рынка с лёгкостью современного веб-интерфейса.',
+        'Рыночные данные поступают в реальном времени от поставщиков ликвидности, обеспечивая мгновенную реакцию на движение цены и поток ордеров.',
       block2P2:
-        'Котировки транслируются в реальном времени напрямую от поставщиков ликвидности, обеспечивая исполнение ордеров с нулевой задержкой.',
-      feature1Title: 'Полная синхронизация',
+        'Интерфейс снижает визуальный шум и удерживает фокус на исполнении, ценах и контроле риска.',
+      feature1Title: 'Рабочее пространство на любом устройстве',
       feature1Body:
-        'Ваше рабочее место доступно через любой браузер. Все настройки, графики и позиции сохраняются в облаке и мгновенно обновляются на всех ваших устройствах.',
-      feature2Title: 'Торговля в один клик',
+        'Доступ к торговой среде через браузер. Графики, настройки и позиции синхронизируются в реальном времени.',
+      feature2Title: 'Мгновенное исполнение',
       feature2Body:
-        'Быстрое выставление заявок непосредственно из графического интерфейса для моментальной реакции на рыночные события и волатильность.',
-      feature3Title: 'Кибербезопасность',
+        'Размещение ордеров напрямую из интерфейса с быстрой реакцией на рыночные изменения и волатильность.',
+      feature3Title: 'Архитектура безопасности',
       feature3Body:
-        'Использование многоуровневых протоколов шифрования и систем защиты данных банковского уровня для вашего спокойствия.',
+        'Многоуровневая защита обеспечивает целостность данных и стабильность работы системы.',
       feature4Title: 'Аналитическая гибкость',
       feature4Body:
-        'Настраивайте торговые модули и инструменты технического анализа под индивидуальные параметры вашей стратегии.',
-      visualHeading: 'Ясность на любом масштабе',
+        'Настраивайте инструменты и модули под свою стратегию с полным контролем отображения данных.',
+      visualGlassLabel: 'Workspace',
+      visualHeading: 'Ясность в работе',
       visualBody:
-        'Сдержанная «стеклянная» визуальная система удерживает фокус на цене, ликвидности и риске — через веб-доступ с любого экрана, без привязки к отдельным приложениям.',
-      block5Heading: 'Контроль в любой точке мира',
+        'Интерфейс удерживает внимание на цене, ликвидности и риске — с поддержкой исполнения в реальном времени и доступом с любого устройства.',
+      block5Heading: 'Контроль из любой точки',
       block5P1:
-        'Гибкость платформы Frontegra позволяет вам не быть привязанным к офису. Высокопроизводительная веб-версия обеспечивает полноценный функционал терминала на планшете или смартфоне, сохраняя привычный уровень безопасности и скорости исполнения.',
-      ctaHeading: 'Торгуйте на платформе Frontegra\nс инструментами институционального уровня',
+        'Полный функционал платформы доступен через браузер на любом устройстве, сохраняя скорость исполнения и стабильность работы.',
+      ctaHeading: 'Торгуйте с инструментами институционального уровня в контролируемой среде',
       ctaButton: 'Начать торговлю',
     },
     indicesPage: {
@@ -1776,8 +1840,8 @@ export const translations = {
       contactUs: 'Связаться с нами',
       contactLeadIn: 'Готовы открыть счёт?',
       contactApplicationLink: 'Перейти к форме заявки →',
-      favoriteBannerHeadlineLine1: 'Институциональный доступ',
-      favoriteBannerHeadlineLine2: 'для частного капитала',
+      favoriteBannerHeadlineLine1: 'Институциональный уровень доступа',
+      favoriteBannerHeadlineLine2: 'к частному капиталу',
       favoriteBannerDescription:
         'Frontegra Strategies — американский брокер, предоставляющий прямой доступ к глобальным акциям, деривативам, сырью и цифровым активам через профессиональную торговую инфраструктуру институционального уровня.',
       favoriteStatVolume: '$1.2B+',
@@ -2570,13 +2634,46 @@ export const translations = {
         aboutUsChildren: { whyFrontegra: 'Por qué Frontegra', ourInfrastructure: 'Nuestra infraestructura', technologyExecution: 'Tecnologías y ejecución', liquidityAggregation: 'Agregación de liquidez', legalDocs: 'Documentación legal', protectionOfFunds: 'Protección de fondos' },
         tradeChildren: { abook: '100%-A-Book', aggregation: 'Agregación de liquidez', riskManagement: 'Gestión de riesgos', stocksEtf: 'Acciones y ETF', indices: 'Índices', currencies: 'Divisas', metals: 'Metales', futures: 'Futuros', options: 'Opciones', funds: 'Fondos', bonds: 'Bonos', crypto: 'Criptomonedas' },
         newsChildren: { marketNews: 'Noticias de mercado', latestEvents: 'Últimos eventos', economicCalendar: 'Calendario económico' },
-        homepageTiles: { infrastructure: 'Infraestructura', technologies: 'Tecnologías', liquidity: 'Liquidez', terminal: 'Terminal', instruments: 'Instrumentos' },
+        homepageTiles: {
+          about: 'Sobre nosotros',
+          infrastructure: 'Infraestructura',
+          technologies: 'Tecnologías',
+          liquidity: 'Liquidez',
+          terminal: 'Terminal',
+          instruments: 'Instrumentos',
+        },
         back: 'Volver',
         home: 'Inicio',
       },
     },
     breadcrumb: {
       ariaLabel: 'Ruta de navegación',
+    },
+    newsPage: {
+      breadcrumbNews: 'Pulse',
+      heroTitle: 'Frontegra Pulse',
+      heroDescription:
+        'Informes de mercado, eventos institucionales y un calendario económico seleccionado — una vista editorial de lo que importa en la sesión.',
+      tabsNavLabel: 'Categorías de noticias',
+      tabs: {
+        market: 'Noticias de mercado',
+        events: 'Últimos eventos',
+        calendar: 'Calendario económico',
+      },
+      calendarColumnTime: 'Hora',
+      calendarColumnRegion: 'Región',
+      calendarColumnEvent: 'Indicador',
+      calendarColumnImpact: 'Impacto',
+      impactLow: 'Bajo',
+      impactMedium: 'Medio',
+      impactHigh: 'Alto',
+      calendarToday: 'Hoy',
+      calendarPrev: 'Ant.:',
+      calendarFcst: 'Esp.:',
+      calendarAct: 'Real:',
+      emptyMarket: 'Aún no hay artículos de mercado.',
+      emptyEvents: 'No hay eventos por ahora.',
+      emptyCalendar: 'No hay entradas en el calendario.',
     },
     aboutPage: {
       breadcrumbHome: 'Inicio',
@@ -2870,37 +2967,39 @@ export const translations = {
       ctaButton: 'Comenzar a operar',
     },
     tradingPlatformPage: {
-      heroTitle: 'Plataforma Frontegra',
+      heroTitle: 'Plataforma de trading Frontegra',
       heroSubtitle:
-        'Un entorno intuitivo para los mercados globales: ejecución instantánea, analítica profesional y control pleno de sus posiciones.',
+        'Entorno web orientado a la ejecución en tiempo real, la claridad analítica y el control integral en los mercados.',
       introP1:
-        'La plataforma Frontegra — un hub tecnológico para traders que priorizan la velocidad y la claridad de interfaz. La arquitectura web ofrece acceso inmediato a acciones, FX y otros activos desde cualquier dispositivo sin perder funcionalidad.',
-      introP2: '',
-      heroButton: 'Abrir una cuenta',
-      block2Heading: 'Velocidad sin concesiones en cada operación',
+        'Plataforma Frontegra: entorno de trading estructurado para la velocidad, la claridad y la precisión en condiciones de mercado en vivo.',
+      introP2:
+        'La arquitectura web ofrece acceso uniforme a instrumentos, datos y herramientas de ejecución en todos los dispositivos sin sacrificar el rendimiento.',
+      heroButton: 'Abrir cuenta',
+      block2Heading: 'Ejecución sin fricción',
       block2P1:
-        'Replantamos la experiencia de trading en línea con ergonomía y transparencia. La plataforma Frontegra combina profundidad institucional con la ligereza de una interfaz web moderna.',
+        'Los datos de mercado se reciben en tiempo real desde los proveedores de liquidez, con respuesta inmediata al precio y al flujo de órdenes.',
       block2P2:
-        'Las cotizaciones fluyen en tiempo real desde los proveedores de liquidez, con ejecución de órdenes con latencia mínima.',
-      feature1Title: 'Sincronización completa',
+        'El diseño de la interfaz reduce el ruido y centra la atención en la ejecución, la cotización y la visibilidad del riesgo.',
+      feature1Title: 'Entorno multiplataforma',
       feature1Body:
-        'Su puesto de trabajo está disponible en cualquier navegador. Ajustes, gráficos y posiciones viven en la nube y se actualizan al instante en todos sus dispositivos.',
-      feature2Title: 'Trading en un clic',
+        'Acceda desde cualquier navegador. La disposición, los gráficos y las posiciones permanecen sincronizados en tiempo real.',
+      feature2Title: 'Ejecución inmediata',
       feature2Body:
-        'Envíe órdenes directamente desde el entorno gráfico para reaccionar al instante a eventos y volatilidad.',
-      feature3Title: 'Ciberseguridad',
+        'Las órdenes se envían desde la interfaz con respuesta inmediata a los cambios del mercado y a la volatilidad.',
+      feature3Title: 'Arquitectura de seguridad',
       feature3Body:
-        'Cifrado multinivel y protocolos de protección de datos de nivel bancario para operar con tranquilidad.',
+        'Protocolos de protección multinivel que preservan la integridad de los datos y la estabilidad operativa.',
       feature4Title: 'Flexibilidad analítica',
       feature4Body:
-        'Configure módulos de trading y herramientas de análisis técnico según los parámetros de su estrategia.',
-      visualHeading: 'Claridad a cualquier escala',
+        'Configure herramientas y módulos según su estrategia, con control pleno sobre datos y visualización.',
+      visualGlassLabel: 'Workspace',
+      visualHeading: 'Claridad en movimiento',
       visualBody:
-        'Un sistema visual sobrio tipo cristal mantiene el foco en precio, liquidez y riesgo — acceso web coherente en cualquier tamaño de pantalla.',
-      block5Heading: 'Control desde cualquier lugar del mundo',
+        'Una interfaz centrada mantiene la atención en precio, liquidez y riesgo — con ejecución en tiempo real y acceso uniforme en todos los dispositivos.',
+      block5Heading: 'Control desde cualquier ubicación',
       block5P1:
-        'La flexibilidad de la plataforma Frontegra le libera del escritorio. La versión web de alto rendimiento ofrece capacidad de terminal completa en tableta o smartphone, preservando seguridad y velocidad de ejecución.',
-      ctaHeading: 'Opere en la plataforma Frontegra\ncon flujos de nivel institucional',
+        'Toda la funcionalidad de la plataforma está disponible en el navegador en cualquier dispositivo, manteniendo la velocidad de ejecución y la estabilidad del sistema.',
+      ctaHeading: 'Opere con herramientas de nivel institucional en un entorno controlado',
       ctaButton: 'Comenzar a operar',
     },
     indicesPage: {
@@ -3827,13 +3926,46 @@ export const translations = {
         aboutUsChildren: { whyFrontegra: 'Dlaczego Frontegra', ourInfrastructure: 'Nasza infrastruktura', technologyExecution: 'Technologie i realizacja', liquidityAggregation: 'Agregacja płynności', legalDocs: 'Dokumentacja prawna', protectionOfFunds: 'Ochrona środków' },
         tradeChildren: { abook: '100%-A-Book', aggregation: 'Agregacja płynności', riskManagement: 'Zarządzanie ryzykiem', stocksEtf: 'Akcje i ETF', indices: 'Indeksy', currencies: 'Waluty', metals: 'Metale', futures: 'Kontrakty futures', options: 'Opcje', funds: 'Fundusze', bonds: 'Obligacje', crypto: 'Kryptowaluty' },
         newsChildren: { marketNews: 'Wiadomości rynkowe', latestEvents: 'Ostatnie wydarzenia', economicCalendar: 'Kalendarz ekonomiczny' },
-        homepageTiles: { infrastructure: 'Infrastruktura', technologies: 'Technologie', liquidity: 'Płynność', terminal: 'Terminal', instruments: 'Instrumenty' },
+        homepageTiles: {
+          about: 'O nas',
+          infrastructure: 'Infrastruktura',
+          technologies: 'Technologie',
+          liquidity: 'Płynność',
+          terminal: 'Terminal',
+          instruments: 'Instrumenty',
+        },
         back: 'Wstecz',
         home: 'Strona główna',
       },
     },
     breadcrumb: {
       ariaLabel: 'Ścieżka nawigacji',
+    },
+    newsPage: {
+      breadcrumbNews: 'Pulse',
+      heroTitle: 'Frontegra Pulse',
+      heroDescription:
+        'Materiały rynkowe, wydarzenia dla klientów instytucjonalnych i wybrany kalendarz ekonomiczny — jeden redakcyjny przegląd przed sesją.',
+      tabsNavLabel: 'Sekcje aktualności',
+      tabs: {
+        market: 'Wiadomości rynkowe',
+        events: 'Ostatnie wydarzenia',
+        calendar: 'Kalendarz ekonomiczny',
+      },
+      calendarColumnTime: 'Czas',
+      calendarColumnRegion: 'Region',
+      calendarColumnEvent: 'Wydarzenie',
+      calendarColumnImpact: 'Wpływ',
+      impactLow: 'Niski',
+      impactMedium: 'Średni',
+      impactHigh: 'Wysoki',
+      calendarToday: 'Dziś',
+      calendarPrev: 'Poprz.:',
+      calendarFcst: 'Prog.:',
+      calendarAct: 'Akt.:',
+      emptyMarket: 'Brak artykułów rynkowych.',
+      emptyEvents: 'Brak wydarzeń.',
+      emptyCalendar: 'Brak pozycji w kalendarzu.',
     },
     aboutPage: {
       breadcrumbHome: 'Strona główna',
@@ -4127,37 +4259,39 @@ export const translations = {
       ctaButton: 'Rozpocznij handel',
     },
     tradingPlatformPage: {
-      heroTitle: 'Platforma Frontegra',
+      heroTitle: 'Platforma transakcyjna Frontegra',
       heroSubtitle:
-        'Intuicyjne środowisko na globalnych rynkach: błyskawiczne wykonanie, analityka profesjonalna i pełna kontrola nad pozycjami.',
+        'Środowisko webowe nastawione na realizację w czasie rzeczywistym, klarowność analityczną i pełną kontrolę na rynkach.',
       introP1:
-        'Platforma Frontegra — technologiczny hub dla traderów, którzy cenią szybkość i przejrzystość interfejsu. Architektura webowa zapewnia natychmiastowy dostęp do akcji, FX i innych aktywów z dowolnego urządzenia bez utraty funkcjonalności.',
-      introP2: '',
+        'Platforma Frontegra — uporządkowane środowisko tradingowe zaprojektowane pod szybkość, przejrzystość i precyzję w warunkach rynku na żywo.',
+      introP2:
+        'Architektura webowa zapewnia spójny dostęp do instrumentów, danych i narzędzi realizacji na każdym urządzeniu bez utraty wydajności.',
       heroButton: 'Otwórz konto',
-      block2Heading: 'Bezkompromisowa szybkość w każdej operacji',
+      block2Heading: 'Realizacja bez zbędnych opóźnień',
       block2P1:
-        'Na nowo zaprojektowaliśmy trading online wokół ergonomii i przejrzystości. Platforma Frontegra łączy instytucjonalną głębokość rynku z lekkością nowoczesnego interfejsu webowego.',
+        'Dane rynkowe napływają w czasie rzeczywistym od dostawców płynności, co umożliwia natychmiastową reakcję na ruch ceny i przepływ zleceń.',
       block2P2:
-        'Notowania płyną w czasie rzeczywistym bezpośrednio od dostawców płynności, co wspiera realizację zleceń przy minimalnym opóźnieniu.',
-      feature1Title: 'Pełna synchronizacja',
+        'Układ interfejsu ogranicza szum informacyjny i utrzymuje fokus na realizacji, wycenie i widoczności ryzyka.',
+      feature1Title: 'Środowisko na każdym urządzeniu',
       feature1Body:
-        'Stanowisko pracy dostępne w każdej przeglądarce. Ustawienia, wykresy i pozycje są w chmurze i natychmiast widoczne na wszystkich urządzeniach.',
-      feature2Title: 'Handel jednym kliknięciem',
+        'Dostęp z dowolnej przeglądarki. Układ, wykresy i pozycje pozostają zsynchronizowane w czasie rzeczywistym.',
+      feature2Title: 'Natychmiastowa realizacja',
       feature2Body:
-        'Składaj zlecenia bezpośrednio z interfejsu wykresów, aby reagować na zdarzenia i zmienność bez zwłoki.',
-      feature3Title: 'Cyberbezpieczeństwo',
+        'Zlecenia składane są z poziomu interfejsu z natychmiastową reakcją na zmiany rynku i zmienność.',
+      feature3Title: 'Architektura bezpieczeństwa',
       feature3Body:
-        'Wielowarstwowe szyfrowanie i protokoły ochrony danych na poziomie bankowym dla spokoju operacyjnego.',
+        'Wielowarstwowe protokoły ochrony zapewniają integralność danych i stabilność operacyjną.',
       feature4Title: 'Elastyczność analityczna',
       feature4Body:
-        'Konfiguruj moduły handlowe i narzędzia analizy technicznej pod parametry swojej strategii.',
-      visualHeading: 'Przejrzystość w każdej skali',
+        'Konfiguruj narzędzia i moduły pod swoją strategię, z pełną kontrolą nad danymi i wizualizacją.',
+      visualGlassLabel: 'Workspace',
+      visualHeading: 'Klarowność w działaniu',
       visualBody:
-        'Dyscyplinowany, „szklany” interfejs utrzymuje fokus na cenie, płynności i ryzyku — spójny dostęp webowy na każdym ekranie.',
-      block5Heading: 'Kontrola z dowolnego miejsca na świecie',
+        'Interfejs koncentruje uwagę na cenie, płynności i ryzyku — przy realizacji w czasie rzeczywistym i spójnym dostępie na wszystkich urządzeniach.',
+      block5Heading: 'Kontrola z dowolnego miejsca',
       block5P1:
-        'Elastyczność platformy Frontegra zwalnia Cię z biurka. Wysokowydajna wersja webowa zapewnia pełną funkcjonalność terminala na tablecie lub smartfonie, zachowując poziom bezpieczeństwa i szybkości wykonania.',
-      ctaHeading: 'Handluj na platformie Frontegra\nz przepływami klasy instytucjonalnej',
+        'Pełna funkcjonalność platformy dostępna w przeglądarce na dowolnym urządzeniu, przy zachowaniu szybkości realizacji i stabilności systemu.',
+      ctaHeading: 'Handluj narzędziami klasy instytucjonalnej w kontrolowanym środowisku',
       ctaButton: 'Rozpocznij handel',
     },
     indicesPage: {
