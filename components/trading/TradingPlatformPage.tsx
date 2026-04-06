@@ -267,25 +267,27 @@ export function TradingPlatformPage({
         </div>
       </section>
 
-      {/* Block 5 */}
-<section className="bg-white overflow-hidden">
-  <div className={`${PAGE_CONTENT_MAX_CLASS} py-12 lg:py-20`}>
+      {/* Block 5 — mobile: extra space before dark CTA (Start Trading) */}
+      <section className="bg-white max-md:pb-10 overflow-hidden">
+        <div className={`${PAGE_CONTENT_MAX_CLASS} py-12 lg:py-20`}>
     
     <div className="relative">
       
-      {/* BACKGROUND IMAGE */}
+      {/* BACKGROUND IMAGE — aspect on wrapper so img fills height; tall ratio on small screens */}
       <div className="relative overflow-hidden rounded-2xl">
         <AboutValidatedImage
           src={PLATFORM_BLOCK5_BG}
           alt=""
-          className="w-full"
-          imgClassName="
-            w-full h-full object-cover object-center
-            aspect-[16/6] md:aspect-[16/5]   /* 🔑 головний фікс висоти */
-          "
+          aspectClassName={cn(
+            'w-full',
+            'aspect-square',
+            'md:aspect-[16/6] lg:aspect-[16/5]',
+          )}
+          className="!bg-transparent"
+          imgClassName="h-full w-full object-cover object-center"
         />
 
-        {/* VERY subtle depth (не затемнення!) */}
+       
         <div className="pointer-events-none absolute inset-0 
           bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.06),transparent_70%)]" 
         />
@@ -298,15 +300,14 @@ export function TradingPlatformPage({
             'w-full max-w-xl text-center',
             'rounded-2xl px-8 py-10 md:px-12 md:py-12',
 
-            /* 🟢 справжнє “дороге” скло */
+      
             'bg-white/20 backdrop-blur-[24px]',
             'border border-white/40',
 
-            /* 🟢 легка глибина */
             'shadow-[0_20px_60px_rgba(0,0,0,0.08)]'
           )}
         >
-          {/* subtle highlight */}
+        
           <div className="absolute inset-0 rounded-2xl 
             bg-gradient-to-br from-white/30 via-transparent to-white/10 pointer-events-none" 
           />
@@ -334,9 +335,9 @@ export function TradingPlatformPage({
         </div>
       </div>
 
-    </div>
-  </div>
-</section>
+        </div>
+      </div>
+      </section>
       {/* CTA */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
         <div className="about-bg-cta-glow-wrap">

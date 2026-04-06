@@ -45,7 +45,6 @@ export function HeroBanner({
       <img
         src="/images/IMG_7778.JPG"
         alt=""
-        fetchPriority="high"
         className="hero-city-skyline-zoom-boost absolute inset-0 h-full w-full object-cover object-center"
       />
       {/* Layer 2: Subtle brand green tint (midtones) — before readability gradient */}

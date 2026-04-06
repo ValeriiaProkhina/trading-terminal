@@ -26,7 +26,6 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
         srcSet="/images/hero-city-skyline-640.webp 640w, /images/hero-city-skyline-1024.webp 1024w, /images/hero-city-skyline-1920.webp 1920w"
         sizes="100vw"
         alt=""
-        fetchPriority="high"
         className="hero-zoom hero-zoom--city absolute inset-0 h-full w-full object-cover object-center"
       />
       {/* Layer 2: Subtle brand green tint */}

@@ -29,7 +29,6 @@ export function HeroBanner({
         srcSet="/images/hero-city-skyline-640.webp 640w, /images/hero-city-skyline-1024.webp 1024w, /images/hero-city-skyline-1920.webp 1920w"
         sizes="100vw"
         alt=""
-        fetchPriority="high"
         className="hero-favorite-zoom-boost absolute inset-0 z-0 h-full w-full object-cover object-bottom md:object-center"
       />
       {/* Layer 2: Subtle brand green tint */}

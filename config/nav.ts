@@ -104,7 +104,7 @@ const HOMEPAGE_TILE_HREFS: Record<string, string> = {
   infrastructure: '/infrastructure',
   technologies: '/technologies',
   liquidity: '/liquidity',
-  terminal: '#',
+  terminal: '/trading-platform',
   instruments: '/trade/instruments/stocks-etf',
 };
 

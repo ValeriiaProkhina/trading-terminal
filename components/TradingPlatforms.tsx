@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Language } from '../App';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
@@ -84,10 +85,9 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
                 })}
               </ul>
 
-              <a
-                href="#"
+              <Link
+                to="/trading-platform"
                 className="trading-platforms-cta group btn-base mt-8 inline-flex h-[59px] items-center justify-center rounded border border-primary px-6 font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
-                onClick={(e) => e.preventDefault()}
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                   {learnMore}
@@ -95,7 +95,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
                 <span className="btn-chevron-wrap btn-chevron-wrap-5">
                   <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
                 </span>
-              </a>
+              </Link>
             </div>
           </div>
 

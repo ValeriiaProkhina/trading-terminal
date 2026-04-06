@@ -24,7 +24,6 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
       <img
         src="/images/BF790656-39FB-41CE-8B93-FA8BED8E8435.JPG"
         alt=""
-        fetchPriority="high"
         className="hero-zoom hero-zoom--light absolute inset-0 z-0 h-full w-full object-cover object-[center_30%] lg:object-[75%_center]"
       />
       {/* Light readability gradient — private banking feel */}
