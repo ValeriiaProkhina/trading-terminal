@@ -17,6 +17,9 @@ import {
 export type AboutUsPageProps = {
   language: Language;
   onContactClick?: () => void;
+  /** Hero «Start Trading» — логін / термінал для залогінених (як на головній). */
+  onStartTradingClick?: () => void;
+  /** Кнопки «Open account» — реєстрація в сайдбарі (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
@@ -31,7 +34,12 @@ const ABOUT_VALUE_ICON_SRC = [
 /** valueKeys[i] → in-page section id for pillar tile navigation */
 const VALUE_TILE_SECTION_IDS = ['transparency', 'service', 'transparency', 'long-term'] as const;
 
-export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: AboutUsPageProps) {
+export function AboutUsPage({
+  language,
+  onContactClick,
+  onStartTradingClick,
+  onOpenAccountClick,
+}: AboutUsPageProps) {
   const t = translations[language]?.aboutPage ?? translations.en.aboutPage;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
@@ -159,11 +167,11 @@ export function AboutUsPage({ language, onContactClick, onOpenAccountClick }: Ab
       </div>
 
       {/* CTA */}
-      {onOpenAccountClick && (
+      {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
             type="button"
-            onClick={onOpenAccountClick}
+            onClick={onStartTradingClick ?? onOpenAccountClick!}
             className={cn(
               'hero-cta hero-cta-primary hero-reveal group btn-hero-primary',
               '!shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)]',

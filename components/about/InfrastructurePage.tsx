@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { CONTAINER_CLASS } from '../../config/layout';
@@ -8,6 +9,9 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 export type InfrastructurePageProps = {
   language: Language;
   onContactClick?: () => void;
+  /** Hero «Start Trading» — як на головній: логін / термінал для залогінених. */
+  onStartTradingClick?: () => void;
+  /** Нижній CTA «Open an account» — форма реєстрації в сайдбарі (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
@@ -27,7 +31,26 @@ const INFRASTRUCTURE_PRINCIPLE_ICON_SRC = [
   '/icons/core-service.svg',
 ] as const;
 
-export function InfrastructurePage({ language, onContactClick, onOpenAccountClick }: InfrastructurePageProps) {
+/**
+ * Pillar index → in-page anchor: copy alignment
+ * 0 Operational resilience → Principles (stability first)
+ * 1 Systematic organization → Approach intro
+ * 2 Clear processes → What we mean by infrastructure
+ * 3 Professional environment → Why it matters / client service
+ */
+const INFRASTRUCTURE_PILLAR_SECTION_IDS = [
+  'infrastructure-principles',
+  'infrastructure-approach',
+  'infrastructure-definition',
+  'infrastructure-why-it-matters',
+] as const;
+
+export function InfrastructurePage({
+  language,
+  onContactClick,
+  onStartTradingClick,
+  onOpenAccountClick,
+}: InfrastructurePageProps) {
   const t = translations[language]?.infrastructurePage ?? translations.en.infrastructurePage;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
@@ -44,6 +67,14 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
     { title: t.principle3Title, body: t.principle3Body },
     { title: t.principle4Title, body: t.principle4Body },
   ] as const;
+
+  const scrollToInfrastructureSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const offset = 100;
+    const y = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  };
 
   return (
     <main className="min-h-screen bg-[#FAFAF9] text-foreground">
@@ -127,11 +158,11 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
                 <p className="text-[14px] leading-[1.6] text-[#1f2933]/50">{t.heroLine3}</p>
               </div>
 
-              {onOpenAccountClick && (
+              {(onStartTradingClick ?? onOpenAccountClick) && (
                 <div className="mt-6 md:mt-8">
                   <button
                     type="button"
-                    onClick={onOpenAccountClick}
+                    onClick={onStartTradingClick ?? onOpenAccountClick!}
                     className={cn(
                       'hero-cta hero-cta-primary hero-reveal group btn-hero-primary',
                       '!shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)]',
@@ -165,7 +196,10 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
       </section>
 
       {/* ── Block 2: Philosophy intro — compact detail layout (Liquidity block 6) ── */}
-      <section className="about-section-py-compact border-t border-black/[0.04] bg-[#FAFAF9]">
+      <section
+        id="infrastructure-approach"
+        className="about-section-py-compact scroll-mt-[100px] border-t border-black/[0.04] bg-[#FAFAF9]"
+      >
         <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
           <div className="about-image-detail-animate-wrap">
             <AboutValidatedImage
@@ -206,9 +240,26 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
         <div className="about-pillars-grid">
           {pillars.map((item, i) => {
             const iconSrc = INFRASTRUCTURE_PILLAR_ICON_SRC[i] ?? INFRASTRUCTURE_PILLAR_ICON_SRC[0];
+            const sectionId = INFRASTRUCTURE_PILLAR_SECTION_IDS[i] ?? INFRASTRUCTURE_PILLAR_SECTION_IDS[0];
 
             return (
-              <article key={item.title} className="group about-card-pillar">
+              <article
+                key={item.title}
+                role="button"
+                tabIndex={0}
+                className={cn(
+                  'group about-card-pillar',
+                  'cursor-pointer hover:ring-1 hover:ring-primary/20',
+                )}
+                aria-label={item.title}
+                onClick={() => scrollToInfrastructureSection(sectionId)}
+                onKeyDown={(e: KeyboardEvent) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    scrollToInfrastructureSection(sectionId);
+                  }
+                }}
+              >
                 <div className="about-card-pillar-layer-base" />
                 <div className="about-card-pillar-layer-radial" />
                 <div className="about-card-pillar-layer-sheen" />
@@ -229,7 +280,10 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
       </section>
 
       {/* ── Block 4: Detail 1 — compact detail layout (Liquidity block 6) ── */}
-      <section className="about-section-py-compact border-t border-black/[0.04] bg-[#FAFAF9]">
+      <section
+        id="infrastructure-definition"
+        className="about-section-py-compact scroll-mt-[100px] border-t border-black/[0.04] bg-[#FAFAF9]"
+      >
         <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
           <div className="about-image-detail-animate-wrap">
             <AboutValidatedImage
@@ -266,7 +320,7 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
       {/* ── Block 5: Detail 2 — same editorial treatment as AboutUs #service ── */}
       <section
         id="infrastructure-why-it-matters"
-        className="about-section-py-editorial border-y border-black/[0.03] bg-white"
+        className="about-section-py-editorial scroll-mt-[100px] border-y border-black/[0.03] bg-white"
       >
         <div className={`${CONTAINER_CLASS} about-grid-2col-balanced`}>
         <div className="about-content-max-md about-stack-md">
@@ -307,7 +361,8 @@ export function InfrastructurePage({ language, onContactClick, onOpenAccountClic
 
       {/* ── Block 6: Key Principles — same layout as Liquidity execution model ── */}
       <section
-        className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white"
+        id="infrastructure-principles"
+        className="about-section-py-editorial relative scroll-mt-[100px] overflow-hidden border-t border-black/[0.03] bg-white"
         aria-labelledby="infrastructure-principles-heading"
       >
         <div className="about-bg-glow-mint-wrap">

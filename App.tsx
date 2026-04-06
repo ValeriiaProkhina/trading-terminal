@@ -283,7 +283,8 @@ function App() {
                   <AboutUsPage
                     language={language}
                     onContactClick={() => setContactFormOpen(true)}
-                    onOpenAccountClick={openLogin}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
                   />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
@@ -297,7 +298,8 @@ function App() {
                   <InfrastructurePage
                     language={language}
                     onContactClick={() => setContactFormOpen(true)}
-                    onOpenAccountClick={openLogin}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
                   />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
@@ -311,7 +313,8 @@ function App() {
                   <TechnologiesPage
                     language={language}
                     onContactClick={() => setContactFormOpen(true)}
-                    onOpenAccountClick={openLogin}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
                   />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
@@ -324,7 +327,8 @@ function App() {
                   <Header {...headerProps} />
                   <LiquidityPage
                     language={language}
-                    onOpenAccountClick={openLogin}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
                   />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
@@ -338,7 +342,8 @@ function App() {
                   <FundsProtectionPage
                     language={language}
                     onContactClick={() => setContactFormOpen(true)}
-                    onOpenAccountClick={openLogin}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
                   />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>

@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { CONTAINER_CLASS } from '../../config/layout';
@@ -7,6 +8,9 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 
 export type LiquidityPageProps = {
   language: Language;
+  /** Hero «Start Trading» — логін / термінал для залогінених. */
+  onStartTradingClick?: () => void;
+  /** Кнопка «Open account» внизу — реєстрація (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
@@ -27,8 +31,21 @@ const TIER1_PROVIDERS = [
   { name: 'Nomura',          logo: '/images/liquidity-page/logos/nomura-holdings-logo.svg' },
 ] as const;
 
+/**
+ * Pillar index → anchor
+ * 0 Tier-1 bank liquidity → providers grid
+ * 1 Flow aggregation → intro (кілька джерел ліквідності)
+ * 2 Routing quality → why / execution quality
+ * 3 Professional standard → foundations list (accents)
+ */
+const LIQUIDITY_PILLAR_SECTION_IDS = [
+  'tier1-liquidity',
+  'liquidity-intro',
+  'execution-quality',
+  'liquidity-foundations',
+] as const;
 
-export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPageProps) {
+export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClick }: LiquidityPageProps) {
   const t = translations[language]?.liquidityPage ?? translations.en.liquidityPage;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
@@ -171,11 +188,11 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
       </div>
 
       {/* CTA */}
-      {onOpenAccountClick && (
+      {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
             type="button"
-            onClick={onOpenAccountClick}
+            onClick={onStartTradingClick ?? onOpenAccountClick!}
             className={cn(
               'hero-cta hero-cta-primary hero-reveal group btn-hero-primary',
               '!shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)]',
@@ -210,7 +227,10 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 </section>
 
       {/* ── BLOCK 2: External Liquidity — text left, image right ── */}
-      <section className={`${CONTAINER_CLASS} about-section-py-lg`}>
+      <section
+        id="liquidity-intro"
+        className={`${CONTAINER_CLASS} about-section-py-lg scroll-mt-[100px]`}
+      >
         <div className="about-grid-2col-balanced">
           <div>
             <h2 className="about-heading-intro">{t.introHeading}</h2>
@@ -233,7 +253,7 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
     {/* ── BLOCK 3: Why it matters — clean compact premium ── */}
 <section
   id="execution-quality"
-  className="about-section-py-sm relative border-y border-black/[0.03] bg-[#FAFAF9]"
+  className="about-section-py-sm relative scroll-mt-[100px] border-y border-black/[0.03] bg-[#FAFAF9]"
   aria-labelledby="liquidity-why-heading"
 >
   {/* subtle grid */}
@@ -272,7 +292,10 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 </section>
 
      {/* ── BLOCK 4: Tier-1 Providers ── */}
-     <section id="tier1-liquidity" className="about-section-py-lg relative overflow-hidden">
+     <section
+       id="tier1-liquidity"
+       className="about-section-py-lg relative scroll-mt-[100px] overflow-hidden"
+     >
   {/* Background */}
   <div className="absolute inset-0 z-0">
     <AboutValidatedImage
@@ -318,30 +341,25 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
   <div className="about-pillars-grid">
     {pillars.map((item, i) => {
       const iconSrc = PILLAR_ICON_SRC[i] ?? PILLAR_ICON_SRC[0];
+      const sectionId = LIQUIDITY_PILLAR_SECTION_IDS[i] ?? LIQUIDITY_PILLAR_SECTION_IDS[0];
 
       return (
         <article
           key={item.title}
+          role="button"
+          tabIndex={0}
           className={cn(
             'group about-card-pillar',
-            (i === 0 || i === 2) && 'cursor-pointer hover:ring-1 hover:ring-primary/20',
+            'cursor-pointer hover:ring-1 hover:ring-primary/20',
           )}
-          {...(i === 0 || i === 2
-            ? {
-                role: 'button' as const,
-                tabIndex: 0,
-                onClick: () => {
-                  if (i === 0) scrollToSection('tier1-liquidity');
-                  if (i === 2) scrollToSection('execution-quality');
-                },
-                onKeyDown: (e: React.KeyboardEvent) => {
-                  if (e.key === 'Enter') {
-                    if (i === 0) scrollToSection('tier1-liquidity');
-                    if (i === 2) scrollToSection('execution-quality');
-                  }
-                },
-              }
-            : {})}
+          aria-label={item.title}
+          onClick={() => scrollToSection(sectionId)}
+          onKeyDown={(e: KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              scrollToSection(sectionId);
+            }
+          }}
         >
 
           <div className="about-card-pillar-layer-base" />
@@ -430,7 +448,8 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
 
     {/* ── BLOCK 8: Execution Model — clean premium ── */}
 <section
-  className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white"
+  id="liquidity-foundations"
+  className="about-section-py-editorial relative scroll-mt-[100px] overflow-hidden border-t border-black/[0.03] bg-white"
   aria-labelledby="liquidity-model-heading"
 >
   <div className="about-bg-glow-mint-wrap">

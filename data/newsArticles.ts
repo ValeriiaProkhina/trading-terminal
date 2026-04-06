@@ -471,7 +471,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: 'Apr 2, 2026',
     dateIso: '2026-04-02',
     image:
-      'https://images.unsplash.com/photo-1560439514-4e349503c36f?auto=format&fit=crop&w=1600&h=900&q=80',
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&h=900&q=80',
     category: 'Events',
     pulseTab: 'events',
     eventSchedule: '2 Apr, 18:30 SGT',

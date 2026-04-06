@@ -95,12 +95,17 @@ export function ContentBanner({
   const accentLineHoverClass =
     'group-has-[[data-content-banner-cta]:hover]/hero:translate-x-[180%]';
 
+  const bannerMinHeightClass = isPlatform
+    ? 'min-h-[420px] md:min-h-[480px] lg:min-h-[560px]'
+    : 'min-h-[380px] md:min-h-[440px] lg:min-h-[480px]';
+
   return (
     <section
       className={cn(
         'relative w-full min-w-0',
         isPlatform ? 'overflow-hidden' : 'overflow-x-clip',
-        'flex min-h-[420px] md:min-h-[480px] lg:min-h-[560px] flex-col justify-center',
+        'flex flex-col justify-center',
+        bannerMinHeightClass,
         isPlatform &&
           'antialiased dark-noise section-divider section-vignette bg-section-platform text-on-dark-body',
         className,

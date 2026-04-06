@@ -84,6 +84,11 @@ export const translations = {
       emptyMarket: 'No market articles yet.',
       emptyEvents: 'No events listed yet.',
       emptyCalendar: 'No calendar entries yet.',
+      ctaLabel: 'Market Access',
+      ctaTitle: 'Direct liquidity access — execution without compromise',
+      ctaText:
+        'Manage risk and implement your strategies within a professional trading environment.',
+      ctaButton: 'Start trading',
     },
     aboutPage: {
       breadcrumbHome: 'Home',
@@ -1382,6 +1387,11 @@ export const translations = {
       emptyMarket: 'Пока нет рыночных материалов.',
       emptyEvents: 'Событий пока нет.',
       emptyCalendar: 'Записей календаря пока нет.',
+      ctaLabel: 'Market Access',
+      ctaTitle: 'Прямой доступ к ликвидности — исполнение без компромиссов',
+      ctaText:
+        'Управляйте рисками и реализуйте свои стратегии в профессиональной торговой среде.',
+      ctaButton: 'Начать торговлю',
     },
     aboutPage: {
       breadcrumbHome: 'Главная',
@@ -2674,6 +2684,11 @@ export const translations = {
       emptyMarket: 'Aún no hay artículos de mercado.',
       emptyEvents: 'No hay eventos por ahora.',
       emptyCalendar: 'No hay entradas en el calendario.',
+      ctaLabel: 'Market Access',
+      ctaTitle: 'Direct liquidity access — execution without compromise',
+      ctaText:
+        'Manage risk and implement your strategies within a professional trading environment.',
+      ctaButton: 'Start trading',
     },
     aboutPage: {
       breadcrumbHome: 'Inicio',
@@ -3966,6 +3981,11 @@ export const translations = {
       emptyMarket: 'Brak artykułów rynkowych.',
       emptyEvents: 'Brak wydarzeń.',
       emptyCalendar: 'Brak pozycji w kalendarzu.',
+      ctaLabel: 'Market Access',
+      ctaTitle: 'Direct liquidity access — execution without compromise',
+      ctaText:
+        'Manage risk and implement your strategies within a professional trading environment.',
+      ctaButton: 'Start trading',
     },
     aboutPage: {
       breadcrumbHome: 'Strona główna',

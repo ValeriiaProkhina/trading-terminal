@@ -127,17 +127,11 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
                           : 'hover:bg-black/[0.03] hover:scale-[1.015]'
                       )}
                     >
-                      {/* left indicator */}
+                      {/* left indicator — hover line like header nav (scale reveal) */}
                       <div
                         className={cn(
-                          `
-                          absolute left-0 top-1/2 h-[60%] w-[2px]
-                          -translate-y-1/2 rounded-full
-                          transition-all duration-200
-                          `,
-                          isActive
-                            ? 'bg-primary opacity-100'
-                            : 'bg-transparent opacity-0 group-hover:opacity-40'
+                          'pointer-events-none absolute left-0 top-1/2 h-[60%] w-[2px] -translate-y-1/2 rounded-full bg-primary transition-transform duration-300 ease-out origin-center',
+                          isActive ? 'scale-y-100' : 'scale-y-0 group-hover:scale-y-100',
                         )}
                       />
 

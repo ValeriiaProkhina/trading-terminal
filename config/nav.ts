@@ -138,6 +138,39 @@ const CHILD_SECTIONS: Record<string, string> = {
 
 export type NavItemResolved = { id: string; label: string; href?: string; children?: { label: string; href: string }[] }
 
+const ABOUT_SECTION_PATHS = [
+  '/about',
+  '/infrastructure',
+  '/technologies',
+  '/liquidity',
+  '/funds-protection',
+] as const;
+
+/** Desktop header: current route belongs under this nav item. */
+export function isDesktopNavItemActive(item: NavItemResolved, pathname: string): boolean {
+  if (item.children?.length) {
+    if (item.id === 'aboutUs') {
+      return ABOUT_SECTION_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    }
+    if (item.id === 'trade') {
+      return pathname.startsWith('/trade');
+    }
+    if (item.id === 'news') {
+      return pathname === '/news' || pathname.startsWith('/news/');
+    }
+    return false;
+  }
+  const href = item.href;
+  if (!href?.startsWith('/')) return false;
+  if (href === '/trading-platform' || href === '/contacts') {
+    return pathname === href;
+  }
+  if (href === '/faq') {
+    return pathname === '/faq' || pathname.startsWith('/faq/');
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function getNavItems(language: Language): NavItemResolved[] {
   const t = ((translations[language] ?? translations.en) as { nav?: { menu?: Record<string, unknown> } }).nav?.menu
     ?? (translations.en as { nav: { menu: Record<string, unknown> } }).nav.menu;

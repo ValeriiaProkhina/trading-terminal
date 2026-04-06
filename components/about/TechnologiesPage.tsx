@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { CONTAINER_CLASS } from '../../config/layout';
@@ -8,6 +9,9 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 export type TechnologiesPageProps = {
   language: Language;
   onContactClick?: () => void;
+  /** Hero «Start Trading» — логін / термінал для залогінених. */
+  onStartTradingClick?: () => void;
+  /** Кнопки «Open account» — реєстрація (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
@@ -27,7 +31,25 @@ const TECHNOLOGIES_PRINCIPLE_ICON_SRC = [
   '/icons/core-service.svg',
 ] as const;
 
-export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesPageProps) {
+/**
+ * Pillar index → anchor (копія сторінки)
+ * 0 Execution quality → блок EXECUTION / what we mean by execution
+ * 1 Technological resilience → Insight / why it matters (стабільність середовища)
+ * 2 Liquidity access → Principles (Access quality у списку)
+ * 3 Routing logic → Intro (order routing logic у тексті)
+ */
+const TECHNOLOGIES_PILLAR_SECTION_IDS = [
+  'technologies-execution',
+  'technologies-detail-2',
+  'technologies-principles',
+  'technologies-intro',
+] as const;
+
+export function TechnologiesPage({
+  language,
+  onStartTradingClick,
+  onOpenAccountClick,
+}: TechnologiesPageProps) {
   const t = translations[language]?.technologiesPage ?? translations.en.technologiesPage;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
@@ -44,6 +66,14 @@ export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesP
     { title: t.principle3Title, body: t.principle3Body },
     { title: t.principle4Title, body: t.principle4Body },
   ] as const;
+
+  const scrollToTechnologiesSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const offset = 100;
+    const y = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  };
 
   return (
     <main className="min-h-screen bg-[#FAFAF9] text-foreground">
@@ -136,11 +166,11 @@ export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesP
               </div>
 
               {/* CTA */}
-      {onOpenAccountClick && (
+      {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
             type="button"
-            onClick={onOpenAccountClick}
+            onClick={onStartTradingClick ?? onOpenAccountClick!}
             className={cn(
               'hero-cta hero-cta-primary hero-reveal group btn-hero-primary',
               '!shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)]',
@@ -174,7 +204,10 @@ export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesP
       </section>
 
       {/* ── Block 2: Intro — same layout as AboutUs intro ── */}
-      <section className={`${CONTAINER_CLASS} about-section-py-lg`}>
+      <section
+        id="technologies-intro"
+        className={`${CONTAINER_CLASS} about-section-py-lg scroll-mt-[100px]`}
+      >
         <div className="about-grid-2col-balanced">
           <div className="about-content-max-md about-stack-md">
             <div className="about-label-row mb-3">
@@ -234,9 +267,26 @@ export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesP
         <div className="about-pillars-grid">
           {pillars.map((item, i) => {
             const iconSrc = TECHNOLOGIES_PILLAR_ICON_SRC[i] ?? TECHNOLOGIES_PILLAR_ICON_SRC[0];
+            const sectionId = TECHNOLOGIES_PILLAR_SECTION_IDS[i] ?? TECHNOLOGIES_PILLAR_SECTION_IDS[0];
 
             return (
-              <article key={item.title} className="group about-card-pillar">
+              <article
+                key={item.title}
+                role="button"
+                tabIndex={0}
+                className={cn(
+                  'group about-card-pillar',
+                  'cursor-pointer hover:ring-1 hover:ring-primary/20',
+                )}
+                aria-label={item.title}
+                onClick={() => scrollToTechnologiesSection(sectionId)}
+                onKeyDown={(e: KeyboardEvent) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    scrollToTechnologiesSection(sectionId);
+                  }
+                }}
+              >
                 <div className="about-card-pillar-layer-base" />
                 <div className="about-card-pillar-layer-radial" />
                 <div className="about-card-pillar-layer-sheen" />
@@ -257,7 +307,10 @@ export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesP
       </section>
 
       {/* ── Block 4: Detail 1 — Liquidity compact detail layout (execution) ── */}
-      <section id="technologies-execution" className="about-section-py-compact border-t border-black/[0.04] bg-[#FAFAF9]">
+      <section
+        id="technologies-execution"
+        className="about-section-py-compact scroll-mt-[100px] border-t border-black/[0.04] bg-[#FAFAF9]"
+      >
         <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
           <div className="about-image-detail-animate-wrap">
             <AboutValidatedImage
@@ -294,7 +347,7 @@ export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesP
       {/* ── Block 5: Detail 2 — Liquidity “Why it matters” layout (no image) ── */}
       <section
         id="technologies-detail-2"
-        className="about-section-py-sm relative border-y border-black/[0.03] bg-[#FAFAF9]"
+        className="about-section-py-sm relative scroll-mt-[100px] border-y border-black/[0.03] bg-[#FAFAF9]"
         aria-labelledby="technologies-detail2-heading"
       >
         <div className="pointer-events-none absolute inset-0 z-0 text-primary/[0.06]" aria-hidden>
@@ -339,7 +392,7 @@ export function TechnologiesPage({ language, onOpenAccountClick }: TechnologiesP
       {/* ── Block 6: Key Principles — Refined blend with white background ── */}
 <section
   id="technologies-principles"
-  className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white"
+  className="about-section-py-editorial relative scroll-mt-[100px] overflow-hidden border-t border-black/[0.03] bg-white"
   aria-labelledby="technologies-principles-heading"
 >
   <div className="about-bg-glow-mint-wrap">

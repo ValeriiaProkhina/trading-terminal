@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { CONTAINER_CLASS } from '../../config/layout';
@@ -8,6 +9,9 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 export type FundsProtectionPageProps = {
   language: Language;
   onContactClick?: () => void;
+  /** Hero «Start Trading» — логін / термінал для залогінених. */
+  onStartTradingClick?: () => void;
+  /** Кнопки «Open account» — реєстрація (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
@@ -19,7 +23,25 @@ const PILLAR_ICON_SRC = [
   '/icons/core-transparent.svg',
 ] as const;
 
-export function FundsProtectionPage({ language, onOpenAccountClick }: FundsProtectionPageProps) {
+/**
+ * Accent card index → anchor (EN copy у translations)
+ * 0 Daily segregation → principles (daily discipline, segregation у multi-layered principle)
+ * 1 Real-time risk control → why it matters
+ * 2 Conservative model → principles (operational resilience / neutral model)
+ * 3 Additional reserves → coverage (багатошаровий захист, фінансові механізми)
+ */
+const FUNDS_PROTECTION_ACCENT_SECTION_IDS = [
+  'funds-protection-model',
+  'funds-protection-why',
+  'funds-protection-model',
+  'funds-protection-coverage',
+] as const;
+
+export function FundsProtectionPage({
+  language,
+  onStartTradingClick,
+  onOpenAccountClick,
+}: FundsProtectionPageProps) {
   const t = translations[language]?.fundsProtectionPage ?? translations.en.fundsProtectionPage;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
@@ -36,6 +58,14 @@ export function FundsProtectionPage({ language, onOpenAccountClick }: FundsProte
     { title: t.principle3Title, body: t.principle3Body },
     { title: t.principle4Title, body: t.principle4Body },
   ] as const;
+
+  const scrollToFundsProtectionSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const offset = 100;
+    const y = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  };
 
   return (
     <main className="min-h-screen bg-white text-foreground">
@@ -101,11 +131,11 @@ export function FundsProtectionPage({ language, onOpenAccountClick }: FundsProte
               </div>
 
               {/* CTA */}
-      {onOpenAccountClick && (
+      {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
             type="button"
-            onClick={onOpenAccountClick}
+            onClick={onStartTradingClick ?? onOpenAccountClick!}
             className={cn(
               'hero-cta hero-cta-primary hero-reveal group btn-hero-primary',
               '!shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)]',
@@ -139,7 +169,10 @@ export function FundsProtectionPage({ language, onOpenAccountClick }: FundsProte
       </section>
 
       {/* ── BLOCK 2: Coverage — image shell matches Technologies principles; fade mirrored to the right ── */}
-      <section className="about-section-py-editorial border-y border-black/[0.03] bg-white">
+      <section
+        id="funds-protection-coverage"
+        className="about-section-py-editorial scroll-mt-[100px] border-y border-black/[0.03] bg-white"
+      >
         <div className={`${CONTAINER_CLASS} about-grid-2col-balanced`}>
           <div className="relative group">
             <div className="about-image-detail-animate-wrap overflow-hidden">
@@ -184,8 +217,26 @@ export function FundsProtectionPage({ language, onOpenAccountClick }: FundsProte
         <div className="about-pillars-grid">
           {accents.map((item, i) => {
             const iconSrc = PILLAR_ICON_SRC[i] ?? PILLAR_ICON_SRC[0];
+            const sectionId =
+              FUNDS_PROTECTION_ACCENT_SECTION_IDS[i] ?? FUNDS_PROTECTION_ACCENT_SECTION_IDS[0];
             return (
-              <article key={item.title} className="group about-card-pillar">
+              <article
+                key={item.title}
+                role="button"
+                tabIndex={0}
+                className={cn(
+                  'group about-card-pillar',
+                  'cursor-pointer hover:ring-1 hover:ring-primary/20',
+                )}
+                aria-label={item.title}
+                onClick={() => scrollToFundsProtectionSection(sectionId)}
+                onKeyDown={(e: KeyboardEvent) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    scrollToFundsProtectionSection(sectionId);
+                  }
+                }}
+              >
                 <div className="about-card-pillar-layer-base" />
                 <div className="about-card-pillar-layer-radial" />
                 <div className="about-card-pillar-layer-sheen" />
@@ -206,7 +257,7 @@ export function FundsProtectionPage({ language, onOpenAccountClick }: FundsProte
       {/* ── BLOCK 4: Why it matters — insight grid ── */}
       <section
         id="funds-protection-why"
-        className="about-section-py-sm relative border-y border-black/[0.03] bg-[#FAFAF9]"
+        className="about-section-py-sm relative scroll-mt-[100px] border-y border-black/[0.03] bg-[#FAFAF9]"
         aria-labelledby="funds-protection-why-heading"
       >
         <div className="pointer-events-none absolute inset-0 z-0 text-primary/[0.06]" aria-hidden>
@@ -252,7 +303,8 @@ export function FundsProtectionPage({ language, onOpenAccountClick }: FundsProte
 
       {/* ── BLOCK 8: Principles list (left) + image (right) ── */}
       <section
-        className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white"
+        id="funds-protection-model"
+        className="about-section-py-editorial relative scroll-mt-[100px] overflow-hidden border-t border-black/[0.03] bg-white"
         aria-labelledby="funds-protection-model-heading"
       >
         <div className="about-bg-glow-mint-wrap">
