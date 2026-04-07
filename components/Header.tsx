@@ -1,23 +1,24 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Language } from '../App'
 import { translations } from '../translations'
 import { ChevronRight, Globe } from 'lucide-react'
-import { CONTAINER_CLASS } from '../config/layout'
-import { getNavItems } from '../config/nav'
+import { HEADER_CONTAINER_CLASS } from '../config/layout'
+import { getNavItems, isDesktopNavItemActive } from '../config/nav'
 import { OPEN_GET_STARTED_SIDEBAR_EVENT } from '../utils/openGetStartedSidebar'
 import { CLOSE_MAIN_SIDEBAR_EVENT } from '../utils/closeMainSidebar'
 import { OPEN_LANGUAGE_SIDEBAR_EVENT } from '../utils/openLanguageSidebar'
 import { Sidebar } from './Sidebar'
+import { cn } from './ui/utils'
 
 interface HeaderProps {
   language: Language
   setLanguage: (lang: Language) => void
   onLoginClick?: () => void
   onRegisterClick?: () => void
-  /** После успешного входа из сайдбара */
+
   onLoginSuccess?: (token: string, user: unknown) => void
-  /** После успешной регистрации из Open Account в сайдбаре */
+
   onOpenAccountRegisterSuccess?: (token: string, user: unknown) => void
   onStartTrading?: () => void
   user?: any
@@ -27,27 +28,34 @@ interface HeaderProps {
 function DesktopNavDropdown({
   label,
   items,
+  active,
 }: {
   label: string
   items: { label: string; href: string }[]
+  active: boolean
 }) {
   const [open, setOpen] = useState(false)
 
   return (
     <div
-      className="relative flex h-full items-stretch"
+      className="group relative flex h-full items-stretch"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
       <button
         type="button"
-        className={`inline-flex h-full w-max items-center justify-center border-b-2 -mb-px text-[15px] font-medium transition-all duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 ${
-          open ? 'border-primary text-accent' : 'border-transparent text-foreground hover:border-primary hover:text-accent focus-visible:border-primary focus-visible:text-accent'
-        }`}
+        className={cn(
+          'relative inline-flex h-full w-max items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
+          active ? 'text-foreground' : 'text-foreground/80',
+        )}
         aria-expanded={open}
         aria-haspopup="true"
       >
         {label}
+        <span
+          className="pointer-events-none absolute bottom-0 left-0 right-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100 group-focus-within:scale-x-100"
+          aria-hidden
+        />
       </button>
       {open && (
         <div
@@ -106,6 +114,7 @@ export function Header({
 }: HeaderProps) {
   const t = translations[language].nav
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarVariant, setSidebarVariant] = useState<'language' | 'get-started' | 'mobile' | 'login'>(
     'language',
@@ -136,8 +145,12 @@ export function Header({
   const closeSidebar = useCallback(() => {
     setSidebarOpen(false)
     const h = window.location.hash
-    if (h === '#login' || h === '#register') window.location.hash = ''
-  }, [])
+    if (h === '#login' || h === '#register') {
+      // navigate with replace removes hash cleanly (/path, not /path#)
+      // and avoids browser-native scroll that window.location.hash = '' triggers
+      navigate(window.location.pathname + window.location.search, { replace: true })
+    }
+  }, [navigate])
 
   // ─── Hash sync (for external navigation: URL bar, back button, page buttons) ──
   useEffect(() => {
@@ -155,7 +168,6 @@ export function Header({
         setGsInitialView('open-account')
         setSidebarOpen(true)
       }
-      // For other hashes we do NOT auto-close — closeSidebar() handles that via direct calls
     }
     window.addEventListener('hashchange', syncHashToSidebar)
     syncHashToSidebar()
@@ -165,7 +177,7 @@ export function Header({
   useEffect(() => {
     const onGlobalOpenGetStarted = () => {
       setSidebarVariant('get-started')
-      setGsInitialView(undefined)
+      setGsInitialView('open-account')
       setSidebarOpen(true)
     }
     window.addEventListener(OPEN_GET_STARTED_SIDEBAR_EVENT, onGlobalOpenGetStarted)
@@ -202,8 +214,6 @@ export function Header({
   const navItems = getNavItems(language)
   const linkClass =
     'inline-flex h-full w-max items-center justify-center text-[15px] font-medium text-foreground transition-colors duration-200 ease-out outline-none hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0'
-  const navLinkClass =
-    'inline-flex h-full w-max items-center justify-center border-b-2 -mb-px border-transparent text-[15px] font-medium text-foreground transition-all duration-200 ease-out outline-none hover:border-primary hover:text-accent focus-visible:border-primary focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0'
   const ctaClass =
     'group relative inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-none bg-primary px-5 text-[15px] font-medium leading-6 text-primary-foreground transition-colors duration-200 ease-out outline-none hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50'
   const isMobileMenuOpen = sidebarOpen && sidebarVariant === 'mobile'
@@ -239,7 +249,7 @@ export function Header({
           </button>
           <button
             type="button"
-            onClick={() => openSidebar('get-started')}
+            onClick={() => openSidebar('get-started', { getStartedView: 'open-account' })}
             className={`${ctaClass} shadow-xs`}
           >
             <span className="transition-[margin] duration-200 ease-out group-hover:mr-1.5 group-focus-visible:mr-1.5">{t.getStarted}</span>
@@ -256,7 +266,7 @@ export function Header({
     <header
       className={`sticky top-0 z-50 w-full bg-surface-frost transition-[height] duration-300 ease-out ${scrolled ? 'h-14' : 'h-header'}`}
     >
-      <div className={`relative mx-auto h-full w-full lg:mr-auto ${CONTAINER_CLASS}`}>
+      <div className={`relative mx-auto h-full w-full lg:mr-auto ${HEADER_CONTAINER_CLASS}`}>
         <div className="flex h-full items-center justify-between">
           {/* LEFT — Logo */}
           <Link to="/" className="flex shrink-0 items-center" aria-label="Frontegra Strategies — home">
@@ -264,29 +274,56 @@ export function Header({
           </Link>
 
           {/* CENTER — Navigation with dropdowns (lg+), centered */}
-          <div className="hidden h-full grow flex-row items-center justify-center lg:flex">
+          <div className="hidden h-full grow flex-row items-stretch justify-center lg:flex">
             <nav
-              className="flex h-full max-w-nav-list flex-1 list-none items-center justify-center gap-x-6 xl:gap-x-8 2xl:gap-x-10 px-5"
+              className="flex h-full max-w-nav-list flex-1 list-none items-stretch justify-center gap-x-4 xl:gap-x-6 2xl:gap-x-10 px-3 xl:px-4 2xl:px-5"
               aria-label="Main"
             >
-              {navItems.map((item) =>
-                item.children?.length ? (
-                  <DesktopNavDropdown key={item.id} label={item.label} items={item.children} />
-                ) : item.href?.startsWith('/') ? (
-                  <Link key={item.id} to={item.href} className={navLinkClass}>
-                    {item.label}
-                  </Link>
-                ) : (
-                  <a key={item.id} href={item.href ?? '#'} className={navLinkClass}>
+              {navItems.map((item) => {
+                const navActive = isDesktopNavItemActive(item, pathname)
+                if (item.children?.length) {
+                  return (
+                    <DesktopNavDropdown
+                      key={item.id}
+                      label={item.label}
+                      items={item.children}
+                      active={navActive}
+                    />
+                  )
+                }
+                if (item.href?.startsWith('/')) {
+                  return (
+                    <Link
+                      key={item.id}
+                      to={item.href}
+                      className={cn(
+                        'group relative inline-flex h-full w-max items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
+                        navActive ? 'text-foreground' : 'text-foreground/80',
+                      )}
+                    >
+                      {item.label}
+                      <span
+                        className="pointer-events-none absolute bottom-0 left-0 right-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100 group-focus-within:scale-x-100"
+                        aria-hidden
+                      />
+                    </Link>
+                  )
+                }
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href ?? '#'}
+                    className="relative inline-flex h-full w-max items-center justify-center text-[15px] font-medium text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0"
+                  >
                     {item.label}
                   </a>
                 )
-              )}
+              })}
             </nav>
           </div>
 
-          {/* RIGHT — Globe, Login, Get Started: lg-xl inline */}
-          <div className="hidden h-full w-header-actions shrink-0 flex-row items-center justify-end gap-6 px-4 lg:flex xl:hidden">
+          {/* RIGHT — Globe, Login, Get Started*/}
+          <div className="hidden h-full w-header-actions xl:shrink-0 flex-row items-center justify-end gap-4 px-2 lg:flex xl:hidden">
             {actionsBlock}
           </div>
 
@@ -328,8 +365,8 @@ export function Header({
         </div>
       </div>
 
-      {/* RIGHT absolute xl+: Globe, Login, Get Started — прижатий до правого краю viewport (як reference) */}
-      <div className="absolute right-0 top-0 hidden h-full flex-row items-center justify-end gap-6 pl-4 xl:flex">
+    
+      <div className="absolute right-0 top-0 hidden h-full flex-row items-center justify-end gap-5 pl-3 xl:flex 2xl:gap-6 2xl:pl-4">
         {actionsBlock}
       </div>
 
@@ -337,7 +374,7 @@ export function Header({
         isOpen={sidebarOpen}
         onClose={closeSidebar}
         variant={sidebarVariant}
-        onSwitchVariant={setSidebarVariant}
+        onSwitchVariant={(v) => v === 'get-started' ? openSidebar('get-started', { getStartedView: 'open-account' }) : setSidebarVariant(v)}
         language={language}
         setLanguage={setLanguage}
         languages={LANGUAGES}

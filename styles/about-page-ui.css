@@ -1,0 +1,314 @@
+/**
+ * Reusable layout + surface patterns for About-section pages (Liquidity, etc.).
+ * Compose with CONTAINER_CLASS and page-specific utilities in JSX.
+ * Import from globals.css (after Tailwind base).
+ */
+@layer components {
+  /* ── Section vertical rhythm (no horizontal padding — use CONTAINER_CLASS) ── */
+  .about-section-py-sm {
+    @apply py-14 md:py-16;
+  }
+  .about-section-py-compact {
+    @apply py-16 md:py-20;
+  }
+  .about-section-py-md {
+    @apply py-10 md:py-20;
+  }
+  .about-section-py-lg {
+    @apply py-14 md:py-24;
+  }
+  .about-section-py-editorial {
+    @apply py-10 md:py-20;
+  }
+
+  /* ── Content width (compose with stacks / sticky) ── */
+  .about-content-max-sm {
+    @apply max-w-[480px];
+  }
+  .about-content-max-md {
+    @apply max-w-[520px];
+  }
+  .about-content-heading-row {
+    @apply max-w-4xl;
+  }
+
+  /* ── Grids (two-column About layouts) ── */
+  .about-grid-2col-balanced {
+    @apply grid gap-16 lg:grid-cols-2 lg:items-center lg:gap-24;
+  }
+  .about-grid-2col-asymmetric {
+    @apply grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14;
+  }
+  .about-grid-2col-compact {
+    @apply grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14;
+  }
+  .about-grid-2col-editorial {
+    @apply mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-start lg:gap-24;
+  }
+  .about-pillars-grid {
+    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-4;
+  }
+  .about-tier1-logo-grid {
+    @apply mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-0 lg:flex-1;
+  }
+
+  /* ── Sticky columns ── */
+  .about-sticky-insight {
+    @apply relative space-y-4 lg:sticky lg:top-28 lg:self-start;
+  }
+  .about-sticky-aside {
+    @apply lg:sticky lg:top-32 lg:self-start;
+  }
+
+  /* ── Vertical stacks ── */
+  .about-stack-sm {
+    @apply space-y-4;
+  }
+  .about-stack-md {
+    @apply space-y-5;
+  }
+  .about-stack-lg {
+    @apply space-y-10;
+  }
+
+  /* ── Glass / Tier-1 inner layout ── */
+  .about-glass-inner-flex {
+    @apply relative z-10 w-full lg:flex lg:items-center lg:gap-16;
+  }
+  .about-tier1-copy-col {
+    @apply lg:max-w-[40%];
+  }
+
+  /* ── Rounded editorial image shell (intro / detail columns) ── */
+  .about-image-rounded {
+    @apply overflow-hidden shadow-sm ring-1 ring-black/[0.06];
+  }
+
+  /* ── Block 2 intro image ── */
+  .about-image-hover-block2 {
+    @apply opacity-[0.95] transition duration-700 ease-out hover:scale-[1.02];
+  }
+  .about-image-mask-intro-mobile {
+    @apply pointer-events-none absolute inset-y-0 left-0 w-[70%] bg-gradient-to-r from-white via-white/80 to-transparent lg:hidden;
+  }
+  .about-image-mask-intro-desktop {
+    @apply pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-white via-white/70 to-transparent lg:block;
+  }
+
+  /* ── Block 6 right fade (matches #FAFAF9 section bg) ── */
+  .about-image-mask-bg-right {
+    @apply pointer-events-none absolute inset-y-0 right-0 w-1/3 rounded-r-2xl bg-gradient-to-l from-[#FAFAF9] via-[#FAFAF9]/80 to-transparent;
+  }
+  /* ── Mirrored left fade (matches white section bg; e.g. Technologies principles) ── */
+  .about-image-mask-bg-left {
+    @apply pointer-events-none absolute inset-y-0 left-0 w-1/3 rounded-l-3xl bg-gradient-to-r from-white via-white/80 to-transparent;
+  }
+  .about-image-detail-animate-wrap {
+    @apply relative [animation:fadeUp_1.15s_cubic-bezier(0.22,1,0.36,1)_forwards] motion-reduce:[animation:none] motion-reduce:opacity-100;
+  }
+  .about-image-hover-detail {
+    @apply opacity-[0.95] transition duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:scale-[1.02] hover:opacity-100;
+  }
+
+  /* ── Block 8 execution photo (parent must be `group`) ── */
+  .about-image-execution-img {
+    @apply opacity-[0.96] brightness-[1.06] contrast-[0.94] saturate-[0.92] transition duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] group-hover:opacity-100 group-hover:brightness-[1.08];
+  }
+  .about-frame-glow-blob {
+    @apply pointer-events-none absolute -bottom-12 -right-12 h-48 w-48 rounded-full bg-primary/10 opacity-70 blur-3xl transition duration-700 group-hover:scale-110 group-hover:opacity-90;
+  }
+
+  /* ── Fade-up animation preset (delays stay arbitrary in JSX) ── */
+  .about-motion-fadeup {
+    @apply animate-fadeUp motion-reduce:animate-none motion-reduce:opacity-100;
+  }
+
+  /* ── List + row (Block 8) — wrap ul + vertical rule in .about-list-accent-wrap */
+  .about-list-accent-wrap {
+    @apply relative;
+  }
+  .about-list-stack-accent {
+    @apply space-y-10 pl-8;
+  }
+  .about-row-icon-gap {
+    @apply flex items-start gap-5;
+  }
+
+  /* ── Typography ── */
+  .about-heading-intro {
+    @apply font-heading text-2xl font-light tracking-tight text-content-heading sm:text-3xl md:text-[2rem];
+  }
+  .about-body-paragraph {
+    @apply font-sans text-base leading-relaxed text-muted sm:text-[17px];
+  }
+  .about-heading-why {
+    @apply font-heading text-[24px] font-light leading-[1.2] tracking-tight text-[#1f2933] md:text-[30px];
+  }
+  .about-heading-editorial {
+    @apply font-heading text-[28px] font-light leading-[1.1] tracking-tight text-[#1f2933] md:text-[38px];
+  }
+  .about-heading-model {
+    @apply font-heading text-[28px] font-light leading-[1.15] tracking-tight text-[#1f2933] md:text-[38px];
+  }
+  .about-heading-detail {
+    @apply font-heading text-[24px] font-light leading-[1.2] tracking-tight text-content-heading md:text-[28px];
+  }
+  .about-prose-statement {
+    @apply text-[15px] leading-[1.55] text-[#1f2933] md:text-[16px];
+  }
+  .about-prose-support {
+    @apply text-[14px] leading-[1.6] text-muted/70;
+  }
+  .about-body-muted-15 {
+    @apply font-sans text-[15px] leading-relaxed text-muted;
+  }
+  .about-cta-heading {
+    @apply mx-auto max-w-2xl font-heading text-[26px] font-light leading-[1.2] tracking-tight text-white md:text-[34px];
+  }
+
+  /* ── Label row (dot + uppercase) — add tracking-* in JSX if needed ── */
+  .about-label-row {
+    @apply flex items-center gap-2;
+  }
+  .about-label-dot {
+    @apply h-[5px] w-[5px] shrink-0 rounded-full bg-primary;
+  }
+  .about-label-text {
+    @apply text-[10px] uppercase text-primary/70;
+  }
+  .about-label-row-glow {
+    @apply mb-6 flex items-center gap-3;
+  }
+  .about-label-dot-glow {
+    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_8px_rgba(3,89,74,0.4)];
+  }
+  .about-label-text-bold {
+    @apply text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60;
+  }
+  .about-label-row-model {
+    @apply flex items-center gap-2;
+  }
+  .about-label-dot-model {
+    @apply h-[6px] w-[6px] shrink-0 rounded-full bg-primary shadow-[0_0_6px_rgba(3,89,74,0.4)];
+  }
+  .about-label-text-model {
+    @apply text-[10px] font-semibold uppercase tracking-[0.32em] text-primary/60;
+  }
+
+  /* ── Block 5 pillar card (base; add cn(..., interactive) in JSX) ── */
+  /* Parent needs `group` in JSX (cannot @apply group) */
+  .about-card-pillar {
+    @apply relative overflow-hidden rounded-2xl border border-black/[0.04] bg-white/80 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.06)] backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[2px] hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)];
+  }
+  .about-card-pillar-layer-base {
+    @apply absolute inset-0 bg-gradient-to-br from-primary/[0.04] to-transparent;
+  }
+  .about-card-pillar-layer-radial {
+    @apply pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/[0.08] opacity-0 blur-2xl transition duration-500 group-hover:opacity-100;
+  }
+  .about-card-pillar-layer-sheen {
+    @apply pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,transparent_40%,rgba(3,89,74,0.06)_50%,transparent_60%)] opacity-0 transition duration-700 group-hover:opacity-100;
+  }
+  .about-card-pillar-icon-shell {
+    @apply mb-4 flex size-11 items-center justify-center rounded-lg border border-primary/20 bg-primary/5 transition-all duration-300 group-hover:scale-[1.05] group-hover:bg-primary/10;
+  }
+  .about-card-pillar-icon-img {
+    @apply size-7 object-contain opacity-90 transition duration-300 group-hover:opacity-100;
+  }
+  .about-card-pillar-title {
+    @apply font-heading text-[15px] font-medium tracking-tight text-content-heading;
+  }
+  .about-card-pillar-body {
+    @apply mt-2 text-[13.5px] leading-relaxed text-muted;
+  }
+
+  /* ── Block 4 glass panel (Tier-1) ── */
+  .about-glass-panel-photo {
+    @apply relative rounded-[32px] border border-white/40 bg-white/10 p-8 shadow-xl backdrop-blur-xl before:absolute before:inset-0 before:z-0 before:rounded-[32px] before:bg-gradient-to-br before:from-white/20 before:to-transparent before:opacity-50 md:p-14 lg:flex lg:items-center lg:gap-16;
+  }
+  .about-glass-photo-heading {
+    @apply font-heading text-2xl font-light leading-tight tracking-tight text-[#1f2933] md:text-[2.5rem];
+  }
+  .about-glass-photo-lead {
+    @apply mt-6 font-sans text-base leading-relaxed text-[#1f2933]/70;
+  }
+  /* Parent needs `group` in JSX for logo hover scale */
+  .about-logo-tile-photo {
+    @apply flex h-24 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 transition-all duration-300 hover:bg-white/30 hover:shadow-lg;
+  }
+  .about-logo-tile-img {
+    @apply h-10 w-full object-contain opacity-90 transition-transform duration-500 group-hover:scale-110 group-hover:opacity-100;
+  }
+
+  .about-prose-editorial {
+    @apply font-sans text-[16px] font-light leading-[1.7] text-black/70 md:text-[17px];
+  }
+  .about-prose-pullquote {
+    @apply relative z-10 font-sans text-[16px] font-medium italic leading-[1.7] text-[#1f2933] opacity-90 md:text-[17px];
+  }
+
+  /* ── Soft callout (e.g. vision pull quote) ── */
+  .about-callout-soft {
+    @apply relative overflow-hidden rounded-2xl border border-primary/10 bg-primary/[0.02] p-8 backdrop-blur-sm md:p-10;
+  }
+  .about-callout-soft-bg {
+    @apply pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,rgba(3,89,74,0.06),transparent_70%)];
+  }
+
+  /* ── Premium image frame (Block 8) ── */
+  .about-image-frame-premium {
+    @apply relative overflow-hidden rounded-3xl border border-black/[0.04] shadow-[0_30px_60px_rgba(0,0,0,0.06)];
+  }
+  .about-image-fade-left-soft {
+    @apply pointer-events-none absolute inset-y-0 left-0 w-[45%] bg-gradient-to-r from-white/40 via-white/10 to-transparent;
+  }
+  .about-image-highlight-radial {
+    @apply pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.25),transparent_60%)] opacity-60;
+  }
+
+  /* ── Dividers ── */
+  .about-divider-h-accent {
+    @apply mt-10 hidden h-px w-full bg-gradient-to-r from-primary/30 via-primary/5 to-transparent lg:block;
+  }
+  .about-divider-v-accent {
+    @apply absolute bottom-2 left-0 top-2 w-px bg-gradient-to-b from-primary/40 via-primary/20 to-transparent;
+  }
+
+  /* ── List item typography (Block 8) ── */
+  .about-list-item-title {
+    @apply font-heading text-[15px] font-medium tracking-tight text-content-heading;
+  }
+  .about-list-item-body {
+    @apply mt-1 text-[14px] leading-relaxed text-muted/85;
+  }
+  .about-list-item-icon {
+    @apply mt-[2px] size-[22px] shrink-0 scale-[1.02] object-contain opacity-90 drop-shadow-[0_2px_6px_rgba(3,89,74,0.15)] md:size-[24px];
+  }
+
+  /* ── Final CTA glass shell ── */
+  .about-glass-cta-shell {
+    @apply relative mx-auto max-w-4xl rounded-[24px] border border-white/10 bg-white/[0.03] px-6 py-12 shadow-[0_30px_80px_rgba(0,0,0,0.4)] backdrop-blur-xl md:px-12 md:py-14;
+  }
+  .about-glass-cta-highlight {
+    @apply pointer-events-none absolute inset-0 rounded-[24px] bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.1),transparent_60%)];
+  }
+
+  /* ── Insight column: vertical rule (Block 3) ── */
+  .about-insight-divider-v {
+    @apply absolute right-[-28px] top-1 hidden h-[100px] w-px bg-gradient-to-b from-primary/60 via-primary/30 to-transparent lg:block;
+  }
+
+  /* ── Ambient background glows (section-level) ── */
+  .about-bg-glow-mint-wrap {
+    @apply pointer-events-none absolute inset-0 -z-10;
+  }
+  .about-bg-glow-mint-blob {
+    @apply absolute left-1/2 top-1/2 h-[600px] w-[900px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle_at_center,rgba(3,89,74,0.04),transparent_70%)] blur-3xl;
+  }
+  .about-bg-cta-glow-wrap {
+    @apply pointer-events-none absolute inset-0;
+  }
+  .about-bg-cta-glow-blob {
+    @apply absolute left-1/2 top-1/2 h-[420px] w-[700px] -translate-x-1/2 -translate-y-1/2 bg-primary/20 opacity-60 blur-[120px];
+  }
+}

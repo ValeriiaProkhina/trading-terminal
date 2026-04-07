@@ -25,52 +25,125 @@ export function FAQCategoryPage() {
   const articleCountLabel = formatFaqArticleCount(category.articles.length, t);
 
   return (
-    <div className="min-h-[50vh]">
+    <div className="min-h-[50vh] bg-gray-50/60">
+
+      {/* HERO */}
       <FAQHero copy={t} compact />
-      <section
-        className={cn(
-          'relative z-10 -mt-6 border-b border-black/[0.06] bg-white/95 px-4 py-10 shadow-sm sm:px-6 md:py-14 lg:-mt-8',
-        )}
-      >
-        <div className={PAGE_CONTENT_MAX_CLASS}>
-          <Breadcrumb
-            embedded={false}
-            ariaLabel={translations[language]?.breadcrumb?.ariaLabel}
-            className="mb-6"
-            items={[
-              { label: menuHome, to: '/' },
-              { label: t.breadcrumbAllCollections, to: '/faq' },
-              { label: category.title },
-            ]}
-          />
-          <h1 className="font-sans text-3xl font-light tracking-tight text-content-heading sm:text-4xl">
-            {category.title}
-          </h1>
-          <p className="mt-3 max-w-2xl font-sans text-base leading-relaxed text-muted">{category.description}</p>
-          <p className="mt-4 font-sans text-sm font-medium text-muted-foreground">{articleCountLabel}</p>
+
+      {/* HEADER BLOCK */}
+      <section className="relative z-10 -mt-10 px-4 sm:px-6">
+        <div
+          className={cn(
+            PAGE_CONTENT_MAX_CLASS,
+            "rounded-2xl border border-black/[0.04] bg-white/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.06)]",
+            "px-6 py-8 md:px-10 md:py-10"
+          )}
+        >
+          {/* subtle gradient */}
+          <div className="pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.05),transparent_60%)]" />
+
+          <div className="relative">
+            <Breadcrumb
+              embedded={false}
+              ariaLabel={translations[language]?.breadcrumb?.ariaLabel}
+              className="mb-6"
+              items={[
+                { label: menuHome, to: '/' },
+                { label: t.breadcrumbAllCollections, to: '/faq' },
+                { label: category.title },
+              ]}
+            />
+
+            <h1 className="font-sans text-[28px] sm:text-[34px] font-medium tracking-[-0.01em] text-[#1f2933]">
+              {category.title}
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-[16px] leading-[1.7] text-muted-foreground">
+              {category.description}
+            </p>
+
+            <div className="mt-5 flex items-center gap-3">
+              <div className="h-px w-12 bg-gradient-to-r from-primary/50 to-transparent" />
+              <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground/70">
+                {articleCountLabel}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="px-4 py-16 sm:px-6 md:py-20">
+      {/* LIST */}
+      <section className="px-4 py-14 sm:px-6 md:py-16">
         <div className={PAGE_CONTENT_MAX_CLASS}>
-          <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-sm">
-            {category.articles.map((article) => (
-              <li key={article.id} className="first:rounded-t-2xl last:rounded-b-2xl">
-                <FAQListItem
-                  title={article.title}
-                  onSelect={() => toast.info(t.articleOpenHint, { description: article.title })}
-                />
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10 text-center">
+
+          <div
+            className="
+              relative
+              rounded-2xl
+              border border-black/[0.04]
+              bg-white
+              shadow-[0_10px_40px_rgba(0,0,0,0.05)]
+              overflow-hidden
+            "
+          >
+            {/* glow */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(3,89,74,0.05),transparent_55%)]" />
+
+            <ul className="relative divide-y divide-black/[0.04]">
+              {category.articles.map((article) => (
+                <li key={article.id}>
+                  <button
+                    onClick={() =>
+                      toast.info(t.articleOpenHint, {
+                        description: article.title,
+                      })
+                    }
+                    className="
+                      group
+                      w-full
+                      text-left
+                      px-6 py-5
+                      flex items-center justify-between
+                      transition-all duration-300
+                      hover:bg-primary/[0.03]
+                    "
+                  >
+                    <span className="text-[15px] sm:text-[16px] text-[#1f2933]/90 group-hover:text-[#1f2933] transition-colors">
+                      {article.title}
+                    </span>
+
+                    <span
+                      className="
+                        ml-4
+                        text-muted-foreground
+                        transition-all duration-300
+                        group-hover:translate-x-1 group-hover:text-primary
+                      "
+                    >
+                      →
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+       
+          <div className="mt-10 flex justify-center">
             <Link
               to="/faq"
-              className="inline-flex font-sans text-sm font-medium text-accent underline-offset-4 transition-colors hover:text-accent/90 hover:underline"
+              className="
+                inline-flex items-center gap-2
+                text-sm font-medium text-primary
+                transition-all duration-200
+                hover:gap-3 hover:opacity-80
+              "
             >
-              ← {t.breadcrumbAllCollections}
+              <span>←</span>
+              {t.breadcrumbAllCollections}
             </Link>
           </div>
+
         </div>
       </section>
     </div>

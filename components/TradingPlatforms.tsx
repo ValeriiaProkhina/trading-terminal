@@ -1,8 +1,10 @@
+import { Link } from 'react-router-dom';
 import { Language } from '../App';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
 
 import { CONTAINER_CLASS } from '../config/layout';
+import { TRADING_PLATFORMS_DEVICES_SRC } from '../config/tradingPlatformSectionMedia';
 
 const FEATURES = [
   {
@@ -83,10 +85,9 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
                 })}
               </ul>
 
-              <a
-                href="#"
+              <Link
+                to="/trading-platform"
                 className="trading-platforms-cta group btn-base mt-8 inline-flex h-[59px] items-center justify-center rounded border border-primary px-6 font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
-                onClick={(e) => e.preventDefault()}
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                   {learnMore}
@@ -94,7 +95,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
                 <span className="btn-chevron-wrap btn-chevron-wrap-5">
                   <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
                 </span>
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -106,7 +107,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
               aria-hidden
             />
             <img
-              src="/images/devices.webp"
+              src={TRADING_PLATFORMS_DEVICES_SRC}
               alt=""
               aria-hidden
               className="relative z-[1] w-full object-contain object-left xl:max-h-full xl:object-center"

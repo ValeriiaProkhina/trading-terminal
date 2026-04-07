@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '../ui/utils';
 import { AboutValidatedImage } from '../about/AboutValidatedImage';
-import { ABOUT_LOCAL_HERO } from '../about/aboutMedia';
+import { FAQ_HERO_IMAGE } from './faqMedia';
 
 export type FAQHeroStrings = {
   heroTitle: string;
@@ -32,7 +32,7 @@ export function FAQHero({ copy, compact = false, breadcrumbs }: FAQHeroProps) {
       )}
     >
       <AboutValidatedImage
-        src={ABOUT_LOCAL_HERO}
+        src={FAQ_HERO_IMAGE}
         alt=""
         className="absolute inset-0"
         imgClassName="h-full w-full object-cover object-center"

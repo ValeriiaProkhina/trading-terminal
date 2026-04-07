@@ -626,19 +626,18 @@ function SidebarGetStartedContent({
     if (view === 'default') {
       publishHeader({ showBack: false, centerLogo: false })
     } else if (view === 'contact') {
-      publishHeader({
-        showBack: true,
-        onBack: goDefault,
-        centerLogo: false,
-      })
+      publishHeader({ showBack: true, onBack: goDefault, centerLogo: false })
     } else {
+      // open-account: Back only makes sense if user navigated here from 'default' view;
+      // when opened directly (initialView='open-account') there is nothing to go back to
+      const cameFromDefault = initialView !== 'open-account'
       publishHeader({
-        showBack: true,
-        onBack: goDefault,
+        showBack: cameFromDefault,
+        onBack: cameFromDefault ? goDefault : undefined,
         centerLogo: false,
       })
     }
-  }, [view, publishHeader, goDefault])
+  }, [view, publishHeader, goDefault, initialView])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

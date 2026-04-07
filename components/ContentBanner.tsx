@@ -1,159 +1,313 @@
-import type { ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import type { Language } from '../App';
+import { translations } from '../translations';
 import { PAGE_CONTENT_MAX_CLASS } from '../config/layout';
+import { TRADING_PLATFORMS_DEVICES_SRC } from '../config/tradingPlatformSectionMedia';
 import { cn } from './ui/utils';
-import { openGetStartedSidebar } from '../utils/openGetStartedSidebar';
+import { openOpenAccountFlow } from '../utils/openOpenAccountFlow';
 
 const BANNER_BG_WEBP = '/images/background1.webp';
 const BANNER_BG_JPG = '/images/background1.JPG';
 
-/**
- * CTA behavior (three modes, mutually exclusive in practice):
- *
- * 1) **Default (nothing passed)** — кнопка вызывает `openGetStartedSidebar()` (тот же правый сайдбар, что «Get Started» в хедере).
- *    Раньше по умолчанию был переход на `/#register` через `<Link>`; это заменили, чтобы совпадало с хедером.
- *
- * 2) **`ctaTo`** (опциональный проп) — если задан, кнопка становится **ссылкой** (`<Link>`) на этот путь.
- *    Это как раз «точка расширения» для продукта/бэкенда: открыть другую страницу, hash-роут (`/#register`),
- *    внешний поток онбординга и т.д. Проп был в компоненте с самого начала как способ явно задать URL CTA.
- *
- * 3) **`onCtaClick`** без `ctaTo` — обычная **кнопка** с вашим обработчиком (аналитика, вызов API, редирект вручную).
- *    Удобно, если логика не укладывается в один `ctaTo`.
- */
+/** With `webp`, `<picture>` serves WebP when supported. With only `fallback`, a single raster (e.g. JPG) is used. */
+export type ContentBannerBackground =
+  | { webp: string; fallback: string }
+  | { fallback: string };
+
+export type ContentBannerVisualTheme = 'light' | 'platform';
+
 export type ContentBannerProps = {
+  language: Language;
   title: string;
   description: string;
-  ctaText: string;
-  /** Над заголовком (напр. хлебные крошки) — уже внутри hero, слева. */
   breadcrumbs?: ReactNode;
-  /**
-   * Явный URL для CTA → рендерится `<Link>` (React Router).
-   * Не передавайте, если нужен сайдбар Get Started или свой `onCtaClick`.
-   */
+  /** Light photo hero (default) or dark «TradingPlatforms» section look (gradient, noise, devices art). */
+  visualTheme?: ContentBannerVisualTheme;
+  background?: ContentBannerBackground;
   ctaTo?: string;
-  /**
-   * Своя логика по клику (без навигации через `ctaTo`).
-   * Имеет смысл только если `ctaTo` не задан.
-   */
-  onCtaClick?: () => void;
+  ctaText?: string;
   className?: string;
 };
 
-function CtaLink({ to, className, children }: { to: string; className: string; children: ReactNode }) {
+function CtaLink({
+  to,
+  className,
+  children,
+  ...linkRest
+}: {
+  to: string;
+  className: string;
+  children: ReactNode;
+} & Omit<ComponentPropsWithoutRef<typeof Link>, 'to' | 'className' | 'children'>) {
   if (to.includes('#')) {
     const [pathname, hashPart] = to.split('#');
     return (
-      <Link to={{ pathname: pathname || '/', hash: hashPart || undefined }} className={className}>
+      <Link
+        to={{ pathname: pathname || '/', hash: hashPart || undefined }}
+        className={className}
+        {...linkRest}
+      >
         {children}
       </Link>
     );
   }
   return (
-    <Link to={to} className={className}>
+    <Link to={to} className={className} {...linkRest}>
       {children}
     </Link>
   );
 }
 
-/**
- * Hero в колонке контента (напр. `/trade/*`): фон и текст не выходят за `main`.
- * Не используем `100vw` / центрирование по viewport — иначе на md–xl copy уезжает под фиксированный левый rail (~92–100px).
- */
 export function ContentBanner({
+  language,
   title,
   description,
-  ctaText,
   ctaTo,
-  onCtaClick,
+  ctaText,
   className,
   breadcrumbs,
+  background,
+  visualTheme = 'light',
 }: ContentBannerProps) {
+  const isPlatform = visualTheme === 'platform';
+  const bannerWebp =
+    isPlatform
+      ? undefined
+      : background == null
+        ? BANNER_BG_WEBP
+        : 'webp' in background
+          ? background.webp
+          : undefined;
+  const bannerFallback =
+    isPlatform ? '' : (background?.fallback ?? BANNER_BG_JPG);
   const useLink = Boolean(ctaTo);
-  const useCustomButton = !useLink && typeof onCtaClick === 'function';
+
+  const openAccountLabel =
+    translations[language]?.hero?.openAccountCta ?? translations.en.hero.openAccountCta;
+
+  const linkOrButtonLabel = ctaText ?? openAccountLabel;
+
   const ctaClassName =
     'hero-cta hero-cta-primary hero-reveal group btn-hero-primary !shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)] motion-reduce:!animate-none motion-reduce:!opacity-100 motion-reduce:!translate-y-0';
+
+  /** Match About hero: accent line moves only when the primary CTA is hovered, not the whole glass block. */
+  const accentLineHoverClass =
+    'group-has-[[data-content-banner-cta]:hover]/hero:translate-x-[180%]';
+
+  const bannerMinHeightClass = isPlatform
+    ? 'min-h-[420px] md:min-h-[480px] lg:min-h-[560px]'
+    : 'min-h-[380px] md:min-h-[440px] lg:min-h-[480px]';
 
   return (
     <section
       className={cn(
-        'relative w-full min-w-0 overflow-x-clip',
-        'flex min-h-[320px] flex-col justify-center md:min-h-[380px] lg:min-h-[420px]',
+        'relative w-full min-w-0',
+        isPlatform ? 'overflow-hidden' : 'overflow-x-clip',
+        'flex flex-col justify-center',
+        bannerMinHeightClass,
+        isPlatform &&
+          'antialiased dark-noise section-divider section-vignette bg-section-platform text-on-dark-body',
         className,
       )}
     >
-      {/* Full-bleed background — no horizontal padding on this layer */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-        <picture className="absolute inset-0 block">
-          <source type="image/webp" srcSet={BANNER_BG_WEBP} />
-          <img
-            src={BANNER_BG_JPG}
-            alt=""
-            className="h-full w-full object-cover object-center opacity-[0.48] saturate-[0.88]"
-            decoding="async"
-          />
-        </picture>
-        {/* Лёгкая вуаль — картинка читается, текст слева не теряется */}
-        <div className="absolute inset-0 bg-white/18" />
-        {/* Многостоповый L→R: плотный белый только под колонкой текста, справа фон заметен */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.88) 18%, rgba(255,255,255,0.55) 38%, rgba(255,255,255,0.2) 58%, rgba(255,255,255,0.06) 75%, rgba(255,255,255,0) 92%)',
-          }}
-          aria-hidden
-        />
-        {/* Доп. вуаль сверху — читаемость крошек и заголовка */}
-        <div
-          className="absolute inset-x-0 top-0 z-[1] h-[min(40%,220px)] bg-gradient-to-b from-white/70 to-transparent pointer-events-none"
-          aria-hidden
-        />
-      </div>
-
-      {/* Та же ширина колонки, что и у body: PAGE_CONTENT_MAX_CLASS */}
-      <div
-        className={cn(
-          'relative z-10 py-12 md:py-16 lg:py-20',
-          PAGE_CONTENT_MAX_CLASS,
-        )}
-      >
-        <div className="max-w-[42rem] text-left">
-          {breadcrumbs ? <div className="mb-6 text-left">{breadcrumbs}</div> : null}
-          <h1
-            className={cn(
-              'mb-4 font-heading text-[2.5rem] font-semibold leading-[1.12] tracking-tight text-foreground md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.5rem]',
-              breadcrumbs && 'mt-2',
-            )}
+      {/* Background */}
+      {isPlatform ? (
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
+          <div
+            className="
+            absolute inset-y-0 right-0 z-0
+            flex items-center justify-end
+          
+            w-[1100px] max-w-none
+          
+            max-lg:right-[-10%]
+            xl:right-[-140px]
+            2xl:right-[-100px]
+          "
           >
-            {title}
-          </h1>
-          <p className="max-w-[40rem] text-base leading-relaxed text-[#6B7280] md:text-[17px] md:leading-relaxed">
-            {description}
-          </p>
-          <div className="mt-8 md:mt-10">
-            {useLink ? (
-              <CtaLink to={ctaTo!} className={cn(ctaClassName, 'no-underline')}>
-                <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
-                  {ctaText}
-                </span>
-                <span className="btn-chevron-wrap btn-chevron-wrap-5">
-                  <svg className="h-5 w-5 btn-chevron-reveal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-                </span>
-              </CtaLink>
-            ) : (
-              <button
-                type="button"
-                className={ctaClassName}
-                onClick={useCustomButton ? onCtaClick : openGetStartedSidebar}
-              >
-                <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
-                  {ctaText}
-                </span>
-                <span className="btn-chevron-wrap btn-chevron-wrap-5">
-                  <svg className="h-5 w-5 btn-chevron-reveal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-                </span>
-              </button>
+            <div className="relative h-full w-full min-h-[200px] max-lg:pb-2">
+              <div className="platform-glow" aria-hidden />
+              <div
+                className="absolute right-[6%] top-[42%] z-0 h-[min(260px,42vw)] w-[min(260px,42vw)] max-h-[320px] max-w-[320px] -translate-y-1/2 bg-primary/10 blur-[100px] xl:top-1/2 xl:blur-[120px]"
+                aria-hidden
+              />
+              <img
+  src={TRADING_PLATFORMS_DEVICES_SRC}
+  alt=""
+  width={1162}
+  height={600}
+  decoding="async"
+  className="
+  relative z-[1] ml-auto w-full
+  object-contain object-right
+
+  h-auto
+  max-h-[320px]
+  sm:max-h-[380px]
+  md:max-h-[440px]
+  lg:max-h-[500px]
+  xl:max-h-[560px]
+
+  xl:object-center
+"
+/>
+            </div>
+          </div>
+          <div
+            className="
+              absolute inset-y-0 left-0 z-[2] w-[min(100%,920px)] max-w-[88%]
+              bg-gradient-to-r from-bg-dark/95 via-bg-dark/70 to-transparent
+              sm:max-w-[82%] md:max-w-[76%] lg:via-bg-dark/78 xl:max-w-[58%] xl:via-bg-dark/45
+            "
+            aria-hidden
+          />
+          <div className="vignette-overlay !z-[3]" aria-hidden />
+        </div>
+      ) : (
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+          <picture className="absolute inset-0 block">
+            {bannerWebp ? <source type="image/webp" srcSet={bannerWebp} /> : null}
+            <img
+              src={bannerFallback}
+              alt=""
+              className="h-full w-full object-cover object-center opacity-[0.6] saturate-[0.95]"
+              decoding="async"
+            />
+          </picture>
+
+          <div className="absolute inset-0 bg-white/10" />
+
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.78) 22%, rgba(255,255,255,0.45) 42%, rgba(255,255,255,0.15) 65%, rgba(255,255,255,0.04) 82%, rgba(255,255,255,0) 96%)',
+            }}
+          />
+
+          <div className="absolute inset-x-0 top-0 h-[min(40%,220px)] bg-gradient-to-b from-white/70 to-transparent" />
+
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(0,0,0,0.04),transparent_60%)]" />
+        </div>
+      )}
+
+      {/* Content */}
+      <div className={cn('relative z-10 py-12 md:py-16 lg:py-20', PAGE_CONTENT_MAX_CLASS)}>
+        <div className="max-w-[520px] w-full text-left group/hero relative">
+          
+          {/* Glass panel — left edge = text column (no negative left; matches px-6 rail with body below) */}
+          <div
+            className={cn(
+              'pointer-events-none absolute left-0 top-[-12px] bottom-[-12px] right-[-10px]',
+              'sm:right-[-12px]',
+              'md:top-[-14px] md:bottom-[-14px] md:right-[-14px]',
+              'rounded-2xl backdrop-blur-[12px] md:backdrop-blur-[16px]',
+              isPlatform
+                ? 'border border-white/10 bg-white/[0.04] backdrop-blur-[18px] shadow-[0_20px_60px_rgba(0,0,0,0.45)]'
+                : 'border border-white/40 bg-white/[0.14] md:bg-white/[0.10] shadow-[0_10px_40px_rgba(15,23,42,0.035)]',
             )}
+          />
+
+          {/* Inset from glass: ~20–24px ↔ matches rounded-2xl + border; ↕ balances top/bottom glass bleed */}
+          <div className="relative z-10 px-5 py-4 md:px-6 md:py-5">
+            {breadcrumbs && (
+              <div
+                className={cn(
+                  'mb-3 [&_a:hover]:!text-primary',
+                  isPlatform
+                    ? '[&_*]:!text-white/55 [&_a]:!text-white/60'
+                    : '[&_*]:!text-black/50',
+                )}
+              >
+                {breadcrumbs}
+              </div>
+            )}
+
+            {/* Accent line — animates on CTA hover only (see About hero) */}
+            <div className="mb-5 relative h-px w-full overflow-hidden">
+              <div
+                className={cn(
+                  'absolute left-0 top-0 h-full w-24 md:w-32',
+                  'bg-gradient-to-r from-primary via-primary/40 to-transparent',
+                  'opacity-70 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  accentLineHoverClass,
+                )}
+              />
+            </div>
+
+            {/* Title */}
+            <h1
+              className={cn(
+                'font-heading text-[30px] sm:text-[34px] md:text-[40px] xl:text-[42px]',
+                'font-light leading-[1.12] tracking-[-0.015em]',
+                isPlatform ? 'text-on-dark-heading' : 'text-[#1f2933]',
+              )}
+            >
+              {title}
+            </h1>
+
+            {/* Description */}
+            <p
+              className={cn(
+                'mt-4 max-w-[460px] text-[15px] leading-[1.55]',
+                isPlatform ? 'text-on-dark' : 'text-[#1f2933]/85',
+              )}
+            >
+              {description}
+            </p>
+
+            {/* CTA */}
+            <div className="mt-6 md:mt-8">
+              {useLink ? (
+                <CtaLink
+                  to={ctaTo!}
+                  className={cn(ctaClassName, 'no-underline')}
+                  data-content-banner-cta
+                >
+                  <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                    {linkOrButtonLabel}
+                  </span>
+                  <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                    <svg
+                      className="h-5 w-5 btn-chevron-reveal"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </span>
+                </CtaLink>
+              ) : (
+                <button
+                  type="button"
+                  className={ctaClassName}
+                  data-content-banner-cta
+                  onClick={openOpenAccountFlow}
+                >
+                  <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                    {linkOrButtonLabel}
+                  </span>
+                  <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                    <svg
+                      className="h-5 w-5 btn-chevron-reveal"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

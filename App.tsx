@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { TradeSectionLayout } from './components/trading/TradeSectionLayout';
 import { TradeInstrumentPage } from './components/trading/TradeInstrumentPage';
 import { TradeOtherPage } from './components/trading/TradeOtherPage';
+import { TradingPlatformPage } from './components/trading/TradingPlatformPage';
 import { Header } from './components/Header';
 import { HeroBannerSwitcher } from './components/HeroBannerSwitcher';
 import { InstrumentsGrid } from './components/InstrumentsGrid';
@@ -16,7 +17,9 @@ import { ExchangesMap } from './components/ExchangesMap';
 import { TrustedBroker } from './components/TrustedBroker';
 import { Awards } from './components/Awards';
 import { Pulse } from './components/Pulse';
+import { PressLogosMarquee } from './components/PressLogosMarquee';
 import { NewsArticlePage } from './components/NewsArticlePage';
+import { NewsPage } from './components/news/NewsPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Footer } from './components/Footer';
 import { TradingTerminal } from './components/TradingTerminal';
@@ -24,6 +27,10 @@ import { Register } from './components/Register';
 import { Toaster } from './components/ui/sonner';
 import { ContactUsSheet } from './components/ContactUsSheet';
 import { AboutUsPage } from './components/about/AboutUsPage';
+import { InfrastructurePage } from './components/about/InfrastructurePage';
+import { TechnologiesPage } from './components/about/TechnologiesPage';
+import { LiquidityPage } from './components/about/LiquidityPage';
+import { FundsProtectionPage } from './components/about/FundsProtectionPage';
 import { FaqLayout } from './components/faq/FaqLayout';
 import { FaqIndexPage } from './components/faq/FaqIndexPage';
 import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
@@ -249,6 +256,16 @@ function App() {
           />
           <Routes>
             <Route
+              path="/news"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <NewsPage language={language} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
               path="/news/:slug"
               element={
                 <div className="min-h-screen bg-light-section">
@@ -266,8 +283,78 @@ function App() {
                   <AboutUsPage
                     language={language}
                     onContactClick={() => setContactFormOpen(true)}
+                    onStartTradingClick={openLogin}
                     onOpenAccountClick={openRegister}
                   />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/infrastructure"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <InfrastructurePage
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/technologies"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <TechnologiesPage
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/liquidity"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <LiquidityPage
+                    language={language}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/funds-protection"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <FundsProtectionPage
+                    language={language}
+                    onContactClick={() => setContactFormOpen(true)}
+                    onStartTradingClick={openLogin}
+                    onOpenAccountClick={openRegister}
+                  />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/trading-platform"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <TradingPlatformPage language={language} onStartTradingClick={openLogin} />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }
@@ -324,6 +411,7 @@ function App() {
                   <TrustedBroker language={language} />
                   <Awards language={language} />
                   <Pulse language={language} />
+                  <PressLogosMarquee />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }

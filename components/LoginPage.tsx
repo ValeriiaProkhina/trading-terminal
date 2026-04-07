@@ -12,17 +12,18 @@ interface LoginPageProps {
 export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPageProps) {
   const navigate = useNavigate();
 
-  // If already authenticated — redirect away
+  // If already authenticated — send to terminal
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
-    if (token) navigate('/', { replace: true });
-  }, [navigate]);
+    if (token) {
+      window.location.replace('/#terminal');
+    }
+  }, []);
 
   const handleSuccess = (token: string, user: unknown) => {
+    // App's handleLoginSuccess calls updateCurrentPage('terminal') which
+    // sets currentPage state + hash — no navigate needed; routing unmounts automatically.
     onLoginSuccess(token, user);
-    // onLoginSuccess already calls updateCurrentPage('terminal') in App,
-    // but we also navigate home so BrowserRouter stays in sync
-    navigate('/', { replace: true });
   };
 
   return (
@@ -49,7 +50,11 @@ export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPage
               language={language}
               layout="page"
               onSuccess={handleSuccess}
-              onClose={() => navigate('/', { replace: true })}
+              onClose={() => {
+                // After successful login token is already in localStorage —
+                // handleLoginSuccess handles terminal redirect, no navigate needed.
+                if (!localStorage.getItem('auth_token')) navigate('/', { replace: true });
+              }}
               onSwitchToRegister={onOpenAccount}
             />
           </div>
