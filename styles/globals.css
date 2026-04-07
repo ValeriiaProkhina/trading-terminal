@@ -426,7 +426,6 @@ html {
   );
 }
 
-/* Left-column-only vignette: anchors copy without darkening full hero */
 .hero-favorite-variant-root .hero-favorite-text-contrast {
   position: absolute;
   top: 0;
@@ -529,7 +528,6 @@ html {
     0 0 40px rgba(0, 0, 0, 0.2);
 }
 
-/* Russian: denser headline — English unchanged (wrapper omits .lang-ru) */
 .hero-favorite-copy .lang-ru .hero-title {
   line-height: 1.05;
   letter-spacing: -0.042em;
@@ -748,12 +746,10 @@ html {
   );
 }
 
-/* Subtle lift for dark text on light map (readability) */
 .exchanges-map-title {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-/* Список регионов слева: едва заметный brand-градиент (primary #03594a) */
 .exchanges-map-regions-shade {
   background: linear-gradient(
     to right,
@@ -762,7 +758,7 @@ html {
   );
 }
 
-/* ExchangesMap — mobile accordion: height (Radix --radix-collapsible-content-height) + trigger sweep */
+
 .exchanges-map-collapsible-content {
   overflow: hidden;
 }
@@ -797,7 +793,6 @@ html {
   }
 }
 
-/* Светлая «волна» справа налево при открытии */
 .exchanges-map-accordion-trigger-sweep {
   position: absolute;
   top: 0;
@@ -850,7 +845,7 @@ html {
   }
 }
 
-/* Mobile sidebar menu rows — та же «волна» справа налево, что у exchanges-map accordion */
+
 .sidebar-mobile-nav-trigger-sweep {
   position: absolute;
   top: 0;
@@ -875,12 +870,10 @@ html {
   animation: exchanges-map-trigger-sweep 0.52s ease-out forwards;
 }
 
-/* Footer mobile accordion — та же волна при открытии секции */
 .footer-mobile-accordion-trigger[data-state='open'] .sidebar-mobile-nav-trigger-sweep {
   animation: exchanges-map-trigger-sweep 0.52s ease-out forwards;
 }
 
-/* Section divider - subtle gradient line between sections */
 .section-divider::before {
   content: '';
   position: absolute;
@@ -893,7 +886,6 @@ html {
   z-index: 1;
 }
 
-/* Dark section noise texture (SVG fallback if /images/noise.png missing) */
 .dark-noise::after {
   content: '';
   position: absolute;
@@ -905,7 +897,6 @@ html {
   z-index: 0;
 }
 
-/* Primary button hover micro-interaction */
 .btn-primary-hover {
   transition: background-color 0.2s ease-out, transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -917,12 +908,10 @@ html {
   transition: background-color 0.2s ease-out, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Base button transition — smooth hover/focus for all buttons */
 .btn-base {
   transition: background-color 0.2s ease-out, color 0.2s ease-out, border-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
-/* Chevron icon reveal: wrapper collapses to 0 so no extra gap when hidden */
 .btn-chevron-wrap {
   @apply inline-flex min-w-0 shrink-0 items-center justify-center overflow-hidden transition-[width,margin] duration-200 ease-out;
   width: 0;
@@ -930,15 +919,15 @@ html {
 }
 .group:hover .btn-chevron-wrap,
 .group:focus-visible .btn-chevron-wrap {
-  margin-left: 0.5rem; /* 8px */
+  margin-left: 0.5rem; 
 }
 .group:hover .btn-chevron-wrap-4,
 .group:focus-visible .btn-chevron-wrap-4 {
-  width: 1rem; /* 16px for h-4 w-4 */
+  width: 1rem;
 }
 .group:hover .btn-chevron-wrap-5,
 .group:focus-visible .btn-chevron-wrap-5 {
-  width: 1.25rem; /* 20px for h-5 w-5 */
+  width: 1.25rem; 
 }
 .btn-chevron-reveal {
   @apply shrink-0 scale-0 opacity-0 transition-all duration-200 ease-out;
@@ -949,7 +938,6 @@ html {
   color: var(--btn-arrow-color);
 }
 
-/* Privacy shield (footer, login/register): заливка = currentColor, маска по WebP */
 .privacy-icon-mask {
   display: block;
   background-color: currentColor;
@@ -963,19 +951,19 @@ html {
   mask-size: contain;
 }
 
-/* TradingPlatforms: Learn More — стрелка белая на заливке primary */
+
 a.trading-platforms-cta.group:hover .btn-chevron-reveal,
 a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   color: #ffffff;
 }
 
-/* Outline / border-primary CTAs: стрелка = currentColor (как текст/рамка), не акцент --btn-arrow-color */
+
 .group.btn-chevron-current:hover .btn-chevron-reveal,
 .group.btn-chevron-current:focus-visible .btn-chevron-reveal {
   color: currentColor;
 }
 
-/* Platform section: radial glow behind devices */
+
 .platform-glow {
   position: absolute;
   right: -10%;
@@ -992,7 +980,7 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   pointer-events: none;
 }
 
-/* Desktop nav dropdown — scroll when list exceeds viewport */
+
 .dropdown-menu-scroll {
   max-height: calc(100vh - 120px);
   overflow-y: auto;
@@ -1009,4 +997,42 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   );
   pointer-events: none;
   z-index: 1;
+}
+
+/* HeroBanner-favorite-variant.backup.tsx — extracted from inline styles + <style jsx> (unique values vs .hero-favorite-readability) */
+.hero-favorite-variant-root img.hero-favorite-image-inline {
+  object-position: 15% 100%;
+}
+
+@media (max-width: 767px) {
+  .hero-favorite-variant-root img.hero-favorite-image-inline {
+    object-position: 10% 100% !important;
+    transform: scale(1.28) !important;
+  }
+}
+
+.hero-favorite-overlay-readability-inline {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.4) 55%,
+    rgba(0, 0, 0, 0.75) 100%
+  );
+}
+
+.hero-favorite-overlay-left-focus-inline {
+  width: 100%;
+  max-width: 32rem;
+  background:
+    radial-gradient(circle at 20% 85%, rgba(0, 0, 0, 0.55), transparent 70%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 70%);
+}
+
+.hero-favorite-overlay-mobile-extra-inline {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 35%,
+    rgba(0, 0, 0, 0.55) 60%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
 }

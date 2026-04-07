@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Language } from '../App'
 import { translations } from '../translations'
 import { ChevronRight, Globe } from 'lucide-react'
-import { CONTAINER_CLASS } from '../config/layout'
+import { HEADER_CONTAINER_CLASS } from '../config/layout'
 import { getNavItems, isDesktopNavItemActive } from '../config/nav'
 import { OPEN_GET_STARTED_SIDEBAR_EVENT } from '../utils/openGetStartedSidebar'
 import { CLOSE_MAIN_SIDEBAR_EVENT } from '../utils/closeMainSidebar'
@@ -16,9 +16,9 @@ interface HeaderProps {
   setLanguage: (lang: Language) => void
   onLoginClick?: () => void
   onRegisterClick?: () => void
-  /** После успешного входа из сайдбара */
+
   onLoginSuccess?: (token: string, user: unknown) => void
-  /** После успешной регистрации из Open Account в сайдбаре */
+
   onOpenAccountRegisterSuccess?: (token: string, user: unknown) => void
   onStartTrading?: () => void
   user?: any
@@ -168,7 +168,6 @@ export function Header({
         setGsInitialView('open-account')
         setSidebarOpen(true)
       }
-      // For other hashes we do NOT auto-close — closeSidebar() handles that via direct calls
     }
     window.addEventListener('hashchange', syncHashToSidebar)
     syncHashToSidebar()
@@ -267,7 +266,7 @@ export function Header({
     <header
       className={`sticky top-0 z-50 w-full bg-surface-frost transition-[height] duration-300 ease-out ${scrolled ? 'h-14' : 'h-header'}`}
     >
-      <div className={`relative mx-auto h-full w-full lg:mr-auto ${CONTAINER_CLASS}`}>
+      <div className={`relative mx-auto h-full w-full lg:mr-auto ${HEADER_CONTAINER_CLASS}`}>
         <div className="flex h-full items-center justify-between">
           {/* LEFT — Logo */}
           <Link to="/" className="flex shrink-0 items-center" aria-label="Frontegra Strategies — home">
@@ -277,7 +276,7 @@ export function Header({
           {/* CENTER — Navigation with dropdowns (lg+), centered */}
           <div className="hidden h-full grow flex-row items-stretch justify-center lg:flex">
             <nav
-              className="flex h-full max-w-nav-list flex-1 list-none items-stretch justify-center gap-x-6 xl:gap-x-8 2xl:gap-x-10 px-5"
+              className="flex h-full max-w-nav-list flex-1 list-none items-stretch justify-center gap-x-4 xl:gap-x-6 2xl:gap-x-10 px-3 xl:px-4 2xl:px-5"
               aria-label="Main"
             >
               {navItems.map((item) => {
@@ -323,8 +322,8 @@ export function Header({
             </nav>
           </div>
 
-          {/* RIGHT — Globe, Login, Get Started: lg-xl inline */}
-          <div className="hidden h-full w-header-actions shrink-0 flex-row items-center justify-end gap-6 px-4 lg:flex xl:hidden">
+          {/* RIGHT — Globe, Login, Get Started*/}
+          <div className="hidden h-full w-header-actions xl:shrink-0 flex-row items-center justify-end gap-4 px-2 lg:flex xl:hidden">
             {actionsBlock}
           </div>
 
@@ -366,8 +365,8 @@ export function Header({
         </div>
       </div>
 
-      {/* RIGHT absolute xl+: Globe, Login, Get Started — прижатий до правого краю viewport (як reference) */}
-      <div className="absolute right-0 top-0 hidden h-full flex-row items-center justify-end gap-6 pl-4 xl:flex">
+    
+      <div className="absolute right-0 top-0 hidden h-full flex-row items-center justify-end gap-5 pl-3 xl:flex 2xl:gap-6 2xl:pl-4">
         {actionsBlock}
       </div>
 
