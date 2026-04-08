@@ -17,7 +17,6 @@ type AbookPageT = {
   introP1: string;
   introP2: string;
   heroButton: string;
-  block2Label: string;
   block2Heading: string;
   block2P1: string;
   block2P2: string;
@@ -112,8 +111,8 @@ function ABookContent({
               <div className="h-fit space-y-5 lg:sticky lg:top-24">
                 <div className="flex items-center gap-2">
                   <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                  <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground/60">
-                    {t.block2Label}
+                  <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground/60" lang="en">
+                    Execution integrity
                   </span>
                 </div>
                 <h2
