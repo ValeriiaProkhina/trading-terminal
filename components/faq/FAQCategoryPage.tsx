@@ -25,13 +25,13 @@ export function FAQCategoryPage() {
   const articleCountLabel = formatFaqArticleCount(category.articles.length, t);
 
   return (
-    <div className="min-h-[50vh] bg-gray-50/60">
+    <div className="min-h-[50vh] overflow-x-hidden bg-gray-50/60">
 
       {/* HERO */}
       <FAQHero copy={t} compact />
 
-      {/* HEADER BLOCK */}
-      <section className="relative z-10 -mt-10 px-4 sm:px-6">
+      {/* HEADER BLOCK — weaker overlap on small screens so card sits lower */}
+      <section className="relative z-10 -mt-4 px-4 sm:-mt-6 sm:px-6 md:-mt-8 lg:-mt-10">
         <div
           className={cn(
             PAGE_CONTENT_MAX_CLASS,

@@ -260,7 +260,7 @@ function App() {
               element={
                 <div className="min-h-screen bg-light-section">
                   <Header {...headerProps} />
-                  <NewsPage language={language} />
+                  <NewsPage language={language} onStartTradingClick={openLogin} />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }

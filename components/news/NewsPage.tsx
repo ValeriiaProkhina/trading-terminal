@@ -4,7 +4,7 @@ import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { CONTAINER_CLASS } from '../../config/layout';
 import { Breadcrumb } from '../Breadcrumb';
-import { BarChart3, Globe, Search } from 'lucide-react';
+import { BarChart3, ChevronRight, Globe, Search } from 'lucide-react';
 import { cn } from '../ui/utils';
 import {
   ECONOMIC_CALENDAR_ROWS,
@@ -150,7 +150,14 @@ function getNewsPageT(language: Language): NewsPageTranslations {
   );
 }
 
-export function NewsPage({ language }: { language: Language }) {
+export function NewsPage({
+  language,
+  onStartTradingClick,
+}: {
+  language: Language;
+  /** Primary CTA — same flow as article / about (login or terminal). */
+  onStartTradingClick?: () => void;
+}) {
   const t = getNewsPageT(language);
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
   const breadcrumbAria =
@@ -435,10 +442,17 @@ export function NewsPage({ language }: { language: Language }) {
                 aria-controls={`news-panel-${tab.id}`}
                 onClick={() => setTab(tab.id)}
                 className={cn(
-                  'relative rounded-md px-3 py-1.5 text-[14px] font-medium transition md:text-[15px]',
+                  'relative rounded-lg px-3 py-2 text-[14px] font-medium transition-all duration-200 ease-out md:rounded-md md:py-1.5 md:text-[15px]',
                   selected
-                    ? 'text-foreground'
-                    : 'text-foreground/60 hover:bg-black/[0.03]'
+                    ? cn(
+                        'text-foreground',
+                        'max-md:bg-primary/[0.06] max-md:shadow-[0_1px_2px_rgba(3,2,19,0.05)] max-md:ring-1 max-md:ring-primary/[0.1]',
+                        'md:bg-transparent md:shadow-none md:ring-0',
+                      )
+                    : cn(
+                        'text-foreground/55',
+                        'hover:text-foreground/80 hover:bg-black/[0.025]',
+                      ),
                 )}
               >
                 {t.tabs[tab.labelKey]}
@@ -446,7 +460,7 @@ export function NewsPage({ language }: { language: Language }) {
                 {/* underline — desktop only */}
                 <span
                   className={cn(
-                    'absolute -bottom-1 left-0 hidden h-[2px] w-full bg-primary transition-transform duration-300 md:block',
+                    'absolute -bottom-1 left-0 hidden h-[2px] w-full origin-left bg-primary/90 transition-transform duration-300 ease-out md:block',
                     selected ? 'scale-x-100' : 'scale-x-0',
                   )}
                 />
@@ -469,8 +483,8 @@ export function NewsPage({ language }: { language: Language }) {
                 <p className="text-center text-muted-foreground">{t.emptyMarket}</p>
               ) : (
                 <>
-                  {/* mobile */}
-                  <div className="-mx-6 flex snap-x gap-6 overflow-x-auto px-6 md:hidden">
+                  {/* mobile — grid */}
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:hidden">
                     {marketPosts.map((post) => (
                       <PostCard key={post.slug} post={post} />
                     ))}
@@ -496,7 +510,7 @@ export function NewsPage({ language }: { language: Language }) {
                 <p className="text-center text-muted-foreground">{t.emptyEvents}</p>
               ) : (
                 <>
-                  <div className="-mx-6 flex snap-x gap-6 overflow-x-auto px-6 md:hidden">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:hidden">
                     {eventPosts.map((post) => (
                       <PostCard key={post.slug} post={post} variant="event" />
                     ))}
@@ -795,6 +809,50 @@ export function NewsPage({ language }: { language: Language }) {
   
         </div>
       </div>
+
+      {/* CTA — same glass system as About / Liquidity pages */}
+      <section className="about-section-py-md relative mt-14 overflow-hidden bg-[#061c18] md:mt-20">
+        <div className="about-bg-cta-glow-wrap">
+          <div className="about-bg-cta-glow-blob" />
+        </div>
+
+        <div className={`${CONTAINER_CLASS} relative z-10`}>
+          <div className="about-glass-cta-shell">
+            <div className="about-glass-cta-highlight" />
+
+            <div className="relative z-10 text-center">
+              <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.22em] text-white/45">
+                {t.ctaLabel}
+              </p>
+              <h2 className="about-cta-heading">{t.ctaTitle}</h2>
+              <p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-[1.65] text-white/65 md:text-[16px] md:leading-[1.7]">
+                {t.ctaText}
+              </p>
+
+              {onStartTradingClick ? (
+                <div className="mt-6 flex justify-center md:mt-8">
+                  <button
+                    type="button"
+                    onClick={onStartTradingClick}
+                    className={cn(
+                      'hero-cta hero-cta-primary hero-reveal group btn-hero-primary',
+                      '!shadow-none hover:!bg-primary-active hover:!shadow-[0_14px_32px_rgba(0,0,0,0.34)]',
+                      'motion-reduce:!animate-none motion-reduce:!opacity-100 motion-reduce:!translate-y-0',
+                    )}
+                  >
+                    <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
+                      {t.ctaButton}
+                    </span>
+                    <span className="btn-chevron-wrap btn-chevron-wrap-5">
+                      <ChevronRight className="h-5 w-5 btn-chevron-reveal" aria-hidden />
+                    </span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

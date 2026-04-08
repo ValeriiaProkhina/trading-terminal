@@ -349,7 +349,6 @@ export const translations = {
       introP2:
         'We do not assume clients\' market risk or act as the counterparty to their trades. Our business model is built solely on execution commissions, which makes us directly invested in our clients\' long-term success and trading activity.',
       heroButton: 'Open an account',
-      block2Label: 'Execution integrity',
       block2Heading: 'No conflict of interest as our operating standard',
       block2P1:
         'In traditional models (B-Book), the broker may act as the client\'s counterparty, where one party\'s profit becomes the other\'s loss. We fully exclude this scenario: under a 100% A-Book model, your orders are routed directly to tier-one and follow-on liquidity providers.',
@@ -1652,7 +1651,6 @@ export const translations = {
       introP2:
         'Мы не принимаем на себя рыночный риск клиента и не выступаем противоположной стороной в сделках. Наша бизнес-модель строится исключительно на комиссии за исполнение, что делает нас прямо заинтересованными в долгосрочном успехе и торговой активности наших клиентов.',
       heroButton: 'Открыть счёт',
-      block2Label: 'Модель исполнения',
       block2Heading: 'Отсутствие конфликта интересов как стандарт работы',
       block2P1:
         'В традиционных моделях (B-Book) брокер может выступать контрагентом клиента, где прибыль одного становится убытком другого. Мы полностью исключаем этот сценарий: в модели 100% A-Book ваши заявки выводятся напрямую на поставщиков ликвидности первого и последующих уровней.',
@@ -2949,7 +2947,6 @@ export const translations = {
       introP2:
         'No asumimos el riesgo de mercado del cliente ni actuamos como contraparte de sus operaciones. Nuestro modelo se basa únicamente en comisiones de ejecución, lo que nos alinea directamente con el éxito a largo plazo y la actividad de trading de nuestros clientes.',
       heroButton: 'Abrir una cuenta',
-      block2Label: 'Integridad de ejecución',
       block2Heading: 'Ausencia de conflicto de intereses como estándar operativo',
       block2P1:
         'En modelos tradicionales (B-Book), el bróker puede ser la contraparte del cliente, donde la ganancia de uno es la pérdida del otro. Lo excluimos por completo: con 100% A-Book, sus órdenes se envían directamente a proveedores de liquidez de primer nivel y posteriores.',
@@ -4246,7 +4243,6 @@ export const translations = {
       introP2:
         'Nie przejmujemy ryzyka rynkowego klienta ani nie występujemy jako strona przeciwna w transakcjach. Model biznesowy opiera się wyłącznie na prowizjach od wykonania, co sprawia, że jesteśmy bezpośrednio zainteresowani długoterminowym sukcesem i aktywnością handlową klientów.',
       heroButton: 'Otwórz konto',
-      block2Label: 'Integralność wykonania',
       block2Heading: 'Brak konfliktu interesów jako standard pracy',
       block2P1:
         'W tradycyjnych modelach (B-Book) broker może być kontrahentem klienta, gdzie zysk jednej strony jest stratą drugiej. Całkowicie wykluczamy ten scenariusz: w modelu 100% A-Book zlecenia trafiają bezpośrednio do dostawców płynności pierwszego i kolejnych poziomów.',
