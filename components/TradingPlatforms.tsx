@@ -9,24 +9,24 @@ import { TRADING_PLATFORMS_DEVICES_SRC } from '../config/tradingPlatformSectionM
 const FEATURES = [
   {
     titleKey: 'expertsInTech',
-    title: 'Experts in Technology',
+    title: 'Unified trading environment',
     descriptionKey: 'expertsInTechDesc',
     description:
-      'Synchronised desktop, web, and mobile platforms accessible through a single, multi-currency account.',
+      'Work across desktop, web, and mobile within one synchronised infrastructure and a single account.',
   },
   {
     titleKey: 'customisation',
-    title: 'Customisation and Integrations',
+    title: 'Integrations for your workflows',
     descriptionKey: 'customisationDesc',
     description:
-      'Bespoke white label, FIX/HTTP API, tailored instruments and end-client setups. No minimum commitment required for API access.',
+      'Flexible platform configuration, white label, and API access for a more precise working setup.',
   },
   {
     titleKey: 'distributedNetwork',
-    title: 'Distributed Network',
+    title: 'Global infrastructure footprint',
     descriptionKey: 'distributedNetworkDesc',
     description:
-      'Backed by distributed infrastructure across global trading hubs.',
+      'Presence in key trading centres for stable market access and execution.',
   },
 ] as const;
 
@@ -36,8 +36,9 @@ interface TradingPlatformsProps {
 
 export function TradingPlatforms({ language }: TradingPlatformsProps) {
   const t = translations[language]?.platforms ?? translations['en'].platforms;
-  const title = t?.title ?? 'Proprietary Trading Platforms';
-  const learnMore = 'Learn More';
+  const title = t?.title ?? 'Frontegra trading platform';
+  const learnMore =
+    (t as { learnMore?: string })?.learnMore ?? 'About the platform';
 
   return (
     <section

@@ -47,6 +47,7 @@ const LIQUIDITY_PILLAR_SECTION_IDS = [
 
 export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClick }: LiquidityPageProps) {
   const t = translations[language]?.liquidityPage ?? translations.en.liquidityPage;
+  const labels = translations[language]?.aboutLabels ?? translations.en.aboutLabels;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
   const pillars = [
@@ -275,7 +276,7 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
 
         <div className="about-label-row">
           <span className="about-label-dot" />
-          <span className="about-label-text tracking-[0.28em]">Insight</span>
+          <span className="about-label-text tracking-[0.28em]">{labels.insight}</span>
         </div>
 
         <h2 id="liquidity-why-heading" className="about-heading-why">
@@ -404,7 +405,7 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
     <div className="about-content-max-sm">
       <div className={cn('about-label-row mb-3 about-motion-fadeup', '[animation-delay:100ms]')}>
         <span className="about-label-dot" />
-        <span className="about-label-text tracking-[0.3em]">Infrastructure</span>
+        <span className="about-label-text tracking-[0.3em]">{labels.infrastructure}</span>
       </div>
 
       <h2 className={cn('about-heading-detail about-motion-fadeup', '[animation-delay:150ms]')}>
@@ -424,7 +425,7 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
     <div className="about-content-heading-row">
       <div className="about-label-row-glow">
         <span className="about-label-dot-glow" />
-        <span className="about-label-text-bold">Execution Quality</span>
+        <span className="about-label-text-bold">{labels.executionQuality}</span>
       </div>
       <h2 className="about-heading-editorial">{t.visionHeading}</h2>
     </div>
@@ -481,7 +482,7 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
         <div className="about-stack-md">
           <div className="about-label-row-model">
             <span className="about-label-dot-model" />
-            <span className="about-label-text-model">Execution Model</span>
+            <span className="about-label-text-model">{labels.executionModel}</span>
           </div>
 
           <h2 id="liquidity-model-heading" className="about-heading-model">

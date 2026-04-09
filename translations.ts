@@ -22,7 +22,7 @@ export const translations = {
           ourInfrastructure: 'Our Infrastructure',
           technologyExecution: 'Technologies and Execution',
           liquidityAggregation: 'Aggregation of Liquidity',
-          legalDocs: 'Legal documentation',
+          legalDocs: 'Licences & regulations',
           protectionOfFunds: 'Protection of Funds',
         },
         homepageTiles: {
@@ -48,8 +48,7 @@ export const translations = {
           crypto: 'Cryptocurrencies',
         },
         newsChildren: {
-          marketNews: 'Market News',
-          latestEvents: 'Latest events',
+          marketNews: 'Market overviews',
           economicCalendar: 'Economic calendar',
         },
         back: 'Back',
@@ -63,11 +62,10 @@ export const translations = {
       breadcrumbNews: 'Pulse',
       heroTitle: 'Frontegra Pulse',
       heroDescription:
-        'Market briefings, institutional events, and a curated economic calendar — one editorial view of what matters for the session.',
+        'Market overviews, key events, and the economic calendar in one editorial feed.',
       tabsNavLabel: 'News categories',
       tabs: {
-        market: 'Market News',
-        events: 'Latest Events',
+        market: 'Market overviews',
         calendar: 'Economic Calendar',
       },
       calendarColumnTime: 'Time',
@@ -82,13 +80,27 @@ export const translations = {
       calendarFcst: 'Fcst:',
       calendarAct: 'Act:',
       emptyMarket: 'No market articles yet.',
-      emptyEvents: 'No events listed yet.',
       emptyCalendar: 'No calendar entries yet.',
       ctaLabel: 'Market Access',
       ctaTitle: 'Direct liquidity access — execution without compromise',
       ctaText:
         'Manage risk and implement your strategies within a professional trading environment.',
       ctaButton: 'Start trading',
+    },
+    aboutLabels: {
+      approach: 'Approach',
+      transparency: 'Transparency',
+      clientService: 'Client service',
+      principles: 'Principles',
+      infrastructure: 'Infrastructure',
+      insight: 'Insight',
+      executionQuality: 'Execution quality',
+      executionModel: 'Execution model',
+      vision: 'Vision',
+      coverage: 'Coverage',
+      protectionModel: 'Protection model',
+      technology: 'Technology',
+      execution: 'Execution',
     },
     aboutPage: {
       breadcrumbHome: 'Home',
@@ -212,7 +224,6 @@ export const translations = {
         'We understand execution not as a technical formality, but as an important part of the overall client experience. For us, it is the set of processes on which the quality of market interaction depends: how orders are handled, execution logic, the consistency of internal procedures, and the resilience of the technological environment.',
       detail1P2:
         'That is why execution is viewed by us as part of a broader professional system in which every detail affects the overall outcome and the client’s perception of the quality of work.',
-      detail2Label: 'Insight',
       detail2Heading: 'Why this matters',
       detail2P1:
         'What matters to the client is not only access to instruments, but how confidently the execution environment itself operates. When orders are processed within a clear and organized model, and the technological foundation supports process stability and consistency, market interaction becomes more professional and predictable.',
@@ -316,6 +327,57 @@ export const translations = {
       ctaHeading: 'Discover how Frontegra Strategies maintains a high standard of client fund protection',
       ctaButton: 'Open an account',
     },
+    licensesPage: {
+      breadcrumbCurrent: 'Licences & regulations',
+      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroDescription:
+        'A globally regulated broker committed to the highest standards of compliance and governance.',
+      card1LogoAlt: 'U.S. Securities and Exchange Commission',
+      card1Title: 'U.S. Securities and Exchange Commission (SEC)',
+      card1BeforeLink:
+        'Frontegra Strategies, LLC is registered with the U.S. Securities and Exchange Commission (SEC) as a broker-dealer ',
+      card1LinkText: '(SEC No. 8-67094, CRD No. 137529)',
+      card1AfterLink:
+        ' and conducts its activities within the regulatory framework of the U.S. securities market. The firm’s registration status with the SEC has been effective since 5 April 2006.',
+      card1P2:
+        'The SEC is the primary federal regulator of the U.S. securities markets. It oversees compliance with federal securities laws, helping to protect investors, support transparent and fair markets, integrity of market participants, and sound capital formation.',
+      card2LogoAlt: 'Financial Industry Regulatory Authority (FINRA)',
+      card2Title: 'Financial Industry Regulatory Authority (FINRA)',
+      card2P1Before:
+        'Frontegra Strategies, LLC is a FINRA-registered broker-dealer firm ',
+      card2P1LinkText: '(CRD No. 137529, SEC No. 8-67094)',
+      card2P1After:
+        '. According to FINRA BrokerCheck, firm oversight is conducted through the Chicago district office, and the firm’s registration covers 53 U.S. states and territories.',
+      card2P2:
+        'FINRA works to uphold high standards across the U.S. broker-dealer sector. It monitors compliance with industry rules, supervises the professional conduct of market participants, and supports confidence in the financial system by protecting investors and promoting fair market practices.',
+      card2ViewDocumentLabel: 'View document',
+      card3LogoAlt: 'OpenCorporates',
+      card3Title: 'OpenCorporates',
+      card3P1:
+        'Frontegra Strategies, LLC is listed in the OpenCorporates database — an international platform that organises and publishes corporate data on legal entities from official registers and other public sources. The company’s presence on OpenCorporates highlights the availability of its corporate information for public review and complements its overall transparency profile.',
+      card3P2:
+        'OpenCorporates functions as an open reference resource for searching, verifying, and comparing basic corporate information across jurisdictions. This form of public disclosure makes it easier to identify the company and confirms that a corporate record exists in the public domain.',
+      bandImageAlt:
+        'Modern corporate office building exterior, suggesting an institutional financial environment.',
+      riskPillarTitle: 'Counterparty risk management',
+      riskPillarBody:
+        'Frontegra Strategies works with a network of major banking institutions. Client funds are held with established banking counterparties, and internal limits help diversify exposure across institutions. Credit and counterparty risk are monitored on an ongoing basis. Where applicable, client money is held only in jurisdictions where segregation of client assets is recognised under local law and regulatory expectations.',
+      negBalPillarTitle: 'Negative balance protection',
+      negBalPillarBody:
+        'Frontegra Strategies offers negative balance protection to clients within the framework of the Client Agreement, where clients act in good faith and do not abuse the arrangement. We apply clear principles aimed at ensuring clients do not lose more than the total sum of their deposits in ordinary circumstances.',
+      fundsProtectionHeading: 'Protection of client funds',
+      fundsProtectionIntro:
+        'As a regulated organization, Frontegra Strategies complies with the following legal requirements regarding client funds:',
+      fundsProtectionCard1Title: 'Segregation of funds',
+      fundsProtectionCard1Body:
+        'All client funds deposited with Frontegra Strategies are fully segregated from the company\'s own funds and held in separate (segregated) bank accounts. This ensures that funds belonging to clients will not be used for other purposes. The auditor of our financial reports is PwC, a leading financial auditor with an international reputation, which confirms that our operations are carried out in accordance with the highest standards.',
+      fundsProtectionCard2Title: 'Investor protection',
+      fundsProtectionCard2Body:
+        'Frontegra Strategies, LLC is a member of the Securities Investor Protection Corporation (SIPC). Eligibility depends on the status and the nature of the claim. Please refer to our legal documentation and compensation policy for further details.',
+      ctaHeading:
+        'Frontegra Strategies\' online trading platforms have been selected for their reliability, security and speed.',
+      ctaButton: 'Open an account',
+    },
     stocksEtfPage: {
       heroDescription: 'A stock market where price reflects the growth of companies, the state of sectors, and the flow of capital across the world\'s key directions',
       introP1: 'Frontegra Strategies provides access to trading in stocks and ETFs — one of the most extensive and significant segments of the global capital market. This market brings together the largest public companies, sector stories, indices, and diversified investment ideas within a single exchange environment.',
@@ -383,38 +445,81 @@ export const translations = {
     tradingPlatformPage: {
       heroTitle: 'Frontegra Trading Platform',
       heroSubtitle:
-        'A web-based trading environment designed for real-time execution, analytical clarity, and full control across markets.',
+        'A web platform for global markets that brings market data, charts, order execution, and position control together in one environment.',
+      heroBody:
+        'The Frontegra platform is built for clients who value speed, a clear interface, and full control over trading operations. Web architecture provides access to markets and tools through the browser without complex installation, maintaining stability, flexibility, and convenience for everyday work.',
+      introHeading: 'A platform for real work with the market',
       introP1:
-        'Frontegra platform — a structured trading environment built for speed, clarity, and precision in live market conditions.',
+        'A trading platform should help you make decisions, not overload you with the interface. Frontegra therefore brings together the key elements of trading in one environment: market data, charts, orders, positions, and workspace settings.',
       introP2:
-        'Web-based architecture provides consistent access to instruments, data, and execution tools across devices without compromising performance.',
-      heroButton: 'Open Account',
-      block2Heading: 'Execution without friction',
+        'Users can access the platform from any device, switch quickly between instruments, and monitor the trading process in real time without losing the logic or structure of the workspace.',
+      heroButton: 'Open an account',
+      block2Label: 'Execution and data',
+      block2Heading: 'Real-time execution',
       block2P1:
-        'Market data is delivered in real time from liquidity providers, ensuring immediate response to price movement and order flow.',
+        'The platform receives market data from liquidity providers and lets you react quickly to changes in price, volume, and market dynamics. The interface is built to keep focus on execution, price, position, and risk control without unnecessary visual noise.',
       block2P2:
-        'Interface design reduces noise and keeps focus on execution, pricing, and risk visibility.',
-      feature1Title: 'Cross-device workspace',
+        'This creates a clearer working environment for clients who value fast reaction times, clear data presentation, and straightforward order management.',
+      feature1Title: 'One environment on any device',
       feature1Body:
-        'Access your trading environment from any browser. Layouts, charts, and positions remain synchronized in real time.',
-      feature2Title: 'Instant execution',
+        'Access the platform through the browser with no installation. Charts, watchlists, positions, and workspace settings stay synchronized in real time across devices.',
+      feature2Title: 'Real-time execution',
       feature2Body:
-        'Orders are placed directly from the interface with immediate response to market changes and volatility.',
-      feature3Title: 'Security architecture',
+        'Place and manage orders directly from the interface with quick access to market price, volume, and order status.',
+      feature3Title: 'Secure architecture',
       feature3Body:
-        'Multi-layer protection protocols ensure data integrity and operational stability at all times.',
-      feature4Title: 'Analytical flexibility',
+        'Multi-level access design and stable system operation support data integrity and reliability of the client environment.',
+      feature4Title: 'Flexible workspace layout',
       feature4Body:
-        'Configure tools and modules to match your strategy, with full control over data and visualization.',
+        'Configure charts, instrument lists, and platform modules to match your trading style and current market task.',
       visualGlassLabel: 'Workspace',
-      visualHeading: 'Clarity in motion',
+      visualHeading: 'Clarity at work',
       visualBody:
-        'A focused interface keeps attention on price, liquidity, and risk — supported by real-time execution and seamless access across devices.',
-      block5Heading: 'In control, wherever you are',
+        'The platform interface is built around a trader’s core tasks: analysing an instrument, placing an order, monitoring a position, and tracking market dynamics. The main elements sit in one logical flow and help you stay focused on price, liquidity, and execution.',
+      visualCaption: 'Real-time execution. Multi-device access.',
+      availabilityHeading: 'What the platform offers',
+      availabilityLead1:
+        'The Frontegra platform brings together the key features needed for day-to-day work with the market. Users get access to essential trading and analytical tools in one environment, with speed, convenience, and control in mind.',
+      availabilityLead2:
+        'Users get access to core trading and analytical tools in one environment, with everything oriented toward speed, ease of use, and control.',
+      availability1Title: 'Charts and analytics',
+      availability1Body:
+        'Analyse price action, follow market dynamics, and tailor the workspace to your own approach.',
+      availability2Title: 'Order placement',
+      availability2Body:
+        'Open and manage trades directly from the platform with quick access to execution parameters.',
+      availability3Title: 'Position control',
+      availability3Body:
+        'Monitor open positions, results, and changes in market conditions in real time.',
+      availability4Title: 'Instrument lists',
+      availability4Body:
+        'Organise the markets you watch and switch quickly between trading ideas.',
+      availability5Title: 'Browser-based access',
+      availability5Body:
+        'Full platform access without complex installation or tying you to a single device.',
+      availability6Title: 'Synchronised environment',
+      availability6Body:
+        'Core workspace elements are available wherever you need them — on desktop, tablet, or smartphone.',
+      marketsHeading: 'A platform for the key global markets',
+      marketsLead1:
+        'The Frontegra trading platform is designed as a single environment for accessing major asset classes. You can work across different market directions without jumping between disconnected tools and interfaces.',
+      marketsLead2:
+        'This lets you work across different market directions without switching between disconnected solutions and interfaces.',
+      marketDir1: 'Stocks and ETFs',
+      marketDir2: 'Indices',
+      marketDir3: 'Currencies',
+      marketDir4: 'Metals',
+      marketDir5: 'Futures',
+      marketDir6: 'Cryptocurrencies',
+      marketsFooter:
+        'One interface, one consistent way of working, and structured access to the world’s key markets.',
+      block5Heading: 'Control from anywhere',
       block5P1:
-        'Full platform functionality is available through the browser on any device, maintaining execution speed and system stability.',
-      ctaHeading: 'Trade with institutional-grade tools in a controlled environment',
-      ctaButton: 'Start Trading',
+        'Full platform functionality is available through the browser on any device, allowing you to follow the market, manage positions, and make decisions without being tied to a single desk — with all key features within reach whenever you need them.',
+      ctaHeading: 'Open an account and get access\nto the Frontegra trading platform',
+      ctaBody:
+        'Work with global markets through a platform where market data, order execution, and position control come together in one professional environment.',
+      ctaButton: 'Start trading',
     },
     indicesPage: {
       heroDescription: 'A market that reflects the overall direction of the economy, investor sentiment, and capital flows between sectors',
@@ -542,7 +647,7 @@ export const translations = {
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'FIFTEEN YEARS OF WEALTH',
       bannerDescription:
-        'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2011.',
+        'Frontegra provides access to global stocks, ETFs, bonds, futures, options, commodities, and currencies through a proprietary platform, backed by a dedicated service. Established 2006.',
       contactUs: 'Contact Us',
       contactLeadIn: 'Ready to open an account?',
       contactApplicationLink: 'Check out our application form →',
@@ -556,7 +661,7 @@ export const translations = {
       favoriteStatClientsLabel: 'Active Clients',
       favoriteStatCountries: '42',
       favoriteStatCountriesLabel: 'Countries Served',
-      favoriteStatYear: '2011',
+      favoriteStatYear: '2006',
       favoriteStatYearLabel: 'Year Established',
       startTrading: 'Start Trading',
       openAccountCta: 'Open Account',
@@ -1142,20 +1247,22 @@ export const translations = {
     coreFeatures: {
       heading: 'Core Features',
       diversification: {
-        title: 'Asset Diversification',
-        description: 'Expand your portfolio with access to over 2 million financial instruments across 50+ markets.',
+        title: 'Market access',
+        description:
+          'A broad range of instruments on international markets within a single, unified infrastructure.',
       },
       technology: {
-        title: 'Proprietary Technology',
-        description: 'A customisable trading platform available on desktop, web, and mobile, with API access.',
+        title: 'Trading platform',
+        description: 'A flexible trading environment for web, desktop, and mobile.',
       },
       pricing: {
-        title: 'Transparent Pricing',
-        description: 'Customisable rates. Zero custody fees on stocks and ETFs. Flat trading, withdrawal and data feed charges.',
+        title: 'Clear terms',
+        description:
+          'Transparent fee structure and service logic without unnecessary complexity.',
       },
       service: {
-        title: 'Personalised Service',
-        description: 'A dedicated relationship manager, supported by our back office, trade desk, and technology teams.',
+        title: 'Personal support',
+        description: 'Individual attention for each client, backed by specialist teams.',
       },
     },
     services: {
@@ -1179,31 +1286,47 @@ export const translations = {
     team: {
       title: 'Institutional-Grade Services',
       description: 'Frontegra provides professional traders and institutions with direct market access, advanced trading infrastructure, and personalized support.',
-      heading: 'Our Teams Service Institutions and Professional Investors in Over 100 Countries',
+      heading: 'International servicing team for professional clients',
       items: [
-        'Fast onboarding with instant access to platforms and API tools',
-        'A global team, speaking your language in your timezone',
-        'Professional trade desk support and management of OTC trades',
-        'Post-trade support covering clearance and reconciliation',
+        {
+          title: 'Fast onboarding',
+          description:
+            'Connect to the platform, workspace, and key tools without unnecessary complexity.',
+        },
+        {
+          title: 'Support in your language',
+          description:
+            'A servicing team in a convenient timezone with clear communication at every step.',
+        },
+        {
+          title: 'Trading support',
+          description:
+            'Execution support, trading requests, and assistance with OTC operations.',
+        },
+        {
+          title: 'Post-trade service',
+          description: 'Clearing, reconciliation, and operational support after your trades.',
+        },
       ],
-      getStarted: 'Get Started',
+      getStarted: 'Start trading',
     },
     partners: {
       title: 'Our Trusted Partners',
       description: 'Long-standing partnerships with Tier 1 banks'
     },
     platforms: {
-      title: 'Proprietary Trading Platforms',
+      title: 'Frontegra trading platform',
       description: 'Professional tools for every trader',
-      expertsInTech: 'Experts in Technology',
+      expertsInTech: 'Unified trading environment',
       expertsInTechDesc:
-        'Synchronised desktop, web, and mobile platforms accessible through a single, multi-currency account.',
-      customisation: 'Customisation and Integrations',
+        'Work across desktop, web, and mobile within one synchronised infrastructure and a single account.',
+      customisation: 'Integrations for your workflows',
       customisationDesc:
-        'Bespoke white label, FIX/HTTP API, tailored instruments and end-client setups. No minimum commitment required for API access.',
-      distributedNetwork: 'Distributed Network',
+        'Flexible platform configuration, white label, and API access for a more precise working setup.',
+      distributedNetwork: 'Global infrastructure footprint',
       distributedNetworkDesc:
-        'Backed by distributed infrastructure across global trading hubs.',
+        'Presence in key trading centres for stable market access and execution.',
+      learnMore: 'About the platform',
     },
     exchanges: {
       title: 'Access to Global Markets',
@@ -1215,26 +1338,30 @@ export const translations = {
       asia: 'Asia',
     },
     trusted: {
-      title: 'Your Trusted Broker',
-      subtitle: 'Investment firms operating under the Frontegra brand:',
-      description: 'LHCM Ltd – regulated by FCA (UK), XNH Ltd – licensed by SFC (Hong Kong), and EXT Ltd – licensed by CySEC (Cyprus).',
+      title: 'Reliable infrastructure for global markets',
+      description:
+        'Frontegra Strategies brings together market access, institutional infrastructure, and client servicing within a single service model.',
       aboutButton: 'About FRONTEGRA',
       founded: {
-        title: 'Founded 2011',
-        description: 'Over a decade of market experience, providing access to 50+ global exchanges.'
+        title: 'Founded in 2006',
+        description:
+          'Many years of experience with international markets and access to global trading infrastructure.',
       },
       partners: {
-        title: 'Trusted Partners',
-        description: 'Long-standing partnerships with Tier 1 banks.'
+        title: 'Institutional partners',
+        description:
+          'Collaboration with leading counterparties and liquidity providers in a professional market environment.',
       },
       custody: {
-        title: 'Secure Custody',
-        description: 'Safe asset custody with major custodians in Europe and Asia.'
+        title: 'Asset custody',
+        description:
+          'An organised approach to holding and servicing client assets in line with institutional service standards.',
       },
       mifid: {
-        title: 'MiFID Protection',
-        description: 'Asset segregation in accordance with MiFID II.'
-      }
+        title: 'MiFID II standards',
+        description:
+          'Client asset segregation and a servicing approach aligned with applicable regulatory standards.',
+      },
     },
     awards: {
       title: 'Industry Recognition'
@@ -1266,7 +1393,7 @@ export const translations = {
       }
     },
     footer: {
-      address: 'Nearest representative office: 28 October Avenue, 365, Vashiotis Seafront Building, 3107, Limassol, Cyprus, +357 2534 2627',
+      address: '999 Oakmont Plaza Drive, Suite 600, Westmont, IL 60559, United States.',
       clients: {
         title: 'Clients',
         banks: 'Banks',
@@ -1322,7 +1449,17 @@ export const translations = {
         commissions: 'Commissions',
       },
       fraudWarning: 'Warning: Beware of Fraudulent Websites',
-      copyright: '© 2011-2026 Frontegra. All rights reserved.',
+      copyright: '© 2006–2026 Frontegra. All rights reserved.',
+      companyEntity:
+        'FRONTEGRA STRATEGIES, LLC is a Delaware limited liability company.',
+      regulatoryLine:
+        'SEC No. 8-67094 | CRD No. 137529 | Regulated by FINRA | Member SIPC.',
+      disclaimerParagraphs: [
+        'Frontegra provides professional access to global financial markets through a unified trading environment.',
+        'The information contained on this website is provided for informational purposes only and does not constitute investment advice, an offer, or an invitation to enter into transactions in financial instruments. Trading in financial markets involves risk, and the value of assets may decrease as well as increase.',
+        "Please ensure that any communications, materials, or inquiries relating to Frontegra originate only from the company's official channels. If you become aware of any unauthorised use of the Frontegra name, brand, or materials, please contact us directly.",
+        'Access to certain products and services may be restricted depending on jurisdiction, client category, and applicable regulatory requirements.',
+      ],
     }
   },
   ru: {
@@ -1343,9 +1480,9 @@ export const translations = {
         news: 'Новости',
         faq: 'FAQ',
         contacts: 'Контакты',
-        aboutUsChildren: { whyFrontegra: 'Почему Frontegra', ourInfrastructure: 'Наша инфраструктура', technologyExecution: 'Технологии и исполнение', liquidityAggregation: 'Агрегация ликвидности', legalDocs: 'Юридическая документация', protectionOfFunds: 'Защита средств' },
+        aboutUsChildren: { whyFrontegra: 'Почему Frontegra', ourInfrastructure: 'Наша инфраструктура', technologyExecution: 'Технологии и исполнение', liquidityAggregation: 'Агрегация ликвидности', legalDocs: 'Лицензии и нормативы', protectionOfFunds: 'Защита средств' },
         tradeChildren: { abook: '100%-A-Book', aggregation: 'Агрегация ликвидности', riskManagement: 'Управление рисками', stocksEtf: 'Акции и ETF', indices: 'Индексы', currencies: 'Валюты', metals: 'Металлы', futures: 'Фьючерсы', options: 'Опционы', funds: 'Фонды', bonds: 'Облигации', crypto: 'Криптовалюты' },
-        newsChildren: { marketNews: 'Рыночные новости', latestEvents: 'Последние события', economicCalendar: 'Экономический календарь' },
+        newsChildren: { marketNews: 'Рыночные обзоры', economicCalendar: 'Экономический календарь' },
         homepageTiles: {
           about: 'О компании',
           infrastructure: 'Инфраструктура',
@@ -1365,11 +1502,10 @@ export const translations = {
       breadcrumbNews: 'Пульс',
       heroTitle: 'Frontegra Pulse',
       heroDescription:
-        'Рыночные материалы, события для институциональных клиентов и отобранный экономический календарь — единая редакционная лента перед сессией.',
+        'Рыночные обзоры, ключевые события и экономический календарь в одной редакционной ленте.',
       tabsNavLabel: 'Разделы новостей',
       tabs: {
-        market: 'Рыночные новости',
-        events: 'Последние события',
+        market: 'Рыночные обзоры',
         calendar: 'Экономический календарь',
       },
       calendarColumnTime: 'Время',
@@ -1384,13 +1520,27 @@ export const translations = {
       calendarFcst: 'Прогн.:',
       calendarAct: 'Факт:',
       emptyMarket: 'Пока нет рыночных материалов.',
-      emptyEvents: 'Событий пока нет.',
       emptyCalendar: 'Записей календаря пока нет.',
       ctaLabel: 'Market Access',
       ctaTitle: 'Прямой доступ к ликвидности — исполнение без компромиссов',
       ctaText:
         'Управляйте рисками и реализуйте свои стратегии в профессиональной торговой среде.',
       ctaButton: 'Начать торговлю',
+    },
+    aboutLabels: {
+      approach: 'Подход',
+      transparency: 'Прозрачность',
+      clientService: 'Обслуживание клиентов',
+      principles: 'Принципы',
+      infrastructure: 'Инфраструктура',
+      insight: 'Аналитика',
+      executionQuality: 'Качество исполнения',
+      executionModel: 'Модель исполнения',
+      vision: 'Видение',
+      coverage: 'Покрытие',
+      protectionModel: 'Модель защиты',
+      technology: 'Технологии',
+      execution: 'Исполнение',
     },
     aboutPage: {
       breadcrumbHome: 'Главная',
@@ -1514,7 +1664,6 @@ export const translations = {
         'Мы понимаем исполнение не как техническую формальность, а как важную часть общего клиентского опыта. Для нас это совокупность процессов, от которых зависит качество взаимодействия с рынком: организация обработки заявок, логика исполнения, последовательность внутренних процедур и устойчивость технологической среды.',
       detail1P2:
         'Именно поэтому исполнение рассматривается нами как часть более широкой профессиональной системы, в которой каждая деталь влияет на общий результат и восприятие клиентом качества работы.',
-      detail2Label: 'Контекст',
       detail2Heading: 'Почему это имеет значение',
       detail2P1:
         'Клиенту важен не только доступ к инструментам, но и то, насколько уверенно работает сама среда исполнения. Когда заявки обрабатываются в рамках понятной и организованной модели, а технологическая основа поддерживает стабильность и последовательность процессов, взаимодействие с рынком становится более профессиональным и предсказуемым.',
@@ -1618,6 +1767,57 @@ export const translations = {
       ctaHeading: 'Узнайте, как Frontegra Strategies поддерживает высокий стандарт защиты клиентских средств',
       ctaButton: 'Открыть счёт',
     },
+    licensesPage: {
+      breadcrumbCurrent: 'Лицензии и нормативы',
+      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroDescription:
+        'Глобально регулируемый брокер, ориентированный на высочайшие стандарты комплаенса и корпоративного управления.',
+      card1LogoAlt: 'Комиссия по ценным бумагам и биржам США (SEC)',
+      card1Title: 'Комиссия по ценным бумагам и биржам США (SEC)',
+      card1BeforeLink:
+        'Frontegra Strategies, LLC зарегистрирована в Комиссии по ценным бумагам и биржам США (SEC) в качестве брокера-дилера ',
+      card1LinkText: '(SEC № 8-67094, CRD № 137529)',
+      card1AfterLink:
+        ' и ведёт деятельность в рамках действующего регулирования американского рынка ценных бумаг. Регистрационный статус компании в SEC действует с 5 апреля 2006 года.',
+      card1P2:
+        'SEC является основным федеральным регулятором рынка ценных бумаг США. Комиссия осуществляет надзор за соблюдением законодательства в сфере инвестиций и финансовых рынков, обеспечивая защиту инвесторов, прозрачность рыночной среды, добросовестность участников рынка и устойчивое привлечение капитала.',
+      card2LogoAlt: 'Орган по регулированию деятельности финансовой индустрии США (FINRA)',
+      card2Title: 'Орган по регулированию деятельности финансовой индустрии США (FINRA)',
+      card2P1Before:
+        'Компания Frontegra Strategies, LLC состоит на учёте в FINRA в качестве брокерской организации ',
+      card2P1LinkText: '(CRD № 137529, SEC № 8-67094)',
+      card2P1After:
+        '. По сведениям FINRA BrokerCheck, надзор за фирмой осуществляется через Chicago district office, при этом регистрация компании охватывает 53 штата и территории США.',
+      card2P2:
+        'Деятельность FINRA направлена на обеспечение надлежащих стандартов работы брокерского сектора Соединённых Штатов. Организация осуществляет контроль за соблюдением отраслевых правил, мониторинг профессиональной деятельности участников рынка и укрепление доверия к финансовой системе за счёт защиты интересов инвесторов и поддержания принципов добросовестной рыночной практики.',
+      card2ViewDocumentLabel: 'Просмотреть документ',
+      card3LogoAlt: 'OpenCorporates',
+      card3Title: 'OpenCorporates',
+      card3P1:
+        'Frontegra Strategies, LLC представлена в базе OpenCorporates — международной платформе, специализирующейся на систематизации и публикации корпоративных данных о юридических лицах из официальных реестров и иных публичных источников. Присутствие компании в OpenCorporates подчёркивает доступность её корпоративной информации для публичного ознакомления и дополняет общий профиль прозрачности юридического лица.',
+      card3P2:
+        'OpenCorporates выполняет функцию открытого справочного ресурса, используемого для поиска, проверки и сопоставления базовых корпоративных сведений о компаниях в различных юрисдикциях. Такой формат публичного представления информации облегчает идентификацию компании и подтверждает наличие её корпоративной записи в открытом информационном поле.',
+      bandImageAlt:
+        'Современное офисное здание — иллюстрация институциональной финансовой среды.',
+      riskPillarTitle: 'Минимизация рисков контрагента',
+      riskPillarBody:
+        'Frontegra Strategies взаимодействует с рядом крупных банковских институтов. Средства клиентов размещаются у проверенных банковских контрагентов; внутренние лимиты обеспечивают диверсификацию экспозиции, а кредитный и контрагентный риск регулярно отслеживаются. Средства клиентов хранятся только в тех юрисдикциях, где разделение клиентских средств закреплено в местном законодательстве и нормативных требованиях.',
+      negBalPillarTitle: 'Защита от отрицательного баланса',
+      negBalPillarBody:
+        'Frontegra Strategies предлагает защиту от отрицательного баланса для клиентов в рамках Клиентского соглашения при условии добросовестного использования и отсутствия злоупотреблений. Мы придерживаемся строгих принципов, направленных на то, чтобы клиенты не теряли больше суммы своих депозитов в обычных обстоятельствах.',
+      fundsProtectionHeading: 'Защита средств клиентов',
+      fundsProtectionIntro:
+        'Будучи регулируемой организацией, Frontegra Strategies соблюдает следующие требования законодательства в отношении средств клиентов:',
+      fundsProtectionCard1Title: 'Разделение средств',
+      fundsProtectionCard1Body:
+        'Все средства клиентов, внесенные в Frontegra Strategies, полностью отделены от собственных средств компании и держатся на отдельных (сегрегированных) банковских счетах. Это гарантирует, что средства, принадлежащие клиентам, не будут использованы для других целей. Аудитором наших финансовых отчетов выступает компания PWC, ведущий финансовый аудитор с международной репутацией, который подтверждает, что наши операции совершаются в соответствии с высочайшими стандартами.',
+      fundsProtectionCard2Title: 'Защита инвесторов',
+      fundsProtectionCard2Body:
+        'Frontegra Strategies, LLC является участником Securities Investor Protection Corporation (SIPC). Право на компенсацию зависит от статуса и характера претензии. Подробности см. в нашей правовой документации и политике компенсаций.',
+      ctaHeading:
+        'Онлайн-платформы Frontegra Strategies отобраны за их надёжность, безопасность и скорость.',
+      ctaButton: 'Открыть счёт',
+    },
     stocksEtfPage: {
       heroDescription: 'Фондовый рынок, где цена отражает рост компаний, состояние секторов и движение капитала по ключевым мировым направлениям',
       introP1: 'Frontegra Strategies предоставляет доступ к торговле акциями и ETF — одному из самых масштабных и значимых сегментов мирового рынка капитала. Этот рынок объединяет крупнейшие публичные компании, отраслевые истории, индексы и диверсифицированные инвестиционные идеи в рамках единой биржевой среды.',
@@ -1685,37 +1885,80 @@ export const translations = {
     tradingPlatformPage: {
       heroTitle: 'Торговая платформа Frontegra',
       heroSubtitle:
-        'Веб-среда для торговли, ориентированная на исполнение в реальном времени, аналитическую ясность и полный контроль над операциями.',
+        'Веб-платформа для работы с глобальными рынками, где в одной среде объединены рыночные данные, графики, исполнение ордеров и контроль позиций',
+      heroBody:
+        'Платформа Frontegra создана для клиентов, которым важны скорость работы, понятный интерфейс и полный контроль над торговыми операциями. Веб-архитектура обеспечивает доступ к рынкам и инструментам через браузер без необходимости сложной установки, сохраняя стабильность, гибкость и удобство повседневной работы.',
+      introHeading: 'Платформа для реальной работы с рынком',
       introP1:
-        'Платформа Frontegra — структурированная торговая среда, созданная для точного и быстрого исполнения в условиях реального рынка.',
+        'Торговая платформа должна помогать принимать решения, а не перегружать интерфейсом. Поэтому Frontegra объединяет ключевые элементы работы в одной среде: рыночные данные, графики, ордера, позиции и рабочие настройки.',
       introP2:
-        'Веб-архитектура обеспечивает стабильный доступ к инструментам, данным и операциям с любого устройства без потери производительности.',
+        'Пользователь получает доступ к платформе с любого устройства, может быстро переключаться между инструментами и контролировать торговый процесс в реальном времени без потери логики и структуры рабочего пространства.',
       heroButton: 'Открыть счёт',
-      block2Heading: 'Исполнение без задержек',
+      block2Label: 'Исполнение и данные',
+      block2Heading: 'Исполнение в реальном времени',
       block2P1:
-        'Рыночные данные поступают в реальном времени от поставщиков ликвидности, обеспечивая мгновенную реакцию на движение цены и поток ордеров.',
+        'Платформа получает рыночные данные от поставщиков ликвидности и позволяет быстро реагировать на изменение цены, объёма и рыночной динамики. Интерфейс выстроен так, чтобы удерживать фокус на исполнении, цене, позиции и контроле риска без лишнего визуального шума.',
       block2P2:
-        'Интерфейс снижает визуальный шум и удерживает фокус на исполнении, ценах и контроле риска.',
-      feature1Title: 'Рабочее пространство на любом устройстве',
+        'Это создаёт более понятную рабочую среду для клиентов, которым важны скорость реакции, ясность отображения данных и удобство сопровождения ордеров.',
+      feature1Title: 'Единая среда на любом устройстве',
       feature1Body:
-        'Доступ к торговой среде через браузер. Графики, настройки и позиции синхронизируются в реальном времени.',
-      feature2Title: 'Мгновенное исполнение',
+        'Доступ к платформе через браузер без установки. Графики, списки инструментов, позиции и рабочие настройки синхронизируются в реальном времени между устройствами.',
+      feature2Title: 'Исполнение в реальном времени',
       feature2Body:
-        'Размещение ордеров напрямую из интерфейса с быстрой реакцией на рыночные изменения и волатильность.',
-      feature3Title: 'Архитектура безопасности',
+        'Размещение и сопровождение ордеров напрямую из интерфейса с быстрым доступом к рыночной цене, объёму и статусу заявки.',
+      feature3Title: 'Защищённая архитектура',
       feature3Body:
-        'Многоуровневая защита обеспечивает целостность данных и стабильность работы системы.',
-      feature4Title: 'Аналитическая гибкость',
+        'Многоуровневая организация доступа и стабильная работа системы поддерживают целостность данных и надёжность клиентской среды.',
+      feature4Title: 'Гибкая рабочая конфигурация',
       feature4Body:
-        'Настраивайте инструменты и модули под свою стратегию с полным контролем отображения данных.',
-      visualGlassLabel: 'Workspace',
+        'Настраивайте графики, списки инструментов и модули платформы под собственный стиль торговли и текущую рыночную задачу.',
+      visualGlassLabel: 'Рабочее пространство',
       visualHeading: 'Ясность в работе',
       visualBody:
-        'Интерфейс удерживает внимание на цене, ликвидности и риске — с поддержкой исполнения в реальном времени и доступом с любого устройства.',
+        'Интерфейс платформы выстроен вокруг ключевых задач трейдера: анализа инструмента, размещения ордера, контроля позиции и отслеживания рыночной динамики. Все основные элементы находятся в одной логике и помогают сохранять концентрацию на цене, ликвидности и исполнении.',
+      visualCaption: 'Исполнение в реальном времени. Синхронизация между устройствами.',
+      availabilityHeading: 'Что доступно в платформе',
+      availabilityLead1:
+        'Платформа Frontegra объединяет ключевые функции, необходимые для повседневной работы с рынком.',
+      availabilityLead2:
+        'Пользователь получает доступ к основным торговым и аналитическим инструментам в одной среде, где всё подчинено скорости, удобству и контролю.',
+      availability1Title: 'Графики и аналитика',
+      availability1Body:
+        'Анализируйте движение цены, следите за рыночной динамикой и настраивайте рабочее пространство под собственный подход.',
+      availability2Title: 'Размещение ордеров',
+      availability2Body:
+        'Открывайте и сопровождайте сделки напрямую из платформы с быстрым доступом к параметрам исполнения.',
+      availability3Title: 'Контроль позиций',
+      availability3Body:
+        'Следите за открытыми позициями, результатом и изменением рыночной ситуации в реальном времени.',
+      availability4Title: 'Списки инструментов',
+      availability4Body:
+        'Структурируйте наблюдаемые рынки и быстро переключайтесь между торговыми идеями.',
+      availability5Title: 'Работа через браузер',
+      availability5Body:
+        'Полный доступ к платформе без сложной установки и привязки к одному устройству.',
+      availability6Title: 'Синхронизация среды',
+      availability6Body:
+        'Основные элементы рабочего пространства доступны там, где они нужны пользователю — на компьютере, планшете или смартфоне.',
+      marketsHeading: 'Платформа для работы с ключевыми рынками',
+      marketsLead1:
+        'Торговая платформа Frontegra создана как единая среда для доступа к основным классам активов.',
+      marketsLead2:
+        'Это позволяет работать с разными рыночными направлениями без необходимости переключаться между разрозненными решениями и интерфейсами.',
+      marketDir1: 'Акции и ETF',
+      marketDir2: 'Индексы',
+      marketDir3: 'Валюты',
+      marketDir4: 'Металлы',
+      marketDir5: 'Фьючерсы',
+      marketDir6: 'Криптовалюты',
+      marketsFooter:
+        'Один интерфейс, единая логика работы и организованный доступ к ключевым мировым рынкам.',
       block5Heading: 'Контроль из любой точки',
       block5P1:
-        'Полный функционал платформы доступен через браузер на любом устройстве, сохраняя скорость исполнения и стабильность работы.',
-      ctaHeading: 'Торгуйте с инструментами институционального уровня в контролируемой среде',
+        'Полный функционал платформы доступен через браузер на любом устройстве, позволяя следить за рынком, сопровождать позиции и принимать решения без привязки к одному рабочему месту, сохраняя все ключевые функции под рукой в любой момент.',
+      ctaHeading: 'Откройте счёт и получите доступ\nк торговой платформе Frontegra',
+      ctaBody:
+        'Работайте с глобальными рынками через платформу, где рыночные данные, исполнение ордеров и контроль позиций объединены в одной профессиональной среде.',
       ctaButton: 'Начать торговлю',
     },
     indicesPage: {
@@ -1844,12 +2087,12 @@ export const translations = {
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'ПЯТНАДЦАТЬ ЛЕТ НА РЫНКАХ',
       bannerDescription:
-        'Frontegra открывает доступ к глобальным акциям, ETF, облигациям, фьючерсам, опционам, сырью и валютам через собственную платформу и персональное сопровождение. Работаем с 2011 года.',
+        'Frontegra открывает доступ к глобальным акциям, ETF, облигациям, фьючерсам, опционам, сырью и валютам через собственную платформу и персональное сопровождение. Работаем с 2006 года.',
       contactUs: 'Связаться с нами',
       contactLeadIn: 'Готовы открыть счёт?',
       contactApplicationLink: 'Перейти к форме заявки →',
       favoriteBannerHeadlineLine1: 'Институциональный уровень доступа',
-      favoriteBannerHeadlineLine2: 'к частному капиталу',
+      favoriteBannerHeadlineLine2: 'для частного капитала',
       favoriteBannerDescription:
         'Frontegra Strategies — американский брокер, предоставляющий прямой доступ к глобальным акциям, деривативам, сырью и цифровым активам через профессиональную торговую инфраструктуру институционального уровня.',
       favoriteStatVolume: '$1.2B+',
@@ -1857,8 +2100,8 @@ export const translations = {
       favoriteStatClients: '15 000+',
       favoriteStatClientsLabel: 'Активных клиентов',
       favoriteStatCountries: '42',
-      favoriteStatCountriesLabel: 'Стран',
-      favoriteStatYear: '2011',
+      favoriteStatCountriesLabel: 'Страны',
+      favoriteStatYear: '2006',
       favoriteStatYearLabel: 'Год основания',
       startTrading: 'Начать торговлю',
       openAccountCta: 'Открыть счёт',
@@ -2438,20 +2681,22 @@ export const translations = {
     coreFeatures: {
       heading: 'Основные преимущества',
       diversification: {
-        title: 'Диверсификация активов',
-        description: 'Расширьте портфель с доступом к более 2 млн финансовых инструментов на 50+ рынках.',
+        title: 'Доступ к рынкам',
+        description:
+          'Широкий выбор инструментов на международных рынках в рамках единой инфраструктуры.',
       },
       technology: {
-        title: 'Собственные технологии',
-        description: 'Настраиваемая торговая платформа для пк, веб и мобильных устройств с API-доступом.',
+        title: 'Торговая платформа',
+        description: 'Гибкая торговая среда для веб, desktop и мобильных устройств.',
       },
       pricing: {
-        title: 'Прозрачное ценообразование',
-        description: 'Индивидуальные тарифы. Нулевая плата за хранение акций и ETF. Фиксированные ставки на торговлю, вывод средств и данные.',
+        title: 'Понятные условия',
+        description:
+          'Прозрачная структура тарифов и логика обслуживания без лишней сложности.',
       },
       service: {
-        title: 'Персональный сервис',
-        description: 'Персональный менеджер по работе с клиентами, поддержанный бэк-офисом, торговым деском и технологическими командами.',
+        title: 'Персональное сопровождение',
+        description: 'Индивидуальная работа с клиентом при поддержке профильных команд.',
       },
     },
     services: {
@@ -2475,31 +2720,47 @@ export const translations = {
     team: {
       title: 'Услуги институционального уровня',
       description: 'Frontegra предоставляет профессиональным трейдерам и институтам прямой доступ к рынкам, передовую торговую инфраструктуру и персонализированную поддержку.',
-      heading: 'Наши команды обслуживают институты и профессиональных инвесторов в более чем 100 странах',
+      heading: 'Международная команда сопровождения для профессиональных клиентов',
       items: [
-        'Быстрый онбординг с мгновенным доступом к платформам и API',
-        'Глобальная команда, говорящая на вашем языке в вашем часовом поясе',
-        'Поддержка профессионального торгового стола и управление OTC-сделками',
-        'Посттрейдовая поддержка: клиринг и сверка',
+        {
+          title: 'Быстрый онбординг',
+          description:
+            'Подключение к платформе, рабочей среде и ключевым инструментам без лишней сложности.',
+        },
+        {
+          title: 'Поддержка на вашем языке',
+          description:
+            'Команда сопровождения в удобном часовом поясе и с понятной коммуникацией на каждом этапе.',
+        },
+        {
+          title: 'Торговая поддержка',
+          description:
+            'Сопровождение исполнения, работа с торговыми запросами и поддержка OTC-операций.',
+        },
+        {
+          title: 'Посттрейдовый сервис',
+          description: 'Клиринг, сверка и операционная поддержка после исполнения сделок.',
+        },
       ],
-      getStarted: 'Начать',
+      getStarted: 'Начать торговлю',
     },
     partners: {
       title: 'Наши надежные партнеры',
       description: 'Долгосрочные партнерские отношения с банками первого уровня'
     },
     platforms: {
-      title: 'Собственные торговые платформы',
+      title: 'Торговая платформа Frontegra',
       description: 'Профессиональные инструменты для каждого трейдера',
-      expertsInTech: 'Эксперты в технологиях',
+      expertsInTech: 'Единая торговая среда',
       expertsInTechDesc:
-        'Синхронизированные платформы для ПК, веб и мобильных устройств с единым мультивалютным счётом.',
-      customisation: 'Кастомизация и интеграции',
+        'Работа через desktop, web и mobile в рамках одной синхронизированной инфраструктуры и единого счёта.',
+      customisation: 'Интеграции под клиентские задачи',
       customisationDesc:
-        'Индивидуальный white label, FIX/HTTP API, настраиваемые инструменты и настройки для конечных клиентов. Без минимальных обязательств для доступа к API.',
-      distributedNetwork: 'Распределённая сеть',
+        'Гибкая настройка платформы, white label и API-доступ для более точной конфигурации рабочей среды.',
+      distributedNetwork: 'Глобальный инфраструктурный контур',
       distributedNetworkDesc:
-        'Инфраструктура в ключевых торговых центрах по всему миру.',
+        'Присутствие в ключевых торговых центрах для стабильного доступа к рынкам и исполнения операций.',
+      learnMore: 'О платформе',
     },
     exchanges: {
       title: 'Доступ к мировым рынкам',
@@ -2511,26 +2772,30 @@ export const translations = {
       asia: 'Азия',
     },
     trusted: {
-      title: 'Ваш надежный брокер',
-      subtitle: 'Инвестиционные компании, работающие под брендом Frontegra:',
-      description: 'LHCM Ltd – регулируется FCA (Великобритания), XNH Ltd – лицензирована SFC (Гонконг), и EXT Ltd – лицензирована CySEC (Кипр).',
+      title: 'Надёжная инфраструктура для глобальных рынков',
+      description:
+        'Frontegra Strategies объединяет рыночный доступ, институциональную инфраструктуру и сопровождение клиентов в рамках единой модели обслуживания.',
       aboutButton: 'О компании FRONTEGRA',
       founded: {
-        title: 'Основана в 2011',
-        description: 'Более десяти лет опыта работы на рынке, предоставляя доступ к 50+ мировым биржам.'
+        title: 'Основана в 2006',
+        description:
+          'Многолетний опыт работы с международными рынками и доступом к глобальной торговой инфраструктуре.',
       },
       partners: {
-        title: 'Надежные партнеры',
-        description: 'Долгосрочные партнерские отношения с банками первого уровня.'
+        title: 'Институциональные партнёры',
+        description:
+          'Сотрудничество с ведущими контрагентами и поставщиками ликвидности в рамках профессиональной рыночной среды.',
       },
       custody: {
-        title: 'Безопасное хранение',
-        description: 'Безопасное хранение активов с крупными кастодианами в Европе и Азии.'
+        title: 'Хранение активов',
+        description:
+          'Организованный подход к хранению и сопровождению клиентских активов с соблюдением институциональных стандартов обслуживания.',
       },
       mifid: {
-        title: 'Защита MiFID',
-        description: 'Сегрегация активов в соответствии с MiFID II.'
-      }
+        title: 'Стандарты MiFID II',
+        description:
+          'Сегрегация клиентских активов и подход к обслуживанию в рамках применимых регуляторных стандартов.',
+      },
     },
     awards: {
       title: 'Признание индустрии'
@@ -2562,7 +2827,7 @@ export const translations = {
       }
     },
     footer: {
-      address: 'Ближайший представительский офис: 28 October Avenue, 365, Vashiotis Seafront Building, 3107, Limassol, Cyprus, +357 2534 2627',
+      address: '999 Oakmont Plaza Drive, Suite 600, Westmont, IL 60559, United States.',
       clients: {
         title: 'Клиентам',
         banks: 'Банки',
@@ -2618,7 +2883,17 @@ export const translations = {
         commissions: 'Комиссии',
       },
       fraudWarning: 'Внимание: остерегайтесь мошеннических сайтов',
-      copyright: '© 2011-2026 Frontegra. Все права защищены.',
+      copyright: '© 2006–2026 Frontegra. Все права защищены.',
+      companyEntity:
+        'FRONTEGRA STRATEGIES, LLC — общество с ограниченной ответственностью штата Делавэр.',
+      regulatoryLine:
+        'SEC No. 8-67094 | CRD No. 137529 | Регулируется FINRA | Участник SIPC.',
+      disclaimerParagraphs: [
+        'Frontegra обеспечивает профессиональный доступ к глобальным финансовым рынкам в единой торговой среде.',
+        'Информация на этом сайте носит исключительно информационный характер и не является инвестиционной рекомендацией, предложением или приглашением заключать сделки с финансовыми инструментами. Торговля на рынках связана с риском; стоимость активов может как снижаться, так и расти.',
+        'Убедитесь, что любые сообщения, материалы или запросы, связанные с Frontegra, поступают только из официальных каналов компании. Если вы узнаёте о несанкционированном использовании названия, бренда или материалов Frontegra, свяжитесь с нами напрямую.',
+        'Доступ к отдельным продуктам и услугам может быть ограничен в зависимости от юрисдикции, категории клиента и применимых нормативных требований.',
+      ],
     }
   },
   es: {
@@ -2639,9 +2914,9 @@ export const translations = {
         news: 'Noticias',
         faq: 'FAQ',
         contacts: 'Contactos',
-        aboutUsChildren: { whyFrontegra: 'Por qué Frontegra', ourInfrastructure: 'Nuestra infraestructura', technologyExecution: 'Tecnologías y ejecución', liquidityAggregation: 'Agregación de liquidez', legalDocs: 'Documentación legal', protectionOfFunds: 'Protección de fondos' },
+        aboutUsChildren: { whyFrontegra: 'Por qué Frontegra', ourInfrastructure: 'Nuestra infraestructura', technologyExecution: 'Tecnologías y ejecución', liquidityAggregation: 'Agregación de liquidez', legalDocs: 'Licencias y normativa', protectionOfFunds: 'Protección de fondos' },
         tradeChildren: { abook: '100%-A-Book', aggregation: 'Agregación de liquidez', riskManagement: 'Gestión de riesgos', stocksEtf: 'Acciones y ETF', indices: 'Índices', currencies: 'Divisas', metals: 'Metales', futures: 'Futuros', options: 'Opciones', funds: 'Fondos', bonds: 'Bonos', crypto: 'Criptomonedas' },
-        newsChildren: { marketNews: 'Noticias de mercado', latestEvents: 'Últimos eventos', economicCalendar: 'Calendario económico' },
+        newsChildren: { marketNews: 'Panoramas de mercado', economicCalendar: 'Calendario económico' },
         homepageTiles: {
           about: 'Sobre nosotros',
           infrastructure: 'Infraestructura',
@@ -2661,11 +2936,10 @@ export const translations = {
       breadcrumbNews: 'Pulse',
       heroTitle: 'Frontegra Pulse',
       heroDescription:
-        'Informes de mercado, eventos institucionales y un calendario económico seleccionado — una vista editorial de lo que importa en la sesión.',
+        'Panoramas de mercado, eventos clave y calendario económico en un mismo hilo editorial.',
       tabsNavLabel: 'Categorías de noticias',
       tabs: {
-        market: 'Noticias de mercado',
-        events: 'Últimos eventos',
+        market: 'Panoramas de mercado',
         calendar: 'Calendario económico',
       },
       calendarColumnTime: 'Hora',
@@ -2680,13 +2954,27 @@ export const translations = {
       calendarFcst: 'Esp.:',
       calendarAct: 'Real:',
       emptyMarket: 'Aún no hay artículos de mercado.',
-      emptyEvents: 'No hay eventos por ahora.',
       emptyCalendar: 'No hay entradas en el calendario.',
       ctaLabel: 'Market Access',
       ctaTitle: 'Direct liquidity access — execution without compromise',
       ctaText:
         'Manage risk and implement your strategies within a professional trading environment.',
       ctaButton: 'Start trading',
+    },
+    aboutLabels: {
+      approach: 'Enfoque',
+      transparency: 'Transparencia',
+      clientService: 'Atención al cliente',
+      principles: 'Principios',
+      infrastructure: 'Infraestructura',
+      insight: 'Perspectiva',
+      executionQuality: 'Calidad de ejecución',
+      executionModel: 'Modelo de ejecución',
+      vision: 'Visión',
+      coverage: 'Cobertura',
+      protectionModel: 'Modelo de protección',
+      technology: 'Tecnología',
+      execution: 'Ejecución',
     },
     aboutPage: {
       breadcrumbHome: 'Inicio',
@@ -2810,7 +3098,6 @@ export const translations = {
         'Entendemos la ejecución no como una formalidad técnica, sino como una parte importante de la experiencia general del cliente. Para nosotros, es el conjunto de procesos de los que depende la calidad de la interacción con el mercado: cómo se gestionan las órdenes, la lógica de ejecución, la consistencia de los procedimientos internos y la resiliencia del entorno tecnológico.',
       detail1P2:
         'Por eso la ejecución es vista por nosotros como parte de un sistema profesional más amplio en el que cada detalle afecta al resultado general y a la percepción del cliente de la calidad del trabajo.',
-      detail2Label: 'Perspectiva',
       detail2Heading: 'Por qué esto importa',
       detail2P1:
         'Lo que importa al cliente no es solo el acceso a los instrumentos, sino cuán confiablemente opera el propio entorno de ejecución. Cuando las órdenes se procesan dentro de un modelo claro y organizado, y la base tecnológica apoya la estabilidad y consistencia de los procesos, la interacción con el mercado se vuelve más profesional y predecible.',
@@ -2914,6 +3201,57 @@ export const translations = {
       ctaHeading: 'Descubra cómo Frontegra Strategies mantiene un alto estándar de protección de los fondos de los clientes',
       ctaButton: 'Abrir una cuenta',
     },
+    licensesPage: {
+      breadcrumbCurrent: 'Licencias y normativa',
+      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroDescription:
+        'Un bróker regulado a nivel global, comprometido con los más altos estándares de cumplimiento y gobernanza.',
+      card1LogoAlt: 'Comisión de Bolsa y Valores de EE. UU. (SEC)',
+      card1Title: 'Comisión de Bolsa y Valores de EE. UU. (SEC)',
+      card1BeforeLink:
+        'Frontegra Strategies, LLC está registrada ante la Comisión de Bolsa y Valores de EE. UU. (SEC) como bróker-dealer ',
+      card1LinkText: '(SEC n.º 8-67094, CRD n.º 137529)',
+      card1AfterLink:
+        ' y desarrolla su actividad en el marco de la regulación vigente del mercado de valores estadounidense. El estado de registro de la empresa ante la SEC está vigente desde el 5 de abril de 2006.',
+      card1P2:
+        'La SEC es el principal regulador federal del mercado de valores de EE. UU. Supervisa el cumplimiento de la normativa en materia de inversiones y mercados financieros, contribuyendo a la protección de los inversores, la transparencia del entorno de mercado, la integridad de los participantes y una formación de capital sólida.',
+      card2LogoAlt: 'Autoridad Reguladora de la Industria Financiera de EE. UU. (FINRA)',
+      card2Title: 'Autoridad Reguladora de la Industria Financiera de EE. UU. (FINRA)',
+      card2P1Before:
+        'Frontegra Strategies, LLC está registrada en FINRA como organización de corretaje ',
+      card2P1LinkText: '(CRD n.º 137529, SEC n.º 8-67094)',
+      card2P1After:
+        '. Según FINRA BrokerCheck, la supervisión de la firma se realiza a través de la oficina distrital de Chicago, y el registro abarca 53 estados y territorios de EE. UU.',
+      card2P2:
+        'FINRA trabaja para mantener altos estándares en el sector de bróker-dealer de EE. UU. Controla el cumplimiento de las normas del sector, supervisa la conducta profesional de los participantes del mercado y refuerza la confianza en el sistema financiero protegiendo a los inversores y promoviendo prácticas de mercado justas.',
+      card2ViewDocumentLabel: 'Ver documento',
+      card3LogoAlt: 'OpenCorporates',
+      card3Title: 'OpenCorporates',
+      card3P1:
+        'Frontegra Strategies, LLC figura en la base de datos OpenCorporates — una plataforma internacional que organiza y publica datos corporativos sobre entidades jurídicas procedentes de registros oficiales y otras fuentes públicas. La presencia de la empresa en OpenCorporates destaca la disponibilidad de su información corporativa para consulta pública y complementa su perfil de transparencia.',
+      card3P2:
+        'OpenCorporates funciona como un recurso de referencia abierto para buscar, verificar y comparar información corporativa básica en distintas jurisdicciones. Este formato de divulgación pública facilita la identificación de la empresa y confirma que existe un registro corporativo en el dominio público.',
+      bandImageAlt:
+        'Exterior de un edificio de oficinas corporativo moderno, entorno financiero institucional.',
+      riskPillarTitle: 'Gestión del riesgo de contraparte',
+      riskPillarBody:
+        'Frontegra Strategies trabaja con una red de grandes instituciones bancarias. Los fondos de los clientes se custodian con contrapartes bancarias establecidas, y los límites internos ayudan a diversificar la exposición entre instituciones. El riesgo de crédito y de contraparte se supervisa de forma continua. Cuando corresponde, el dinero de los clientes se mantiene solo en jurisdicciones donde la segregación de activos de clientes está reconocida en la legislación local y en las expectativas regulatorias.',
+      negBalPillarTitle: 'Protección frente al saldo negativo',
+      negBalPillarBody:
+        'Frontegra Strategies ofrece protección frente al saldo negativo a los clientes en el marco del Acuerdo de cliente, siempre que actúen de buena fe y no abusen del régimen. Aplicamos principios claros orientados a que los clientes no pierdan más que la suma total de sus depósitos en circunstancias ordinarias.',
+      fundsProtectionHeading: 'Protección de los fondos de los clientes',
+      fundsProtectionIntro:
+        'Como organización regulada, Frontegra Strategies cumple los siguientes requisitos legales en relación con los fondos de los clientes:',
+      fundsProtectionCard1Title: 'Segregación de fondos',
+      fundsProtectionCard1Body:
+        'Todos los fondos de los clientes depositados en Frontegra Strategies están plenamente segregados de los fondos propios de la empresa y se mantienen en cuentas bancarias separadas (segregadas). Esto garantiza que los fondos que pertenecen a los clientes no se utilicen para otros fines. El auditor de nuestras cuentas anuales es PwC, un auditor financiero líder con reputación internacional, que confirma que nuestras operaciones se realizan de conformidad con los más altos estándares.',
+      fundsProtectionCard2Title: 'Protección del inversor',
+      fundsProtectionCard2Body:
+        'Frontegra Strategies, LLC es miembro de la Securities Investor Protection Corporation (SIPC). La elegibilidad depende del estado y de la naturaleza de la reclamación. Consulte nuestra documentación legal y la política de compensación para obtener más información.',
+      ctaHeading:
+        'Las plataformas de trading en línea de Frontegra Strategies se han elegido por su fiabilidad, seguridad y rapidez.',
+      ctaButton: 'Abrir una cuenta',
+    },
     stocksEtfPage: {
       heroDescription: 'Un mercado de valores donde el precio refleja el crecimiento de las empresas, el estado de los sectores y el flujo de capital a través de las principales direcciones mundiales',
       introP1: 'Frontegra Strategies proporciona acceso al trading de acciones y ETF — uno de los segmentos más extensos y significativos del mercado global de capitales. Este mercado reúne a las empresas públicas más grandes, historias sectoriales, índices e ideas de inversión diversificadas dentro de un único entorno bursátil.',
@@ -2981,37 +3319,80 @@ export const translations = {
     tradingPlatformPage: {
       heroTitle: 'Plataforma de trading Frontegra',
       heroSubtitle:
-        'Entorno web orientado a la ejecución en tiempo real, la claridad analítica y el control integral en los mercados.',
+        'Plataforma web para operar en los mercados globales, donde en un solo entorno se reúnen datos de mercado, gráficos, ejecución de órdenes y control de posiciones.',
+      heroBody:
+        'La plataforma Frontegra está pensada para clientes que valoran la rapidez, una interfaz clara y el control total de las operaciones. La arquitectura web ofrece acceso a mercados e instrumentos desde el navegador sin instalaciones complejas, manteniendo estabilidad, flexibilidad y comodidad en el día a día.',
+      introHeading: 'Una plataforma para trabajar de verdad con el mercado',
       introP1:
-        'Plataforma Frontegra: entorno de trading estructurado para la velocidad, la claridad y la precisión en condiciones de mercado en vivo.',
+        'Una plataforma de trading debe ayudar a decidir, no saturar la interfaz. Por eso Frontegra reúne en un solo entorno los elementos clave: datos de mercado, gráficos, órdenes, posiciones y ajustes del espacio de trabajo.',
       introP2:
-        'La arquitectura web ofrece acceso uniforme a instrumentos, datos y herramientas de ejecución en todos los dispositivos sin sacrificar el rendimiento.',
+        'El usuario accede desde cualquier dispositivo, cambia rápidamente de instrumento y supervisa el proceso de trading en tiempo real sin perder la lógica ni la estructura del espacio de trabajo.',
       heroButton: 'Abrir cuenta',
-      block2Heading: 'Ejecución sin fricción',
+      block2Label: 'Ejecución y datos',
+      block2Heading: 'Ejecución en tiempo real',
       block2P1:
-        'Los datos de mercado se reciben en tiempo real desde los proveedores de liquidez, con respuesta inmediata al precio y al flujo de órdenes.',
+        'La plataforma recibe datos de mercado de los proveedores de liquidez y permite reaccionar con rapidez a cambios de precio, volumen y dinámica. La interfaz está pensada para mantener el foco en la ejecución, el precio, la posición y el control del riesgo, sin ruido visual innecesario.',
       block2P2:
-        'El diseño de la interfaz reduce el ruido y centra la atención en la ejecución, la cotización y la visibilidad del riesgo.',
-      feature1Title: 'Entorno multiplataforma',
+        'Así se crea un entorno más claro para quienes valoran la rapidez, la claridad de la información y una gestión sencilla de las órdenes.',
+      feature1Title: 'Un solo entorno en cualquier dispositivo',
       feature1Body:
-        'Acceda desde cualquier navegador. La disposición, los gráficos y las posiciones permanecen sincronizados en tiempo real.',
-      feature2Title: 'Ejecución inmediata',
+        'Acceso por navegador, sin instalación. Gráficos, listas de instrumentos, posiciones y ajustes se sincronizan en tiempo real entre dispositivos.',
+      feature2Title: 'Ejecución en tiempo real',
       feature2Body:
-        'Las órdenes se envían desde la interfaz con respuesta inmediata a los cambios del mercado y a la volatilidad.',
-      feature3Title: 'Arquitectura de seguridad',
+        'Coloque y gestione órdenes desde la interfaz con acceso rápido al precio de mercado, al volumen y al estado de la solicitud.',
+      feature3Title: 'Arquitectura protegida',
       feature3Body:
-        'Protocolos de protección multinivel que preservan la integridad de los datos y la estabilidad operativa.',
-      feature4Title: 'Flexibilidad analítica',
+        'Una organización multinivel del acceso y un funcionamiento estable del sistema preservan la integridad de los datos y la fiabilidad del entorno del cliente.',
+      feature4Title: 'Configuración flexible del espacio de trabajo',
       feature4Body:
-        'Configure herramientas y módulos según su estrategia, con control pleno sobre datos y visualización.',
-      visualGlassLabel: 'Workspace',
-      visualHeading: 'Claridad en movimiento',
+        'Adapte gráficos, listas de instrumentos y módulos de la plataforma a su estilo de trading y a la tarea de mercado actual.',
+      visualGlassLabel: 'Espacio de trabajo',
+      visualHeading: 'Claridad en el trabajo',
       visualBody:
-        'Una interfaz centrada mantiene la atención en precio, liquidez y riesgo — con ejecución en tiempo real y acceso uniforme en todos los dispositivos.',
-      block5Heading: 'Control desde cualquier ubicación',
+        'La interfaz se articula en torno a las tareas esenciales del trader: analizar el instrumento, colocar la orden, controlar la posición y seguir la dinámica del mercado. Los elementos principales comparten una misma lógica y ayudan a mantener el foco en precio, liquidez y ejecución.',
+      visualCaption: 'Ejecución en tiempo real. Sincronización entre dispositivos.',
+      availabilityHeading: 'Qué ofrece la plataforma',
+      availabilityLead1:
+        'La plataforma Frontegra reúne las funciones clave para el trabajo cotidiano con el mercado.',
+      availabilityLead2:
+        'El usuario accede a las herramientas principales de trading y análisis en un solo entorno, orientado a la velocidad, la comodidad y el control.',
+      availability1Title: 'Gráficos y análisis',
+      availability1Body:
+        'Analice el movimiento del precio, siga la dinámica del mercado y adapte el espacio de trabajo a su enfoque.',
+      availability2Title: 'Colocación de órdenes',
+      availability2Body:
+        'Abra y gestione operaciones directamente desde la plataforma con acceso rápido a los parámetros de ejecución.',
+      availability3Title: 'Control de posiciones',
+      availability3Body:
+        'Supervise posiciones abiertas, resultados y cambios del mercado en tiempo real.',
+      availability4Title: 'Listas de instrumentos',
+      availability4Body:
+        'Organice los mercados que observa y cambie rápidamente entre ideas de trading.',
+      availability5Title: 'Uso en el navegador',
+      availability5Body:
+        'Acceso completo sin instalaciones complejas ni atarse a un solo dispositivo.',
+      availability6Title: 'Entorno sincronizado',
+      availability6Body:
+        'Los elementos esenciales del espacio de trabajo están donde los necesita: en ordenador, tableta o smartphone.',
+      marketsHeading: 'Una plataforma para los principales mercados',
+      marketsLead1:
+        'La plataforma de trading Frontegra está diseñada como un entorno único para acceder a las principales clases de activos.',
+      marketsLead2:
+        'Así puede trabajar en distintas direcciones de mercado sin saltar entre soluciones e interfaces dispersas.',
+      marketDir1: 'Acciones y ETF',
+      marketDir2: 'Índices',
+      marketDir3: 'Divisas',
+      marketDir4: 'Metales',
+      marketDir5: 'Futuros',
+      marketDir6: 'Criptomonedas',
+      marketsFooter:
+        'Una interfaz, una lógica de trabajo coherente y acceso estructurado a los mercados clave del mundo.',
+      block5Heading: 'Control desde cualquier lugar',
       block5P1:
-        'Toda la funcionalidad de la plataforma está disponible en el navegador en cualquier dispositivo, manteniendo la velocidad de ejecución y la estabilidad del sistema.',
-      ctaHeading: 'Opere con herramientas de nivel institucional en un entorno controlado',
+        'Toda la funcionalidad está disponible en el navegador en cualquier dispositivo: seguir el mercado, gestionar posiciones y decidir sin depender de un único puesto de trabajo, con las funciones clave siempre a mano.',
+      ctaHeading: 'Abra una cuenta y obtenga acceso\na la plataforma de trading Frontegra',
+      ctaBody:
+        'Opere en los mercados globales con una plataforma donde datos de mercado, ejecución de órdenes y control de posiciones se unen en un entorno profesional.',
       ctaButton: 'Comenzar a operar',
     },
     indicesPage: {
@@ -3140,7 +3521,7 @@ export const translations = {
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'QUINCE AÑOS DE EXPERIENCIA',
       bannerDescription:
-        'Frontegra ofrece acciones globales, ETF, bonos, futuros, opciones, materias primas y divisas en una plataforma propia, con servicio dedicado. Desde 2011.',
+        'Frontegra ofrece acciones globales, ETF, bonos, futuros, opciones, materias primas y divisas en una plataforma propia, con servicio dedicado. Desde 2006.',
       contactUs: 'Contáctenos',
       contactLeadIn: '¿Listo para abrir una cuenta?',
       contactApplicationLink: 'Ir al formulario de solicitud →',
@@ -3154,7 +3535,7 @@ export const translations = {
       favoriteStatClientsLabel: 'Clientes activos',
       favoriteStatCountries: '42',
       favoriteStatCountriesLabel: 'Países atendidos',
-      favoriteStatYear: '2011',
+      favoriteStatYear: '2006',
       favoriteStatYearLabel: 'Año de fundación',
       startTrading: 'Empezar a operar',
       openAccountCta: 'Abrir cuenta',
@@ -3734,20 +4115,22 @@ export const translations = {
     coreFeatures: {
       heading: 'Características principales',
       diversification: {
-        title: 'Diversificación de activos',
-        description: 'Amplíe su cartera con acceso a más de 2 millones de instrumentos financieros en más de 50 mercados.',
+        title: 'Acceso a mercados',
+        description:
+          'Amplia gama de instrumentos en mercados internacionales dentro de una infraestructura unificada.',
       },
       technology: {
-        title: 'Tecnología propia',
-        description: 'Plataforma de trading personalizable disponible en escritorio, web y móvil, con acceso a API.',
+        title: 'Plataforma de trading',
+        description: 'Entorno de trading flexible para web, escritorio y dispositivos móviles.',
       },
       pricing: {
-        title: 'Precios transparentes',
-        description: 'Tarifas personalizables. Sin comisión de custodia en acciones y ETFs. Tarifas planas de trading, retirada y datos.',
+        title: 'Condiciones claras',
+        description:
+          'Estructura de tarifas transparente y lógica de servicio sin complejidad innecesaria.',
       },
       service: {
-        title: 'Servicio personalizado',
-        description: 'Un gestor de relaciones dedicado, respaldado por nuestros equipos de back office, mesa de operaciones y tecnología.',
+        title: 'Acompañamiento personal',
+        description: 'Trabajo individual con el cliente con el respaldo de equipos especializados.',
       },
     },
     services: {
@@ -3771,31 +4154,47 @@ export const translations = {
     team: {
       title: 'Servicios de nivel institucional',
       description: 'Frontegra proporciona a traders profesionales e instituciones acceso directo al mercado, infraestructura de trading avanzada y soporte personalizado.',
-      heading: 'Nuestros equipos atienden a instituciones e inversores profesionales en más de 100 países',
+      heading: 'Equipo internacional de acompañamiento para clientes profesionales',
       items: [
-        'Incorporación rápida con acceso instantáneo a plataformas y herramientas API',
-        'Un equipo global que habla su idioma en su zona horaria',
-        'Soporte profesional de mesa de operaciones y gestión de operaciones OTC',
-        'Soporte post-operatorio que cubre compensación y conciliación',
+        {
+          title: 'Incorporación rápida',
+          description:
+            'Conexión a la plataforma, entorno de trabajo e instrumentos clave sin complejidad innecesaria.',
+        },
+        {
+          title: 'Soporte en su idioma',
+          description:
+            'Equipo de acompañamiento en un huso horario adecuado y comunicación clara en cada etapa.',
+        },
+        {
+          title: 'Soporte de trading',
+          description:
+            'Acompañamiento en la ejecución, gestión de solicitudes de trading y operaciones OTC.',
+        },
+        {
+          title: 'Servicio post-operación',
+          description: 'Compensación, conciliación y soporte operativo tras la ejecución.',
+        },
       ],
-      getStarted: 'Empezar',
+      getStarted: 'Empezar a operar',
     },
     partners: {
       title: 'Nuestros socios de confianza',
       description: 'Asociaciones de larga data con bancos de primer nivel'
     },
     platforms: {
-      title: 'Plataformas de trading propias',
+      title: 'Plataforma de trading Frontegra',
       description: 'Herramientas profesionales para cada trader',
-      expertsInTech: 'Expertos en tecnología',
+      expertsInTech: 'Entorno de trading unificado',
       expertsInTechDesc:
-        'Plataformas sincronizadas para escritorio, web y móvil con una única cuenta multimoneda.',
-      customisation: 'Personalización e integraciones',
+        'Trabajo en escritorio, web y móvil dentro de una infraestructura sincronizada y una sola cuenta.',
+      customisation: 'Integraciones para sus flujos de trabajo',
       customisationDesc:
-        'White label a medida, API FIX/HTTP, instrumentos y configuraciones para clientes finales. Sin compromiso mínimo para acceso API.',
-      distributedNetwork: 'Red distribuida',
+        'Configuración flexible, white label y acceso API para un entorno de trabajo más preciso.',
+      distributedNetwork: 'Infraestructura global',
       distributedNetworkDesc:
-        'Respaldado por infraestructura distribuida en centros de trading globales.',
+        'Presencia en centros clave para un acceso estable a los mercados y a la ejecución.',
+      learnMore: 'Sobre la plataforma',
     },
     exchanges: {
       title: 'Acceso a mercados globales',
@@ -3807,26 +4206,30 @@ export const translations = {
       asia: 'Asia',
     },
     trusted: {
-      title: 'Su bróker de confianza',
-      subtitle: 'Empresas de inversión que operan bajo la marca Frontegra:',
-      description: 'LHCM Ltd – regulada por FCA (Reino Unido), XNH Ltd – licenciada por SFC (Hong Kong), y EXT Ltd – licenciada por CySEC (Chipre).',
+      title: 'Infraestructura fiable para mercados globales',
+      description:
+        'Frontegra Strategies integra acceso a mercados, infraestructura institucional y acompañamiento al cliente en un único modelo de servicio.',
       aboutButton: 'Acerca de Frontegra',
       founded: {
-        title: 'Fundada en 2011',
-        description: 'Más de una década de experiencia en el mercado, proporcionando acceso a más de 50 bolsas globales.'
+        title: 'Fundada en 2006',
+        description:
+          'Amplia experiencia en mercados internacionales y acceso a la infraestructura de trading global.',
       },
       partners: {
-        title: 'Socios de confianza',
-        description: 'Asociaciones de larga data con bancos de primer nivel.'
+        title: 'Socios institucionales',
+        description:
+          'Colaboración con contrapartes y proveedores de liquidez líderes en un entorno de mercado profesional.',
       },
       custody: {
-        title: 'Custodia segura',
-        description: 'Custodia segura de activos con los principales custodios en Europa y Asia.'
+        title: 'Custodia de activos',
+        description:
+          'Enfoque estructurado para la custodia y el servicio de activos de clientes, alineado con estándares institucionales.',
       },
       mifid: {
-        title: 'Protección MiFID',
-        description: 'Segregación de activos de acuerdo con MiFID II.'
-      }
+        title: 'Estándares MiFID II',
+        description:
+          'Segregación de activos de clientes y modelo de servicio conforme a la normativa aplicable.',
+      },
     },
     awards: {
       title: 'Reconocimiento de la industria'
@@ -3858,7 +4261,7 @@ export const translations = {
       }
     },
     footer: {
-      address: 'Oficina representativa más cercana: 28 October Avenue, 365, Vashiotis Seafront Building, 3107, Limassol, Cyprus, +357 2534 2627',
+      address: '999 Oakmont Plaza Drive, Suite 600, Westmont, IL 60559, United States.',
       clients: {
         title: 'Clientes',
         banks: 'Bancos',
@@ -3914,7 +4317,17 @@ export const translations = {
         commissions: 'Comisiones',
       },
       fraudWarning: 'Advertencia: cuidado con sitios web fraudulentos',
-      copyright: '© 2011-2026 Frontegra. Todos los derechos reservados.',
+      copyright: '© 2006–2026 Frontegra. Todos los derechos reservados.',
+      companyEntity:
+        'FRONTEGRA STRATEGIES, LLC es una sociedad de responsabilidad limitada de Delaware.',
+      regulatoryLine:
+        'SEC No. 8-67094 | CRD No. 137529 | Regulada por FINRA | Miembro de SIPC.',
+      disclaimerParagraphs: [
+        'Frontegra ofrece acceso profesional a los mercados financieros globales en un entorno de negociación unificado.',
+        'La información de este sitio web se facilita solo con fines informativos y no constituye asesoramiento de inversión, una oferta ni una invitación a celebrar operaciones con instrumentos financieros. Operar en los mercados implica riesgos; el valor de los activos puede subir o bajar.',
+        'Asegúrese de que las comunicaciones, materiales o consultas relacionados con Frontegra provengan únicamente de los canales oficiales de la empresa. Si detecta un uso no autorizado del nombre, la marca o los materiales de Frontegra, póngase en contacto con nosotros directamente.',
+        'El acceso a determinados productos y servicios puede estar restringido según la jurisdicción, la categoría del cliente y los requisitos regulatorios aplicables.',
+      ],
     }
   },
   pl: {
@@ -3935,9 +4348,9 @@ export const translations = {
         news: 'Aktualności',
         faq: 'FAQ',
         contacts: 'Kontakty',
-        aboutUsChildren: { whyFrontegra: 'Dlaczego Frontegra', ourInfrastructure: 'Nasza infrastruktura', technologyExecution: 'Technologie i realizacja', liquidityAggregation: 'Agregacja płynności', legalDocs: 'Dokumentacja prawna', protectionOfFunds: 'Ochrona środków' },
+        aboutUsChildren: { whyFrontegra: 'Dlaczego Frontegra', ourInfrastructure: 'Nasza infrastruktura', technologyExecution: 'Technologie i realizacja', liquidityAggregation: 'Agregacja płynności', legalDocs: 'Licencje i regulacje', protectionOfFunds: 'Ochrona środków' },
         tradeChildren: { abook: '100%-A-Book', aggregation: 'Agregacja płynności', riskManagement: 'Zarządzanie ryzykiem', stocksEtf: 'Akcje i ETF', indices: 'Indeksy', currencies: 'Waluty', metals: 'Metale', futures: 'Kontrakty futures', options: 'Opcje', funds: 'Fundusze', bonds: 'Obligacje', crypto: 'Kryptowaluty' },
-        newsChildren: { marketNews: 'Wiadomości rynkowe', latestEvents: 'Ostatnie wydarzenia', economicCalendar: 'Kalendarz ekonomiczny' },
+        newsChildren: { marketNews: 'Przeglądy rynkowe', economicCalendar: 'Kalendarz ekonomiczny' },
         homepageTiles: {
           about: 'O nas',
           infrastructure: 'Infrastruktura',
@@ -3957,11 +4370,10 @@ export const translations = {
       breadcrumbNews: 'Pulse',
       heroTitle: 'Frontegra Pulse',
       heroDescription:
-        'Materiały rynkowe, wydarzenia dla klientów instytucjonalnych i wybrany kalendarz ekonomiczny — jeden redakcyjny przegląd przed sesją.',
+        'Przeglądy rynkowe, kluczowe wydarzenia i kalendarz ekonomiczny w jednym redakcyjnym strumieniu.',
       tabsNavLabel: 'Sekcje aktualności',
       tabs: {
-        market: 'Wiadomości rynkowe',
-        events: 'Ostatnie wydarzenia',
+        market: 'Przeglądy rynkowe',
         calendar: 'Kalendarz ekonomiczny',
       },
       calendarColumnTime: 'Czas',
@@ -3976,13 +4388,27 @@ export const translations = {
       calendarFcst: 'Prog.:',
       calendarAct: 'Akt.:',
       emptyMarket: 'Brak artykułów rynkowych.',
-      emptyEvents: 'Brak wydarzeń.',
       emptyCalendar: 'Brak pozycji w kalendarzu.',
       ctaLabel: 'Market Access',
       ctaTitle: 'Direct liquidity access — execution without compromise',
       ctaText:
         'Manage risk and implement your strategies within a professional trading environment.',
       ctaButton: 'Start trading',
+    },
+    aboutLabels: {
+      approach: 'Podejście',
+      transparency: 'Przejrzystość',
+      clientService: 'Obsługa klienta',
+      principles: 'Zasady',
+      infrastructure: 'Infrastruktura',
+      insight: 'Analiza',
+      executionQuality: 'Jakość realizacji',
+      executionModel: 'Model realizacji',
+      vision: 'Wizja',
+      coverage: 'Zakres ochrony',
+      protectionModel: 'Model ochrony',
+      technology: 'Technologia',
+      execution: 'Realizacja',
     },
     aboutPage: {
       breadcrumbHome: 'Strona główna',
@@ -4106,7 +4532,6 @@ export const translations = {
         'Rozumiemy realizację nie jako formalność techniczną, ale jako ważną część ogólnego doświadczenia klienta. Dla nas to zespół procesów, od których zależy jakość interakcji z rynkiem: obsługa zleceń, logika realizacji, spójność procedur wewnętrznych i odporność środowiska technologicznego.',
       detail1P2:
         'Dlatego realizacja jest przez nas postrzegana jako część szerszego systemu profesjonalnego, w którym każdy detal wpływa na ogólny wynik i postrzeganie przez klienta jakości pracy.',
-      detail2Label: 'Kontekst',
       detail2Heading: 'Dlaczego to jest ważne',
       detail2P1:
         'Klientowi ważny jest nie tylko dostęp do instrumentów, ale to, jak pewnie działa samo środowisko realizacji. Kiedy zlecenia są przetwarzane w ramach jasnego i zorganizowanego modelu, a baza technologiczna wspiera stabilność i spójność procesów, interakcja z rynkiem staje się bardziej profesjonalna i przewidywalna.',
@@ -4210,6 +4635,57 @@ export const translations = {
       ctaHeading: 'Dowiedz się, jak Frontegra Strategies utrzymuje wysoki standard ochrony środków klientów',
       ctaButton: 'Otwórz konto',
     },
+    licensesPage: {
+      breadcrumbCurrent: 'Licencje i regulacje',
+      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroDescription:
+        'Globalnie regulowany broker zobowiązany do najwyższych standardów zgodności i ładu korporacyjnego.',
+      card1LogoAlt: 'Komisja Papierów Wartościowych i Giełd USA (SEC)',
+      card1Title: 'Komisja Papierów Wartościowych i Giełd USA (SEC)',
+      card1BeforeLink:
+        'Frontegra Strategies, LLC jest zarejestrowana w Komisji Papierów Wartościowych i Giełd USA (SEC) jako broker-dealer ',
+      card1LinkText: '(SEC nr 8-67094, CRD nr 137529)',
+      card1AfterLink:
+        ' i prowadzi działalność w ramach obowiązującego regulowania amerykańskiego rynku papierów wartościowych. Status rejestracyjny spółki w SEC obowiązuje od 5 kwietnia 2006 r.',
+      card1P2:
+        'SEC jest głównym federalnym organem nadzoru nad rynkiem papierów wartościowych USA. Komisja czuwa nad przestrzeganiem przepisów w zakresie inwestycji i rynków finansowych, wspierając ochronę inwestorów, przejrzystość otoczenia rynkowego, uczciwość uczestników oraz zrównoważone pozyskiwanie kapitału.',
+      card2LogoAlt: 'Amerykański organ samoregulacji branży finansowej (FINRA)',
+      card2Title: 'Amerykański organ samoregulacji branży finansowej (FINRA)',
+      card2P1Before:
+        'Frontegra Strategies, LLC jest zarejestrowana w FINRA jako organizacja maklerska ',
+      card2P1LinkText: '(CRD nr 137529, SEC nr 8-67094)',
+      card2P1After:
+        '. Według FINRA BrokerCheck nadzór nad firmą sprawowany jest przez biuro dystryktowe w Chicago, a rejestracja obejmuje 53 stany i terytoria USA.',
+      card2P2:
+        'FINRA dąży do utrzymania właściwych standardów w sektorze broker-dealer w Stanach Zjednoczonych. Organ kontroluje przestrzeganie branżowych zasad, monitoruje zawodową aktywność uczestników rynku i wzmacnia zaufanie do systemu finansowego poprzez ochronę interesów inwestorów oraz promowanie uczciwych praktyk rynkowych.',
+      card2ViewDocumentLabel: 'Zobacz dokument',
+      card3LogoAlt: 'OpenCorporates',
+      card3Title: 'OpenCorporates',
+      card3P1:
+        'Frontegra Strategies, LLC jest prezentowana w bazie OpenCorporates — międzynarodowej platformie gromadzącej i publikującej dane korporacyjne o podmiotach z oficjalnych rejestrów i innych publicznych źródeł. Obecność spółki w OpenCorporates podkreśla dostępność jej informacji korporacyjnych do wglądu publicznego i uzupełnia profil przejrzystości podmiotu.',
+      card3P2:
+        'OpenCorporates pełni funkcję otwartego zasobu informacyjnego do wyszukiwania, weryfikacji i porównywania podstawowych danych korporacyjnych w różnych jurysdykcjach. Taka forma publicznego ujawniania informacji ułatwia identyfikację spółki i potwierdza istnienie jej wpisu korporacyjnego w otwartym obiegu informacji.',
+      bandImageAlt:
+        'Nowoczesny budynek biurowy — ilustracja instytucjonalnego środowiska finansowego.',
+      riskPillarTitle: 'Minimalizacja ryzyka kontrahenta',
+      riskPillarBody:
+        'Frontegra Strategies współpracuje z siecią dużych instytucji bankowych. Środki klientów są przechowywane u ustalonych kontrahentów bankowych, a limity wewnętrzne pomagają dywersyfikować ekspozycję między instytucjami. Ryzyko kredytowe i kontrahenta jest monitorowane na bieżąco. W stosownych przypadkach środki klientów są utrzymywane wyłącznie w jurysdykcjach, w których segregacja aktywów klientów jest uznawana w prawie krajowym i oczekiwaniach regulacyjnych.',
+      negBalPillarTitle: 'Ochrona przed saldem ujemnym',
+      negBalPillarBody:
+        'Frontegra Strategies oferuje klientom ochronę przed saldem ujemnym w ramach Umowy z klientem, pod warunkiem działania w dobrej wierze i nienadużywania tego mechanizmu. Stosujemy jasne zasady mające na celu, aby klienci nie tracili więcej niż łączna suma wpłat w typowych okolicznościach.',
+      fundsProtectionHeading: 'Ochrona środków klientów',
+      fundsProtectionIntro:
+        'Jako podmiot regulowany Frontegra Strategies przestrzega następujących wymogów prawnych dotyczących środków klientów:',
+      fundsProtectionCard1Title: 'Segregacja środków',
+      fundsProtectionCard1Body:
+        'Wszystkie środki klientów wpłacone do Frontegra Strategies są w pełni oddzielone od własnych środków spółki i przechowywane na oddzielnych (segregowanych) rachunkach bankowych. Zapewnia to, że środki należące do klientów nie zostaną wykorzystane do innych celów. Audytorem naszych sprawozdań finansowych jest PwC, wiodący audytor finansowy o międzynarodowej reputacji, który potwierdza, że nasze operacje są prowadzone zgodnie z najwyższymi standardami.',
+      fundsProtectionCard2Title: 'Ochrona inwestorów',
+      fundsProtectionCard2Body:
+        'Frontegra Strategies, LLC jest członkiem Securities Investor Protection Corporation (SIPC). Prawo do rekompensaty zależy od statusu i charakteru roszczenia. Szczegóły znajdują się w naszej dokumentacji prawnej i polityce rekompensaty.',
+      ctaHeading:
+        'Platformy handlowe online Frontegra Strategies zostały wybrane ze względu na niezawodność, bezpieczeństwo i szybkość.',
+      ctaButton: 'Otwórz konto',
+    },
     stocksEtfPage: {
       heroDescription: 'Rynek akcji, gdzie cena odzwierciedla wzrost firm, kondycję sektorów i przepływ kapitału przez kluczowe kierunki światowe',
       introP1: 'Frontegra Strategies zapewnia dostęp do handlu akcjami i ETF — jednym z najbardziej rozległych i znaczących segmentów globalnego rynku kapitałowego. Rynek ten skupia największe spółki publiczne, historie sektorowe, indeksy i zdywersyfikowane pomysły inwestycyjne w ramach jednego środowiska giełdowego.',
@@ -4277,37 +4753,80 @@ export const translations = {
     tradingPlatformPage: {
       heroTitle: 'Platforma transakcyjna Frontegra',
       heroSubtitle:
-        'Środowisko webowe nastawione na realizację w czasie rzeczywistym, klarowność analityczną i pełną kontrolę na rynkach.',
+        'Platforma internetowa do pracy na globalnych rynkach, w której w jednym środowisku łączą się dane rynkowe, wykresy, realizacja zleceń i kontrola pozycji.',
+      heroBody:
+        'Platforma Frontegra została stworzona dla klientów, którym zależy na szybkości, przejrzystym interfejsie i pełnej kontroli nad operacjami. Architektura webowa zapewnia dostęp do rynków i instrumentów przez przeglądarkę bez skomplikowanej instalacji, zachowując stabilność, elastyczność i wygodę codziennej pracy.',
+      introHeading: 'Platforma do realnej pracy z rynkiem',
       introP1:
-        'Platforma Frontegra — uporządkowane środowisko tradingowe zaprojektowane pod szybkość, przejrzystość i precyzję w warunkach rynku na żywo.',
+        'Platforma transakcyjna powinna wspierać podejmowanie decyzji, a nie przytłaczać interfejsem. Dlatego Frontegra łączy kluczowe elementy pracy w jednym środowisku: dane rynkowe, wykresy, zlecenia, pozycje i ustawienia przestrzeni roboczej.',
       introP2:
-        'Architektura webowa zapewnia spójny dostęp do instrumentów, danych i narzędzi realizacji na każdym urządzeniu bez utraty wydajności.',
+        'Użytkownik uzyskuje dostęp z dowolnego urządzenia, szybko przełącza się między instrumentami i kontroluje proces handlu w czasie rzeczywistym bez utraty logiki i struktury przestrzeni roboczej.',
       heroButton: 'Otwórz konto',
-      block2Heading: 'Realizacja bez zbędnych opóźnień',
+      block2Label: 'Realizacja i dane',
+      block2Heading: 'Realizacja w czasie rzeczywistym',
       block2P1:
-        'Dane rynkowe napływają w czasie rzeczywistym od dostawców płynności, co umożliwia natychmiastową reakcję na ruch ceny i przepływ zleceń.',
+        'Platforma otrzymuje dane rynkowe od dostawców płynności i pozwala szybko reagować na zmiany ceny, wolumenu i dynamiki rynku. Interfejs jest zbudowany tak, by utrzymać fokus na realizacji, cenie, pozycji i kontroli ryzyka bez zbędnego szumu wizualnego.',
       block2P2:
-        'Układ interfejsu ogranicza szum informacyjny i utrzymuje fokus na realizacji, wycenie i widoczności ryzyka.',
-      feature1Title: 'Środowisko na każdym urządzeniu',
+        'To tworzy przejaśniejsze środowisko pracy dla klientów, którym zależy na szybkości reakcji, czytelnym prezentowaniu danych i wygodnym prowadzeniu zleceń.',
+      feature1Title: 'Jedno środowisko na każdym urządzeniu',
       feature1Body:
-        'Dostęp z dowolnej przeglądarki. Układ, wykresy i pozycje pozostają zsynchronizowane w czasie rzeczywistym.',
-      feature2Title: 'Natychmiastowa realizacja',
+        'Dostęp przez przeglądarkę bez instalacji. Wykresy, listy instrumentów, pozycje i ustawienia synchronizują się w czasie rzeczywistym między urządzeniami.',
+      feature2Title: 'Realizacja w czasie rzeczywistym',
       feature2Body:
-        'Zlecenia składane są z poziomu interfejsu z natychmiastową reakcją na zmiany rynku i zmienność.',
-      feature3Title: 'Architektura bezpieczeństwa',
+        'Składanie i obsługa zleceń bezpośrednio z interfejsu z szybkim dostępem do ceny rynkowej, wolumenu i statusu zlecenia.',
+      feature3Title: 'Zabezpieczona architektura',
       feature3Body:
-        'Wielowarstwowe protokoły ochrony zapewniają integralność danych i stabilność operacyjną.',
-      feature4Title: 'Elastyczność analityczna',
+        'Wielopoziomowa organizacja dostępu i stabilna praca systemu wspierają integralność danych i niezawodność środowiska klienta.',
+      feature4Title: 'Elastyczna konfiguracja przestrzeni roboczej',
       feature4Body:
-        'Konfiguruj narzędzia i moduły pod swoją strategię, z pełną kontrolą nad danymi i wizualizacją.',
-      visualGlassLabel: 'Workspace',
-      visualHeading: 'Klarowność w działaniu',
+        'Dostosuj wykresy, listy instrumentów i moduły platformy do własnego stylu handlu i bieżącego zadania rynkowego.',
+      visualGlassLabel: 'Przestrzeń robocza',
+      visualHeading: 'Klarowność w pracy',
       visualBody:
-        'Interfejs koncentruje uwagę na cenie, płynności i ryzyku — przy realizacji w czasie rzeczywistym i spójnym dostępie na wszystkich urządzeniach.',
+        'Interfejs platformy jest zbudowany wokół kluczowych zadań tradera: analizy instrumentu, złożenia zlecenia, kontroli pozycji i śledzenia dynamiki rynku. Główne elementy tworzą jedną logikę i pomagają skupić się na cenie, płynności i realizacji.',
+      visualCaption: 'Realizacja w czasie rzeczywistym. Synchronizacja między urządzeniami.',
+      availabilityHeading: 'Co jest dostępne w platformie',
+      availabilityLead1:
+        'Platforma Frontegra łączy kluczowe funkcje potrzebne do codziennej pracy z rynkiem.',
+      availabilityLead2:
+        'Użytkownik uzyskuje dostęp do podstawowych narzędzi transakcyjnych i analitycznych w jednym środowisku, w którym wszystko jest podporządkowane szybkości, wygodzie i kontroli.',
+      availability1Title: 'Wykresy i analityka',
+      availability1Body:
+        'Analizuj ruch ceny, śledź dynamikę rynku i dostosuj przestrzeń roboczą do własnego podejścia.',
+      availability2Title: 'Składanie zleceń',
+      availability2Body:
+        'Otwieraj i prowadź transakcje bezpośrednio z platformy z szybkim dostępem do parametrów realizacji.',
+      availability3Title: 'Kontrola pozycji',
+      availability3Body:
+        'Śledź otwarte pozycje, wynik i zmiany sytuacji rynkowej w czasie rzeczywistym.',
+      availability4Title: 'Listy instrumentów',
+      availability4Body:
+        'Uporządkuj obserwowane rynki i szybko przełączaj się między pomysłami handlowymi.',
+      availability5Title: 'Praca w przeglądarce',
+      availability5Body:
+        'Pełny dostęp do platformy bez skomplikowanej instalacji i uzależnienia od jednego urządzenia.',
+      availability6Title: 'Synchronizacja środowiska',
+      availability6Body:
+        'Kluczowe elementy przestrzeni roboczej są tam, gdzie są potrzebne — na komputerze, tablecie lub smartfonie.',
+      marketsHeading: 'Platforma do pracy z kluczowymi rynkami',
+      marketsLead1:
+        'Platforma transakcyjna Frontegra została stworzona jako jednolite środowisko dostępu do głównych klas aktywów.',
+      marketsLead2:
+        'To pozwala pracować na różnych kierunkach rynkowych bez przechodzenia między rozproszonymi rozwiązaniami i interfejsami.',
+      marketDir1: 'Akcje i ETF',
+      marketDir2: 'Indeksy',
+      marketDir3: 'Waluty',
+      marketDir4: 'Metale',
+      marketDir5: 'Kontrakty terminowe',
+      marketDir6: 'Kryptowaluty',
+      marketsFooter:
+        'Jeden interfejs, spójna logika pracy i uporządkowany dostęp do kluczowych rynków świata.',
       block5Heading: 'Kontrola z dowolnego miejsca',
       block5P1:
-        'Pełna funkcjonalność platformy dostępna w przeglądarce na dowolnym urządzeniu, przy zachowaniu szybkości realizacji i stabilności systemu.',
-      ctaHeading: 'Handluj narzędziami klasy instytucjonalnej w kontrolowanym środowisku',
+        'Pełna funkcjonalność platformy jest dostępna w przeglądarce na dowolnym urządzeniu: możesz śledzić rynek, prowadzić pozycje i podejmować decyzje bez uzależnienia od jednego stanowiska, zachowując kluczowe funkcje pod ręką w każdej chwili.',
+      ctaHeading: 'Otwórz konto i uzyskaj dostęp\ndo platformy transakcyjnej Frontegra',
+      ctaBody:
+        'Pracuj na globalnych rynkach przez platformę, w której dane rynkowe, realizacja zleceń i kontrola pozycji łączą się w jednym profesjonalnym środowisku.',
       ctaButton: 'Rozpocznij handel',
     },
     indicesPage: {
@@ -4436,7 +4955,7 @@ export const translations = {
       bannerTitle: 'Global. Prime. Broker.',
       bannerSubheadline: 'PIĘTNAŚCIE LAT NA RYNKU',
       bannerDescription:
-        'Frontegra zapewnia dostęp do globalnych akcji, ETF, obligacji, kontraktów futures, opcji, surowców i walut na autorskiej platformie z dedykowaną obsługą. Działamy od 2011 roku.',
+        'Frontegra zapewnia dostęp do globalnych akcji, ETF, obligacji, kontraktów futures, opcji, surowców i walut na autorskiej platformie z dedykowaną obsługą. Działamy od 2006 roku.',
       contactUs: 'Skontaktuj się z nami',
       contactLeadIn: 'Chcesz otworzyć rachunek?',
       contactApplicationLink: 'Przejdź do formularza →',
@@ -4450,7 +4969,7 @@ export const translations = {
       favoriteStatClientsLabel: 'Aktywnych klientów',
       favoriteStatCountries: '42',
       favoriteStatCountriesLabel: 'Obsługiwanych krajów',
-      favoriteStatYear: '2011',
+      favoriteStatYear: '2006',
       favoriteStatYearLabel: 'Rok założenia',
       startTrading: 'Rozpocznij trading',
       openAccountCta: 'Otwórz konto',
@@ -5030,20 +5549,22 @@ export const translations = {
     coreFeatures: {
       heading: 'Główne funkcje',
       diversification: {
-        title: 'Dywersyfikacja aktywów',
-        description: 'Rozszerz portfel o dostęp do ponad 2 milionów instrumentów finansowych na 50+ rynkach.',
+        title: 'Dostęp do rynków',
+        description:
+          'Szeroki wybór instrumentów na rynkach międzynarodowych w ramach jednej infrastruktury.',
       },
       technology: {
-        title: 'Własna technologia',
-        description: 'Konfigurowalna platforma transakcyjna dostępna na pulpicie, w przeglądarce i na urządzeniach mobilnych, z dostępem do API.',
+        title: 'Platforma transakcyjna',
+        description: 'Elastyczne środowisko handlu: web, desktop i urządzenia mobilne.',
       },
       pricing: {
-        title: 'Przejrzyste ceny',
-        description: 'Konfigurowalne stawki. Zerowe opłaty za przechowywanie akcji i ETF. Stałe opłaty za handel, wypłaty i dane.',
+        title: 'Przejrzyste warunki',
+        description:
+          'Transparentna struktura opłat i logika obsługi bez zbędnej złożoności.',
       },
       service: {
-        title: 'Spersonalizowana obsługa',
-        description: 'Dedykowany opiekun klienta, wspierany przez zespoły back office, biura maklerskiego i technologiczny.',
+        title: 'Indywidualne wsparcie',
+        description: 'Praca z klientem na zasadach indywidualnych przy wsparciu dedykowanych zespołów.',
       },
     },
     services: {
@@ -5067,31 +5588,47 @@ export const translations = {
     team: {
       title: 'Usługi na poziomie instytucjonalnym',
       description: 'Frontegra zapewnia profesjonalnym traderom i instytucjom bezpośredni dostęp do rynku, zaawansowaną infrastrukturę handlową i spersonalizowane wsparcie.',
-      heading: 'Nasze zespoły obsługują instytucje i inwestorów profesjonalnych w ponad 100 krajach',
+      heading: 'Międzynarodowy zespół wsparcia dla klientów profesjonalnych',
       items: [
-        'Szybka integracja z natychmiastowym dostępem do platform i narzędzi API',
-        'Globalny zespół mówiący Twoim językiem w Twojej strefie czasowej',
-        'Profesjonalne wsparcie biura maklerskiego i zarządzanie transakcjami OTC',
-        'Wsparcie post-transakcyjne obejmujące clearing i uzgodnienia',
+        {
+          title: 'Szybki onboarding',
+          description:
+            'Dostęp do platformy, środowiska pracy i kluczowych narzędzi bez zbędnej złożoności.',
+        },
+        {
+          title: 'Wsparcie w Twoim języku',
+          description:
+            'Zespół w dogodnej strefie czasowej i przejrzysta komunikacja na każdym etapie.',
+        },
+        {
+          title: 'Wsparcie tradingowe',
+          description:
+            'Wsparcie realizacji, obsługa zapytań handlowych i operacji OTC.',
+        },
+        {
+          title: 'Obsługa post-trade',
+          description: 'Clearing, uzgodnienia i wsparcie operacyjne po zawarciu transakcji.',
+        },
       ],
-      getStarted: 'Rozpocznij',
+      getStarted: 'Rozpocznij trading',
     },
     partners: {
       title: 'Nasi zaufani partnerzy',
       description: 'Długoterminowe partnerstwa z bankami Tier 1'
     },
     platforms: {
-      title: 'Własne platformy handlowe',
+      title: 'Platforma transakcyjna Frontegra',
       description: 'Profesjonalne narzędzia dla każdego tradera',
-      expertsInTech: 'Eksperci od technologii',
+      expertsInTech: 'Jednolite środowisko handlu',
       expertsInTechDesc:
-        'Zsynchronizowane platformy na komputer, web i urządzenia mobilne z jednym rachunkiem wielowalutowym.',
-      customisation: 'Dostosowanie i integracje',
+        'Praca na desktopie, w przeglądarce i na urządzeniach mobilnych w ramach jednej zsynchronizowanej infrastruktury i jednego rachunku.',
+      customisation: 'Integracje pod zadania klienta',
       customisationDesc:
-        'White label na zamówienie, API FIX/HTTP, dopasowane instrumenty i konfiguracje dla klientów końcowych. Bez minimalnego zobowiązania dla dostępu do API.',
-      distributedNetwork: 'Sieć rozproszona',
+        'Elastyczna konfiguracja platformy, white label i dostęp API dla precyzyjniejszego środowiska pracy.',
+      distributedNetwork: 'Globalny kontur infrastruktury',
       distributedNetworkDesc:
-        'Wspierane przez rozproszoną infrastrukturę w globalnych centrach handlowych.',
+        'Obecność w kluczowych centrach handlowych dla stabilnego dostępu do rynków i realizacji zleceń.',
+      learnMore: 'O platformie',
     },
     exchanges: {
       title: 'Dostęp do rynków światowych',
@@ -5103,26 +5640,30 @@ export const translations = {
       asia: 'Azja',
     },
     trusted: {
-      title: 'Twój zaufany broker',
-      subtitle: 'Firmy inwestycyjne działające pod marką Frontegra:',
-      description: 'LHCM Ltd – regulowana przez FCA (Wielka Brytania), XNH Ltd – licencjonowana przez SFC (Hongkong), oraz EXT Ltd – licencjonowana przez CySEC (Cypr).',
+      title: 'Niezawodna infrastruktura dla rynków globalnych',
+      description:
+        'Frontegra Strategies łączy dostęp do rynku, infrastrukturę instytucjonalną i obsługę klienta w ramach jednolitego modelu serwisowego.',
       aboutButton: 'O Frontegrze',
       founded: {
-        title: 'Założona w 2011',
-        description: 'Ponad dekada doświadczenia rynkowego, zapewniając dostęp do ponad 50 światowych giełd.'
+        title: 'Założona w 2006',
+        description:
+          'Wieloletnie doświadczenie na rynkach międzynarodowych i dostęp do globalnej infrastruktury tradingowej.',
       },
       partners: {
-        title: 'Zaufani partnerzy',
-        description: 'Długoterminowe partnerstwa z bankami Tier 1.'
+        title: 'Partnerzy instytucjonalni',
+        description:
+          'Współpraca z czołowymi kontrahentami i dostawcami płynności w profesjonalnym środowisku rynkowym.',
       },
       custody: {
-        title: 'Bezpieczny depozyt',
-        description: 'Bezpieczne przechowywanie aktywów u głównych depozytariuszy w Europie i Azji.'
+        title: 'Przechowywanie aktywów',
+        description:
+          'Uporządkowane podejście do przechowywania i obsługi aktywów klientów zgodnie ze standardami instytucjonalnymi.',
       },
       mifid: {
-        title: 'Ochrona MiFID',
-        description: 'Segregacja aktywów zgodnie z MiFID II.'
-      }
+        title: 'Standardy MiFID II',
+        description:
+          'Segregacja aktywów klientów i model obsługi zgodny z obowiązującymi standardami regulacyjnymi.',
+      },
     },
     awards: {
       title: 'Uznanie branży'
@@ -5154,7 +5695,7 @@ export const translations = {
       }
     },
     footer: {
-      address: 'Najbliższe biuro przedstawicielskie: 28 October Avenue, 365, Vashiotis Seafront Building, 3107, Limassol, Cyprus, +357 2534 2627',
+      address: '999 Oakmont Plaza Drive, Suite 600, Westmont, IL 60559, United States.',
       clients: {
         title: 'Klienci',
         banks: 'Banki',
@@ -5210,7 +5751,17 @@ export const translations = {
         commissions: 'Prowizje',
       },
       fraudWarning: 'Ostrzeżenie: uważaj na oszukańcze strony',
-      copyright: '© 2011-2026 Frontegra. Wszelkie prawa zastrzeżone.',
+      copyright: '© 2006–2026 Frontegra. Wszelkie prawa zastrzeżone.',
+      companyEntity:
+        'FRONTEGRA STRATEGIES, LLC to spółka z ograniczoną odpowiedzialnością z Delaware.',
+      regulatoryLine:
+        'SEC No. 8-67094 | CRD No. 137529 | Regulowana przez FINRA | Członek SIPC.',
+      disclaimerParagraphs: [
+        'Frontegra zapewnia profesjonalny dostęp do globalnych rynków finansowych w ujednoliconym środowisku transakcyjnym.',
+        'Informacje na tej stronie mają wyłącznie charakter informacyjny i nie stanowią porady inwestycyjnej, oferty ani zaproszenia do zawierania transakcji na instrumentach finansowych. Handel na rynkach wiąże się z ryzykiem; wartość aktywów może zarówno spadać, jak i rosnąć.',
+        'Upewnij się, że wszelka korespondencja, materiały lub zapytania dotyczące Frontegra pochodzą wyłącznie z oficjalnych kanałów spółki. Jeśli dowiesz się o nieuprawnionym użyciu nazwy, marki lub materiałów Frontegra, skontaktuj się z nami bezpośrednio.',
+        'Dostęp do niektórych produktów i usług może być ograniczony w zależności od jurysdykcji, kategorii klienta i obowiązujących wymogów regulacyjnych.',
+      ],
     }
   }
 };

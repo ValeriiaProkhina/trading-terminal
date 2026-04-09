@@ -31,6 +31,7 @@ import { InfrastructurePage } from './components/about/InfrastructurePage';
 import { TechnologiesPage } from './components/about/TechnologiesPage';
 import { LiquidityPage } from './components/about/LiquidityPage';
 import { FundsProtectionPage } from './components/about/FundsProtectionPage';
+import { LicensesPage } from './components/about/LicensesPage';
 import { FaqLayout } from './components/faq/FaqLayout';
 import { FaqIndexPage } from './components/faq/FaqIndexPage';
 import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
@@ -38,8 +39,6 @@ import { LoginPage } from './components/LoginPage';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
-import { openGetStartedSidebar } from './utils/openGetStartedSidebar';
-
 export type Language = 'en' | 'ru' | 'es' | 'pl';
 
 function App() {
@@ -350,6 +349,16 @@ function App() {
               }
             />
             <Route
+              path="/licenses"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <LicensesPage language={language} onOpenAccountClick={openRegister} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
               path="/trading-platform"
               element={
                 <div className="min-h-screen bg-light-section">
@@ -404,7 +413,7 @@ function App() {
                   <CoreFeatures language={language} />
                   <ClientCategories language={language} />
                   <Services language={language} />
-                  <Team language={language} onGetStartedClick={openGetStartedSidebar} />
+                  <Team language={language} onGetStartedClick={openLogin} />
                   <Partners language={language} />
                   <TradingPlatforms language={language} />
                   <ExchangesMap language={language} />

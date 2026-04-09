@@ -20,7 +20,10 @@ export type ContentBannerVisualTheme = 'light' | 'platform';
 export type ContentBannerProps = {
   language: Language;
   title: string;
+  /** Основний абзац під заголовком. Якщо задано `subtitle`, це другий рівень (розгорнутий текст). */
   description: string;
+  /** Опційний підзаголовок між `title` і `description` (наприклад, hero торгової платформи). */
+  subtitle?: string;
   breadcrumbs?: ReactNode;
   /** Light photo hero (default) or dark «TradingPlatforms» section look (gradient, noise, devices art). */
   visualTheme?: ContentBannerVisualTheme;
@@ -63,6 +66,7 @@ export function ContentBanner({
   language,
   title,
   description,
+  subtitle,
   ctaTo,
   ctaText,
   className,
@@ -247,15 +251,36 @@ export function ContentBanner({
               {title}
             </h1>
 
-            {/* Description */}
-            <p
-              className={cn(
-                'mt-4 max-w-[460px] text-[15px] leading-[1.55]',
-                isPlatform ? 'text-on-dark' : 'text-[#1f2933]/85',
-              )}
-            >
-              {description}
-            </p>
+            {/* Subtitle (optional) + description */}
+            {subtitle ? (
+              <>
+                <p
+                  className={cn(
+                    'mt-4 max-w-[460px] text-[15px] font-normal leading-[1.55]',
+                    isPlatform ? 'text-on-dark' : 'text-[#1f2933]/85',
+                  )}
+                >
+                  {subtitle}
+                </p>
+                <p
+                  className={cn(
+                    'mt-3 max-w-[480px] text-[14px] font-light leading-[1.6]',
+                    isPlatform ? 'text-on-dark/90' : 'text-[#1f2933]/75',
+                  )}
+                >
+                  {description}
+                </p>
+              </>
+            ) : (
+              <p
+                className={cn(
+                  'mt-4 max-w-[460px] text-[15px] leading-[1.55]',
+                  isPlatform ? 'text-on-dark' : 'text-[#1f2933]/85',
+                )}
+              >
+                {description}
+              </p>
+            )}
 
             {/* CTA */}
             <div className="mt-6 md:mt-8">

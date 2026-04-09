@@ -51,6 +51,7 @@ export function TechnologiesPage({
   onOpenAccountClick,
 }: TechnologiesPageProps) {
   const t = translations[language]?.technologiesPage ?? translations.en.technologiesPage;
+  const labels = translations[language]?.aboutLabels ?? translations.en.aboutLabels;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
   const pillars = [
@@ -212,7 +213,7 @@ export function TechnologiesPage({
           <div className="about-content-max-md about-stack-md">
             <div className="about-label-row mb-3">
               <span className="about-label-dot" />
-              <span className="about-label-text tracking-[0.3em]">TECHNOLOGY</span>
+              <span className="about-label-text uppercase tracking-[0.3em]">{labels.technology}</span>
             </div>
 
             <h2 className="about-heading-why">{t.introHeading}</h2>
@@ -314,7 +315,7 @@ export function TechnologiesPage({
         <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
           <div className="about-image-detail-animate-wrap">
             <AboutValidatedImage
-              src="/images/technologies-page/technologies-detail-execution.webp"
+              src="/images/technologies-page/tech-execution-monitor.webp"
               alt=""
               aspectClassName="aspect-[5/3] w-full rounded-2xl"
               imgClassName="about-image-hover-detail"
@@ -326,7 +327,7 @@ export function TechnologiesPage({
           <div className="about-content-max-sm">
             <div className={cn('about-label-row mb-3 about-motion-fadeup', '[animation-delay:100ms]')}>
               <span className="about-label-dot" />
-              <span className="about-label-text tracking-[0.3em]">EXECUTION</span>
+              <span className="about-label-text uppercase tracking-[0.3em]">{labels.execution}</span>
             </div>
 
             <h2 className={cn('about-heading-detail about-motion-fadeup', '[animation-delay:150ms]')}>
@@ -373,7 +374,7 @@ export function TechnologiesPage({
 
               <div className="about-label-row">
                 <span className="about-label-dot" />
-                <span className="about-label-text tracking-[0.28em]">{t.detail2Label}</span>
+                <span className="about-label-text tracking-[0.28em]">{labels.insight}</span>
               </div>
 
               <h2 id="technologies-detail2-heading" className="about-heading-why">
@@ -412,7 +413,7 @@ export function TechnologiesPage({
           <div className="about-label-row-model">
             <span className="about-label-dot-model" />
             <span className="about-label-text-model uppercase tracking-[0.3em]">
-              PRINCIPLES
+              {labels.principles}
             </span>
           </div>
 
@@ -504,7 +505,7 @@ export function TechnologiesPage({
 
               <div className="about-label-row">
                 <span className="about-label-dot" />
-                <span className="about-label-text tracking-[0.28em]">Vision</span>
+                <span className="about-label-text tracking-[0.28em]">{labels.vision}</span>
               </div>
 
               <h2 id="technologies-vision-heading" className="about-heading-why">

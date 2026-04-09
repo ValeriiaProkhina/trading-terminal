@@ -14,6 +14,45 @@ const SERVICING_ICONS = [
 
 const TEAM_IMAGE = '/images/our-team.png';
 
+type TeamItemCopy = { title: string; description: string };
+
+const DEFAULT_TEAM_ITEMS: TeamItemCopy[] = [
+  {
+    title: 'Fast onboarding',
+    description:
+      'Connect to the platform, workspace, and key tools without unnecessary complexity.',
+  },
+  {
+    title: 'Support in your language',
+    description:
+      'A servicing team in a convenient timezone with clear communication at every step.',
+  },
+  {
+    title: 'Trading support',
+    description:
+      'Execution support, handling trading requests, and OTC operations assistance.',
+  },
+  {
+    title: 'Post-trade service',
+    description: 'Clearing, reconciliation, and operational support after your trades.',
+  },
+];
+
+function resolveTeamItems(t: unknown): TeamItemCopy[] {
+  const raw = (t as { items?: unknown }).items;
+  if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_TEAM_ITEMS;
+  return raw.map((item, i) => {
+    if (item && typeof item === 'object' && 'title' in item && 'description' in item) {
+      const o = item as { title: string; description: string };
+      return { title: o.title, description: o.description };
+    }
+    if (typeof item === 'string') {
+      return { title: '', description: item };
+    }
+    return DEFAULT_TEAM_ITEMS[i] ?? DEFAULT_TEAM_ITEMS[0];
+  });
+}
+
 interface TeamProps {
   language: Language;
   onGetStartedClick?: () => void;
@@ -22,12 +61,7 @@ interface TeamProps {
 export function Team({ language, onGetStartedClick }: TeamProps) {
   const t = translations[language].team;
   const heading = (t as { heading?: string }).heading ?? 'Our Teams Service Institutions and Professional Investors in Over 100 Countries';
-  const items = (t as { items?: string[] }).items ?? [
-    'Fast onboarding with instant access to platforms and API tools',
-    'A global team, speaking your language in your timezone',
-    'Professional trade desk support and management of OTC trades',
-    'Post-trade support covering clearance and reconciliation',
-  ];
+  const items = resolveTeamItems(t);
   const getStarted = (t as { getStarted?: string }).getStarted ?? 'Get Started';
 
   return (
@@ -47,7 +81,7 @@ export function Team({ language, onGetStartedClick }: TeamProps) {
             </h2>
 
             <div className="grid grid-cols-1 gap-x-0 gap-y-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-6">
-              {items.slice(0, 4).map((text, i) => (
+              {items.slice(0, 4).map((item, i) => (
                 <div key={i} className="flex flex-col gap-4">
                   <img
                     src={SERVICING_ICONS[i]}
@@ -56,9 +90,16 @@ export function Team({ language, onGetStartedClick }: TeamProps) {
                     height={40}
                     className="h-10 w-10 shrink-0 [filter:drop-shadow(0_0_6px_rgba(100,241,187,0.4))]"
                   />
-                  <p className="font-sans text-[0.9375rem] font-normal leading-body text-foreground 2xl:text-[1.0625rem]">
-                    {text}
-                  </p>
+                  <div className="flex flex-col gap-2">
+                    {item.title ? (
+                      <h3 className="font-sans text-[0.9375rem] font-medium leading-snug text-foreground 2xl:text-[1.0625rem]">
+                        {item.title}
+                      </h3>
+                    ) : null}
+                    <p className="font-sans text-[0.9375rem] font-normal leading-body text-foreground 2xl:text-[1.0625rem]">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>

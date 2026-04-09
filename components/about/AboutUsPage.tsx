@@ -41,6 +41,7 @@ export function AboutUsPage({
   onOpenAccountClick,
 }: AboutUsPageProps) {
   const t = translations[language]?.aboutPage ?? translations.en.aboutPage;
+  const labels = translations[language]?.aboutLabels ?? translations.en.aboutLabels;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
   const valueKeys = [
@@ -224,9 +225,7 @@ export function AboutUsPage({
       {/* LABEL */}
       <div className="about-label-row mb-3">
         <span className="about-label-dot" />
-        <span className="about-label-text tracking-[0.3em]">
-          Approach
-        </span>
+        <span className="about-label-text tracking-[0.3em]">{labels.approach}</span>
       </div>
 
       <h2 className="about-heading-intro">{t.introHeading}</h2>
@@ -335,9 +334,7 @@ export function AboutUsPage({
       {/* LABEL */}
       <div className="about-label-row mb-3">
         <span className="about-label-dot" />
-        <span className="about-label-text tracking-[0.3em]">
-          TRANSPARENCY
-        </span>
+        <span className="about-label-text uppercase tracking-[0.3em]">{labels.transparency}</span>
       </div>
 
       <h2 className="about-heading-why">{t.detail1Heading}</h2>
@@ -377,7 +374,7 @@ export function AboutUsPage({
   id="service"
   className="about-section-py-editorial border-y border-black/[0.03] bg-white"
 >
-  <div className={`${CONTAINER_CLASS} about-grid-2col-balanced`}>
+  <div className={`${CONTAINER_CLASS} about-grid-2col-balanced flex flex-col-reverse lg:grid`}>
 
     {/* IMAGE — same treatment as Detail 1 (#transparency) */}
     <div className="relative group">
@@ -408,9 +405,7 @@ export function AboutUsPage({
       {/* LABEL */}
       <div className="about-label-row mb-3">
         <span className="about-label-dot" />
-        <span className="about-label-text tracking-[0.3em]">
-          CLIENT SERVICE
-        </span>
+        <span className="about-label-text uppercase tracking-[0.3em]">{labels.clientService}</span>
       </div>
 
       <h2 className="about-heading-why">{t.detail2Heading}</h2>
@@ -457,7 +452,7 @@ export function AboutUsPage({
             <span className="about-label-dot-model" />
 
             <span className="about-label-text-model uppercase tracking-[0.3em]">
-              PRINCIPLES
+              {labels.principles}
             </span>
           </div>
 
