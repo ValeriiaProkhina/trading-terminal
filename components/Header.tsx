@@ -45,7 +45,7 @@ function DesktopNavDropdown({
       <button
         type="button"
         className={cn(
-          'relative inline-flex h-full w-max items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
+          'relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
           active ? 'text-foreground' : 'text-foreground/80',
         )}
         aria-expanded={open}
@@ -69,7 +69,7 @@ function DesktopNavDropdown({
                 <Link
                   key={i}
                   to={child.href}
-                  className="block px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent"
+                  className="block cursor-pointer px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent"
                   role="menuitem"
                   onClick={() => setOpen(false)}
                 >
@@ -79,7 +79,7 @@ function DesktopNavDropdown({
                 <a
                   key={i}
                   href={child.href}
-                  className="block px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent"
+                  className="block cursor-pointer px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/10 hover:text-accent"
                   role="menuitem"
                   onClick={(e) => e.preventDefault()}
                 >
@@ -213,7 +213,7 @@ export function Header({
 
   const navItems = getNavItems(language)
   const linkClass =
-    'inline-flex h-full w-max items-center justify-center text-[15px] font-medium text-foreground transition-colors duration-200 ease-out outline-none hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0'
+    'inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium text-foreground transition-colors duration-200 ease-out outline-none hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0'
   const ctaClass =
     'group relative inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-none bg-primary px-5 text-[15px] font-medium leading-6 text-primary-foreground transition-colors duration-200 ease-out outline-none hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50'
   const isMobileMenuOpen = sidebarOpen && sidebarVariant === 'mobile'
@@ -223,7 +223,7 @@ export function Header({
       <button
         type="button"
         onClick={() => openSidebar('language')}
-        className="flex h-full items-center justify-center p-2 text-foreground transition-colors duration-200 ease-out hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0"
+        className="flex h-full cursor-pointer items-center justify-center p-2 text-foreground transition-colors duration-200 ease-out hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0"
         aria-label="Language"
       >
         <Globe className="size-5" aria-hidden />
@@ -269,7 +269,7 @@ export function Header({
       <div className={`relative mx-auto h-full w-full lg:mr-auto ${HEADER_CONTAINER_CLASS}`}>
         <div className="flex h-full items-center justify-between">
           {/* LEFT — Logo */}
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Frontegra Strategies — home">
+          <Link to="/" className="flex shrink-0 cursor-pointer items-center" aria-label="Frontegra Strategies — home">
             <img src="/icons/frontegra-logo.svg" alt="Frontegra Strategies" className={`w-auto transition-[height] duration-300 ease-out ${scrolled ? 'h-14' : 'h-20'}`} />
           </Link>
 
@@ -297,7 +297,7 @@ export function Header({
                       key={item.id}
                       to={item.href}
                       className={cn(
-                        'group relative inline-flex h-full w-max items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
+                        'group relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
                         navActive ? 'text-foreground' : 'text-foreground/80',
                       )}
                     >
@@ -313,7 +313,7 @@ export function Header({
                   <a
                     key={item.id}
                     href={item.href ?? '#'}
-                    className="relative inline-flex h-full w-max items-center justify-center text-[15px] font-medium text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0"
+                    className="relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0"
                   >
                     {item.label}
                   </a>
@@ -330,7 +330,7 @@ export function Header({
           {/* MOBILE — Hamburger */}
           <button
             type="button"
-            className="p-2 text-foreground transition-colors duration-200 ease-out hover:text-accent focus-visible:ring-2 focus-visible:ring-ring/50 lg:hidden"
+            className="cursor-pointer p-2 text-foreground transition-colors duration-200 ease-out hover:text-accent focus-visible:ring-2 focus-visible:ring-ring/50 lg:hidden"
             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMobileMenuOpen}
             onClick={() => {

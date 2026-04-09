@@ -29,7 +29,7 @@ import { PrivacyLegalIcon } from './PrivacyLegalIcon';
 import { runMobileNavSweep } from '../utils/runMobileNavSweep';
 
 const FOOTER_MOBILE_ACCORDION_TRIGGER_CLASS =
-  'footer-mobile-accordion-trigger relative flex w-full flex-1 items-center gap-3 overflow-hidden border-b border-primary/20 py-4 pr-0.5 text-left text-sm font-medium text-foreground outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:no-underline focus-visible:bg-neutral-200/20 focus-visible:ring-2 focus-visible:ring-ring [&[data-state=open]>svg]:rotate-180';
+  'footer-mobile-accordion-trigger relative flex w-full flex-1 cursor-pointer items-center gap-3 overflow-hidden border-b border-primary/20 py-4 pr-0.5 text-left text-sm font-medium text-foreground outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:no-underline focus-visible:bg-neutral-200/20 focus-visible:ring-2 focus-visible:ring-ring [&[data-state=open]>svg]:rotate-180';
 
 const LEGAL_LINKS = [
   { key: 'cookieDeclaration', href: '/cookie-declaration/' },
@@ -62,7 +62,11 @@ export function Footer({ language, setLanguage }: FooterProps) {
         {/* Top block: Logo, address, language */}
         <div className="mb-5 flex w-full flex-wrap items-center justify-between gap-6 border-b border-footer-border pb-5 md:mb-0 md:border-none lg:pb-10 xl:flex-nowrap">
           <div className="shrink-0">
-            <Link to="/" aria-label="Frontegra Strategies — home">
+            <Link
+              to="/"
+              className="inline-block cursor-pointer"
+              aria-label="Frontegra Strategies — home"
+            >
               <img
                 src="/icons/frontegra-footer-logo.svg"
                 alt="Frontegra Strategies"
@@ -124,7 +128,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
                 {item.href && !item.children?.length ? (
                   <a
                     href={item.href}
-                    className="relative block overflow-hidden border-b border-primary/20 py-4 text-sm font-medium text-foreground transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:underline focus-visible:bg-neutral-200/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="relative block cursor-pointer overflow-hidden border-b border-primary/20 py-4 text-sm font-medium text-foreground transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:underline focus-visible:bg-neutral-200/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={(e) => runMobileNavSweep(e.currentTarget)}
                   >
                     <span className="relative z-[1]">{item.label}</span>
@@ -142,7 +146,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
                       <li key={i}>
                         <a
                           href={child.href}
-                          className="block py-1 text-xs font-extralight leading-[160%] text-muted-foreground/80 hover:text-primary xl:text-[0.8125rem]"
+                          className="block cursor-pointer py-1 text-xs font-extralight leading-[160%] text-muted-foreground/80 hover:text-primary xl:text-[0.8125rem]"
                         >
                           {child.label}
                         </a>
@@ -163,7 +167,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
                 {item.href && !item.children?.length ? (
                   <a
                     href={item.href}
-                    className="block font-sans text-sm font-medium leading-relaxed text-foreground transition-colors hover:text-primary 2xl:text-[0.9375rem]"
+                    className="block cursor-pointer font-sans text-sm font-medium leading-relaxed text-foreground transition-colors hover:text-primary 2xl:text-[0.9375rem]"
                   >
                     {item.label}
                   </a>
@@ -177,7 +181,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
                       <li key={i}>
                         <a
                           href={child.href}
-                          className="block text-xs font-extralight leading-[160%] text-muted-foreground/80 transition-colors hover:text-primary xl:text-[0.8125rem]"
+                          className="block cursor-pointer text-xs font-extralight leading-[160%] text-muted-foreground/80 transition-colors hover:text-primary xl:text-[0.8125rem]"
                         >
                           {child.label}
                         </a>
@@ -234,7 +238,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
                   href={href}
                   target={key === 'commissions' ? '_blank' : '_self'}
                   rel={key === 'commissions' ? 'noopener noreferrer' : undefined}
-                  className="font-sans text-xs font-light leading-relaxed text-foreground transition-colors hover:text-primary"
+                  className="cursor-pointer font-sans text-xs font-light leading-relaxed text-foreground transition-colors hover:text-primary"
                 >
                   {(t.legal as Record<string, string>)?.[key] ?? key}
                 </a>
@@ -245,7 +249,7 @@ export function Footer({ language, setLanguage }: FooterProps) {
             href="/fraudulent-websites/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex shrink-0 items-center gap-1 font-sans text-xs font-light leading-relaxed text-foreground transition-colors hover:text-primary"
+            className="flex shrink-0 cursor-pointer items-center gap-1 font-sans text-xs font-light leading-relaxed text-foreground transition-colors hover:text-primary"
           >
             <img src="/warning-icon.svg" alt="" width={14} height={14} />
             {t.fraudWarning}

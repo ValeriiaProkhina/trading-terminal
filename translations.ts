@@ -1368,6 +1368,7 @@ export const translations = {
     },
     pulse: {
       title: 'Frontegra Pulse',
+      viewAll: 'View all',
       tabs: {
         allPosts: 'All Posts',
         insights: 'Insights',
@@ -2802,6 +2803,7 @@ export const translations = {
     },
     pulse: {
       title: 'Frontegra Pulse',
+      viewAll: 'Смотреть все',
       tabs: {
         allPosts: 'Все публикации',
         insights: 'Аналитика',
@@ -4236,6 +4238,7 @@ export const translations = {
     },
     pulse: {
       title: 'Frontegra Pulse',
+      viewAll: 'Ver todo',
       tabs: {
         allPosts: 'Todas las publicaciones',
         insights: 'Análisis',
@@ -5670,6 +5673,7 @@ export const translations = {
     },
     pulse: {
       title: 'Frontegra Pulse',
+      viewAll: 'Zobacz wszystko',
       tabs: {
         allPosts: 'Wszystkie posty',
         insights: 'Analiza',

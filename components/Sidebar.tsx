@@ -18,7 +18,7 @@ import { LoginFormPanel } from './forms/LoginFormPanel'
 import { runMobileNavSweep } from '../utils/runMobileNavSweep'
 
 const MOBILE_NAV_ITEM_CLASS =
-  'sidebar-mobile-nav-trigger relative flex w-full items-center overflow-hidden border-b border-primary/20 px-6 py-4 text-left text-[17px] font-medium text-text-primary outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 focus-visible:bg-neutral-200/20 hover:text-accent focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
+  'sidebar-mobile-nav-trigger relative flex w-full cursor-pointer items-center overflow-hidden border-b border-primary/20 px-6 py-4 text-left text-[17px] font-medium text-text-primary outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 focus-visible:bg-neutral-200/20 hover:text-accent focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
 
 type SidebarVariant = 'language' | 'get-started' | 'mobile' | 'login'
 
@@ -92,7 +92,7 @@ function SidebarPanelHeader({
           <button
             type="button"
             onClick={onBack}
-            className="rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="cursor-pointer rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label={backAriaLabel}
           >
             <ArrowLeft className="size-5 shrink-0" aria-hidden />
@@ -106,7 +106,7 @@ function SidebarPanelHeader({
         {centerLogo ? (
           <Link
             to="/"
-            className="flex items-center"
+            className="flex cursor-pointer items-center"
             aria-label={homeAriaLabel}
             onClick={onClose}
           >
@@ -118,7 +118,7 @@ function SidebarPanelHeader({
       <div className="flex justify-end">
         <button
           type="button"
-          className="group rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="group cursor-pointer rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           aria-label="Close"
           onClick={onClose}
         >
@@ -386,7 +386,7 @@ function SidebarMobileContent({
 
           <button
             type="button"
-            className="sidebar-mobile-nav-trigger relative mt-auto flex w-full shrink-0 items-center overflow-hidden border-t border-border px-6 py-4 text-left text-[15px] font-medium text-text-secondary outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-foreground focus-visible:bg-neutral-200/20 focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="sidebar-mobile-nav-trigger relative mt-auto flex w-full shrink-0 cursor-pointer items-center overflow-hidden border-t border-border px-6 py-4 text-left text-[15px] font-medium text-text-secondary outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-foreground focus-visible:bg-neutral-200/20 focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             onClick={(e) => {
               runMobileNavSweep(e.currentTarget)
               onSwitchVariant?.('language')
@@ -454,7 +454,7 @@ function SidebarMobileContent({
           <>
             <button
               type="button"
-              className="flex flex-1 items-center justify-center rounded-none bg-[#f3f4f6] text-[15px] font-semibold text-text-primary transition-colors duration-200 ease-out hover:bg-[#e5e7eb] focus-visible:bg-[#e5e7eb] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="flex flex-1 cursor-pointer items-center justify-center rounded-none bg-[#f3f4f6] text-[15px] font-semibold text-text-primary transition-colors duration-200 ease-out hover:bg-[#e5e7eb] focus-visible:bg-[#e5e7eb] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               onClick={() => {
                 onClose()
                 onLogout?.()
@@ -477,14 +477,14 @@ function SidebarMobileContent({
           <>
             <button
               type="button"
-              className="flex flex-1 items-center justify-center rounded-none bg-[#f3f4f6] text-[15px] font-semibold text-text-primary transition-colors duration-200 ease-out hover:bg-[#e5e7eb] focus-visible:bg-[#e5e7eb] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="flex flex-1 cursor-pointer items-center justify-center rounded-none bg-[#f3f4f6] text-[15px] font-semibold text-text-primary transition-colors duration-200 ease-out hover:bg-[#e5e7eb] focus-visible:bg-[#e5e7eb] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               onClick={handleLogin}
             >
               {t?.logIn ?? 'Log In'}
             </button>
             <button
               type="button"
-              className="flex flex-1 items-center justify-center rounded-none bg-primary text-[15px] font-semibold text-white transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="flex flex-1 cursor-pointer items-center justify-center rounded-none bg-primary text-[15px] font-semibold text-white transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               onClick={() => onSwitchVariant?.('get-started')}
             >
               {t?.getStarted ?? 'Get Started'}
@@ -572,7 +572,7 @@ function SidebarLanguageContent({
                   setLanguage(lang.code)
                   onClose()
                 }}
-                className={`flex w-full items-center gap-3 px-0 py-2 text-left text-inherit transition-colors hover:bg-transparent hover:font-semibold hover:text-text-primary focus:bg-transparent focus:font-semibold focus:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                className={`flex w-full cursor-pointer items-center gap-3 px-0 py-2 text-left text-inherit transition-colors hover:bg-transparent hover:font-semibold hover:text-text-primary focus:bg-transparent focus:font-semibold focus:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                   language === lang.code ? 'font-semibold text-text-primary' : 'font-normal'
                 }`}
               >
@@ -653,7 +653,7 @@ function SidebarGetStartedContent({
             <div className="space-y-4 py-2">
               <button
                 type="button"
-                className="group flex h-[56px] w-full items-center justify-center rounded-[6px] bg-primary text-primary-foreground shadow-xs transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="group flex h-[56px] w-full cursor-pointer items-center justify-center rounded-[6px] bg-primary text-primary-foreground shadow-xs transition-colors duration-200 ease-out hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 onClick={() => setView('contact')}
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
@@ -663,7 +663,7 @@ function SidebarGetStartedContent({
               </button>
               <button
                 type="button"
-                className="group btn-base btn-chevron-current flex h-[59px] w-full items-center justify-center rounded-[6px] border-[1.5px] border-primary bg-transparent text-primary shadow-xs hover:border-primary-active hover:bg-primary/5 hover:text-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="group btn-base btn-chevron-current flex h-[59px] w-full cursor-pointer items-center justify-center rounded-[6px] border-[1.5px] border-primary bg-transparent text-primary shadow-xs hover:border-primary-active hover:bg-primary/5 hover:text-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 onClick={() => setView('open-account')}
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
@@ -693,7 +693,7 @@ function SidebarGetStartedContent({
                   <span className="text-muted-foreground">{th.contactLeadIn} </span>
                   <button
                     type="button"
-                    className="font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
+                    className="cursor-pointer font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
                     onClick={() => setView('open-account')}
                   >
                     {th.contactApplicationLink}
@@ -726,7 +726,7 @@ function SidebarGetStartedContent({
                   </span>
                   <button
                     type="button"
-                    className="font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
+                    className="cursor-pointer font-medium text-primary underline-offset-2 transition-colors hover:text-primary-active hover:underline"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => onLoginClick?.()}
                   >
