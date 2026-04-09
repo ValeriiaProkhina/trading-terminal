@@ -43,6 +43,7 @@ export function FundsProtectionPage({
   onOpenAccountClick,
 }: FundsProtectionPageProps) {
   const t = translations[language]?.fundsProtectionPage ?? translations.en.fundsProtectionPage;
+  const labels = translations[language]?.aboutLabels ?? translations.en.aboutLabels;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
   const accents = [
@@ -177,7 +178,7 @@ export function FundsProtectionPage({
           <div className="relative group">
             <div className="about-image-detail-animate-wrap overflow-hidden">
               <AboutValidatedImage
-                src="/images/funds-protection-page/funds-protection-coverage.webp"
+                src="/images/funds-protection-page/img.webp"
                 alt={t.coverageSectionImageAlt}
                 aspectClassName="aspect-[5/3] w-full overflow-hidden rounded-2xl bg-muted/20"
                 imgClassName="about-image-hover-detail !rounded-none"
@@ -195,7 +196,7 @@ export function FundsProtectionPage({
           <div className="about-content-max-md about-stack-md">
             <div className="about-label-row mb-3">
               <span className="about-label-dot" />
-              <span className="about-label-text tracking-[0.3em]">COVERAGE</span>
+              <span className="about-label-text uppercase tracking-[0.3em]">{labels.coverage}</span>
             </div>
 
             <h2 className="about-heading-why">{t.coverageHeading}</h2>
@@ -283,7 +284,7 @@ export function FundsProtectionPage({
 
               <div className="about-label-row">
                 <span className="about-label-dot" />
-                <span className="about-label-text tracking-[0.28em]">Insight</span>
+                <span className="about-label-text tracking-[0.28em]">{labels.insight}</span>
               </div>
 
               <h2 id="funds-protection-why-heading" className="about-heading-why">
@@ -317,7 +318,7 @@ export function FundsProtectionPage({
               <div className="about-stack-md">
                 <div className="about-label-row-model">
                   <span className="about-label-dot-model" />
-                  <span className="about-label-text-model">Protection model</span>
+                  <span className="about-label-text-model">{labels.protectionModel}</span>
                 </div>
 
                 <h2 id="funds-protection-model-heading" className="about-heading-model">

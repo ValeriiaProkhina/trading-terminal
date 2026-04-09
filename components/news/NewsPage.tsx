@@ -16,14 +16,13 @@ import { CalendarRow } from './CalendarRow';
 
 const NEWS_TABS = [
   { id: 'market' as const, labelKey: 'market' as const },
-  { id: 'events' as const, labelKey: 'events' as const },
   { id: 'calendar' as const, labelKey: 'calendar' as const },
 ];
 
 type NewsTabId = (typeof NEWS_TABS)[number]['id'];
 
-function isNewsTabId(value: string | null): value is NewsTabId {
-  return value === 'market' || value === 'events' || value === 'calendar';
+function tabFromSearchParam(value: string | null): NewsTabId {
+  return value === 'calendar' ? 'calendar' : 'market';
 }
 
 const CALENDAR_LOCALE: Record<Language, string> = {
@@ -122,7 +121,7 @@ export type NewsPageTranslations = {
   heroTitle: string;
   heroDescription: string;
   tabsNavLabel: string;
-  tabs: { market: string; events: string; calendar: string };
+  tabs: { market: string; calendar: string };
   calendarColumnTime: string;
   calendarColumnRegion: string;
   calendarColumnEvent: string;
@@ -135,7 +134,6 @@ export type NewsPageTranslations = {
   calendarFcst: string;
   calendarAct: string;
   emptyMarket: string;
-  emptyEvents: string;
   emptyCalendar: string;
   ctaLabel: string;
   ctaTitle: string;
@@ -166,7 +164,7 @@ export function NewsPage({
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const activeTab: NewsTabId = isNewsTabId(tabParam) ? tabParam : 'market';
+  const activeTab: NewsTabId = tabFromSearchParam(tabParam);
 
   const [contentOpacity, setContentOpacity] = useState(1);
   const prevTabRef = useRef<NewsTabId>(activeTab);
@@ -285,7 +283,6 @@ export function NewsPage({
   };
 
   const marketPosts = useMemo(() => NEWS_ARTICLES.filter((p) => p.pulseTab === 'market'), []);
-  const eventPosts = useMemo(() => NEWS_ARTICLES.filter((p) => p.pulseTab === 'events'), []);
   const calendarGrouped = useMemo(() => {
     const sorted = [...ECONOMIC_CALENDAR_ROWS].sort(
       (a, b) => a.dateIso.localeCompare(b.dateIso) || a.time.localeCompare(b.time),
@@ -494,31 +491,6 @@ export function NewsPage({
                   <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     {marketPosts.map((post) => (
                       <PostCard key={post.slug} post={post} />
-                    ))}
-                  </div>
-                </>
-              )}
-  
-            </div>
-          )}
-  
-          {/* EVENTS */}
-          {activeTab === 'events' && (
-            <div id="news-panel-events" className="space-y-8">
-  
-              {eventPosts.length === 0 ? (
-                <p className="text-center text-muted-foreground">{t.emptyEvents}</p>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:hidden">
-                    {eventPosts.map((post) => (
-                      <PostCard key={post.slug} post={post} variant="event" />
-                    ))}
-                  </div>
-  
-                  <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {eventPosts.map((post) => (
-                      <PostCard key={post.slug} post={post} variant="event" />
                     ))}
                   </div>
                 </>

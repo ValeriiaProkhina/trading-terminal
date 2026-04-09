@@ -59,7 +59,7 @@ export function getFavoriteHeroCopy(language: Language): FavoriteHeroResolvedCop
     { value: t.favoriteStatVolume ?? '$1.2B+', label: t.favoriteStatVolumeLabel ?? 'Total Trading Volume' },
     { value: t.favoriteStatClients ?? '15,000+', label: t.favoriteStatClientsLabel ?? 'Active Clients' },
     { value: t.favoriteStatCountries ?? '42', label: t.favoriteStatCountriesLabel ?? 'Countries Served' },
-    { value: t.favoriteStatYear ?? '2011', label: t.favoriteStatYearLabel ?? 'Year Established' },
+    { value: t.favoriteStatYear ?? '2006', label: t.favoriteStatYearLabel ?? 'Year Established' },
   ];
 
   return {

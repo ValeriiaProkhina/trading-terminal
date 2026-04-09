@@ -14,14 +14,13 @@ const ABOUT_CHILD_HREFS: Record<string, string> = {
   ourInfrastructure: '/infrastructure',
   technologyExecution: '/technologies',
   liquidityAggregation: '/liquidity',
-  legalDocs: '/about',
+  legalDocs: '/licenses',
   protectionOfFunds: '/funds-protection',
 };
 
 /** News dropdown → single `/news` page with `tab` query. */
 const NEWS_CHILD_HREFS: Record<string, string> = {
   marketNews: '/news?tab=market',
-  latestEvents: '/news?tab=events',
   economicCalendar: '/news?tab=calendar',
 };
 
@@ -82,7 +81,6 @@ const NAV_STRUCTURE: NavItemConfig[] = [
     labelKey: 'news',
     children: [
       { labelKey: 'marketNews' },
-      { labelKey: 'latestEvents' },
       { labelKey: 'economicCalendar' },
     ],
   },
@@ -144,6 +142,7 @@ const ABOUT_SECTION_PATHS = [
   '/technologies',
   '/liquidity',
   '/funds-protection',
+  '/licenses',
 ] as const;
 
 /** Desktop header: current route belongs under this nav item. */

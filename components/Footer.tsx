@@ -194,21 +194,18 @@ export function Footer({ language, setLanguage }: FooterProps) {
 
         {/* Bottom block */}
         <div className="flex flex-col gap-6 sm:gap-8 lg:flex-row lg:flex-wrap">
-          <div className="min-w-0 flex-1 text-footer-text">
-            <p className="mb-1.5 font-sans text-xs font-light leading-relaxed">
+          <div className="min-w-0 flex-1 space-y-3 text-footer-text">
+            <p className="font-sans text-xs font-light leading-relaxed">
               {t.copyright}
             </p>
             <p className="font-sans text-xs font-light leading-relaxed">
-              Cyprus
-              <br />
-              EXT LTD is incorporated as a Limited Liability Company under Cyprus law, with the registration number HE 293592.
-              <br />
-              EXT LTD has established a Representative Office in the DIFC-UAE Region — EXT Limited (DIFC Representative Office) — License Number: CL7447
-              <br />
-              EXT LTD is authorised to provide the Investment Services by CySEC. License No.: 165/12.
-              <br />
-              <br />
-              EXT LTD is subject to the rules and regulations of the Financial Conduct Authority (FRN: 589898). As an EEA authorised firm holding FCA SRO status, EXT LTD operates in the UK for a limited period to carry on activities which are necessary for the performance of pre-existing contracts. Details are available on the Financial Conduct Authority’s website.
+              {t.companyEntity}
+            </p>
+            <p className="font-sans text-xs font-light leading-relaxed">
+              {t.address}
+            </p>
+            <p className="font-sans text-xs font-light leading-relaxed">
+              {t.regulatoryLine}
             </p>
           </div>
 
@@ -216,28 +213,15 @@ export function Footer({ language, setLanguage }: FooterProps) {
             <PrivacyLegalIcon className="w-[60px] sm:w-[70px] aspect-[256/199]" />
           </div>
 
-          <div className="min-w-0 flex-1 text-footer-text">
-            <p className="font-sans text-xs font-light leading-relaxed">
-              Frontegra is a broker for professionals. Direct access to over 50 financial markets through one account.
-              <br />
-              <br />
-              Any information contained on this website is provided to you for informational purposes only and should not be regarded as an offer or solicitation of an offer to buy or sell any investments or related services that may be referenced here.
-              <br />
-              Investing in certain instruments, including stocks, options, futures, foreign currencies, and bonds involve a high level of risk. Trading on margin comes with substantial risk as well. You must be aware of these risks before opening an account to trade. The income you may get from online investing may go down as well as up.
-              <br />
-              <br />
-              Dear Clients and Visitors! Since there is an abundance of fraud activity on the Internet (aiming to abuse the brand name and logo of Frontegra and other reputable investment companies) please make sure you match any mention of Frontegra with our legal name [EXT, XNT, etc.] Any other entities have no right to use the Frontegra logo as part of their branding. If you witness any unauthorised use of our brand on a third party website, please let us know at <a href="mailto:support@frontegra.com" className="text-footer-text hover:text-primary">support@frontegra.com</a> so that we can enact the necessary steps for removal.
-            </p>
-            <div className="mb-2 rounded-sm border border-border px-3 py-2">
-              <p className="font-sans text-xs font-light leading-relaxed text-footer-text">
-                EXT LTD is not onboarding clients who are residents of Russia, Singapore, the US, and certain other jurisdictions as determined by our internal policies.
+          <div className="min-w-0 flex-1 space-y-3 text-footer-text">
+            {t.disclaimerParagraphs.map((paragraph, i) => (
+              <p
+                key={i}
+                className="font-sans text-xs font-light leading-relaxed"
+              >
+                {paragraph}
               </p>
-            </div>
-            <div className="mb-4 rounded-sm border border-border px-3 py-2">
-              <p className="font-sans text-xs font-light leading-relaxed text-footer-text">
-                EXT LTD is not licensed, approved, registered or in any other way authorised or regulated by the Monetary Authority of Singapore.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
 

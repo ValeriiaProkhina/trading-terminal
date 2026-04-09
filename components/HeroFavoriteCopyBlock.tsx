@@ -24,7 +24,7 @@ export function HeroFavoriteCopyBlock({
   return (
     <div
       className={cn(
-        'hero-favorite-text-wrap max-w-[22rem] md:max-w-[32rem] lg:max-w-[40rem]',
+        'hero-favorite-copy hero-favorite-text-wrap max-w-[22rem] md:max-w-[32rem] lg:max-w-[40rem]',
         language === 'ru' && 'lang-ru',
       )}
     >
@@ -43,11 +43,11 @@ export function HeroFavoriteCopyBlock({
       grid
       grid-cols-2 gap-x-5 gap-y-4 
       
-      md:grid-flow-col md:auto-cols-max md:gap-x-10 md:gap-y-3
+      lg:grid-flow-col lg:auto-cols-max lg:gap-x-10 lg:gap-y-3
     "
   >
     {stats.map(({ value, label }, i) => (
-      <div key={i} className="min-w-[80px]">
+      <div key={i} className={cn('min-w-[80px]', i === 2 && 'lg:pl-[10px]')}>
         
         <div className="font-heading text-[1.4rem] font-light tabular-nums text-white md:text-[1.75rem] whitespace-nowrap">
           {value}

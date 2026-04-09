@@ -52,6 +52,7 @@ export function InfrastructurePage({
   onOpenAccountClick,
 }: InfrastructurePageProps) {
   const t = translations[language]?.infrastructurePage ?? translations.en.infrastructurePage;
+  const labels = translations[language]?.aboutLabels ?? translations.en.aboutLabels;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
   const pillars = [
@@ -203,7 +204,7 @@ export function InfrastructurePage({
         <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
           <div className="about-image-detail-animate-wrap">
             <AboutValidatedImage
-              src="/images/infrastructure-page/infrastructure-intro-collaboration.webp"
+              src="/images/infrastructure-page/office@2x.webp"
               alt=""
               aspectClassName="aspect-[5/3] w-full rounded-2xl"
               imgClassName="about-image-hover-detail"
@@ -215,7 +216,7 @@ export function InfrastructurePage({
           <div className="about-content-max-sm">
             <div className={cn('about-label-row mb-3 about-motion-fadeup', '[animation-delay:100ms]')}>
               <span className="about-label-dot" />
-              <span className="about-label-text tracking-[0.3em]">Approach</span>
+              <span className="about-label-text tracking-[0.3em]">{labels.approach}</span>
             </div>
 
             <h2 className={cn('about-heading-detail about-motion-fadeup', '[animation-delay:150ms]')}>
@@ -299,7 +300,7 @@ export function InfrastructurePage({
           <div className="about-content-max-sm">
             <div className={cn('about-label-row mb-3 about-motion-fadeup', '[animation-delay:100ms]')}>
               <span className="about-label-dot" />
-              <span className="about-label-text tracking-[0.3em]">Infrastructure</span>
+              <span className="about-label-text tracking-[0.3em]">{labels.infrastructure}</span>
             </div>
 
             <h2 className={cn('about-heading-detail about-motion-fadeup', '[animation-delay:150ms]')}>
@@ -326,7 +327,7 @@ export function InfrastructurePage({
         <div className="about-content-max-md about-stack-md">
             <div className="about-label-row mb-3">
               <span className="about-label-dot" />
-              <span className="about-label-text tracking-[0.3em]">CLIENT SERVICE</span>
+              <span className="about-label-text uppercase tracking-[0.3em]">{labels.clientService}</span>
             </div>
 
             <h2 className="about-heading-why">{t.detail2Heading}</h2>
@@ -392,7 +393,9 @@ export function InfrastructurePage({
               <div className="about-stack-md">
                 <div className="about-label-row-model">
                   <span className="about-label-dot-model" />
-                  <span className="about-label-text-model">Principles</span>
+                  <span className="about-label-text-model uppercase tracking-[0.3em]">
+                    {labels.principles}
+                  </span>
                 </div>
 
                 <h2 id="infrastructure-principles-heading" className="about-heading-model">
@@ -458,7 +461,7 @@ export function InfrastructurePage({
 
               <div className="about-label-row">
                 <span className="about-label-dot" />
-                <span className="about-label-text tracking-[0.28em]">Vision</span>
+                <span className="about-label-text tracking-[0.28em]">{labels.vision}</span>
               </div>
 
               <h2 id="infrastructure-vision-heading" className="about-heading-why">
