@@ -640,6 +640,8 @@ export const translations = {
       emailLabel: 'Email',
       primaryEmail: 'contact@frontegra.com',
       emailHint: 'General correspondence and first-line requests',
+      primaryCardStatus: 'Monitored during business hours.',
+      primaryCardCta: 'Contact',
       departmentsHeading: 'Contacts by department',
       deptTradingTitle: 'Trading support',
       deptTradingBody:
@@ -660,6 +662,7 @@ export const translations = {
       deptVipTitle: 'VIP / Private clients',
       deptVipBody: 'Dedicated servicing for clients with an individual support format.',
       deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'No department contacts are listed at the moment.',
     },
     faqPage: {
       heroTitle: 'We are here to help',
@@ -2116,6 +2119,8 @@ export const translations = {
       emailLabel: 'Email',
       primaryEmail: 'contact@frontegra.com',
       emailHint: 'Для общих обращений и первичных запросов',
+      primaryCardStatus: 'Каналы отслеживаются в рабочее время.',
+      primaryCardCta: 'Связаться',
       departmentsHeading: 'Контакты по направлениям',
       deptTradingTitle: 'Торговая поддержка',
       deptTradingBody:
@@ -2137,6 +2142,7 @@ export const translations = {
       deptVipTitle: 'VIP / Отдел по работе с частными клиентами',
       deptVipBody: 'Для сопровождения клиентов с индивидуальным форматом обслуживания',
       deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'Контакты по направлениям временно не указаны.',
     },
     faqPage: {
       heroTitle: 'Мы здесь, чтобы помочь',
@@ -3587,6 +3593,8 @@ export const translations = {
       emailLabel: 'Correo electrónico',
       primaryEmail: 'contact@frontegra.com',
       emailHint: 'Correspondencia general y primeras consultas',
+      primaryCardStatus: 'Supervisamos estos canales en horario laboral.',
+      primaryCardCta: 'Contactar',
       departmentsHeading: 'Contactos por área',
       deptTradingTitle: 'Soporte de trading',
       deptTradingBody: 'Ejecución de órdenes, entorno de trading y soporte operativo.',
@@ -3606,6 +3614,7 @@ export const translations = {
       deptVipTitle: 'VIP / Clientes privados',
       deptVipBody: 'Acompañamiento para clientes con formato de servicio individual.',
       deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'No hay contactos por departamento en este momento.',
     },
     faqPage: {
       heroTitle: 'Estamos aquí para ayudarte',
@@ -5056,6 +5065,8 @@ export const translations = {
       emailLabel: 'E-mail',
       primaryEmail: 'contact@frontegra.com',
       emailHint: 'Korespondencja ogólna i pierwsze zapytania',
+      primaryCardStatus: 'Te kanały są monitorowane w godzinach pracy.',
+      primaryCardCta: 'Kontakt',
       departmentsHeading: 'Kontakt według działów',
       deptTradingTitle: 'Wsparcie tradingowe',
       deptTradingBody: 'Realizacja zleceń, środowisko tradingowe i wsparcie operacyjne.',
@@ -5075,6 +5086,7 @@ export const translations = {
       deptVipTitle: 'VIP / Klienci prywatni',
       deptVipBody: 'Opieka nad klientami z indywidualnym modelem obsługi.',
       deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'Brak kontaktów według działów.',
     },
     faqPage: {
       heroTitle: 'Jesteśmy tu, aby pomóc',
