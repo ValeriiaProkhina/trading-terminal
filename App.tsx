@@ -36,6 +36,7 @@ import { FaqLayout } from './components/faq/FaqLayout';
 import { FaqIndexPage } from './components/faq/FaqIndexPage';
 import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
 import { LoginPage } from './components/LoginPage';
+import { ContactsPage } from './components/ContactsPage';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
@@ -435,6 +436,16 @@ function App() {
                     onLoginSuccess={handleLoginSuccess}
                     onOpenAccount={openRegister}
                   />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
+            <Route
+              path="/contacts"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <ContactsPage language={language} />
                   <Footer language={language} setLanguage={handleSetLanguage} />
                 </div>
               }
