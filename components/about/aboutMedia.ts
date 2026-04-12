@@ -52,8 +52,10 @@ export const ABOUT_US_TEAM_CHARTS_OVERHEAD_IMAGE = {
   alt: 'Four professionals reviewing printed data charts around a coffee table in a spacious modern office lobby, seen from above',
 } as const;
 
-/** About Us hero — soft skyline through window (`about-hero.webp`). */
-export const ABOUT_LOCAL_HERO = '/images/about-page/about-hero.webp';
+/** About Us hero — `Firefly (1).jpg` → 1x + @2x WebP (`about-us-hero-woman-dark-green-blazer*.webp`). */
+export const ABOUT_LOCAL_HERO = '/images/about-page/about-us-hero-woman-dark-green-blazer.webp';
+const ABOUT_LOCAL_HERO_2X = '/images/about-page/about-us-hero-woman-dark-green-blazer@2x.webp';
+export const ABOUT_LOCAL_HERO_SRC_SET = `${ABOUT_LOCAL_HERO} 1392w, ${ABOUT_LOCAL_HERO_2X} 2784w`;
 
 /**
  * About Us carousel: core about-page shots plus infrastructure, liquidity, and funds-protection imagery.
