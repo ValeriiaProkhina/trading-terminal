@@ -90,7 +90,7 @@ function PrimaryContactCard({
     >
       {featured && <div className="absolute -right-10 -top-10 size-40 rounded-full bg-primary/[0.03] blur-3xl pointer-events-none" />}
       <div className="relative z-10 transition-transform duration-500 group-hover/primary:translate-x-1">{children}</div>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.05] pt-6 relative z-10">
+      <div className="mt-8 flex flex-wrap items-center justify-end gap-4 border-t border-black/[0.05] pt-6 relative z-10">
         <div className="flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-green-500 animate-pulse" />
           {/* <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-foreground/40">{status}</p> */}
