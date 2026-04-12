@@ -10,6 +10,7 @@ import {
   ABOUT_DETAIL_INFRASTRUCTURE_IMAGE,
   ABOUT_INTRO_SECTION_IMAGE,
   ABOUT_LOCAL_HERO,
+  ABOUT_LOCAL_HERO_SRC_SET,
   ABOUT_PRINCIPLES_VISUAL_IMAGE,
   ABOUT_US_CAROUSEL_SLIDES,
 } from './aboutMedia';
@@ -68,6 +69,8 @@ export function AboutUsPage({
 {/* Background image */}
 <AboutValidatedImage
   src={ABOUT_LOCAL_HERO}
+  srcSet={ABOUT_LOCAL_HERO_SRC_SET}
+  sizes="100vw"
   alt=""
   className="absolute inset-0 h-full w-full"
   imgClassName="
