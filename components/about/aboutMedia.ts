@@ -52,6 +52,9 @@ export const ABOUT_US_TEAM_CHARTS_OVERHEAD_IMAGE = {
   alt: 'Four professionals reviewing printed data charts around a coffee table in a spacious modern office lobby, seen from above',
 } as const;
 
+/** About Us hero — soft skyline through window (`about-hero.webp`). */
+export const ABOUT_LOCAL_HERO = '/images/about-page/about-hero.webp';
+
 /**
  * About Us carousel: core about-page shots plus infrastructure, liquidity, and funds-protection imagery.
  * (Other pages keep using `ABOUT_UNSPLASH_SLIDES`.)
@@ -65,10 +68,6 @@ export const ABOUT_US_CAROUSEL_SLIDES: { src: string; alt: string }[] = [
     alt: 'Wide interior of a professional financial environment with clean lines and natural light',
   },
   {
-    src: '/images/technologies-page/tech-office-glass.webp',
-    alt: 'Modern bright corporate office with large glass walls and an elegant financial professional setting',
-  },
-  {
     src: '/images/funds-protection-page/img.webp',
     alt: 'Professionals collaborating in a modern brokerage office, evoking the institutional setting where SIPC and supplemental insurance coverage protect client assets.',
   },
@@ -77,9 +76,6 @@ export const ABOUT_US_CAROUSEL_SLIDES: { src: string; alt: string }[] = [
     alt: 'Glass-walled meeting room with colleagues working together in a corporate office',
   },
 ];
-
-/** Local hero (converted WebP). */
-export const ABOUT_LOCAL_HERO = '/images/about-page/about-hero.webp';
 
 /** Bundled neutral fallback if remote or local hero fails. */
 export const ABOUT_IMAGE_FALLBACK = '/images/fallback.jpg';

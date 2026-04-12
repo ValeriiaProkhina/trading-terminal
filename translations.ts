@@ -58,6 +58,14 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Breadcrumb',
     },
+    tradeInstrumentPageUi: {
+      marketInsight: 'Market insight',
+      marketPerspective: 'Market perspective',
+      marketStructure: 'Market structure',
+      marketContext: 'Market context',
+      structuralStandard: 'Structural standard',
+      executionIntegrity: 'Execution integrity',
+    },
     newsPage: {
       breadcrumbNews: 'Pulse',
       heroTitle: 'Frontegra Pulse',
@@ -329,9 +337,11 @@ export const translations = {
     },
     licensesPage: {
       breadcrumbCurrent: 'Licences & regulations',
-      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroTitle: 'Licences, regulation and corporate transparency',
       heroDescription:
-        'A globally regulated broker committed to the highest standards of compliance and governance.',
+        'Frontegra Strategies operates within recognised regulatory standards and upholds high standards in compliance, corporate governance, and public transparency.',
+      heroImageAlt:
+        'Abstract illustration of financial data flow as fine light lines, suggesting regulated infrastructure and transparency.',
       card1LogoAlt: 'U.S. Securities and Exchange Commission',
       card1Title: 'U.S. Securities and Exchange Commission (SEC)',
       card1BeforeLink:
@@ -351,6 +361,7 @@ export const translations = {
       card2P2:
         'FINRA works to uphold high standards across the U.S. broker-dealer sector. It monitors compliance with industry rules, supervises the professional conduct of market participants, and supports confidence in the financial system by protecting investors and promoting fair market practices.',
       card2ViewDocumentLabel: 'View document',
+      card3ViewDocumentLabel: 'View on OpenCorporates',
       card3LogoAlt: 'OpenCorporates',
       card3Title: 'OpenCorporates',
       card3P1:
@@ -365,17 +376,18 @@ export const translations = {
       negBalPillarTitle: 'Negative balance protection',
       negBalPillarBody:
         'Frontegra Strategies offers negative balance protection to clients within the framework of the Client Agreement, where clients act in good faith and do not abuse the arrangement. We apply clear principles aimed at ensuring clients do not lose more than the total sum of their deposits in ordinary circumstances.',
-      fundsProtectionHeading: 'Protection of client funds',
+      fundsProtectionHeading: 'Protection of client funds and investor interests',
       fundsProtectionIntro:
-        'As a regulated organization, Frontegra Strategies complies with the following legal requirements regarding client funds:',
-      fundsProtectionCard1Title: 'Segregation of funds',
+        'Frontegra Strategies maintains high standards for handling client funds, internal controls, and the protection of investor interests in line with applicable requirements and the company\'s operational procedures.',
+      fundsProtectionCard1Title: 'Segregation of client funds',
       fundsProtectionCard1Body:
-        'All client funds deposited with Frontegra Strategies are fully segregated from the company\'s own funds and held in separate (segregated) bank accounts. This ensures that funds belonging to clients will not be used for other purposes. The auditor of our financial reports is PwC, a leading financial auditor with an international reputation, which confirms that our operations are carried out in accordance with the highest standards.',
+        'Client funds are accounted for separately from the company\'s own funds and are held in line with our operational procedures and internal control mechanisms. This approach is intended to ensure appropriate treatment of client assets, transparency of financial processes, and adherence to high standards of operational discipline.',
       fundsProtectionCard2Title: 'Investor protection',
       fundsProtectionCard2Body:
-        'Frontegra Strategies, LLC is a member of the Securities Investor Protection Corporation (SIPC). Eligibility depends on the status and the nature of the claim. Please refer to our legal documentation and compensation policy for further details.',
-      ctaHeading:
-        'Frontegra Strategies\' online trading platforms have been selected for their reliability, security and speed.',
+        'Frontegra Strategies, LLC is a member of the Securities Investor Protection Corporation (SIPC). Eligibility for compensation protection depends on the client\'s status and the nature of the claim. Further information is disclosed in the relevant legal documentation and materials governing investor protection.',
+      ctaHeading: 'Open an account with Frontegra Strategies',
+      ctaBody:
+        'Access regulated brokerage infrastructure, professional support, and modern trading solutions.',
       ctaButton: 'Open an account',
     },
     stocksEtfPage: {
@@ -626,6 +638,44 @@ export const translations = {
       ctaHeading: 'Get access to cryptocurrencies\nin a modern trading environment',
       ctaButton: 'Start Trading',
     },
+    contactsPage: {
+      breadcrumbCurrent: 'Contacts',
+      heroTitle: 'Contacts',
+      heroSubtitle:
+        'Reach Frontegra for account opening, trading support, settlements, and client servicing.',
+      intro:
+        'We have structured our contact channels so every enquiry reaches the right team quickly — from general requests to trading, legal, and finance matters.',
+      primaryHeading: 'Primary contacts',
+      phoneLabel: 'Phone',
+      phoneValue: '+1 (___) ___-____',
+      phoneHint: 'General enquiries and client servicing',
+      emailLabel: 'Email',
+      primaryEmail: 'contact@frontegra.com',
+      emailHint: 'General correspondence and first-line requests',
+      primaryCardStatus: 'Monitored during business hours.',
+      primaryCardCta: 'Contact',
+      departmentsHeading: 'Contacts by department',
+      deptTradingTitle: 'Trading support',
+      deptTradingBody:
+        'Order execution, trading environment, and operational support for your activity.',
+      deptTradingEmail: 'trading@frontegra.com',
+      deptFinanceTitle: 'Finance',
+      deptFinanceBody: 'Deposits, withdrawals, and payment-related questions.',
+      deptFinanceEmail: 'finance@frontegra.com',
+      deptLegalTitle: 'Legal',
+      deptLegalBody: 'Corporate, regulatory, and documentation requests.',
+      deptLegalEmail: 'legal@frontegra.com',
+      deptSupportTitle: 'Client service',
+      deptSupportBody: 'Account access, general servicing, and platform interaction.',
+      deptSupportEmail: 'support@frontegra.com',
+      deptVerificationTitle: 'Verification',
+      deptVerificationBody: 'Questions about completing client verification.',
+      deptVerificationEmail: 'verification@frontegra.com',
+      deptVipTitle: 'VIP / Private clients',
+      deptVipBody: 'Dedicated servicing for clients with an individual support format.',
+      deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'No department contacts are listed at the moment.',
+    },
     faqPage: {
       heroTitle: 'We are here to help',
       searchAriaLabel: 'Search help articles',
@@ -707,6 +757,17 @@ export const translations = {
       required: 'This field is required',
       legalFooterNotice:
         'By signing in you agree to the Terms of Use and Privacy Policy. Risk disclosure.',
+      forgotEmailLabel: 'Your email address',
+      sendResetCode: 'Send reset code',
+      sending: 'Sending...',
+      codeLabel: 'Reset code from email',
+      newPassword: 'New password',
+      confirmNewPassword: 'Confirm new password',
+      resetPasswordButton: 'Reset password',
+      resetting: 'Resetting...',
+      passwordReset: 'Password reset successfully. Please log in.',
+      backToLogin: 'Back to login',
+      resetCodeSentHint: 'A reset code has been sent to your email.',
     },
     trading: {
       instruments: 'Trading instruments',
@@ -1499,6 +1560,14 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Хлебные крошки',
     },
+    tradeInstrumentPageUi: {
+      marketInsight: 'Рыночный обзор',
+      marketPerspective: 'Рыночная перспектива',
+      marketStructure: 'Структура рынка',
+      marketContext: 'Рыночный контекст',
+      structuralStandard: 'Структурный стандарт',
+      executionIntegrity: 'Прозрачность исполнения',
+    },
     newsPage: {
       breadcrumbNews: 'Пульс',
       heroTitle: 'Frontegra Pulse',
@@ -1770,9 +1839,11 @@ export const translations = {
     },
     licensesPage: {
       breadcrumbCurrent: 'Лицензии и нормативы',
-      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroTitle: 'Лицензии, регулирование и корпоративная прозрачность',
       heroDescription:
-        'Глобально регулируемый брокер, ориентированный на высочайшие стандарты комплаенса и корпоративного управления.',
+        'Frontegra Strategies ведёт деятельность в рамках признанных регуляторных стандартов и придерживается высоких требований в области комплаенса, корпоративного управления и публичной прозрачности.',
+      heroImageAlt:
+        'Абстрактная иллюстрация финансовых потоков в виде тонких светлых линий — ассоциация с регулируемой инфраструктурой и прозрачностью.',
       card1LogoAlt: 'Комиссия по ценным бумагам и биржам США (SEC)',
       card1Title: 'Комиссия по ценным бумагам и биржам США (SEC)',
       card1BeforeLink:
@@ -1792,6 +1863,7 @@ export const translations = {
       card2P2:
         'Деятельность FINRA направлена на обеспечение надлежащих стандартов работы брокерского сектора Соединённых Штатов. Организация осуществляет контроль за соблюдением отраслевых правил, мониторинг профессиональной деятельности участников рынка и укрепление доверия к финансовой системе за счёт защиты интересов инвесторов и поддержания принципов добросовестной рыночной практики.',
       card2ViewDocumentLabel: 'Просмотреть документ',
+      card3ViewDocumentLabel: 'Открыть на OpenCorporates',
       card3LogoAlt: 'OpenCorporates',
       card3Title: 'OpenCorporates',
       card3P1:
@@ -1806,17 +1878,18 @@ export const translations = {
       negBalPillarTitle: 'Защита от отрицательного баланса',
       negBalPillarBody:
         'Frontegra Strategies предлагает защиту от отрицательного баланса для клиентов в рамках Клиентского соглашения при условии добросовестного использования и отсутствия злоупотреблений. Мы придерживаемся строгих принципов, направленных на то, чтобы клиенты не теряли больше суммы своих депозитов в обычных обстоятельствах.',
-      fundsProtectionHeading: 'Защита средств клиентов',
+      fundsProtectionHeading: 'Защита клиентских средств и интересов инвесторов',
       fundsProtectionIntro:
-        'Будучи регулируемой организацией, Frontegra Strategies соблюдает следующие требования законодательства в отношении средств клиентов:',
-      fundsProtectionCard1Title: 'Разделение средств',
+        'Frontegra Strategies придерживается высоких стандартов обращения с клиентскими средствами, внутреннего контроля и защиты интересов инвесторов в рамках действующих требований и операционных процедур компании.',
+      fundsProtectionCard1Title: 'Разделение клиентских средств',
       fundsProtectionCard1Body:
-        'Все средства клиентов, внесенные в Frontegra Strategies, полностью отделены от собственных средств компании и держатся на отдельных (сегрегированных) банковских счетах. Это гарантирует, что средства, принадлежащие клиентам, не будут использованы для других целей. Аудитором наших финансовых отчетов выступает компания PWC, ведущий финансовый аудитор с международной репутацией, который подтверждает, что наши операции совершаются в соответствии с высочайшими стандартами.',
+        'Средства клиентов учитываются отдельно от собственных средств компании и размещаются в рамках действующих процедур и внутренних механизмов контроля. Такой подход направлен на обеспечение надлежащего обращения с клиентскими активами, прозрачности финансовых процессов и соблюдение высоких стандартов операционной дисциплины.',
       fundsProtectionCard2Title: 'Защита инвесторов',
       fundsProtectionCard2Body:
-        'Frontegra Strategies, LLC является участником Securities Investor Protection Corporation (SIPC). Право на компенсацию зависит от статуса и характера претензии. Подробности см. в нашей правовой документации и политике компенсаций.',
-      ctaHeading:
-        'Онлайн-платформы Frontegra Strategies отобраны за их надёжность, безопасность и скорость.',
+        'Frontegra Strategies, LLC является участником Securities Investor Protection Corporation (SIPC). Применимость компенсационной защиты зависит от статуса клиента и характера требования. Дополнительная информация раскрывается в соответствующей правовой документации и материалах, регулирующих порядок защиты инвесторов.',
+      ctaHeading: 'Откройте счёт в Frontegra Strategies',
+      ctaBody:
+        'Доступ к регулируемой брокерской инфраструктуре, профессиональной поддержке и современным торговым решениям.',
       ctaButton: 'Открыть счёт',
     },
     stocksEtfPage: {
@@ -2067,6 +2140,45 @@ export const translations = {
       ctaHeading: 'Получите доступ к криптовалютам\nв рамках современной торговой среды',
       ctaButton: 'Начать торговлю',
     },
+    contactsPage: {
+      breadcrumbCurrent: 'Контакты',
+      heroTitle: 'Контакты',
+      heroSubtitle:
+        'Свяжитесь с Frontegra по вопросам открытия счёта, торговой поддержки, расчётов и клиентского сопровождения.',
+      intro:
+        'Мы организовали структуру контактов таким образом, чтобы каждый запрос быстро попадал в профильную команду — от общих обращений до торговых, юридических и финансовых вопросов.',
+      primaryHeading: 'Основные контакты',
+      phoneLabel: 'Телефон',
+      phoneValue: '+1 (___) ___-____',
+      phoneHint: 'Для общих запросов и клиентского сопровождения',
+      emailLabel: 'Email',
+      primaryEmail: 'contact@frontegra.com',
+      emailHint: 'Для общих обращений и первичных запросов',
+      primaryCardStatus: 'Каналы отслеживаются в рабочее время.',
+      primaryCardCta: 'Связаться',
+      departmentsHeading: 'Контакты по направлениям',
+      deptTradingTitle: 'Торговая поддержка',
+      deptTradingBody:
+        'Для вопросов по исполнению ордеров, торговой среде и сопровождению операций',
+      deptTradingEmail: 'trading@frontegra.com',
+      deptFinanceTitle: 'Финансовый отдел',
+      deptFinanceBody: 'Для вопросов по пополнению счёта, выводу средств и платёжным операциям',
+      deptFinanceEmail: 'finance@frontegra.com',
+      deptLegalTitle: 'Юридический отдел',
+      deptLegalBody: 'Для корпоративных, правовых и документационных запросов',
+      deptLegalEmail: 'legal@frontegra.com',
+      deptSupportTitle: 'Клиентский сервис',
+      deptSupportBody:
+        'Для вопросов по аккаунту, общему сопровождению и взаимодействию с платформой',
+      deptSupportEmail: 'support@frontegra.com',
+      deptVerificationTitle: 'Отдел верификации',
+      deptVerificationBody: 'Для вопросов прохождения верификации',
+      deptVerificationEmail: 'verification@frontegra.com',
+      deptVipTitle: 'VIP / Отдел по работе с частными клиентами',
+      deptVipBody: 'Для сопровождения клиентов с индивидуальным форматом обслуживания',
+      deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'Контакты по направлениям временно не указаны.',
+    },
     faqPage: {
       heroTitle: 'Мы здесь, чтобы помочь',
       searchAriaLabel: 'Поиск по статьям',
@@ -2148,6 +2260,17 @@ export const translations = {
       required: 'Обязательное поле',
       legalFooterNotice:
         'Входя в систему или регистрируясь, вы соглашаетесь с Условиями использования и Политикой конфиденциальности. Раскрытие рисков.',
+      forgotEmailLabel: 'Ваш адрес электронной почты',
+      sendResetCode: 'Отправить код сброса',
+      sending: 'Отправка...',
+      codeLabel: 'Код сброса из письма',
+      newPassword: 'Новый пароль',
+      confirmNewPassword: 'Подтвердите новый пароль',
+      resetPasswordButton: 'Сбросить пароль',
+      resetting: 'Сброс...',
+      passwordReset: 'Пароль успешно сброшен. Войдите в систему.',
+      backToLogin: 'Вернуться к входу',
+      resetCodeSentHint: 'Код сброса был отправлен на вашу почту.',
     },
     trading: {
       instruments: 'Торговые инструменты',
@@ -2934,6 +3057,14 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Ruta de navegación',
     },
+    tradeInstrumentPageUi: {
+      marketInsight: 'Visión de mercado',
+      marketPerspective: 'Perspectiva de mercado',
+      marketStructure: 'Estructura del mercado',
+      marketContext: 'Contexto de mercado',
+      structuralStandard: 'Estándar estructural',
+      executionIntegrity: 'Integridad de la ejecución',
+    },
     newsPage: {
       breadcrumbNews: 'Pulse',
       heroTitle: 'Frontegra Pulse',
@@ -3205,9 +3336,11 @@ export const translations = {
     },
     licensesPage: {
       breadcrumbCurrent: 'Licencias y normativa',
-      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroTitle: 'Licencias, regulación y transparencia corporativa',
       heroDescription:
-        'Un bróker regulado a nivel global, comprometido con los más altos estándares de cumplimiento y gobernanza.',
+        'Frontegra Strategies desarrolla su actividad conforme a estándares regulatorios reconocidos y cumple altos requisitos en materia de cumplimiento normativo, gobierno corporativo y transparencia pública.',
+      heroImageAlt:
+        'Ilustración abstracta de flujos de datos financieros como líneas luminosas finas, evocando infraestructura regulada y transparencia.',
       card1LogoAlt: 'Comisión de Bolsa y Valores de EE. UU. (SEC)',
       card1Title: 'Comisión de Bolsa y Valores de EE. UU. (SEC)',
       card1BeforeLink:
@@ -3227,6 +3360,7 @@ export const translations = {
       card2P2:
         'FINRA trabaja para mantener altos estándares en el sector de bróker-dealer de EE. UU. Controla el cumplimiento de las normas del sector, supervisa la conducta profesional de los participantes del mercado y refuerza la confianza en el sistema financiero protegiendo a los inversores y promoviendo prácticas de mercado justas.',
       card2ViewDocumentLabel: 'Ver documento',
+      card3ViewDocumentLabel: 'Ver en OpenCorporates',
       card3LogoAlt: 'OpenCorporates',
       card3Title: 'OpenCorporates',
       card3P1:
@@ -3241,17 +3375,18 @@ export const translations = {
       negBalPillarTitle: 'Protección frente al saldo negativo',
       negBalPillarBody:
         'Frontegra Strategies ofrece protección frente al saldo negativo a los clientes en el marco del Acuerdo de cliente, siempre que actúen de buena fe y no abusen del régimen. Aplicamos principios claros orientados a que los clientes no pierdan más que la suma total de sus depósitos en circunstancias ordinarias.',
-      fundsProtectionHeading: 'Protección de los fondos de los clientes',
+      fundsProtectionHeading: 'Protección de los fondos de los clientes y de los intereses de los inversores',
       fundsProtectionIntro:
-        'Como organización regulada, Frontegra Strategies cumple los siguientes requisitos legales en relación con los fondos de los clientes:',
-      fundsProtectionCard1Title: 'Segregación de fondos',
+        'Frontegra Strategies mantiene altos estándares en el tratamiento de los fondos de los clientes, el control interno y la protección de los intereses de los inversores, de acuerdo con los requisitos aplicables y los procedimientos operativos de la empresa.',
+      fundsProtectionCard1Title: 'Segregación de los fondos de los clientes',
       fundsProtectionCard1Body:
-        'Todos los fondos de los clientes depositados en Frontegra Strategies están plenamente segregados de los fondos propios de la empresa y se mantienen en cuentas bancarias separadas (segregadas). Esto garantiza que los fondos que pertenecen a los clientes no se utilicen para otros fines. El auditor de nuestras cuentas anuales es PwC, un auditor financiero líder con reputación internacional, que confirma que nuestras operaciones se realizan de conformidad con los más altos estándares.',
+        'Los fondos de los clientes se contabilizan por separado de los fondos propios de la empresa y se custodian conforme a los procedimientos vigentes y a los mecanismos internos de control. Este enfoque busca garantizar un tratamiento adecuado de los activos de los clientes, la transparencia de los procesos financieros y el cumplimiento de altos estándares de disciplina operativa.',
       fundsProtectionCard2Title: 'Protección del inversor',
       fundsProtectionCard2Body:
-        'Frontegra Strategies, LLC es miembro de la Securities Investor Protection Corporation (SIPC). La elegibilidad depende del estado y de la naturaleza de la reclamación. Consulte nuestra documentación legal y la política de compensación para obtener más información.',
-      ctaHeading:
-        'Las plataformas de trading en línea de Frontegra Strategies se han elegido por su fiabilidad, seguridad y rapidez.',
+        'Frontegra Strategies, LLC es miembro de la Securities Investor Protection Corporation (SIPC). La aplicabilidad de la protección compensatoria depende del estatus del cliente y de la naturaleza de la reclamación. La información adicional se divulga en la documentación legal pertinente y en los materiales que regulan la protección de los inversores.',
+      ctaHeading: 'Abra una cuenta en Frontegra Strategies',
+      ctaBody:
+        'Acceso a una infraestructura de intermediación regulada, asistencia profesional y soluciones de trading modernas.',
       ctaButton: 'Abrir una cuenta',
     },
     stocksEtfPage: {
@@ -3502,6 +3637,43 @@ export const translations = {
       ctaHeading: 'Obtenga acceso a las criptomonedas\nen un entorno de trading moderno',
       ctaButton: 'Comenzar a operar',
     },
+    contactsPage: {
+      breadcrumbCurrent: 'Contactos',
+      heroTitle: 'Contactos',
+      heroSubtitle:
+        'Contacte con Frontegra para apertura de cuenta, soporte de trading, liquidaciones y atención al cliente.',
+      intro:
+        'Hemos organizado los canales de contacto para que cada consulta llegue al equipo adecuado con rapidez: desde solicitudes generales hasta trading, legal y finanzas.',
+      primaryHeading: 'Contactos principales',
+      phoneLabel: 'Teléfono',
+      phoneValue: '+1 (___) ___-____',
+      phoneHint: 'Consultas generales y atención al cliente',
+      emailLabel: 'Correo electrónico',
+      primaryEmail: 'contact@frontegra.com',
+      emailHint: 'Correspondencia general y primeras consultas',
+      primaryCardStatus: 'Supervisamos estos canales en horario laboral.',
+      primaryCardCta: 'Contactar',
+      departmentsHeading: 'Contactos por área',
+      deptTradingTitle: 'Soporte de trading',
+      deptTradingBody: 'Ejecución de órdenes, entorno de trading y soporte operativo.',
+      deptTradingEmail: 'trading@frontegra.com',
+      deptFinanceTitle: 'Finanzas',
+      deptFinanceBody: 'Ingresos, retiros y operaciones de pago.',
+      deptFinanceEmail: 'finance@frontegra.com',
+      deptLegalTitle: 'Legal',
+      deptLegalBody: 'Consultas corporativas, regulatorias y documentación.',
+      deptLegalEmail: 'legal@frontegra.com',
+      deptSupportTitle: 'Servicio al cliente',
+      deptSupportBody: 'Cuenta, atención general e interacción con la plataforma.',
+      deptSupportEmail: 'support@frontegra.com',
+      deptVerificationTitle: 'Verificación',
+      deptVerificationBody: 'Preguntas sobre el proceso de verificación del cliente.',
+      deptVerificationEmail: 'verification@frontegra.com',
+      deptVipTitle: 'VIP / Clientes privados',
+      deptVipBody: 'Acompañamiento para clientes con formato de servicio individual.',
+      deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'No hay contactos por departamento en este momento.',
+    },
     faqPage: {
       heroTitle: 'Estamos aquí para ayudarte',
       searchAriaLabel: 'Buscar en artículos de ayuda',
@@ -3583,6 +3755,17 @@ export const translations = {
       required: 'Este campo es obligatorio',
       legalFooterNotice:
         'Al iniciar sesión o registrarse, acepta los Términos de uso y la Política de privacidad. Divulgación de riesgos.',
+      forgotEmailLabel: 'Su dirección de correo electrónico',
+      sendResetCode: 'Enviar código de restablecimiento',
+      sending: 'Enviando...',
+      codeLabel: 'Código de restablecimiento del correo',
+      newPassword: 'Nueva contraseña',
+      confirmNewPassword: 'Confirmar nueva contraseña',
+      resetPasswordButton: 'Restablecer contraseña',
+      resetting: 'Restableciendo...',
+      passwordReset: 'Contraseña restablecida correctamente. Por favor, inicie sesión.',
+      backToLogin: 'Volver al inicio de sesión',
+      resetCodeSentHint: 'Se ha enviado un código de restablecimiento a su correo.',
     },
     trading: {
       instruments: 'Instrumentos de trading',
@@ -4369,6 +4552,14 @@ export const translations = {
     breadcrumb: {
       ariaLabel: 'Ścieżka nawigacji',
     },
+    tradeInstrumentPageUi: {
+      marketInsight: 'Przegląd rynku',
+      marketPerspective: 'Perspektywa rynku',
+      marketStructure: 'Struktura rynku',
+      marketContext: 'Kontekst rynkowy',
+      structuralStandard: 'Standard strukturalny',
+      executionIntegrity: 'Integralność realizacji',
+    },
     newsPage: {
       breadcrumbNews: 'Pulse',
       heroTitle: 'Frontegra Pulse',
@@ -4640,9 +4831,11 @@ export const translations = {
     },
     licensesPage: {
       breadcrumbCurrent: 'Licencje i regulacje',
-      heroTitle: 'Licences, Regulation and Professional Memberships',
+      heroTitle: 'Licencje, regulacja i transparentność korporacyjna',
       heroDescription:
-        'Globalnie regulowany broker zobowiązany do najwyższych standardów zgodności i ładu korporacyjnego.',
+        'Frontegra Strategies prowadzi działalność w ramach uznanych standardów regulacyjnych i spełnia wysokie wymagania w zakresie zgodności, ładu korporacyjnego oraz transparentności publicznej.',
+      heroImageAlt:
+        'Abstrakcyjna ilustracja przepływu danych finansowych jako cienkie jasne linie — skojarzenie z regulowaną infrastrukturą i transparentnością.',
       card1LogoAlt: 'Komisja Papierów Wartościowych i Giełd USA (SEC)',
       card1Title: 'Komisja Papierów Wartościowych i Giełd USA (SEC)',
       card1BeforeLink:
@@ -4662,6 +4855,7 @@ export const translations = {
       card2P2:
         'FINRA dąży do utrzymania właściwych standardów w sektorze broker-dealer w Stanach Zjednoczonych. Organ kontroluje przestrzeganie branżowych zasad, monitoruje zawodową aktywność uczestników rynku i wzmacnia zaufanie do systemu finansowego poprzez ochronę interesów inwestorów oraz promowanie uczciwych praktyk rynkowych.',
       card2ViewDocumentLabel: 'Zobacz dokument',
+      card3ViewDocumentLabel: 'Zobacz na OpenCorporates',
       card3LogoAlt: 'OpenCorporates',
       card3Title: 'OpenCorporates',
       card3P1:
@@ -4676,17 +4870,18 @@ export const translations = {
       negBalPillarTitle: 'Ochrona przed saldem ujemnym',
       negBalPillarBody:
         'Frontegra Strategies oferuje klientom ochronę przed saldem ujemnym w ramach Umowy z klientem, pod warunkiem działania w dobrej wierze i nienadużywania tego mechanizmu. Stosujemy jasne zasady mające na celu, aby klienci nie tracili więcej niż łączna suma wpłat w typowych okolicznościach.',
-      fundsProtectionHeading: 'Ochrona środków klientów',
+      fundsProtectionHeading: 'Ochrona środków klientów i interesów inwestorów',
       fundsProtectionIntro:
-        'Jako podmiot regulowany Frontegra Strategies przestrzega następujących wymogów prawnych dotyczących środków klientów:',
-      fundsProtectionCard1Title: 'Segregacja środków',
+        'Frontegra Strategies utrzymuje wysokie standardy obchodzenia się ze środkami klientów, kontroli wewnętrznej oraz ochrony interesów inwestorów zgodnie z obowiązującymi wymaganiami i procedurami operacyjnymi spółki.',
+      fundsProtectionCard1Title: 'Segregacja środków klientów',
       fundsProtectionCard1Body:
-        'Wszystkie środki klientów wpłacone do Frontegra Strategies są w pełni oddzielone od własnych środków spółki i przechowywane na oddzielnych (segregowanych) rachunkach bankowych. Zapewnia to, że środki należące do klientów nie zostaną wykorzystane do innych celów. Audytorem naszych sprawozdań finansowych jest PwC, wiodący audytor finansowy o międzynarodowej reputacji, który potwierdza, że nasze operacje są prowadzone zgodnie z najwyższymi standardami.',
+        'Środki klientów są ewidencjonowane oddzielnie od środków własnych spółki i utrzymywane w ramach obowiązujących procedur oraz wewnętrznych mechanizmów kontroli. Podejście to ma na celu zapewnienie należytego obchodzenia się z aktywami klientów, przejrzystości procesów finansowych oraz przestrzeganie wysokich standardów dyscypliny operacyjnej.',
       fundsProtectionCard2Title: 'Ochrona inwestorów',
       fundsProtectionCard2Body:
-        'Frontegra Strategies, LLC jest członkiem Securities Investor Protection Corporation (SIPC). Prawo do rekompensaty zależy od statusu i charakteru roszczenia. Szczegóły znajdują się w naszej dokumentacji prawnej i polityce rekompensaty.',
-      ctaHeading:
-        'Platformy handlowe online Frontegra Strategies zostały wybrane ze względu na niezawodność, bezpieczeństwo i szybkość.',
+        'Frontegra Strategies, LLC jest członkiem Securities Investor Protection Corporation (SIPC). Zakres ochrony odszkodowawczej zależy od statusu klienta i charakteru roszczenia. Dodatkowe informacje są ujawniane w odpowiedniej dokumentacji prawnej oraz materiałach regulujących zasady ochrony inwestorów.',
+      ctaHeading: 'Otwórz konto w Frontegra Strategies',
+      ctaBody:
+        'Dostęp do regulowanej infrastruktury brokerskiej, profesjonalnego wsparcia i nowoczesnych rozwiązań tradingowych.',
       ctaButton: 'Otwórz konto',
     },
     stocksEtfPage: {
@@ -4937,6 +5132,43 @@ export const translations = {
       ctaHeading: 'Uzyskaj dostęp do kryptowalut\nw nowoczesnym środowisku handlowym',
       ctaButton: 'Rozpocznij handel',
     },
+    contactsPage: {
+      breadcrumbCurrent: 'Kontakt',
+      heroTitle: 'Kontakt',
+      heroSubtitle:
+        'Skontaktuj się z Frontegrą w sprawie otwarcia rachunku, wsparcia tradingowego, rozliczeń i obsługi klienta.',
+      intro:
+        'Uporządkowaliśmy kanały kontaktu tak, aby każde zapytanie trafiało szybko do właściwego zespołu — od spraw ogólnych po trading, prawo i finanse.',
+      primaryHeading: 'Główne dane kontaktowe',
+      phoneLabel: 'Telefon',
+      phoneValue: '+1 (___) ___-____',
+      phoneHint: 'Zapytania ogólne i obsługa klienta',
+      emailLabel: 'E-mail',
+      primaryEmail: 'contact@frontegra.com',
+      emailHint: 'Korespondencja ogólna i pierwsze zapytania',
+      primaryCardStatus: 'Te kanały są monitorowane w godzinach pracy.',
+      primaryCardCta: 'Kontakt',
+      departmentsHeading: 'Kontakt według działów',
+      deptTradingTitle: 'Wsparcie tradingowe',
+      deptTradingBody: 'Realizacja zleceń, środowisko tradingowe i wsparcie operacyjne.',
+      deptTradingEmail: 'trading@frontegra.com',
+      deptFinanceTitle: 'Dział finansów',
+      deptFinanceBody: 'Wpłaty, wypłaty i operacje płatnicze.',
+      deptFinanceEmail: 'finance@frontegra.com',
+      deptLegalTitle: 'Dział prawny',
+      deptLegalBody: 'Sprawy korporacyjne, regulacyjne i dokumentacja.',
+      deptLegalEmail: 'legal@frontegra.com',
+      deptSupportTitle: 'Obsługa klienta',
+      deptSupportBody: 'Konto, ogólna obsługa i korzystanie z platformy.',
+      deptSupportEmail: 'support@frontegra.com',
+      deptVerificationTitle: 'Weryfikacja',
+      deptVerificationBody: 'Pytania dotyczące procesu weryfikacji klienta.',
+      deptVerificationEmail: 'verification@frontegra.com',
+      deptVipTitle: 'VIP / Klienci prywatni',
+      deptVipBody: 'Opieka nad klientami z indywidualnym modelem obsługi.',
+      deptVipEmail: 'private@frontegra.com',
+      departmentsEmpty: 'Brak kontaktów według działów.',
+    },
     faqPage: {
       heroTitle: 'Jesteśmy tu, aby pomóc',
       searchAriaLabel: 'Szukaj w artykułach',
@@ -5018,6 +5250,17 @@ export const translations = {
       required: 'To pole jest wymagane',
       legalFooterNotice:
         'Logując się lub rejestrując, akceptujesz Warunki korzystania i Politykę prywatności. Ujawnienie ryzyka.',
+      forgotEmailLabel: 'Twój adres e-mail',
+      sendResetCode: 'Wyślij kod resetowania',
+      sending: 'Wysyłanie...',
+      codeLabel: 'Kod resetowania z e-maila',
+      newPassword: 'Nowe hasło',
+      confirmNewPassword: 'Potwierdź nowe hasło',
+      resetPasswordButton: 'Resetuj hasło',
+      resetting: 'Resetowanie...',
+      passwordReset: 'Hasło zostało pomyślnie zresetowane. Zaloguj się.',
+      backToLogin: 'Powrót do logowania',
+      resetCodeSentHint: 'Kod resetowania został wysłany na Twój adres e-mail.',
     },
     trading: {
       instruments: 'Instrumenty handlowe',

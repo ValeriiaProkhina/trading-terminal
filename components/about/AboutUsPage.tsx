@@ -76,8 +76,8 @@ export function AboutUsPage({
     object-[60%_55%]
     md:object-[65%_60%]
     lg:object-[70%_65%]
-    xl:object-[68%_68%]
-    2xl:object-[65%_72%]
+    xl:object-[58%_46%]
+    
   "
 />
 

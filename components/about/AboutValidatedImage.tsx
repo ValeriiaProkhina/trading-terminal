@@ -9,6 +9,9 @@ type AboutValidatedImageProps = {
   imgClassName?: string;
   /** Optional aspect ratio wrapper, e.g. "aspect-[4/3]" */
   aspectClassName?: string;
+  /** Cleared automatically when the image falls back after a load error. */
+  srcSet?: string;
+  sizes?: string;
 };
 
 /**
@@ -20,6 +23,8 @@ export function AboutValidatedImage({
   className,
   imgClassName,
   aspectClassName,
+  srcSet,
+  sizes,
 }: AboutValidatedImageProps) {
   const [activeSrc, setActiveSrc] = useState(src);
   const [failedOnce, setFailedOnce] = useState(false);
@@ -40,10 +45,14 @@ export function AboutValidatedImage({
     // Successful load — no-op; could hook analytics here
   }, []);
 
+  const useSrcSet = Boolean(srcSet && !failedOnce && activeSrc === src);
+
   const inner = (
     <img
       src={activeSrc}
       alt={alt}
+      srcSet={useSrcSet ? srcSet : undefined}
+      sizes={useSrcSet ? sizes : undefined}
       onError={handleError}
       onLoad={handleLoad}
       className={cn('h-full w-full object-cover', imgClassName)}

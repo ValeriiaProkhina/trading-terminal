@@ -14,7 +14,7 @@ import { translations } from '../translations'
 import { getNavItems, type NavItemResolved } from '../config/nav'
 import { ContactUsLeadForm } from './forms/ContactUsLeadForm'
 import { OpenAccountLeadForm, OpenAccountDisclaimerFooter } from './forms/OpenAccountLeadForm'
-import { LoginFormPanel } from './forms/LoginFormPanel'
+import { AuthFlowContainer, type AuthStep } from './auth/AuthFlowContainer'
 import { runMobileNavSweep } from '../utils/runMobileNavSweep'
 
 const MOBILE_NAV_ITEM_CLASS =
@@ -513,6 +513,7 @@ function SidebarLoginContent({
 }) {
   const publishHeader = usePublishSidebarHeader()
   const tr = translations[language]
+  const [authStep, setAuthStep] = useState<AuthStep>('login')
 
   useLayoutEffect(() => {
     publishHeader({ showBack: false, centerLogo: false })
@@ -524,15 +525,18 @@ function SidebarLoginContent({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-8 lg:px-12">
-      <h1 className="mb-8 font-heading text-4xl font-light tracking-tight text-foreground">
-        {loginTitle ?? tr.nav.logIn}
-      </h1>
-      <LoginFormPanel
+      {authStep === 'login' && (
+        <h1 className="mb-8 font-heading text-4xl font-light tracking-tight text-foreground">
+          {loginTitle ?? tr.nav.logIn}
+        </h1>
+      )}
+      <AuthFlowContainer
         language={language}
-        layout="sidebar"
+        variant="panel"
         onSuccess={onLoginSuccess}
         onClose={onClose}
         onSwitchToRegister={handleOpenAccount}
+        onStepChange={setAuthStep}
       />
     </div>
   )

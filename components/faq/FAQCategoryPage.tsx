@@ -25,7 +25,7 @@ export function FAQCategoryPage() {
   const articleCountLabel = formatFaqArticleCount(category.articles.length, t);
 
   return (
-    <div className="min-h-[50vh] overflow-x-hidden bg-gray-50/60">
+    <div className="min-h-[50vh] overflow-x-hidden bg-light-section">
 
       {/* HERO */}
       <FAQHero copy={t} compact />

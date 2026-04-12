@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Layers, Layout, ShieldCheck } from 'lucide-react';
+import { Layers, ShieldCheck } from 'lucide-react';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { CONTAINER_CLASS } from '../../config/layout';
@@ -27,8 +27,6 @@ const LICENSES_BAND_SRC_SET = `${LICENSES_BAND_1X} 792w, ${LICENSES_BAND_2X} 158
 
 const LICENSES_BAND_IMAGE_WIDTH = 1584;
 const LICENSES_BAND_IMAGE_HEIGHT = 672;
-
-const LICENSES_PILLAR_ICONS: readonly [LucideIcon, LucideIcon] = [Layout, ShieldCheck];
 
 const FUNDS_PROTECTION_CARD_ICONS: readonly [LucideIcon, LucideIcon] = [Layers, ShieldCheck];
 
@@ -177,21 +175,16 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
         <>
           <p className="text-[0.9375rem] leading-relaxed text-foreground/90">{t.card3P1}</p>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted-foreground">{t.card3P2}</p>
+          <p className="mt-5">
+            <RegLink
+              href={OPENCORPORATES_URL}
+              className="text-xs font-normal text-muted-foreground decoration-muted-foreground/50 hover:text-primary hover:decoration-primary"
+            >
+              {t.card3ViewDocumentLabel}
+            </RegLink>
+          </p>
         </>
       ),
-    },
-  ] as const;
-
-  const pillars = [
-    {
-      Icon: LICENSES_PILLAR_ICONS[0],
-      title: t.riskPillarTitle,
-      body: t.riskPillarBody,
-    },
-    {
-      Icon: LICENSES_PILLAR_ICONS[1],
-      title: t.negBalPillarTitle,
-      body: t.negBalPillarBody,
     },
   ] as const;
 
@@ -210,28 +203,28 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
 
   return (
     <main className="min-h-screen bg-white text-foreground">
-      <section className="border-b border-border bg-white">
+      <section className="border-b border-black/[0.05] bg-white">
         <div className={`${CONTAINER_CLASS} py-12 md:py-16 lg:py-20`}>
-          <div className="mb-8 [&_*]:!text-muted-foreground [&_a:hover]:!text-primary">
-            <Breadcrumb
-              embedded
-              ariaLabel={translations[language]?.breadcrumb?.ariaLabel}
-              items={[
-                { label: menuHome, to: '/' },
-                { label: translations[language]?.nav?.menu?.aboutUs ?? 'About Us', to: '/about' },
-                { label: t.breadcrumbCurrent },
-              ]}
-            />
-          </div>
-
           <div className="max-w-3xl">
+            <div className="mb-8 [&_*]:!text-black/40 [&_a:hover]:!text-primary">
+              <Breadcrumb
+                embedded
+                ariaLabel={translations[language]?.breadcrumb?.ariaLabel}
+                items={[
+                  { label: menuHome, to: '/' },
+                  { label: translations[language]?.nav?.menu?.aboutUs ?? 'About Us', to: '/about' },
+                  { label: t.breadcrumbCurrent },
+                ]}
+              />
+            </div>
+
             <div className="mb-5 flex items-center gap-3">
               <span className="h-2.5 w-2.5 shrink-0 bg-primary" aria-hidden />
-              <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground md:text-3xl lg:text-[2rem] lg:leading-tight">
+              <h1 className="font-heading text-2xl font-bold tracking-tight text-[#1f2933] md:text-3xl lg:text-[2rem] lg:leading-tight">
                 {t.heroTitle}
               </h1>
             </div>
-            <p className="text-base font-semibold leading-snug text-foreground md:text-lg">{t.heroDescription}</p>
+            <p className="text-base font-semibold leading-snug text-[#1f2933]/90 md:text-lg">{t.heroDescription}</p>
           </div>
         </div>
       </section>
@@ -262,9 +255,9 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
         </div>
       </section>
 
-      <section className="relative border-b border-black/[0.04] bg-light-section">
-        <div className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden bg-light-section">
-          <div className="relative isolate">
+      <section className="relative overflow-hidden bg-light-section leading-none">
+        <div className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden bg-light-section leading-none">
+          <div className="relative isolate leading-none">
             <img
               src={LICENSES_BAND_1X}
               srcSet={LICENSES_BAND_SRC_SET}
@@ -274,7 +267,7 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
               sizes="100vw"
               decoding="async"
               loading="lazy"
-              className="relative z-0 block h-auto w-full min-h-[min(28vw,220px)] max-h-[min(78vh,880px)] object-cover object-[50%_42%] sm:object-[50%_40%] lg:object-[50%_38%]"
+              className="relative z-0 m-0 block h-auto w-full min-h-[min(28vw,220px)] max-h-[min(78vh,880px)] object-cover object-[50%_42%] sm:object-[50%_40%] lg:object-[50%_38%]"
             />
             <div
               className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-16 bg-gradient-to-b from-white from-0% via-white/35 to-transparent md:h-24"
@@ -284,37 +277,7 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
         </div>
       </section>
 
-      <section className="border-b border-black/[0.04] bg-white">
-        <div className={`${CONTAINER_CLASS} py-12 md:py-16 lg:py-20`}>
-          <div className="grid gap-12 md:grid-cols-2 md:gap-x-14 lg:gap-x-20">
-            {pillars.map((pillar) => {
-              const PillarIcon = pillar.Icon;
-              return (
-              <div key={pillar.title} className="group relative">
-                <div
-                  className="absolute left-0 top-1 bottom-1 w-[2px] rounded-full bg-primary/65 transition-colors group-hover:bg-primary md:top-2 md:bottom-2"
-                  aria-hidden
-                />
-                <div className="relative pl-5 md:pl-6">
-                  <PillarIcon
-                    className="mb-4 size-6 shrink-0 stroke-[1.6] text-[#1f2933]/70 opacity-85 transition-colors duration-200 group-hover:text-primary md:size-7"
-                    aria-hidden
-                  />
-                  <h2 className="font-heading text-lg font-bold leading-snug text-foreground md:text-xl">
-                    {pillar.title}
-                  </h2>
-                  <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted-foreground md:text-base">
-                    {pillar.body}
-                  </p>
-                </div>
-              </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-b border-white/10 bg-[#061c18]">
+      <section className="relative z-0 -mt-px border-b border-white/10 bg-[#061c18]">
         <div className={`${CONTAINER_CLASS} py-14 md:py-16 lg:py-20`}>
           <header className="mb-10 max-w-3xl md:mb-12">
             <h2 className="font-heading text-2xl font-bold tracking-tight text-white md:text-3xl">
@@ -360,6 +323,9 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
 
             <div className="relative z-10 text-center">
               <h2 className="about-cta-heading">{t.ctaHeading}</h2>
+              <p className="mx-auto mt-5 max-w-2xl text-base font-normal leading-relaxed text-white/85 md:mt-6 md:text-lg">
+                {t.ctaBody}
+              </p>
 
               {onOpenAccountClick && (
                 <div className="mt-6 flex justify-center md:mt-8">

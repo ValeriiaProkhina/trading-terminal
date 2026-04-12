@@ -16,7 +16,7 @@ type FaqLayoutProps = {
 
 export function FaqLayout({ headerProps, language, setLanguage }: FaqLayoutProps) {
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-foreground">
+    <div className="min-h-screen bg-light-section text-foreground">
       <Header {...headerProps} />
       <Outlet context={{ language } satisfies FaqOutletContext} />
       <Footer language={language} setLanguage={setLanguage} />
