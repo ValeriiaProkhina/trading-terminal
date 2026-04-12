@@ -32,7 +32,7 @@ function getAuthPrefix(): string {
   return trimmed || '/api/v1/auth';
 }
 
-function authUrl(path: 'verify-code' | 'register'): string {
+function authUrl(path: 'verify-code' | 'register' | 'forgot-password' | 'reset-password'): string {
   const base = getServerUrl();
   const prefix = getAuthPrefix();
   return `${base}${prefix}/${path}`;
@@ -134,10 +134,63 @@ export async function postRegister(
   }
 }
 
-/**
- * Username for register API when the UI only collects email (Open Account sidebar).
- * Backend expects a unique username; local-part is sanitized to [a-z0-9_].
- */
+/** POST forgot-password — body { email }. Backend: { success: true } | { detail?, message?, error? } */
+export async function postForgotPassword(
+  rawEmail: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const email = sanitizeText(rawEmail);
+  try {
+    const response = await fetch(authUrl('forgot-password'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = (await response.json().catch(() => ({}))) as {
+      success?: boolean;
+      detail?: unknown;
+      message?: string;
+      error?: string;
+      errmsg?: string;
+    };
+    if (response.ok && data.success === true) {
+      return { ok: true };
+    }
+    return { ok: false, message: getApiErrorMessage(data, 'Failed to send reset code') };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Network error';
+    return { ok: false, message: msg };
+  }
+}
+
+/** POST reset-password — body { email, code, password }. Backend: { success: true } | { detail?, message?, error? } */
+export async function postResetPassword(
+  email: string,
+  code: string,
+  password: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const response = await fetch(authUrl('reset-password'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: sanitizeText(email), code: sanitizeText(code), new_password: password }),
+    });
+    const data = (await response.json().catch(() => ({}))) as {
+      success?: boolean;
+      detail?: unknown;
+      message?: string;
+      error?: string;
+      errmsg?: string;
+    };
+    if (response.ok && data.success === true) {
+      return { ok: true };
+    }
+    return { ok: false, message: getApiErrorMessage(data, 'Failed to reset password') };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Network error';
+    return { ok: false, message: msg };
+  }
+}
+
 export function deriveUsernameFromEmail(rawEmail: string): string {
   const email = sanitizeText(rawEmail).toLowerCase();
   const at = email.indexOf('@');

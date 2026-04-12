@@ -11,9 +11,10 @@ export type LoginFormPanelProps = {
   onSuccess: (token: string, user: unknown) => void;
   onClose: () => void;
   onSwitchToRegister: () => void;
+  onForgotPasswordClick?: () => void;
   language?: Language;
-  /** 'sidebar' — узкая колонка, кнопки столбиком, без OAuth */
   layout?: 'sidebar' | 'page';
+  appearance?: 'mui' | 'fintech';
 };
 
 function SigninActions({
@@ -86,8 +87,10 @@ export function LoginFormPanel({
   onSuccess,
   onClose,
   onSwitchToRegister,
+  onForgotPasswordClick,
   language = 'en',
   layout = 'sidebar',
+  appearance,
 }: LoginFormPanelProps) {
   const t = translations[language]?.auth || translations['en'].auth;
   const [username, setUsername] = useState('');
@@ -145,7 +148,7 @@ export function LoginFormPanel({
 
   const openAccountText = (t as { openAccount?: string }).openAccount ?? 'Open an Account';
 
-  const inputAppearance: 'fintech' | 'mui' = 'fintech';
+  const inputAppearance: 'fintech' | 'mui' = appearance ?? 'fintech';
 
   return (
     <div className="font-sans text-[#242B2D] antialiased">
@@ -202,19 +205,17 @@ export function LoginFormPanel({
         />
       </form>
 
-      <div className={layout === 'sidebar' ? 'mt-6 text-left' : 'mt-6 text-center'}>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-          }}
-          className="text-sm font-medium text-primary underline-offset-2 hover:underline"
-        >
-          {(t as { forgotPassword?: string }).forgotPassword ?? 'Forgot your Password?'}
-        </button>
-      </div>
-
-
+      {onForgotPasswordClick && (
+        <div className={layout === 'sidebar' ? 'mt-6 text-left' : 'mt-6 text-center'}>
+          <button
+            type="button"
+            onClick={onForgotPasswordClick}
+            className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+          >
+            {(t as { forgotPassword?: string }).forgotPassword ?? 'Forgot your Password?'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

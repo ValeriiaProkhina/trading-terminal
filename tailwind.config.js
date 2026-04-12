@@ -209,6 +209,11 @@ export default {
 
         /** Liquidity Block 8 — vertical “flow” line on accent cards */
         'pillar-line-scan': 'scan 5s ease-in-out infinite',
+
+        /** TradeInstrumentPage — crypto Block 1 globe */
+        'crypto-intro-globe-drift': 'crypto-intro-globe-drift 7s ease-in-out infinite',
+        'crypto-intro-globe-glow': 'crypto-intro-globe-glow 6.5s ease-in-out infinite',
+        'crypto-intro-globe-shine': 'crypto-intro-globe-shine 14s ease-in-out infinite',
       
         'accordion-down': 'accordion-down 0.38s cubic-bezier(0.32, 0.72, 0, 1) forwards',
         'accordion-up': 'accordion-up 0.52s cubic-bezier(0.33, 1, 0.68, 1) forwards',

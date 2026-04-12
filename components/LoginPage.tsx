@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LoginFormPanel } from './forms/LoginFormPanel';
 import type { Language } from '../App';
+import { AuthFlowContainer, type AuthStep } from './auth/AuthFlowContainer';
 
 interface LoginPageProps {
   language: Language;
@@ -11,6 +11,7 @@ interface LoginPageProps {
 
 export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPageProps) {
   const navigate = useNavigate();
+  const [authStep, setAuthStep] = useState<AuthStep>('login');
 
   // If already authenticated — send to terminal
   useEffect(() => {
@@ -40,15 +41,16 @@ export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPage
       {/* White panel */}
       <div className="w-full bg-white px-8 py-10 sm:px-10 flex justify-center">
         <div className="max-w-[360px] w-full">
-          {/* Heading */}
-          <h1 className="font-heading text-[1.75rem] font-light leading-[1.2] tracking-tight text-loginText">
-            Log in to your account
-          </h1>
+          {authStep === 'login' && (
+            <h1 className="font-heading text-[1.75rem] font-light leading-[1.2] tracking-tight text-loginText">
+              Log in to your account
+            </h1>
+          )}
 
           <div className="mt-8">
-            <LoginFormPanel
+            <AuthFlowContainer
               language={language}
-              layout="page"
+              variant="panel"
               onSuccess={handleSuccess}
               onClose={() => {
                 // After successful login token is already in localStorage —
@@ -56,6 +58,7 @@ export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPage
                 if (!localStorage.getItem('auth_token')) navigate('/', { replace: true });
               }}
               onSwitchToRegister={onOpenAccount}
+              onStepChange={setAuthStep}
             />
           </div>
         </div>

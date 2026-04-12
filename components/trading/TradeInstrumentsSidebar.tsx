@@ -86,19 +86,23 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
         })}
       </nav>
 
-      {/* Desktop — editorial sidebar */}
+      {/* Desktop — column fills row height (same bg as nav); inner shell stays sticky + scrollable */}
       <aside
         className="
-          hidden md:flex shrink-0
-          w-[220px]
-          flex-col
-          border-r border-black/[0.05]
-          bg-white
-          pt-6 pb-6
+          hidden md:flex md:w-[220px] md:shrink-0 md:self-stretch
+          md:flex-col
+          md:border-r md:border-black/[0.05] md:bg-white
         "
         aria-label={tradeLabel}
       >
-        <nav className="flex flex-col gap-1 px-4">
+        <div
+          className="
+            flex flex-col pt-6 pb-6
+            md:sticky md:top-[4.5rem] md:z-30
+            md:max-h-[calc(100dvh-4.5rem)] md:overflow-y-auto md:overscroll-y-contain
+          "
+        >
+          <nav className="flex flex-col gap-1 px-4">
           {TRADE_SIDEBAR_NAV.map((item) => {
             const label = labels?.[item.labelKey] ?? item.labelKey;
             const Icon = item.icon;
@@ -171,7 +175,8 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
               </Fragment>
             );
           })}
-        </nav>
+          </nav>
+        </div>
       </aside>
     </>
   );

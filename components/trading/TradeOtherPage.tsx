@@ -8,6 +8,7 @@ import { ContentBanner } from '../ContentBanner';
 import { AboutValidatedImage } from '../about/AboutValidatedImage';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 import { TRADE_CONTENT_BANNER_BACKGROUND } from './tradeContentBannerMedia';
+import { getTradeInstrumentPageUi } from '../../config/tradeInstrumentPageUi';
 
 type OutletCtx = { language: Language; user?: unknown; onStartTradingClick?: () => void };
 
@@ -46,6 +47,8 @@ const ABOOK_FEATURE_ICONS = [
   '/icons/core-reporting.svg',
 ] as const;
 
+const ABOOK_INTRO_BLOCK_IMAGE = '/images/trading/abook-intro-visual.webp';
+
 function getAbookPage(language: Language): AbookPageT {
   const t = translations[language] as unknown as { abookPage?: AbookPageT };
   return t.abookPage ?? (translations.en as unknown as { abookPage: AbookPageT }).abookPage;
@@ -59,6 +62,7 @@ function ABookContent({
   onStartTradingClick?: () => void;
 }) {
   const t = getAbookPage(language);
+  const ui = getTradeInstrumentPageUi(language);
   const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
 
   const features = [
@@ -72,36 +76,70 @@ function ABookContent({
     <>
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
-          {/* Block 1 — intro */}
-          <div className="relative max-w-[760px]">
-            <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
-            <div className="relative space-y-7 px-2 py-2 md:px-4">
-              <p
-                className={cn(
-                  'font-light tracking-tight text-[19px] leading-[1.65] text-[#1f2933]/70 sm:text-[20px]',
-                  'tracking-[-0.01em]',
-                )}
-              >
-                {(() => {
-                  const parts = t.introP1.split(' — ');
-                  if (parts.length < 2) return t.introP1;
-                  const [lead, ...rest] = parts;
-                  return (
-                    <>
-                      <span className="font-medium text-[#1f2933]">{lead}</span>
-                      {' \u2014 '}
-                      {rest.join(' — ')}
-                    </>
-                  );
-                })()}
-              </p>
-              <p className="max-w-[620px] font-light tracking-tight text-[15.5px] leading-[1.7] text-muted-foreground sm:text-[16.5px]">
-                {t.introP2}
-              </p>
-              <div className="pt-2">
-                <div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" />
+          {/* Block 1 — intro + visual (same shell as TradeInstrumentPage currencies/indices) */}
+          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+            <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
+              <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
+              <div className="relative space-y-7 px-2 py-2 md:px-4">
+                <p
+                  className={cn(
+                    'font-light tracking-tight text-[19px] leading-[1.65] text-[#1f2933]/70 sm:text-[20px]',
+                    'tracking-[-0.01em]',
+                  )}
+                >
+                  {(() => {
+                    const parts = t.introP1.split(' — ');
+                    if (parts.length < 2) return t.introP1;
+                    const [lead, ...rest] = parts;
+                    return (
+                      <>
+                        <span className="font-medium text-[#1f2933]">{lead}</span>
+                        {' \u2014 '}
+                        {rest.join(' — ')}
+                      </>
+                    );
+                  })()}
+                </p>
+                <p className="max-w-[620px] font-light tracking-tight text-[15.5px] leading-[1.7] text-muted-foreground sm:text-[16.5px]">
+                  {t.introP2}
+                </p>
+                <div className="pt-2">
+                  <div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" />
+                </div>
               </div>
             </div>
+
+            <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
+  
+  <div
+    className="pointer-events-none absolute left-1/2 top-[42%] h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.06] blur-3xl sm:h-[300px] sm:w-[300px] lg:top-1/2 lg:h-[340px] lg:w-[340px]"
+    aria-hidden
+  />
+
+  <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.04] backdrop-blur-[3px] p-4 sm:p-6 shadow-[0_25px_60px_rgba(0,0,0,0.03)] transition-transform duration-700 hover:scale-[1.02]">
+  
+    <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-50 pointer-events-none z-[1]" />
+    
+    <div className="relative z-[2]">
+      <AboutValidatedImage
+        src={ABOOK_INTRO_BLOCK_IMAGE}
+        alt="A-Book execution model visualization"
+        aspectClassName="aspect-[1170/912] h-auto w-full"
+        className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
+        imgClassName="
+          object-contain 
+          object-center 
+          scale-[1.1] 
+          lg:scale-[1.15]
+          drop-shadow-[0_15px_35px_rgba(0,0,0,0.05)]
+          contrast-[1.12] 
+          brightness-[1.03]
+          transition-transform duration-700 hover:scale-[1.2]
+        "
+      />
+    </div>
+  </div>
+</div>
           </div>
 
           {/* Block 2 — editorial */}
@@ -111,8 +149,8 @@ function ABookContent({
               <div className="h-fit space-y-5 lg:sticky lg:top-24">
                 <div className="flex items-center gap-2">
                   <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                  <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground/60" lang="en">
-                    Execution integrity
+                  <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground/60">
+                    {ui.executionIntegrity}
                   </span>
                 </div>
                 <h2
@@ -244,7 +282,7 @@ function ABookContent({
                   <div className="mb-5 flex items-center gap-2">
                     <span className="h-[3px] w-[3px] rounded-full bg-primary" />
                     <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-[#1f2933]/45">
-                      Structural standard
+                      {ui.structuralStandard}
                     </span>
                   </div>
                   <h2

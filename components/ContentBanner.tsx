@@ -170,30 +170,45 @@ export function ContentBanner({
         </div>
       ) : (
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-          <picture className="absolute inset-0 block">
-            {bannerWebp ? <source type="image/webp" srcSet={bannerWebp} /> : null}
-            <img
-              src={bannerFallback}
-              alt=""
-              className="h-full w-full object-cover object-center opacity-[0.6] saturate-[0.95]"
-              decoding="async"
-            />
-          </picture>
 
-          <div className="absolute inset-0 bg-white/10" />
+  <picture className="absolute inset-0 block">
+    {bannerWebp ? <source type="image/webp" srcSet={bannerWebp} /> : null}
+    <img
+      src={bannerFallback}
+      alt=""
+      className="h-full w-full object-cover object-right 
+        opacity-[0.75] contrast-[1.35] brightness-[1.02] saturate-[0.8] sharp-img"
+      decoding="async"
+    />
+  </picture>
 
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.78) 22%, rgba(255,255,255,0.45) 42%, rgba(255,255,255,0.15) 65%, rgba(255,255,255,0.04) 82%, rgba(255,255,255,0) 96%)',
-            }}
-          />
 
-          <div className="absolute inset-x-0 top-0 h-[min(40%,220px)] bg-gradient-to-b from-white/70 to-transparent" />
+  <div
+    className="absolute inset-0"
+    style={{
+      background:
+        'linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 25%, rgba(255,255,255,0.8) 40%, rgba(255,255,255,0) 70%)',
+    }}
+  />
 
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(0,0,0,0.04),transparent_60%)]" />
-        </div>
+  <div 
+    className="absolute inset-0"
+    style={{
+      background: 'radial-gradient(circle at 75% 45%, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 55%)',
+    }}
+  />
+
+  <div 
+    className="absolute inset-0 opacity-50"
+    style={{
+      background: 'linear-gradient(115deg, transparent 60%, rgba(255,255,255,0.3) 70%, rgba(255,255,255,0.6) 72%, rgba(255,255,255,0.1) 75%, transparent 85%)',
+    }}
+  />
+
+  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+
+  <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_50%,rgba(3,89,74,0.05)_0%,transparent_40%)]" />
+</div>
       )}
 
       {/* Content */}

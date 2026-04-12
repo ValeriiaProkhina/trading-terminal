@@ -29,7 +29,7 @@ type FAQCategoriesProps = {
 
 export function FAQCategories({ categories, articleCountCopy }: FAQCategoriesProps) {
   return (
-    <section className="px-4 py-16 sm:px-6 md:py-20">
+    <section className="bg-light-section px-4 py-16 sm:px-6 md:py-20">
   <div className={cn(PAGE_CONTENT_MAX_CLASS)}>
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-7">
       {categories.map((cat) => {
@@ -57,7 +57,7 @@ export function FAQCategories({ categories, articleCountCopy }: FAQCategoriesPro
               'hover:before:opacity-100',
 
 
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF9]',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-light-section',
             )}
           >
 

@@ -8,6 +8,7 @@ import { ContentBanner } from '../ContentBanner';
 import { AboutValidatedImage } from '../about/AboutValidatedImage';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 import { TRADE_CONTENT_BANNER_BACKGROUND } from './tradeContentBannerMedia';
+import { getTradeInstrumentPageUi } from '../../config/tradeInstrumentPageUi';
 
 type OutletCtx = { language: Language; user?: unknown; onStartTradingClick?: () => void };
 
@@ -91,9 +92,12 @@ const STOCKS_ETF_FEATURE_ICON_SRC = [
   '/icons/core-api.svg', // flexibility of access / approach
 ] as const;
 
+const STOCKS_ETF_INTRO_BLOCK_IMAGE = '/images/trading/stocks-etf-intro-visual.webp';
+
 /** Rich content for stocks-etf slug. */
 function StocksEtfContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
   const t = getStocksEtf(language);
+  const ui = getTradeInstrumentPageUi(language);
   const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
 
   const features = [
@@ -107,55 +111,68 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
     <section className="bg-gray-50">
       <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
-{/* Block 1 — intro */}
-<div className="relative max-w-[760px]">
+{/* Block 1 — intro + visual (same shell as currencies / indices Block 1) */}
+<div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
 
-  {/* background panel — left-0 aligns with px-6 of parent container */}
-  <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
-
-  <div className="relative space-y-7 px-2 md:px-4 py-2">
-
-    {/* lead — highlight opening phrase (before em-dash) across all translations */}
-    <p
-      className="
-        text-[19px] sm:text-[20px]
-        leading-[1.65]
-        text-[#1f2933]/70
-        font-light
-        tracking-[-0.01em]
-      "
-    >
-      {(() => {
-        const parts = t.introP1.split(' — ');
-        if (parts.length < 2) return t.introP1;
-        const [lead, ...rest] = parts;
-        return (
-          <>
-            <span className="font-medium text-[#1f2933]">{lead}</span>
-            {' \u2014 '}
-            {rest.join(' — ')}
-          </>
-        );
-      })()}
-    </p>
-
-    {/* supporting */}
-    <p
-      className="
-        text-[15.5px] sm:text-[16.5px]
-        leading-[1.7]
-        text-muted-foreground
-        max-w-[620px]
-      "
-    >
-      {t.introP2}
-    </p>
-
-    {/* divider for rhythm */}
-    <div className="pt-2">
-      <div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" />
+  <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
+    <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
+    <div className="relative space-y-7 px-2 py-2 md:px-4">
+      <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
+        {(() => {
+          const parts = t.introP1.split(' — ');
+          if (parts.length < 2) return t.introP1;
+          const [lead, ...rest] = parts;
+          return (
+            <>
+              <span className="font-medium text-[#1f2933]">{lead}</span>
+              {' \u2014 '}
+              {rest.join(' — ')}
+            </>
+          );
+        })()}
+      </p>
+      <p className="max-w-[620px] text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground">
+        {t.introP2}
+      </p>
+      <div className="pt-2">
+        <div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" />
+      </div>
     </div>
+  </div>
 
+
+  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
+
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px] lg:h-[350px] lg:w-[350px]"
+      aria-hidden
+    />
+
+
+    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02] hover:bg-white/[0.06]">
+      
+
+      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
+      
+      <div className="relative z-[2]">
+        <AboutValidatedImage
+          src={STOCKS_ETF_INTRO_BLOCK_IMAGE}
+          alt="Stocks and ETF Market Map"
+          aspectClassName="aspect-[1168/896] h-auto w-full"
+          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
+          imgClassName="
+            object-contain 
+            object-center 
+            scale-110 
+            lg:scale-[1.15]
+            contrast-[1.1] 
+            brightness-[1.02]
+            drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)]
+            transition-transform duration-1000 ease-out hover:scale-[1.2]
+          "
+        />
+      </div>
+    </div>
   </div>
 </div>
 
@@ -177,7 +194,7 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
         <div className="flex items-center gap-2">
           <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
           <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">
-            Market insight
+            {ui.marketInsight}
           </span>
         </div>
 
@@ -247,7 +264,7 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
       <div className="flex items-center gap-2">
         <span className="h-[4px] w-[4px] rounded-full bg-primary" />
         <span className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground/60">
-          Market perspective
+          {ui.marketPerspective}
         </span>
       </div>
 
@@ -285,28 +302,15 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
 
 {/* BACKGROUND */}
 <div className="absolute inset-0">
-  <div className="w-full h-full relative overflow-hidden">
-
+  <div className="w-full h-full relative overflow-hidden rounded-xl">
     <AboutValidatedImage
       src="/images/trading/stocks-b5.webp"
       alt=""
       className="h-full w-full"
-      imgClassName="
-        h-full w-full object-cover
-        brightness-[0.82] contrast-[1.1] saturate-[0.9]
-      "
+      imgClassName="h-full w-full object-cover brightness-[0.82] contrast-[1.1] saturate-[0.9]"
     />
-
-  
-    <div className="
-      absolute inset-0
-      bg-gradient-to-r
-      from-black/55 via-black/25 to-transparent
-    " />
-
-
+    <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-
   </div>
 </div>
 
@@ -320,18 +324,12 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
 
       <div className="flex items-center gap-2 mb-5">
         <span className="h-[3px] w-[3px] rounded-full bg-white/70" />
-        <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">
-          Structural standard
-        </span>
+        <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">{ui.structuralStandard}</span>
       </div>
 
-      <h2 className="text-[28px] sm:text-[32px] font-medium leading-[1.3] mb-6">
-        {t.block5Heading}
-      </h2>
+      <h2 className="text-[28px] sm:text-[32px] font-medium leading-[1.3] mb-6">{t.block5Heading}</h2>
 
-      <p className="text-[16px] leading-[1.7] text-white/85">
-        {t.block5P1}
-      </p>
+      <p className="text-[16px] leading-[1.7] text-white/85">{t.block5P1}</p>
 
     </div>
 
@@ -419,9 +417,12 @@ function getCurrencies(language: Language): StocksEtfT {
   return t.currenciesPage ?? (translations.en as unknown as { currenciesPage: StocksEtfT }).currenciesPage;
 }
 
+const CURRENCIES_INTRO_BLOCK_IMAGE = '/images/trading/intro-block-currencies-1.webp';
+
 /** Rich content for currencies slug. */
 function CurrenciesContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
   const t = getCurrencies(language);
+  const ui = getTradeInstrumentPageUi(language);
   const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
 
   const features = [
@@ -436,22 +437,45 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
-          {/* Block 1 — intro */}
-          <div className="relative max-w-[760px]">
-            <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
-            <div className="relative space-y-7 px-2 md:px-4 py-2">
-              <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
-                {(() => {
-                  const parts = t.introP1.split(' \u2014 ');
-                  if (parts.length < 2) return t.introP1;
-                  const [lead, ...rest] = parts;
-                  return (<><span className="font-medium text-[#1f2933]">{lead}</span>{' \u2014 '}{rest.join(' \u2014 ')}</>);
-                })()}
-              </p>
-              <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">{t.introP2}</p>
-              <div className="pt-2"><div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" /></div>
-            </div>
-          </div>
+          {/* Block 1 — intro + visual (Currencies: G10 Majors focus) */}
+          <div className="relative flex flex-col gap-10 sm:gap-12 lg:flex-row lg:items-center lg:gap-12 xl:gap-20 container mx-auto px-4 md:px-6">
+  <div className="relative min-w-0 flex-1 lg:max-w-[720px] z-10">
+    <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
+    <div className="relative space-y-7 px-2 md:px-4 py-2">
+      <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
+        {(() => {
+          const parts = t.introP1.split(' \u2014 ');
+          if (parts.length < 2) return t.introP1;
+          const [lead, ...rest] = parts;
+          return (<><span className="font-medium text-[#1f2933]">{lead}</span>{' \u2014 '}{rest.join(' \u2014 ')}</>);
+        })()}
+      </p>
+      <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">{t.introP2}</p>
+      <div className="pt-2"><div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" /></div>
+    </div>
+  </div>
+
+  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px]"
+      aria-hidden
+    />
+
+    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02]">
+      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
+      
+      <div className="relative z-[2]">
+        <AboutValidatedImage
+          src={CURRENCIES_INTRO_BLOCK_IMAGE}
+          alt=""
+          aspectClassName="aspect-[1168/896] h-auto w-full"
+          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
+          imgClassName="object-contain object-center scale-110 lg:scale-[1.15] contrast-[1.1] brightness-[1.03] drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)] transition-transform duration-1000 ease-out hover:scale-[1.2]"
+        />
+      </div>
+    </div>
+  </div>
+</div>
 
           {/* Block 2 — editorial 2-col */}
           <section className="relative py-14 md:py-16">
@@ -460,7 +484,7 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
               <div className="space-y-5 lg:sticky lg:top-24 h-fit">
                 <div className="flex items-center gap-2">
                   <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                  <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">Market insight</span>
+                  <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">{ui.marketInsight}</span>
                 </div>
                 <h2 className="text-[22px] sm:text-[24px] font-medium leading-tight text-[#1f2933] tracking-[-0.01em]">{t.block2Heading}</h2>
                 <div className="h-px w-12 bg-gradient-to-r from-primary/50 to-transparent" />
@@ -485,7 +509,7 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
               <div className="space-y-6">
                 <div className="flex items-center gap-2">
                   <span className="h-[4px] w-[4px] rounded-full bg-primary" />
-                  <span className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground/60">Market perspective</span>
+                  <span className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground/60">{ui.marketPerspective}</span>
                 </div>
                 <h2 className="text-[26px] sm:text-[30px] font-medium leading-[1.2] tracking-[-0.01em] text-[#1f2933] max-w-[420px]">{t.block4Heading}</h2>
                 <div className="h-px w-16 bg-gradient-to-r from-primary/60 to-transparent" />
@@ -502,7 +526,7 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
           {/* Block 5 — image background */}
       <section className="relative py-20 lg:py-24">
         <div className="absolute inset-0">
-          <div className="w-full h-full relative overflow-hidden rounded-2xl">
+          <div className="w-full h-full relative overflow-hidden rounded-xl">
             <AboutValidatedImage
               src="/images/trading/currencies-block5-global-finance-flow.webp"
               alt=""
@@ -518,7 +542,7 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
             <div className="max-w-md text-white">
               <div className="flex items-center gap-2 mb-5">
                 <span className="h-[3px] w-[3px] rounded-full bg-white/70" />
-                <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">Structural standard</span>
+                <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">{ui.structuralStandard}</span>
               </div>
               <h2 className="text-[28px] sm:text-[32px] font-medium leading-[1.3] mb-6">{t.block5Heading}</h2>
               <p className="text-[16px] leading-[1.7] text-white/85">{t.block5P1}</p>
@@ -584,9 +608,12 @@ function getMetals(language: Language): MetalsT {
   return t.metalsPage ?? (translations.en as unknown as { metalsPage: MetalsT }).metalsPage;
 }
 
+const METALS_INTRO_BLOCK_IMAGE = '/images/trading/mettals-1.webp';
+
 /** Rich content for metals slug. */
 function MetalsContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
   const t = getMetals(language);
+  const ui = getTradeInstrumentPageUi(language);
   const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
 
   const features = [
@@ -601,27 +628,50 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
-          {/* Block 1 — intro with heading */}
-          <div className="relative max-w-[760px]">
-            <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
-            <div className="relative space-y-7 px-2 md:px-4 py-2">
-              <div className="flex items-center gap-2">
-                <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">Market structure</span>
-              </div>
-              <h2 className="text-[22px] sm:text-[26px] font-medium leading-[1.25] tracking-[-0.01em] text-[#1f2933]">{t.introHeading}</h2>
-              <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
-                {(() => {
-                  const parts = t.introP1.split(' \u2014 ');
-                  if (parts.length < 2) return t.introP1;
-                  const [lead, ...rest] = parts;
-                  return (<><span className="font-medium text-[#1f2933]">{lead}</span>{' \u2014 '}{rest.join(' \u2014 ')}</>);
-                })()}
-              </p>
-              <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">{t.introP2}</p>
-              <div className="pt-2"><div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" /></div>
-            </div>
-          </div>
+          {/* Block 1 — intro with heading + visual (aligned with currencies / crypto intro) */}
+          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+  <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
+    <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
+    <div className="relative space-y-7 px-2 md:px-4 py-2">
+      <div className="flex items-center gap-2">
+        <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
+        <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">{ui.marketStructure}</span>
+      </div>
+      <h2 className="text-[22px] sm:text-[26px] font-medium leading-[1.25] tracking-[-0.01em] text-[#1f2933]">{t.introHeading}</h2>
+      <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
+        {(() => {
+          const parts = t.introP1.split(' \u2014 ');
+          if (parts.length < 2) return t.introP1;
+          const [lead, ...rest] = parts;
+          return (<><span className="font-medium text-[#1f2933]">{lead}</span>{' \u2014 '}{rest.join(' \u2014 ')}</>);
+        })()}
+      </p>
+      <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">{t.introP2}</p>
+      <div className="pt-2"><div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" /></div>
+    </div>
+  </div>
+
+  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px]"
+      aria-hidden
+    />
+
+    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02]">
+      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
+      
+      <div className="relative z-[2]">
+        <AboutValidatedImage
+          src={METALS_INTRO_BLOCK_IMAGE}
+          alt=""
+          aspectClassName="aspect-[1152/896] h-auto w-full"
+          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
+          imgClassName="object-contain object-center scale-110 lg:scale-[1.15] contrast-[1.08] brightness-[1.02] drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)] transition-transform duration-1000 ease-out hover:scale-[1.2]"
+        />
+      </div>
+    </div>
+  </div>
+</div>
 
           {/* Feature cards */}
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -637,7 +687,7 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
               <div className="space-y-5 lg:sticky lg:top-24 h-fit">
                 <div className="flex items-center gap-2">
                   <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                  <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">Market context</span>
+                  <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">{ui.marketContext}</span>
                 </div>
                 <h2 className="text-[22px] sm:text-[24px] font-medium leading-tight text-[#1f2933] tracking-[-0.01em]">{t.block3Heading}</h2>
                 <div className="h-px w-12 bg-gradient-to-r from-primary/50 to-transparent" />
@@ -652,7 +702,7 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
           {/* Block 4 — image background (closing editorial section) */}
       <section className="relative py-20 lg:py-24">
         <div className="absolute inset-0">
-          <div className="w-full h-full relative overflow-hidden rounded-2xl">
+          <div className="w-full h-full relative overflow-hidden rounded-xl">
             <AboutValidatedImage
               src="/images/trading/metals-b4.webp"
               alt=""
@@ -668,7 +718,7 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
             <div className="max-w-md text-white">
               <div className="flex items-center gap-2 mb-5">
                 <span className="h-[3px] w-[3px] rounded-full bg-white/70" />
-                <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">Structural standard</span>
+                <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">{ui.structuralStandard}</span>
               </div>
               <h2 className="text-[28px] sm:text-[32px] font-medium leading-[1.3] mb-6">{t.block4Heading}</h2>
               <p className="text-[16px] leading-[1.7] text-white/85">{t.block4P1}</p>
@@ -733,9 +783,12 @@ function getIndices(language: Language): IndicesT {
   return t.indicesPage ?? (translations.en as unknown as { indicesPage: IndicesT }).indicesPage;
 }
 
+const INDICES_INTRO_BLOCK_IMAGE = '/images/trading/intro-block-indices.webp';
+
 /** Rich content for indices slug. */
 function IndicesContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
   const t = getIndices(language);
+  const ui = getTradeInstrumentPageUi(language);
   const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
 
   const features = [
@@ -757,26 +810,59 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
-          {/* Block 1 — intro */}
-          <div className="relative max-w-[760px]">
-            <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
-            <div className="relative space-y-7 px-2 md:px-4 py-2">
-              <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
-                {(() => {
-                  const parts = t.introP1.split(' \u2014 ');
-                  if (parts.length < 2) return t.introP1;
-                  const [lead, ...rest] = parts;
-                  return (<><span className="font-medium text-[#1f2933]">{lead}</span>{' \u2014 '}{rest.join(' \u2014 ')}</>);
-                })()}
-              </p>
-              <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">{t.introP2}</p>
-              <div className="pt-2"><div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" /></div>
-            </div>
-          </div>
+          {/* Block 1 — intro + visual (Original text styles + Integrated visual) */}
+          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+  <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
+    <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
+    <div className="relative space-y-7 px-2 md:px-4 py-2">
+      <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
+        {(() => {
+          const parts = t.introP1.split(' \u2014 ');
+          if (parts.length < 2) return t.introP1;
+          const [lead, ...rest] = parts;
+          return (
+            <>
+              <span className="font-medium text-[#1f2933]">{lead}</span>
+              {' \u2014 '}
+              {rest.join(' \u2014 ')}
+            </>
+          );
+        })()}
+      </p>
+      <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">
+        {t.introP2}
+      </p>
+      <div className="pt-2">
+        <div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" />
+      </div>
+    </div>
+  </div>
+
+  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px]"
+      aria-hidden
+    />
+
+    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02]">
+      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
+      
+      <div className="relative z-[2]">
+        <AboutValidatedImage
+          src={INDICES_INTRO_BLOCK_IMAGE}
+          alt=""
+          aspectClassName="aspect-[1168/896] h-auto w-full"
+          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
+          imgClassName="object-contain object-center scale-110 lg:scale-[1.15] contrast-[1.1] brightness-[1.02] drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)] transition-transform duration-1000 ease-out hover:scale-[1.2]"
+        />
+      </div>
+    </div>
+  </div>
+</div>
 
           {/* Block 2 — editorial 2-col */}
 <section className="relative py-16 md:py-20 bg-white overflow-hidden">
-  {/* 🟢 Додаємо делікатну сітку на фоні */}
+
   <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none" 
        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v1H0zM0 0v40h1V0z' fill='%2303594A' fill-rule='evenodd'/%3E%3C/svg%3E")` }} 
   />
@@ -785,7 +871,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
     <div className="space-y-6 lg:sticky lg:top-32">
       <div className="flex items-center gap-2">
         <span className="h-[1px] w-8 bg-primary/40" />
-        <span className="text-[10px] tracking-[0.3em] uppercase text-primary/60 font-semibold">Market insight</span>
+        <span className="text-[10px] tracking-[0.3em] uppercase text-primary/60 font-semibold">{ui.marketInsight}</span>
       </div>
       <h2 className="font-heading text-[24px] md:text-[28px] font-light leading-tight text-[#1f2933] tracking-tight">
         {t.block2Heading}
@@ -816,7 +902,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
               <div className="space-y-6">
                 <div className="flex items-center gap-2">
                   <span className="h-[4px] w-[4px] rounded-full bg-primary" />
-                  <span className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground/60">Market perspective</span>
+                  <span className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground/60">{ui.marketPerspective}</span>
                 </div>
                 <h2 className="text-[26px] sm:text-[30px] font-medium leading-[1.2] tracking-[-0.01em] text-[#1f2933] max-w-[420px]">{t.block4Heading}</h2>
                 <div className="h-px w-16 bg-gradient-to-r from-primary/60 to-transparent" />
@@ -835,24 +921,15 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
 
 {/* BACKGROUND */}
 <div className="absolute inset-0">
-  <div className="w-full h-full relative overflow-hidden">
-
+  <div className="w-full h-full relative overflow-hidden rounded-xl">
     <AboutValidatedImage
       src="/images/liquidity-page/liquidity-why.webp"
       alt=""
       className="h-full w-full"
-      imgClassName="
-        h-full w-full object-cover
-        brightness-[0.7] contrast-[1.2] saturate-[0.85]
-      "
+      imgClassName="h-full w-full object-cover brightness-[0.82] contrast-[1.1] saturate-[0.9]"
     />
-
-    {/* deeper contrast for metals */}
-    <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent" />
-    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-
-    {/* subtle metallic light */}
-    <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.08)_0%,transparent_40%)]" />
+    <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
   </div>
 </div>
 
@@ -866,9 +943,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
       {/* label */}
       <div className="flex items-center gap-2 mb-6">
         <span className="h-[4px] w-[4px] rounded-full bg-white/80" />
-        <span className="text-[10.5px] uppercase tracking-[0.38em] text-white/60 font-medium">
-        Structural standard
-        </span>
+        <span className="text-[10.5px] uppercase tracking-[0.38em] text-white/60 font-medium">{ui.structuralStandard}</span>
       </div>
 
       {/* heading — більш “важкий” */}
@@ -886,7 +961,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
       </h2>
 
       {/* divider */}
-      <div className="h-px w-20 bg-gradient-to-r from-white/70 via-white/30 to-transparent mb-6" />
+      <div className="mb-6 h-px w-20 bg-gradient-to-r from-white/70 via-white/30 to-transparent" />
 
       {/* paragraph */}
       <p
@@ -1017,9 +1092,12 @@ function getCrypto(language: Language): CryptoT {
   return t.cryptoPage ?? (translations.en as unknown as { cryptoPage: CryptoT }).cryptoPage;
 }
 
+const CRYPTO_INTRO_GLOBE_WEBP = '/images/trading/intro-block-1.webp';
+
 /** Rich content for crypto slug. */
 function CryptoContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
   const t = getCrypto(language);
+  const ui = getTradeInstrumentPageUi(language);
   const tNav = (translations[language] as { nav?: { startTrading?: string } }).nav;
 
   const features = [
@@ -1034,22 +1112,65 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
-          {/* Block 1 — intro */}
-          <div className="relative max-w-[760px]">
-            <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
-            <div className="relative space-y-7 px-2 md:px-4 py-2">
-              <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
-                {(() => {
-                  const parts = t.introP1.split(' \u2014 ');
-                  if (parts.length < 2) return t.introP1;
-                  const [lead, ...rest] = parts;
-                  return (<><span className="font-medium text-[#1f2933]">{lead}</span>{' \u2014 '}{rest.join(' \u2014 ')}</>);
-                })()}
-              </p>
-              <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">{t.introP2}</p>
-              <div className="pt-2"><div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" /></div>
-            </div>
-          </div>
+          {/* Block 1 — intro + visual (layout + image shell match indices 784–827) */}
+          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+  <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
+    <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
+    <div className="relative space-y-7 px-2 md:px-4 py-2">
+      <p className="text-[19px] sm:text-[20px] leading-[1.65] text-[#1f2933]/70 font-light tracking-[-0.01em]">
+        {(() => {
+          const parts = t.introP1.split(' \u2014 ');
+          if (parts.length < 2) return t.introP1;
+          const [lead, ...rest] = parts;
+          return (
+            <>
+              <span className="font-medium text-[#1f2933]">{lead}</span>
+              {' \u2014 '}
+              {rest.join(' \u2014 ')}
+            </>
+          );
+        })()}
+      </p>
+      <p className="text-[15.5px] sm:text-[16.5px] leading-[1.7] text-muted-foreground max-w-[620px]">
+        {t.introP2}
+      </p>
+      <div className="pt-2">
+        <div className="h-px w-20 bg-gradient-to-r from-primary/40 to-transparent" />
+      </div>
+    </div>
+  </div>
+
+  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.08] blur-[100px]"
+      aria-hidden
+    />
+
+    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.02] backdrop-blur-[5px] p-4 sm:p-6 shadow-[0_35px_70px_rgba(0,0,0,0.05)] transition-all duration-700 hover:scale-[1.02]">
+      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
+      
+      <div className="relative z-[2]">
+        <AboutValidatedImage
+          src={CRYPTO_INTRO_GLOBE_WEBP}
+          alt="Decentralized Network Infrastructure"
+          aspectClassName="aspect-[9/7] h-auto w-full"
+          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
+          imgClassName="
+            object-contain 
+            object-center 
+            scale-110 
+            lg:scale-[1.2]
+            mix-blend-multiply
+            contrast-[1.12] 
+            brightness-[1.02]
+            drop-shadow-[0_25px_50px_rgba(0,0,0,0.08)]
+            transition-transform duration-1000 ease-out hover:scale-[1.25]
+          "
+        />
+      </div>
+    </div>
+  </div>
+</div>
 
           {/* Block 2 — editorial 2-col */}
           <section className="relative py-14 md:py-16">
@@ -1058,7 +1179,7 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
               <div className="space-y-5 lg:sticky lg:top-24 h-fit">
                 <div className="flex items-center gap-2">
                   <span className="h-[3px] w-[3px] rounded-full bg-primary/70" />
-                  <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">Market insight</span>
+                  <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/60">{ui.marketInsight}</span>
                 </div>
                 <h2 className="text-[22px] sm:text-[24px] font-medium leading-tight text-[#1f2933] tracking-[-0.01em]">{t.block2Heading}</h2>
                 <div className="h-px w-12 bg-gradient-to-r from-primary/50 to-transparent" />
@@ -1083,7 +1204,7 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
               <div className="space-y-6">
                 <div className="flex items-center gap-2">
                   <span className="h-[4px] w-[4px] rounded-full bg-primary" />
-                  <span className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground/60">Market perspective</span>
+                  <span className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground/60">{ui.marketPerspective}</span>
                 </div>
                 <h2 className="text-[26px] sm:text-[30px] font-medium leading-[1.2] tracking-[-0.01em] text-[#1f2933] max-w-[420px]">{t.block4Heading}</h2>
                 <div className="h-px w-16 bg-gradient-to-r from-primary/60 to-transparent" />
@@ -1117,7 +1238,7 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
             <div className="max-w-md text-white">
               <div className="flex items-center gap-2 mb-5">
                 <span className="h-[3px] w-[3px] rounded-full bg-white/70" />
-                <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">Structural standard</span>
+                <span className="text-[10px] uppercase tracking-[0.32em] text-white/60">{ui.structuralStandard}</span>
               </div>
               <h2 className="text-[28px] sm:text-[32px] font-medium leading-[1.3] mb-6">{t.block5Heading}</h2>
               <p className="text-[16px] leading-[1.7] text-white/85">{t.block5P1}</p>
