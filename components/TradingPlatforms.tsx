@@ -1,30 +1,32 @@
+import { Link } from 'react-router-dom';
 import { Language } from '../App';
 import { translations } from '../translations';
 import { ChevronRight } from 'lucide-react';
 
 import { CONTAINER_CLASS } from '../config/layout';
+import { TRADING_PLATFORMS_DEVICES_SRC } from '../config/tradingPlatformSectionMedia';
 
 const FEATURES = [
   {
     titleKey: 'expertsInTech',
-    title: 'Experts in Technology',
+    title: 'Unified trading environment',
     descriptionKey: 'expertsInTechDesc',
     description:
-      'Synchronised desktop, web, and mobile platforms accessible through a single, multi-currency account.',
+      'Work across desktop, web, and mobile within one synchronised infrastructure and a single account.',
   },
   {
     titleKey: 'customisation',
-    title: 'Customisation and Integrations',
+    title: 'Integrations for your workflows',
     descriptionKey: 'customisationDesc',
     description:
-      'Bespoke white label, FIX/HTTP API, tailored instruments and end-client setups. No minimum commitment required for API access.',
+      'Flexible platform configuration, white label, and API access for a more precise working setup.',
   },
   {
     titleKey: 'distributedNetwork',
-    title: 'Distributed Network',
+    title: 'Global infrastructure footprint',
     descriptionKey: 'distributedNetworkDesc',
     description:
-      'Backed by distributed infrastructure across global trading hubs.',
+      'Presence in key trading centres for stable market access and execution.',
   },
 ] as const;
 
@@ -34,8 +36,9 @@ interface TradingPlatformsProps {
 
 export function TradingPlatforms({ language }: TradingPlatformsProps) {
   const t = translations[language]?.platforms ?? translations['en'].platforms;
-  const title = t?.title ?? 'Proprietary Trading Platforms';
-  const learnMore = 'Learn More';
+  const title = t?.title ?? 'Frontegra trading platform';
+  const learnMore =
+    (t as { learnMore?: string })?.learnMore ?? 'About the platform';
 
   return (
     <section
@@ -83,10 +86,9 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
                 })}
               </ul>
 
-              <a
-                href="#"
+              <Link
+                to="/trading-platform"
                 className="trading-platforms-cta group btn-base mt-8 inline-flex h-[59px] items-center justify-center rounded border border-primary px-6 font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark"
-                onClick={(e) => e.preventDefault()}
               >
                 <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                   {learnMore}
@@ -94,7 +96,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
                 <span className="btn-chevron-wrap btn-chevron-wrap-5">
                   <ChevronRight className="h-5 w-5 btn-chevron-reveal" />
                 </span>
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -106,7 +108,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
               aria-hidden
             />
             <img
-              src="/images/devices.webp"
+              src={TRADING_PLATFORMS_DEVICES_SRC}
               alt=""
               aria-hidden
               className="relative z-[1] w-full object-contain object-left xl:max-h-full xl:object-center"

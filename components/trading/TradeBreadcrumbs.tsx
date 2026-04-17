@@ -58,12 +58,17 @@ function buildTradeBreadcrumbItems(pathname: string, language: Language): Breadc
   const segMatch = normalized.match(/^\/trade\/([^/]+)$/);
   if (segMatch) {
     const segment = segMatch[1];
-    const trade = getNavItems(language).find((n) => n.id === 'trade');
+    const navItems = getNavItems(language);
+    const trade = navItems.find((n) => n.id === 'trade');
     const child = trade?.children?.find((c) => {
       const hrefPath = (c.href ?? '').replace(/^\//, '');
       return hrefPath === `trade/${segment}` || c.href === `/trade/${segment}`;
     });
-    const title = child?.label ?? segment.replace(/-/g, ' ');
+    const topMatch = navItems.find((n) => {
+      const h = (n.href ?? '').replace(/^\//, '');
+      return h === `trade/${segment}` || n.href === `/trade/${segment}`;
+    });
+    const title = child?.label ?? topMatch?.label ?? segment.replace(/-/g, ' ');
     items.push({ label: title });
   }
 

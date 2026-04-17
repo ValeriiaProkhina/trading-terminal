@@ -24,7 +24,6 @@ export function HeroBanner({ language, onContactClick }: HeroBannerProps) {
       <img
         src="/images/1BE84892-88AE-4467-BF58-2B02A8E36BA2.jpg"
         alt=""
-        fetchPriority="high"
         className="hero-zoom absolute inset-0 h-full w-full object-cover object-center"
       />
       {/* Layer 2: Cool steel tint — desaturated skyline, institutional tone */}

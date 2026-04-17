@@ -1,14 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BarChart2,
   BookOpen,
-  Layers,
-  Shield,
   LineChart,
   Coins,
-  TrendingUp,
-  CircleDot,
-  Briefcase,
-  Landmark,
+  Gem,
   Wallet,
 } from 'lucide-react';
 
@@ -18,7 +14,9 @@ export type TradeSidebarLabelKey =
   | 'aggregation'
   | 'riskManagement'
   | 'stocksEtf'
-  | 'currenciesMetals'
+  | 'indices'
+  | 'currencies'
+  | 'metals'
   | 'futures'
   | 'options'
   | 'funds'
@@ -39,18 +37,20 @@ export type TradeSidebarNavItem = {
  */
 export const TRADE_SIDEBAR_NAV: TradeSidebarNavItem[] = [
   { labelKey: 'abook', href: '/trade/abook', icon: BookOpen },
-  { labelKey: 'aggregation', href: '/trade/aggregation', icon: Layers },
-  { labelKey: 'riskManagement', href: '/trade/risk-management', icon: Shield },
+  // { labelKey: 'aggregation', href: '/trade/aggregation', icon: Layers },
+  // { labelKey: 'riskManagement', href: '/trade/risk-management', icon: Shield },
   {
     labelKey: 'stocksEtf',
     href: '/trade/instruments/stocks-etf',
     icon: LineChart,
     showInstrumentsHeading: true,
   },
-  { labelKey: 'currenciesMetals', href: '/trade/instruments/currencies', icon: Coins },
-  { labelKey: 'futures', href: '/trade/instruments/futures', icon: TrendingUp },
-  { labelKey: 'options', href: '/trade/instruments/options', icon: CircleDot },
-  { labelKey: 'funds', href: '/trade/funds', icon: Briefcase },
-  { labelKey: 'bonds', href: '/trade/instruments/bonds', icon: Landmark },
-  { labelKey: 'crypto', href: '/trade/crypto', icon: Wallet },
+  { labelKey: 'indices', href: '/trade/instruments/indices', icon: BarChart2 },
+  { labelKey: 'currencies', href: '/trade/instruments/currencies', icon: Coins },
+  { labelKey: 'metals', href: '/trade/instruments/metals', icon: Gem },
+  // { labelKey: 'futures', href: '/trade/instruments/futures', icon: TrendingUp },
+  // { labelKey: 'options', href: '/trade/instruments/options', icon: CircleDot },
+  // { labelKey: 'funds', href: '/trade/funds', icon: Briefcase },
+  // { labelKey: 'bonds', href: '/trade/instruments/bonds', icon: Landmark },
+  { labelKey: 'crypto', href: '/trade/instruments/crypto', icon: Wallet },
 ];

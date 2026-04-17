@@ -10,11 +10,18 @@ export type NavItemConfig = {
 
 /** About Us dropdown → single page for all items (for now). */
 const ABOUT_CHILD_HREFS: Record<string, string> = {
-  whyEbh: '/about',
-  whoWeAre: '/about',
-  legalDocs: '/about',
-  protectionOfFunds: '/about',
-  liquidityProviders: '/about',
+  whyFrontegra: '/about',
+  ourInfrastructure: '/infrastructure',
+  technologyExecution: '/technologies',
+  liquidityAggregation: '/liquidity',
+  legalDocs: '/licenses',
+  protectionOfFunds: '/funds-protection',
+};
+
+/** News dropdown → single `/news` page with `tab` query. */
+const NEWS_CHILD_HREFS: Record<string, string> = {
+  marketNews: '/news?tab=market',
+  economicCalendar: '/news?tab=calendar',
 };
 
 /** Trade dropdown → in-app routes (instruments use sidebar layout). */
@@ -23,12 +30,14 @@ const TRADE_CHILD_HREFS: Record<string, string> = {
   aggregation: '/trade/aggregation',
   riskManagement: '/trade/risk-management',
   stocksEtf: '/trade/instruments/stocks-etf',
-  currenciesMetals: '/trade/instruments/currencies',
+  indices: '/trade/instruments/indices',
+  currencies: '/trade/instruments/currencies',
+  metals: '/trade/instruments/metals',
   futures: '/trade/instruments/futures',
   options: '/trade/instruments/options',
   funds: '/trade/funds',
   bonds: '/trade/instruments/bonds',
-  crypto: '/trade/crypto',
+  crypto: '/trade/instruments/crypto',
 };
 
 const NAV_STRUCTURE: NavItemConfig[] = [
@@ -36,11 +45,12 @@ const NAV_STRUCTURE: NavItemConfig[] = [
     id: 'aboutUs',
     labelKey: 'aboutUs',
     children: [
-      { labelKey: 'whyEbh' },
-      { labelKey: 'whoWeAre' },
-      { labelKey: 'legalDocs' },
+      { labelKey: 'whyFrontegra' },
+      { labelKey: 'ourInfrastructure' },
+      { labelKey: 'technologyExecution' },
+      { labelKey: 'liquidityAggregation' },
       { labelKey: 'protectionOfFunds' },
-      { labelKey: 'liquidityProviders' },
+      { labelKey: 'legalDocs' },
     ],
   },
   {
@@ -48,28 +58,29 @@ const NAV_STRUCTURE: NavItemConfig[] = [
     labelKey: 'trade',
     children: [
       { labelKey: 'abook' },
-      { labelKey: 'aggregation' },
-      { labelKey: 'riskManagement' },
+      // { labelKey: 'aggregation' },
+      // { labelKey: 'riskManagement' },
       { labelKey: 'stocksEtf' },
-      { labelKey: 'currenciesMetals' },
-      { labelKey: 'futures' },
-      { labelKey: 'options' },
-      { labelKey: 'funds' },
-      { labelKey: 'bonds' },
+      { labelKey: 'indices' },
+      { labelKey: 'currencies' },
+      { labelKey: 'metals' },
+      // { labelKey: 'futures' },
+      // { labelKey: 'options' },
+      // { labelKey: 'funds' },
+      // { labelKey: 'bonds' },
       { labelKey: 'crypto' },
     ],
   },
   {
     id: 'tradingPlatform',
     labelKey: 'tradingPlatform',
-    href: '#',
+    href: '/trading-platform',
   },
   {
     id: 'news',
     labelKey: 'news',
     children: [
       { labelKey: 'marketNews' },
-      { labelKey: 'latestEvents' },
       { labelKey: 'economicCalendar' },
     ],
   },
@@ -78,23 +89,42 @@ const NAV_STRUCTURE: NavItemConfig[] = [
     labelKey: 'faq',
     href: '/faq',
   },
+  {
+    id: 'contacts',
+    labelKey: 'contacts',
+    href: '/contacts',
+  },
 ];
 
-/** First 6 items under header «Trade» — same order as `NAV_STRUCTURE` (InstrumentsGrid / Client categories). */
-export const TRADE_MENU_GRID_LABEL_KEYS: string[] = (() => {
-  const trade = NAV_STRUCTURE.find((item) => item.id === 'trade');
-  return (trade?.children ?? []).slice(0, 6).map((c) => c.labelKey);
-})();
+/** Homepage tile hrefs (InstrumentsGrid). */
+const HOMEPAGE_TILE_HREFS: Record<string, string> = {
+  about: '/about',
+  infrastructure: '/infrastructure',
+  technologies: '/technologies',
+  liquidity: '/liquidity',
+  terminal: '/trading-platform',
+  instruments: '/trade/instruments/stocks-etf',
+};
+
+/** Homepage tile label keys — drives InstrumentsGrid tiles. */
+export const TRADE_MENU_GRID_LABEL_KEYS: string[] = [
+  'about',
+  'infrastructure',
+  'technologies',
+  'liquidity',
+  'terminal',
+  'instruments',
+];
 
 export function getTradeMenuGridItems(language: Language): { labelKey: string; label: string; href: string }[] {
   const t = ((translations[language] ?? translations.en) as { nav?: { menu?: Record<string, unknown> } }).nav?.menu
     ?? (translations.en as { nav: { menu: Record<string, unknown> } }).nav.menu;
   const m = t as Record<string, string | Record<string, string>>;
-  const section = m.tradeChildren as Record<string, string> | undefined;
+  const section = m.homepageTiles as Record<string, string> | undefined;
   return TRADE_MENU_GRID_LABEL_KEYS.map((labelKey) => ({
     labelKey,
     label: section?.[labelKey] ?? labelKey,
-    href: TRADE_CHILD_HREFS[labelKey] ?? '#',
+    href: HOMEPAGE_TILE_HREFS[labelKey] ?? '#',
   }));
 }
 
@@ -105,6 +135,40 @@ const CHILD_SECTIONS: Record<string, string> = {
 };
 
 export type NavItemResolved = { id: string; label: string; href?: string; children?: { label: string; href: string }[] }
+
+const ABOUT_SECTION_PATHS = [
+  '/about',
+  '/infrastructure',
+  '/technologies',
+  '/liquidity',
+  '/funds-protection',
+  '/licenses',
+] as const;
+
+/** Desktop header: current route belongs under this nav item. */
+export function isDesktopNavItemActive(item: NavItemResolved, pathname: string): boolean {
+  if (item.children?.length) {
+    if (item.id === 'aboutUs') {
+      return ABOUT_SECTION_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    }
+    if (item.id === 'trade') {
+      return pathname.startsWith('/trade');
+    }
+    if (item.id === 'news') {
+      return pathname === '/news' || pathname.startsWith('/news/');
+    }
+    return false;
+  }
+  const href = item.href;
+  if (!href?.startsWith('/')) return false;
+  if (href === '/trading-platform' || href === '/contacts') {
+    return pathname === href;
+  }
+  if (href === '/faq') {
+    return pathname === '/faq' || pathname.startsWith('/faq/');
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function getNavItems(language: Language): NavItemResolved[] {
   const t = ((translations[language] ?? translations.en) as { nav?: { menu?: Record<string, unknown> } }).nav?.menu
@@ -123,7 +187,9 @@ export function getNavItems(language: Language): NavItemResolved[] {
             ? TRADE_CHILD_HREFS[c.labelKey] ?? '#'
             : item.id === 'aboutUs'
               ? ABOUT_CHILD_HREFS[c.labelKey] ?? '/about'
-              : '#',
+              : item.id === 'news'
+                ? NEWS_CHILD_HREFS[c.labelKey] ?? '/news'
+                : '#',
       }));
     }
     return {

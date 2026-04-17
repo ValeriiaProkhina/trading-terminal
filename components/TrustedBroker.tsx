@@ -51,14 +51,14 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
       />
 
       <div className={`relative z-10 ${CONTAINER_CLASS} py-20 lg:py-24`}>
-        <div className="flex flex-wrap lg:-mx-8 xl:-mx-0">
-          {/* Left column 1/4 — reference structure */}
-          <div className="mb-8 w-full px-0 lg:mb-0 lg:w-1/4 lg:shrink-0 lg:px-8 xl:px-0">
-            <h2 className="font-heading text-3xl font-semibold leading-heading-2 lg:leading-heading-desktop tracking-[-0.01em] text-on-dark-heading md:text-4xl lg:text-[2.5rem] mb-6 lg:max-w-[232px] 2xl:max-w-[258px]">
+        <div className="flex flex-col gap-10 lg:flex-row lg:flex-nowrap lg:items-start lg:gap-12 lg:-mx-8 xl:-mx-0 xl:gap-14">
+          {/* Left column — ширше за 1/4, щоб довгі слова (напр. ru) не вилазили на грід */}
+          <div className="mb-0 w-full min-w-0 shrink-0 px-0 lg:w-[min(100%,22rem)] xl:w-[min(100%,26rem)] 2xl:w-[min(100%,28rem)] lg:px-8 xl:px-0">
+            <h2 className="w-full max-w-full hyphens-auto font-heading text-3xl font-semibold leading-[1.12] lg:leading-[1.1] tracking-[-0.01em] text-on-dark-heading md:text-4xl lg:text-[2.5rem] mb-6 [overflow-wrap:anywhere]">
               {t.title}
             </h2>
-            <p className="text-[15px] font-normal leading-body text-on-dark lg:text-[17px] mb-8 lg:max-w-[232px] 2xl:max-w-[248px]">
-              Investment firms operating under the brand: LHCM Ltd – regulated by FCA (UK), XHK Ltd – licensed by SFC (Hong Kong), and EXT Ltd – licensed by CySEC (Cyprus).
+            <p className="w-full max-w-full hyphens-auto text-[15px] font-normal leading-body text-on-dark lg:text-[17px] mb-8 [overflow-wrap:anywhere]">
+              {t.description}
             </p>
             <Link
               to="/about"
@@ -73,23 +73,23 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
             </Link>
           </div>
 
-          {/* Right column 1/2 — reference structure */}
-          <div className="w-full px-0 lg:w-1/2 lg:shrink-0 lg:px-8 xl:px-0 2xl:w-1/2">
-            <div className="grid grid-cols-2 gap-8 lg:gap-10">
-            {features.map((feature, i) => {
-              const Icon = FEATURE_ICONS[i];
-              return (
-              <div key={i}>
-                <Icon className={ICON_CLASS} />
-                <h3 className="text-[20px] font-semibold leading-heading-3 text-on-dark-heading mb-3 lg:text-[22px]">
-                  {feature.title}
-                </h3>
-                <p className="text-[15px] font-normal leading-body text-on-dark-card-muted lg:text-[17px]">
-                  {feature.description}
-                </p>
-              </div>
-            );
-            })}
+        
+          <div className="min-w-0 w-full flex-1 px-0 lg:px-8 xl:px-0">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:gap-10">
+              {features.map((feature, i) => {
+                const Icon = FEATURE_ICONS[i];
+                return (
+                  <div key={i} className="min-w-0">
+                    <Icon className={ICON_CLASS} />
+                    <h3 className="hyphens-auto text-[20px] font-semibold leading-snug text-on-dark-heading mb-3 lg:text-[22px] lg:leading-tight [overflow-wrap:anywhere]">
+                      {feature.title}
+                    </h3>
+                    <p className="hyphens-auto text-[15px] font-normal leading-body text-on-dark-card-muted lg:text-[17px] [overflow-wrap:anywhere]">
+                      {feature.description}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

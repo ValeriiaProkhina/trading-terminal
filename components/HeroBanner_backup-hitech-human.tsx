@@ -74,7 +74,6 @@ export function HeroBanner({
       <img
         src="/images/1BE84892-88AE-4467-BF58-2B02A8E36BA2.jpg"
         alt=""
-        fetchPriority="high"
         className="hero-hitech-human-bg absolute inset-0 z-0 h-full w-full object-cover object-center"
       />
       {/* Layer 2: Neutral steel lift */}
@@ -114,8 +113,11 @@ export function HeroBanner({
       <div className={`absolute left-0 right-0 top-[55%] z-10 -translate-y-1/2 ${CONTAINER_CLASS}`}>
         <HeroFavoriteCopyBlock
           copy={copy}
+          language={language}
           onStartTradingClick={onStartTradingClick}
-          onOpenAccountClick={onOpenAccountClick}            user={user}        />
+          onOpenAccountClick={onOpenAccountClick}
+          user={user}
+        />
       </div>
     </section>
     </>
