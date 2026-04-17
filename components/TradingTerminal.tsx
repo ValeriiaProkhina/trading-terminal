@@ -4065,7 +4065,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     <>
     <div className="flex flex-col md:flex-row h-screen w-full overflow-hidden relative">
       {/* Mobile Header */}
-      <div className="flex md:hidden items-center justify-between h-14 px-4 bg-gray-900 shrink-0 z-50">
+      <div className="tt-terminal-mobile-topbar">
         <div className="flex items-center gap-3">
           <button
             onClick={() => {
@@ -4125,10 +4125,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       </div>
 
       {/* terminal-sidebar-left */}
-<div className="hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-6 
-  bg-white dark:bg-dark-primary 
-  h-screen relative z-50 
-  border-r border-gray-200 dark:border-white/5">
+      <div className="tt-terminal-sidebar-rail">
 
   {/* Menu Button */}
   <button
@@ -4483,13 +4480,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           <div className={`flex h-full w-full overflow-hidden transition-all duration-300 ${isSidebarCollapsed ? 'opacity-0 invisible' : 'opacity-100 visible'}`}>
             <div className="flex h-full flex-1 min-h-0 min-w-0">
               {/* Categories */}
-              <div
-                className="shrink-0 flex flex-col bg-white dark:bg-gray-800 w-[220px] border-r border-gray-200 dark:border-gray-700"
-              >
-                <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-                  <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider">{t.categoriesLabel || 'CATEGORIES'}</h2>
+              <div className="tt-categories-column">
+                <div className="tt-categories-header">
+                  <h2 className="tt-categories-title">{t.categoriesLabel || 'CATEGORIES'}</h2>
                 </div>
-                <div className="flex-1 overflow-y-auto min-h-0">
+                <div className="tt-categories-scroll">
                   {categories.map((category) => {
                     const CategoryIcon = CATEGORY_ICONS[category.id] || BarChart3;
                     return (
@@ -4504,13 +4499,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       setWatchlistSearch('');
                       setSelectedCategory(newCat);
                     }}
-                    className={`w-full flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left text-sm border-b border-gray-100 dark:border-gray-700 ${
+                    className={`tt-category-btn ${
                       selectedCategory === category.id
-                        ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-medium'
-                        : 'text-gray-700 dark:text-gray-300'
+                        ? 'tt-category-btn--selected'
+                        : 'tt-category-btn--inactive'
                     }`}
                   >
-                    <CategoryIcon className="w-4 h-4 flex-shrink-0" />
+                    <CategoryIcon className="tt-category-icon" />
                     <span>{category.label}</span>
                   </button>
                     );

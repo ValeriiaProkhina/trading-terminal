@@ -1,0 +1,90 @@
+/**
+ * Trading terminal — layout chrome (mobile top bar, desktop icon rail) + category list.
+ * Extracted from TradingTerminal.tsx for easier tuning without touching TSX.
+ */
+@layer components {
+  /** Narrow left rail — menu / trade / portfolio / notifications (desktop only). */
+  .tt-terminal-sidebar-rail {
+    @apply hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-6 bg-white dark:bg-dark-primary h-screen relative z-50 border-r border-gray-200 dark:border-white/5;
+  }
+
+  /** Top bar with hamburger + logo + quick actions (mobile only). */
+  .tt-terminal-mobile-topbar {
+    @apply flex md:hidden items-center justify-between h-14 px-4 bg-gray-900 shrink-0 z-50;
+  }
+
+  .tt-categories-column {
+    @apply shrink-0 flex flex-col bg-white dark:bg-gray-800 w-[220px] border-r border-gray-200 dark:border-gray-700;
+  }
+
+  .tt-categories-header {
+    @apply px-4 pt-4 pb-2 flex-shrink-0;
+  }
+
+  .tt-categories-header::after {
+    content: "";
+    @apply block mt-3 h-px
+    bg-gradient-to-r from-transparent via-black/5 to-transparent
+    dark:via-white/10;
+  }
+
+  /** Categories list title. */
+  .tt-categories-title {
+    @apply text-[11px] font-semibold
+    text-gray-400 dark:text-gray-500
+    tracking-wide uppercase;
+  }
+
+  .tt-categories-scroll {
+    @apply flex-1 overflow-y-auto min-h-0;
+  }
+
+  .tt-category-btn {
+    @apply w-full flex items-center space-x-3 px-4 py-3
+    text-left text-sm
+    transition-all duration-200
+    rounded-md mx-2
+    text-gray-700 dark:text-gray-300
+    bg-transparent;
+  }
+  
+  .tt-category-btn:hover {
+    @apply bg-primary/[0.04] dark:bg-primary-outline/[0.08];
+  }
+  
+
+  .tt-category-btn--selected {
+    @apply relative
+    bg-primary/[0.08] dark:bg-primary-outline/[0.12]
+    text-primary dark:text-primary-outline
+    font-medium;
+  }
+  
+ 
+  .tt-category-btn--selected::before {
+    content: "";
+    @apply absolute left-0 top-0 h-full w-[2px]
+    bg-primary dark:bg-primary-outline
+    opacity-80 rounded-l-md;
+  }
+  
+  .tt-category-btn:focus-visible {
+    @apply outline-none
+    ring-2 ring-primary/40 dark:ring-primary-outline/50
+    ring-inset;
+  }
+  
+  .tt-category-icon {
+    @apply w-4 h-4 flex-shrink-0
+    transition-all duration-200
+    opacity-70;
+  }
+  
+  .tt-category-btn:hover .tt-category-icon {
+    @apply opacity-100 scale-105;
+  }
+  
+  .tt-category-btn--selected .tt-category-icon {
+    @apply opacity-100;
+  }
+}
