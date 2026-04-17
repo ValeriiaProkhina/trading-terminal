@@ -4444,37 +4444,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         <div className={`relative hidden md:flex h-full min-h-0 shrink-0 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ${
           isSidebarCollapsed ? 'w-0' : 'w-[min(560px,42vw)]'
         }`}>
-          {/* Collapse/expand toggle button — pill tab overlapping sidebar border */}
           <button
-  type="button"
-  onClick={() => setIsSidebarCollapsed((p) => !p)}
-  className={`absolute top-1/2 -translate-y-1/2 z-[60] 
-    flex items-center justify-center 
-    h-[72px] transition-all duration-300 group
-    bg-gray-800 dark:bg-[#1e222d] 
-   
-    hover:bg-[#00ffcc] dark:hover:bg-[#00ffcc]
-    border border-gray-600 dark:border-gray-700 
-  
-    hover:shadow-[0_0_25px_rgba(0,255,204,0.6)]
-    text-white transition-all duration-300 group
-    ${isSidebarCollapsed 
-      ? '-right-[12px] w-[12px] rounded-r-xl hover:w-[18px] hover:-right-[18px]' 
-      : '-right-[10px] w-[20px] rounded-full'
-    }`}
-  title={isSidebarCollapsed ? (t.expand || 'Expand') : (t.collapse || 'Collapse')}
->
-  <div className={`transition-all duration-300 flex items-center justify-center 
-    ${isSidebarCollapsed ? 'mr-0.5' : 'mr-0.5'}
-    text-white/30 group-hover:text-black group-hover:opacity-100`
-  }>
-     {isSidebarCollapsed ? (
-       <ChevronRight className="w-3.5 h-3.5" />
-     ) : (
-       <ChevronLeft className="w-4 h-4" />
-     )}
-  </div>
-</button>
+            type="button"
+            onClick={() => setIsSidebarCollapsed((p) => !p)}
+            className={`tt-sidebar-toggle ${
+              isSidebarCollapsed
+                ? 'tt-sidebar-toggle--collapsed'
+                : 'tt-sidebar-toggle--expanded'
+            }`}
+            title={isSidebarCollapsed ? (t.expand || 'Expand') : (t.collapse || 'Collapse')}
+          >
+            <div className="tt-sidebar-toggle-icon-wrap">
+              {isSidebarCollapsed ? (
+                <ChevronRight className="tt-sidebar-toggle-icon tt-sidebar-toggle-icon--collapsed" />
+              ) : (
+                <ChevronLeft className="tt-sidebar-toggle-icon" />
+              )}
+            </div>
+          </button>
 
           {/* Inner content — hidden when collapsed */}
           <div className={`flex h-full w-full overflow-hidden transition-all duration-300 ${isSidebarCollapsed ? 'opacity-0 invisible' : 'opacity-100 visible'}`}>
@@ -4514,51 +4501,51 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
 
               {/* Watchlist */}
-              <div className="flex-1 min-w-0 bg-white dark:bg-gray-800 flex flex-col min-h-0">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider">WATCHLIST</h2>
+              <div className="tt-desktop-watchlist-column">
+        <div className="tt-desktop-watchlist-header-sheet">
+              <div className="tt-desktop-watchlist-toolbar">
+                <h2 className="tt-desktop-watchlist-title">WATCHLIST</h2>
                 <button
                   onClick={() => setRefreshInstrumentsTrigger(k => k + 1)}
                   disabled={loadingInstruments}
-                  className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors disabled:opacity-50"
+                  className="tt-desktop-watchlist-refresh-btn"
                   title={t.refreshList || 'Refresh list'}
                 >
-                  <RefreshCw className={`w-4 h-4 text-gray-400 dark:text-gray-500 ${loadingInstruments ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`tt-desktop-watchlist-refresh-icon ${loadingInstruments ? 'animate-spin' : ''}`} />
                 </button>
               </div>
               {selectedCategory === 'stock' && (
                 <>
                   {!watchlistExchangeFilter && (
-                    <div className="flex gap-1 mb-2">
+                    <div className="tt-mobile-watchlist-exchange-row mb-2">
                       <button
                         onClick={() => setExchangeFilter('open')}
-                        className={`flex-1 py-1.5 px-2 rounded text-xs font-medium transition-colors ${exchangeFilter === 'open' ? 'bg-blue-500 text-white dark:bg-blue-600' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}`}
+                        className={`tt-mobile-watchlist-exchange-btn ${exchangeFilter === 'open' ? 'tt-mobile-watchlist-exchange-btn--active' : ''}`}
                         title={t.openExchangesOnly || 'Open exchanges only'}
                       >
                         {t.filterOpen || 'Open'}
                       </button>
                       <button
                         onClick={() => setExchangeFilter('closed')}
-                        className={`flex-1 py-1.5 px-2 rounded text-xs font-medium transition-colors ${exchangeFilter === 'closed' ? 'bg-blue-500 text-white dark:bg-blue-600' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}`}
+                        className={`tt-mobile-watchlist-exchange-btn ${exchangeFilter === 'closed' ? 'tt-mobile-watchlist-exchange-btn--active' : ''}`}
                         title={t.closedExchangesOnly || 'Closed exchanges only'}
                       >
                         {t.filterClosed || 'Closed'}
                       </button>
                       <button
                         onClick={() => setExchangeFilter('all')}
-                        className={`flex-1 py-1.5 px-2 rounded text-xs font-medium transition-colors ${exchangeFilter === 'all' ? 'bg-blue-500 text-white dark:bg-blue-600' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}`}
+                        className={`tt-mobile-watchlist-exchange-btn ${exchangeFilter === 'all' ? 'tt-mobile-watchlist-exchange-btn--active' : ''}`}
                         title={t.allExchanges || 'All exchanges'}
                       >
                         {t.filterAll || 'All'}
                       </button>
                     </div>
                   )}
-                  <div className="mb-2">
+                  <div className="tt-mobile-watchlist-exchange-select-wrap mb-2">
                     <select
                       value={watchlistExchangeFilter}
                       onChange={(e) => { setWatchlistExchangeFilter(e.target.value); if (e.target.value) setExchangeFilter('all'); }}
-                      className="w-full py-2 pl-3 pr-8 text-sm rounded border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-200 focus:outline-none focus:border-blue-400"
+                      className="tt-mobile-watchlist-exchange-select"
                       title={t.filterByExchange || 'Filter by exchange'}
                     >
                       <option value="">{t.allExchangesShort || 'All exchanges'}</option>
@@ -4566,33 +4553,30 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                       ))}
                     </select>
+                    <ChevronDown className="tt-mobile-watchlist-exchange-select-icon" aria-hidden />
                   </div>
                 </>
               )}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
+              <div className="tt-mobile-watchlist-search-wrap">
+                <Search className="tt-mobile-watchlist-search-icon" />
                 <input
                   type="text"
                   placeholder="Search"
                   value={watchlistSearch}
                   onChange={(e) => setWatchlistSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded text-sm text-gray-900 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:border-blue-400 focus:bg-white dark:focus:bg-gray-700"
+                  className="tt-mobile-watchlist-search-input"
                 />
               </div>
         </div>
 
         {/* Instruments List - Компактный дизайн */}
-        <div className="flex-1 overflow-y-auto min-h-0" style={{ 
-          WebkitOverflowScrolling: 'touch',
-          scrollbarWidth: 'thin',
-          scrollbarColor: '#cbd5e1 transparent'
-        }}>{loadingInstruments ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="text-sm text-gray-500">{t.loadingInstruments}</div>
+        <div className="tt-desktop-watchlist-instruments-scroll">{loadingInstruments ? (
+            <div className="tt-watchlist-loading-wrap">
+              <div className="tt-watchlist-loading-text">{t.loadingInstruments}</div>
             </div>
           ) : filteredInstruments.length === 0 ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="text-sm text-gray-500">{t.noInstrumentsFound}</div>
+            <div className="tt-watchlist-empty-wrap">
+              <div className="tt-watchlist-empty-text">{t.noInstrumentsFound}</div>
             </div>
           ) : (
             <>
@@ -4635,9 +4619,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       });
                       toast.success(t.removedFromFavorites || 'Removed from favorites');
                     } else {
-                      const errorText = await response.text();
-                      if (import.meta.env.DEV) console.error('Delete favorite error:', errorText);
-                      toast.error(t.favoriteError || 'Favorites error');
+                      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+                      if (import.meta.env.DEV) console.error('Delete favorite error:', errorData);
+                      toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
                     }
                   } else {
                     const response = await fetch(`${serverUrl}/api/favorites`, {
@@ -4696,34 +4680,34 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   }
                   setSelectedInstrument(instrument.name);
                 }}
-                className={`border-b border-gray-200 dark:border-gray-700 px-2 py-2.5 cursor-pointer transition-colors relative ${
+                className={`tt-watchlist-item ${
                   selectedInstrument === instrument.name 
-                    ? 'bg-blue-50 dark:bg-blue-900/20 border-l-2 border-l-blue-500' 
-                    : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                    ? 'tt-watchlist-item--active'
+                    : 'tt-watchlist-item--idle'
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="tt-watchlist-item-row">
                   {/* Левая часть: логотип (или иконка), название, цена, метрики */}
-                  <div className="flex items-start gap-2 flex-1 min-w-0">
+                  <div className="tt-watchlist-item-main">
                     <InstrumentLogo symbol={instrument.name} fallbackIcon={instrument.icon} />
-                    <div className="flex-1 min-w-0">
+                    <div className="tt-watchlist-item-body">
                       {/* Первая строка: Тикер (Полное название...) — как в PORTFOLIO на референсе */}
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <h3 className="font-semibold text-xs text-gray-900 dark:text-gray-100 truncate">
+                      <div className="tt-watchlist-item-header">
+                        <h3 className="tt-watchlist-item-title">
                           {instrument.companyName
                             ? `${instrument.name} (${instrument.companyName.length > 18 ? instrument.companyName.slice(0, 18) + '...' : instrument.companyName})`
                             : instrument.name}
                         </h3>
                         {(instrument.exchange || instrument.category) && (
-                          <span className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
+                          <span className="tt-watchlist-item-exchange">
                             {instrument.exchange || getCategoryLabel(instrument.category)}
                           </span>
                         )}
                       </div>
                       
                       {/* Вторая строка: цена и изменение в бейдже (как на референсе) */}
-                      <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                        <span className="text-base font-bold text-gray-900 dark:text-gray-100">
+                      <div className="tt-watchlist-item-price-row">
+                        <span className="tt-watchlist-item-price">
                           {currentPriceStr}
                         </span>
                         {(() => {
@@ -4737,7 +4721,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               : 'bg-red-500/20 text-red-700 dark:text-red-300';
                           const arrow = isZero ? '' : isPositive ? '▲ ' : '▼ ';
                           return (
-                            <span className={`text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap ${colorClass}`}>
+                            <span className={`tt-watchlist-item-change-badge ${colorClass}`}>
                               {arrow}{instrument.changePercent}
                             </span>
                           );
@@ -4745,15 +4729,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </div>
                       
                       {/* Третья строка: High/Low, объем и статус */}
-                      <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 flex-wrap">
+                      <div className="tt-watchlist-item-meta">
                         {instrument.high24h && instrument.low24h && (
                           <>
-                            <span className="text-green-600 dark:text-green-400">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
-                            <span className="text-red-600 dark:text-red-400">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
+                            <span className="tt-watchlist-item-meta-h">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
+                            <span className="tt-watchlist-item-meta-l">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
                           </>
                         )}
                         {instrument.volume24h && instrument.volume24h > 0 && (
-                          <span className="text-gray-500 dark:text-gray-400">
+                          <span className="tt-watchlist-item-meta-vol">
                             Vol: {instrument.volume24h >= 1000000
                               ? `${(instrument.volume24h / 1000000).toFixed(1)}M`
                               : instrument.volume24h >= 1000
@@ -4761,7 +4745,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               : instrument.volume24h.toFixed(0)}
                           </span>
                         )}
-                        <span className={`${marketStatus.isOpen ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                        <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
                           ● {statusText}
                         </span>
                       </div>
@@ -4769,11 +4753,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
                   
                   {/* Правая часть: кнопка «Инфо» (только для акций) и звездочка */}
-                  <div className="flex items-center gap-0.5 flex-shrink-0">
+                  <div className="tt-watchlist-item-actions">
                     {!['crypto', 'forex'].includes((instrument.category || '').toLowerCase()) && (
                       <button
                         type="button"
-                        className="p-1.5 rounded transition-colors hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                        className="tt-watchlist-info-btn"
                         onClick={(e) => {
                           e.stopPropagation();
                           e.preventDefault();
@@ -4783,12 +4767,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         title={t.instrumentInfo || 'Instrument info'}
                         style={{ pointerEvents: 'auto' }}
                       >
-                        <Info className="w-4 h-4 pointer-events-none" />
+                        <Info className="tt-watchlist-info-icon" />
                       </button>
                     )}
                     <button
                       type="button"
-                      className="star-button star-wrapper p-1 rounded transition-colors hover:bg-gray-200 dark:hover:bg-gray-600"
+                      className="star-button star-wrapper tt-watchlist-star-btn"
                       onClick={(e) => {
                         e.stopPropagation();
                         e.preventDefault();
@@ -4802,7 +4786,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       style={{ pointerEvents: 'auto' }}
                     >
                       <Star 
-                        className={`star-icon w-4 h-4 pointer-events-none ${
+                        className={`star-icon tt-watchlist-star-icon ${
                           favoriteInstruments.has(instrument.name)
                             ? 'text-yellow-500 fill-yellow-500'
                             : 'text-gray-400 dark:text-gray-500'
@@ -4817,11 +4801,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             
             {/* Кнопка "Загрузить еще" — следующая страница с API или показать еще из уже загруженного */}
             {((instrumentsTotal != null && instruments.length < instrumentsTotal) || (instrumentsTotal === null && watchlistDisplayedCount < filteredInstruments.length)) && (
-              <div className="p-2 border-t border-gray-200 dark:border-gray-700">
+              <div className="tt-watchlist-load-more-wrap">
                 <button
                   onClick={loadMoreWatchlist}
                   disabled={loadingMoreInstruments}
-                  className="w-full px-3 py-2 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded transition-colors disabled:opacity-50"
+                  className="tt-watchlist-load-more-btn"
                 >
                   {loadingMoreInstruments ? (t.loading || 'Loading...') : `${t.loadMore || 'Load more'} (${instrumentsTotal != null ? instrumentsTotal - instruments.length : filteredInstruments.length - watchlistDisplayedCount} ${t.remaining || 'remaining'})`}
                 </button>
@@ -5036,25 +5020,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 type="button"
                 onClick={async (e) => {
                   e.stopPropagation();
-                  
-                  // Защита от множественных одновременных запросов
-                  if (isUpdatingFavorite) {
-                    return;
-                  }
-                  
+
+                  if (isUpdatingFavorite) return;
+
                   const isFavorite = favoriteInstruments.has(selectedData.name);
                   const serverUrl = getServerUrl();
                   const token = localStorage.getItem('auth_token');
-                  
+
                   if (!token) {
                     toast.error(t.authRequired || 'Authorization required');
                     return;
                   }
 
                   setIsUpdatingFavorite(true);
+
                   try {
                     if (isFavorite) {
                       const encodedSymbol = encodeURIComponent(selectedData.name);
+
                       const response = await fetch(`${serverUrl}/api/favorites/${encodedSymbol}`, {
                         method: 'DELETE',
                         headers: {
@@ -5069,10 +5052,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           newSet.delete(selectedData.name);
                           return newSet;
                         });
+
                         toast.success(t.removedFromFavorites || 'Removed from favorites');
                       } else {
-                        toast.error(t.favoriteError || 'Favorites error');
+                        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+                        toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
                       }
+
                     } else {
                       const response = await fetch(`${serverUrl}/api/favorites`, {
                         method: 'POST',
@@ -5092,6 +5078,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
                       }
                     }
+
                   } catch (error) {
                     if (import.meta.env.DEV) console.error('Error toggling favorite:', error);
                     toast.error(t.favoriteError || 'Favorites error');
@@ -5099,15 +5086,23 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setIsUpdatingFavorite(false);
                   }
                 }}
-                className={`p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors ${
+                className={`tt-watchlist-star-btn ${
                   favoriteInstruments.has(selectedData.name)
                     ? 'text-yellow-500'
                     : 'text-gray-400 dark:text-gray-500'
                 }`}
-                title={favoriteInstruments.has(selectedData.name) ? (t.removeFromFavorites || 'Remove from favorites') : (t.addToFavorites || 'Add to favorites')}
+                title={
+                  favoriteInstruments.has(selectedData.name)
+                    ? (t.removeFromFavorites || 'Remove from favorites')
+                    : (t.addToFavorites || 'Add to favorites')
+                }
               >
-                <Star 
-                  className={`w-5 h-5 ${favoriteInstruments.has(selectedData.name) ? 'fill-current' : ''}`}
+                <Star
+                  className={`tt-watchlist-star-icon ${
+                    favoriteInstruments.has(selectedData.name)
+                      ? 'fill-yellow-500 text-yellow-500'
+                      : ''
+                  }`}
                 />
               </button>
             )}
@@ -5157,57 +5152,80 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
         {/* Mobile Watchlist Overlay */}
         {showMobileWatchlist && (
-          <div className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-50" onClick={() => setShowMobileWatchlist(false)}>
-            <div className="absolute right-0 top-0 bottom-0 w-[85%] max-w-sm bg-white dark:bg-gray-900 shadow-xl overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-wider">WATCHLIST</h2>
-                <div className="flex items-center gap-1">
+          <div className="tt-mobile-watchlist-overlay-backdrop" onClick={() => setShowMobileWatchlist(false)}>
+            <div className="tt-mobile-watchlist-panel" onClick={(e) => e.stopPropagation()}>
+              <div className="tt-mobile-watchlist-header">
+                <h2 className="tt-mobile-watchlist-title">WATCHLIST</h2>
+                <div className="tt-mobile-watchlist-header-actions">
                   <button
                     onClick={() => setRefreshInstrumentsTrigger(k => k + 1)}
                     disabled={loadingInstruments}
-                    className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors disabled:opacity-50"
+                    className="tt-mobile-watchlist-icon-btn"
                     title={t.refreshList || 'Refresh list'}
                   >
-                    <RefreshCw className={`w-5 h-5 text-gray-500 dark:text-gray-400 ${loadingInstruments ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`tt-mobile-watchlist-refresh-icon ${loadingInstruments ? 'animate-spin' : ''}`} />
                   </button>
-                  <button onClick={() => setShowMobileWatchlist(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1">
+                  <button onClick={() => setShowMobileWatchlist(false)} className="tt-mobile-watchlist-close-btn">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
               </div>
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+              {/* Mobile category tabs */}
+              <div className="tt-mobile-category-tabs scrollbar-hide">
+                {categories.map((category) => (
+                  <button
+                    key={category.id}
+                    onClick={() => {
+                      const newCat = selectedCategory === category.id ? null : category.id;
+                      if (newCat !== 'stock' && selectedCategory === 'stock') {
+                        setExchangeFilter('all');
+                        setWatchlistExchangeFilter('');
+                      }
+                      setWatchlistSearch('');
+                      setSelectedCategory(newCat);
+                    }}
+                    className={`tt-mobile-category-tab ${
+                      selectedCategory === category.id ? 'tt-mobile-category-tab--active' : ''
+                    }`}
+                  >
+                    {category.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="tt-mobile-watchlist-filters">
                 {selectedCategory === 'stock' && (
                   <>
                     {!watchlistExchangeFilter && (
-                      <div className="flex gap-1 mb-3">
+                      <div className="tt-mobile-watchlist-exchange-row">
                         <button
                           onClick={() => setExchangeFilter('open')}
-                          className={`flex-1 py-1.5 px-2 rounded text-xs font-medium transition-colors ${exchangeFilter === 'open' ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                          className={`tt-mobile-watchlist-exchange-btn ${exchangeFilter === 'open' ? 'tt-mobile-watchlist-exchange-btn--active' : ''}`}
                           title={t.openExchangesOnly || 'Open exchanges only'}
                         >
                           {t.exchangeFilterOpen || 'Open'}
                         </button>
                         <button
                           onClick={() => setExchangeFilter('closed')}
-                          className={`flex-1 py-1.5 px-2 rounded text-xs font-medium transition-colors ${exchangeFilter === 'closed' ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                          className={`tt-mobile-watchlist-exchange-btn ${exchangeFilter === 'closed' ? 'tt-mobile-watchlist-exchange-btn--active' : ''}`}
                           title={t.closedExchangesOnly || 'Closed exchanges only'}
                         >
                           {t.exchangeFilterClosed || 'Closed'}
                         </button>
                         <button
                           onClick={() => setExchangeFilter('all')}
-                          className={`flex-1 py-1.5 px-2 rounded text-xs font-medium transition-colors ${exchangeFilter === 'all' ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                          className={`tt-mobile-watchlist-exchange-btn ${exchangeFilter === 'all' ? 'tt-mobile-watchlist-exchange-btn--active' : ''}`}
                           title={t.allExchanges || 'All exchanges'}
                         >
                           {t.exchangeFilterAll || 'All'}
                         </button>
                       </div>
                     )}
-                    <div className="mb-3">
+                    <div className="tt-mobile-watchlist-exchange-select-wrap">
                       <select
                         value={watchlistExchangeFilter}
                         onChange={(e) => { setWatchlistExchangeFilter(e.target.value); if (e.target.value) setExchangeFilter('all'); }}
-                        className="w-full py-2 pl-3 pr-8 text-sm rounded border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:border-blue-400"
+                        className="tt-mobile-watchlist-exchange-select"
                         title={t.filterByExchange || 'Filter by exchange'}
                       >
                         <option value="">{t.allExchanges || 'All exchanges'}</option>
@@ -5215,28 +5233,29 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           <option key={opt.value} value={opt.value}>{opt.label}</option>
                         ))}
                       </select>
+                      <ChevronDown className="tt-mobile-watchlist-exchange-select-icon" aria-hidden />
                     </div>
                   </>
                 )}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <div className="tt-mobile-watchlist-search-wrap">
+                  <Search className="tt-mobile-watchlist-search-icon" />
                   <input
                     type="text"
                     placeholder="Search"
                     value={watchlistSearch}
                     onChange={(e) => setWatchlistSearch(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:border-blue-400 focus:bg-white dark:focus:bg-gray-700"
+                    className="tt-mobile-watchlist-search-input"
                   />
                 </div>
               </div>
-              <div className="overflow-y-auto">
+              <div className="tt-desktop-watchlist-instruments-scroll">
                 {loadingInstruments ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-gray-500">{t.loadingInstruments}</div>
+                  <div className="tt-watchlist-loading-wrap">
+                    <div className="tt-watchlist-loading-text">{t.loadingInstruments}</div>
                   </div>
                 ) : filteredInstruments.length === 0 ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-sm text-gray-500">{t.noInstrumentsFound}</div>
+                  <div className="tt-watchlist-empty-wrap">
+                    <div className="tt-watchlist-empty-text">{t.noInstrumentsFound}</div>
                   </div>
                 ) : (
                   <>
@@ -5264,30 +5283,30 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         setSelectedInstrument(instrument.name);
                         setShowMobileWatchlist(false);
                       }}
-                      className={`border-b border-gray-200 dark:border-gray-700 px-3 py-2.5 cursor-pointer transition-colors ${
+                      className={`tt-watchlist-item ${
                         selectedInstrument === instrument.name
-                          ? 'bg-blue-50 dark:bg-blue-900/20 border-l-2 border-l-blue-500'
-                          : 'hover:bg-gray-50 dark:hover:bg-gray-800'
+                          ? 'tt-watchlist-item--active'
+                          : 'tt-watchlist-item--idle'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 flex-1 min-w-0">
+                      <div className="tt-watchlist-item-row">
+                        <div className="tt-watchlist-item-main">
                           <span className="text-base flex-shrink-0 mt-0.5">{instrument.icon}</span>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <h3 className="font-semibold text-xs text-gray-900 dark:text-gray-100 truncate">
+                          <div className="tt-watchlist-item-body">
+                            <div className="tt-watchlist-item-header">
+                              <h3 className="tt-watchlist-item-title">
                                 {instrument.companyName
                                   ? `${instrument.name} (${instrument.companyName.length > 18 ? instrument.companyName.slice(0, 18) + '...' : instrument.companyName})`
                                   : instrument.name}
                               </h3>
                               {(instrument.exchange || instrument.category) && (
-                                <span className="text-xs text-gray-400 whitespace-nowrap">
+                                <span className="tt-watchlist-item-exchange">
                                   {instrument.exchange || getCategoryLabel(instrument.category)}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 flex-wrap mb-1">
-                              <span className="text-base font-bold text-gray-900 dark:text-gray-100">
+                            <div className="tt-watchlist-item-price-row">
+                              <span className="tt-watchlist-item-price">
                                 {currentPriceStr}
                               </span>
                               {(() => {
@@ -5301,21 +5320,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                     : 'bg-red-500/20 text-red-700 dark:text-red-300';
                                 const arrow = isZero ? '' : isPositive ? '▲ ' : '▼ ';
                                 return (
-                                  <span className={`text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap ${colorClass}`}>
+                                  <span className={`tt-watchlist-item-change-badge ${colorClass}`}>
                                     {arrow}{instrument.changePercent}
                                   </span>
                                 );
                               })()}
                             </div>
-                            <div className="flex items-center gap-3 text-xs text-gray-500 flex-wrap">
+                            <div className="tt-watchlist-item-meta">
                               {instrument.high24h && instrument.low24h && (
                                 <>
-                                  <span className="text-green-600">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
-                                  <span className="text-red-600">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
+                                  <span className="tt-watchlist-item-meta-h">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
+                                  <span className="tt-watchlist-item-meta-l">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
                                 </>
                               )}
                               {instrument.volume24h && instrument.volume24h > 0 && (
-                                <span className="text-gray-500">
+                                <span className="tt-watchlist-item-meta-vol">
                                   Vol: {instrument.volume24h >= 1000000
                                     ? `${(instrument.volume24h / 1000000).toFixed(1)}M`
                                     : instrument.volume24h >= 1000
@@ -5323,46 +5342,90 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                     : instrument.volume24h.toFixed(0)}
                                 </span>
                               )}
-                              <span className={`${marketStatus.isOpen ? 'text-green-600' : 'text-red-600'}`}>
+                              <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
                                 ● {statusText}
                               </span>
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-0.5 flex-shrink-0">
+                        <div className="tt-watchlist-item-actions">
                           {!['crypto', 'forex'].includes((instrument.category || '').toLowerCase()) && (
                             <button
                               type="button"
-                              className="watchlist-row-btn p-1.5 rounded transition-colors hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+                              className="tt-watchlist-info-btn"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setWatchlistProfileSymbol(instrument.name);
                               }}
                               title={t.instrumentInfo || 'Instrument info'}
                             >
-                              <Info className="w-4 h-4" />
+                              <Info className="tt-watchlist-info-icon" />
                             </button>
                           )}
                           <button
                             type="button"
-                            className="watchlist-row-btn star-button p-1 rounded transition-colors hover:bg-gray-200 dark:hover:bg-gray-700"
+                            className="star-button tt-watchlist-star-btn"
                             onClick={async (e) => {
                               e.stopPropagation();
+
                               if (isUpdatingFavorite) return;
                               setIsUpdatingFavorite(true);
+
                               try {
+                                const serverUrl = getServerUrl();
+                                const token = localStorage.getItem('auth_token');
+
+                                if (!token) {
+                                  toast.error(t.authRequired || 'Authorization required');
+                                  return;
+                                }
+
                                 const isFav = favoriteInstruments.has(instrument.name);
-                                const method = isFav ? 'DELETE' : 'POST';
-                                const url = `${getServerUrl()}/api/user/favorites/${encodeURIComponent(instrument.name)}`;
-                                const response = await fetch(url, { method, credentials: 'include' });
+
+                                let response;
+
+                                if (isFav) {
+                                  // DELETE
+                                  const encodedSymbol = encodeURIComponent(instrument.name);
+
+                                  response = await fetch(`${serverUrl}/api/favorites/${encodedSymbol}`, {
+                                    method: 'DELETE',
+                                    headers: {
+                                      'Accept': 'application/json',
+                                      'Authorization': `Bearer ${token}`
+                                    }
+                                  });
+                                } else {
+                                  // POST
+                                  response = await fetch(`${serverUrl}/api/favorites`, {
+                                    method: 'POST',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      'Accept': 'application/json',
+                                      'Authorization': `Bearer ${token}`
+                                    },
+                                    body: JSON.stringify({ instrument_symbol: instrument.name })
+                                  });
+                                }
+
                                 if (response.ok) {
-                                  if (isFav) setFavoriteInstruments(prev => { const n = new Set(prev); n.delete(instrument.name); return n; });
-                                  else setFavoriteInstruments(prev => new Set([...prev, instrument.name]));
-                                  toast.success(isFav ? (t.removedFromFavorites || 'Removed from favorites') : (t.addedToFavorites || 'Added to favorites'));
+                                  setFavoriteInstruments(prev => {
+                                    const newSet = new Set(prev);
+                                    isFav ? newSet.delete(instrument.name) : newSet.add(instrument.name);
+                                    return newSet;
+                                  });
+
+                                  toast.success(
+                                    isFav
+                                      ? (t.removedFromFavorites || 'Removed from favorites')
+                                      : (t.addedToFavorites || 'Added to favorites')
+                                  );
                                 } else {
                                   const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+                                  if (import.meta.env.DEV) console.error('Favorite error:', errorData);
                                   toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
                                 }
+
                               } catch (err) {
                                 if (import.meta.env.DEV) console.error('Error toggling favorite:', err);
                                 toast.error(t.favoriteError || 'Favorites error');
@@ -5370,9 +5433,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 setIsUpdatingFavorite(false);
                               }
                             }}
-                            title={favoriteInstruments.has(instrument.name) ? (t.removeFromFavorites || 'Remove from favorites') : (t.addToFavorites || 'Add to favorites')}
+                            title={
+                              favoriteInstruments.has(instrument.name)
+                                ? (t.removeFromFavorites || 'Remove from favorites')
+                                : (t.addToFavorites || 'Add to favorites')
+                            }
                           >
-                            <Star className={`w-4 h-4 ${favoriteInstruments.has(instrument.name) ? 'text-yellow-500 fill-yellow-500' : 'text-gray-400'}`} />
+                            <Star
+                              className={`tt-watchlist-star-icon ${
+                                favoriteInstruments.has(instrument.name)
+                                  ? 'text-yellow-500 fill-yellow-500'
+                                  : 'text-gray-400 dark:text-gray-500'
+                              }`}
+                            />
                           </button>
                         </div>
                       </div>
@@ -5382,11 +5455,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                   {/* Load more button for mobile */}
                   {((instrumentsTotal != null && instruments.length < instrumentsTotal) || (instrumentsTotal === null && watchlistDisplayedCount < filteredInstruments.length)) && (
-                    <div className="p-2 border-t border-gray-200 dark:border-gray-700">
+                    <div className="tt-watchlist-load-more-wrap">
                       <button
                         onClick={loadMoreWatchlist}
                         disabled={loadingMoreInstruments}
-                        className="w-full px-3 py-2 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 rounded transition-colors disabled:opacity-50"
+                        className="tt-watchlist-load-more-btn"
                       >
                         {loadingMoreInstruments ? (t.loading || 'Loading...') : `${t.loadMore || 'Load more'} (${instrumentsTotal != null ? instrumentsTotal - instruments.length : filteredInstruments.length - watchlistDisplayedCount} ${t.remaining || 'remaining'})`}
                       </button>

@@ -36,16 +36,20 @@
   }
 
   .tt-categories-scroll {
-    @apply flex-1 overflow-y-auto min-h-0;
+    @apply flex-1 overflow-y-auto min-h-0 px-2;
   }
-
+  
   .tt-category-btn {
-    @apply w-full flex items-center space-x-3 px-4 py-3
+    @apply w-full min-w-0 flex items-center space-x-3 px-4 py-3
     text-left text-sm
     transition-all duration-200
-    rounded-md mx-2
+    rounded-md
     text-gray-700 dark:text-gray-300
     bg-transparent;
+  }
+
+  .tt-category-btn span {
+    @apply truncate;
   }
   
   .tt-category-btn:hover {
@@ -86,5 +90,435 @@
   
   .tt-category-btn--selected .tt-category-icon {
     @apply opacity-100;
+  }
+
+  /** Desktop watchlist column — right pane next to categories (md+). */
+  .tt-desktop-watchlist-column {
+    @apply flex-1 min-w-0
+    bg-white dark:bg-dark-primary
+    flex flex-col min-h-0;
+  }
+  
+  .tt-desktop-watchlist-header-sheet {
+    @apply px-4 py-3
+    sticky top-0 z-10
+    bg-white/80 dark:bg-dark-primary/80 backdrop-blur-sm
+    border-b border-black/[0.04] dark:border-white/[0.06]
+    flex-shrink-0;
+  }
+  
+  .tt-desktop-watchlist-toolbar {
+    @apply flex items-center justify-between mb-2;
+  }
+  
+  .tt-desktop-watchlist-title {
+    @apply text-sm font-semibold
+    text-gray-700 dark:text-gray-200;
+  }
+  
+  .tt-desktop-watchlist-refresh-btn {
+    @apply p-2 rounded-md
+    text-gray-500 dark:text-gray-400
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
+    transition-all duration-200
+    disabled:opacity-40
+    focus-visible:outline-none
+    focus-visible:ring-2
+    focus-visible:ring-primary/40
+    dark:focus-visible:ring-primary-outline/50;
+  }
+  
+  .tt-desktop-watchlist-refresh-icon {
+    @apply w-4 h-4;
+  }
+
+  /** Horizontal category pills — mobile watchlist overlay only (matches inline Tailwind). */
+  .tt-mobile-category-tabs {
+    @apply relative flex gap-2 px-3 pt-2 pb-3 overflow-x-auto
+    bg-gradient-to-b from-transparent to-black/[0.02] dark:to-white/[0.03];
+  }
+
+  .tt-mobile-category-tabs::after {
+    content: "";
+    @apply absolute left-3 right-3 bottom-0 h-[2px]
+    bg-black/[0.06] dark:bg-white/[0.08]
+    rounded-full;
+  }
+  
+  .tt-mobile-category-tab {
+    @apply px-3 py-1.5 text-xs rounded-full whitespace-nowrap
+    transition-all duration-200
+    flex items-center gap-1.5;
+  }
+  
+  /* Default (inactive) */
+  .tt-mobile-category-tab:not(.tt-mobile-category-tab--active) {
+    @apply text-gray-500 dark:text-gray-400
+    bg-gray-100 dark:bg-white/5
+    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08];
+  }
+  
+  /* Active */
+  .tt-mobile-category-tab--active {
+    @apply bg-primary/[0.12] text-primary
+    dark:bg-primary-outline/[0.22] dark:text-primary-outline
+    font-medium;
+  }
+
+  /** Mobile watchlist overlay — backdrop, panel, header (matches inline Tailwind). */
+  .tt-mobile-watchlist-overlay-backdrop {
+    @apply lg:hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50;
+  }
+  
+  .tt-mobile-watchlist-panel {
+    @apply absolute right-0 top-0 bottom-0 w-[88%] max-w-sm
+    bg-white dark:bg-dark-primary
+    shadow-2xl
+    overflow-y-auto
+    flex flex-col;
+  }
+
+  .tt-mobile-watchlist-header {
+    @apply px-4 py-3 flex items-center justify-between
+    border-b border-black/[0.04] dark:border-white/[0.06];
+  }
+  
+  .tt-mobile-watchlist-title {
+    @apply text-sm font-semibold
+    text-gray-700 dark:text-gray-200;
+  }
+
+  .tt-mobile-watchlist-header-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .tt-mobile-watchlist-icon-btn {
+    @apply p-2 rounded-md
+    text-gray-500 dark:text-gray-400
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
+    transition-all duration-200
+    disabled:opacity-40;
+  }
+  
+  .tt-mobile-watchlist-refresh-icon {
+    @apply w-5 h-5;
+  }
+  
+  .tt-mobile-watchlist-close-btn {
+    @apply p-2 rounded-md
+    text-gray-400 hover:text-gray-600
+    dark:text-gray-500 dark:hover:text-gray-300
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
+  }
+
+  /** Filters + search block under category tabs. */
+  .tt-mobile-watchlist-filters {
+    @apply px-4 pt-3 pb-3
+    border-b border-black/[0.04] dark:border-white/[0.06]
+    space-y-3;
+  }
+
+  /** Open / Closed / All + exchange select — shared by mobile overlay and desktop watchlist. */
+  .tt-mobile-watchlist-exchange-row {
+    @apply flex gap-2;
+  }
+  
+  .tt-mobile-watchlist-exchange-btn {
+    @apply flex-1 py-1.5 px-2 rounded-md text-xs font-medium
+    transition-all duration-200;
+  }
+  
+  .tt-mobile-watchlist-exchange-btn:not(.tt-mobile-watchlist-exchange-btn--active) {
+    @apply bg-gray-100 dark:bg-white/5
+    text-gray-600 dark:text-gray-400
+    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08];
+  }
+  
+  .tt-mobile-watchlist-exchange-btn--active {
+    @apply bg-primary/[0.12] text-primary
+    dark:bg-primary-outline/[0.22] dark:text-primary-outline;
+  }
+
+  .tt-mobile-watchlist-exchange-select {
+    @apply w-full py-2 pl-3 pr-10 text-sm rounded-md
+    bg-gray-100 dark:bg-white/5
+    border border-transparent
+    text-gray-800 dark:text-gray-200
+    appearance-none
+    focus:outline-none
+    focus:ring-2 focus:ring-primary/30
+    dark:focus:ring-primary-outline/70;
+    color-scheme: light dark;
+  }
+  .tt-mobile-watchlist-exchange-select-wrap {
+    @apply relative;
+  }
+  
+  .tt-mobile-watchlist-exchange-select-icon {
+    @apply absolute right-3 top-1/2 -translate-y-1/2
+    w-4 h-4
+    text-gray-400
+    pointer-events-none;
+  }
+
+  .tt-mobile-watchlist-search-wrap {
+    @apply relative;
+  }
+
+  .tt-mobile-watchlist-search-input {
+    @apply w-full pl-9 pr-3 py-2.5
+    bg-gray-100 dark:bg-white/5
+    rounded-md
+    text-sm
+    text-gray-800 dark:text-gray-200
+    placeholder:text-gray-400
+    border border-transparent
+    outline-none ring-0
+    transition-[background-color,box-shadow] duration-200 ease-out
+    focus:outline-none focus:ring-offset-0
+    focus:bg-white dark:focus:bg-white/10
+    focus:ring-2 focus:ring-primary/30
+    dark:focus:ring-primary-outline/70;
+  }
+  
+  .tt-mobile-watchlist-search-icon {
+    @apply absolute left-3 top-1/2 -translate-y-1/2
+    w-4 h-4 text-gray-400;
+  }
+
+  .tt-desktop-watchlist-instruments-scroll {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .tt-watchlist-item-change-badge {
+    @apply text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap;
+  }
+
+  /** Desktop watchlist — instruments list scroller */
+
+  .tt-desktop-watchlist-instruments-scroll {
+    @apply flex-1 overflow-y-auto min-h-0 px-2;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  /** Loading / empty states */
+  .tt-watchlist-loading-wrap {
+    @apply flex items-center justify-center py-10;
+  }
+
+  .tt-watchlist-loading-text {
+    @apply text-sm text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-watchlist-empty-wrap {
+    @apply flex items-center justify-center py-10;
+  }
+
+  .tt-watchlist-empty-text {
+    @apply text-sm text-gray-500 dark:text-gray-400;
+  }
+
+  /** Watchlist item */
+  .tt-watchlist-item {
+    @apply relative
+    px-3 py-2.5 rounded-md
+    cursor-pointer
+    transition-all duration-200
+    text-gray-700 dark:text-gray-300;
+  }
+
+  .tt-watchlist-item--idle:hover {
+    @apply bg-primary/[0.04] dark:bg-primary-outline/[0.08];
+  }
+
+  .tt-watchlist-item--active {
+    @apply bg-primary/[0.08] dark:bg-primary-outline/[0.08]
+    text-primary dark:text-primary-outline;
+  }
+
+  .tt-watchlist-item--active::before {
+    content: "";
+    @apply absolute left-0 top-0 h-full w-[2px]
+    bg-primary dark:bg-primary-outline
+    rounded-l-md opacity-80;
+  }
+
+  /** Layout */
+  .tt-watchlist-item-row {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .tt-watchlist-item-main {
+    @apply flex items-start gap-2 flex-1 min-w-0;
+  }
+
+  .tt-watchlist-item-body {
+    @apply flex-1 min-w-0;
+  }
+
+  /** Header */
+  .tt-watchlist-item-header {
+    @apply flex items-center gap-2 mb-1 flex-wrap;
+  }
+
+  .tt-watchlist-item-title {
+    @apply font-semibold text-xs
+    text-gray-900 dark:text-gray-100
+    truncate;
+  }
+
+  .tt-watchlist-item-exchange {
+    @apply text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap;
+  }
+
+  /** Price row */
+  .tt-watchlist-item-price-row {
+    @apply flex items-center gap-2 flex-wrap mb-1.5;
+  }
+
+  .tt-watchlist-item-price {
+    @apply text-base font-semibold
+    text-gray-900 dark:text-gray-100;
+  }
+
+  .tt-watchlist-item-change-badge {
+    @apply text-[11px] font-semibold
+    px-2 py-0.5 rounded
+    whitespace-nowrap;
+  }
+
+  /** Meta */
+  .tt-watchlist-item-meta {
+    @apply flex items-center gap-3
+    text-[11px]
+    text-gray-500 dark:text-gray-400
+    flex-wrap;
+  }
+
+  .tt-watchlist-item-meta-h {
+    @apply text-green-600 dark:text-green-400;
+  }
+
+  .tt-watchlist-item-meta-l {
+    @apply text-red-600 dark:text-red-400;
+  }
+
+  .tt-watchlist-item-meta-vol {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-watchlist-item-meta-status--open {
+    @apply text-green-600 dark:text-green-400;
+  }
+
+  .tt-watchlist-item-meta-status--closed {
+    @apply text-red-600 dark:text-red-400;
+  }
+
+  /** Actions */
+  .tt-watchlist-item-actions {
+    @apply flex items-center gap-1 flex-shrink-0;
+  }
+
+  /** Info button */
+  .tt-watchlist-info-btn {
+    @apply p-1.5 rounded-md
+    text-gray-500 dark:text-gray-400
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
+    hover:text-gray-700 dark:hover:text-gray-200
+    transition-all duration-200;
+  }
+
+  .tt-watchlist-info-icon {
+    @apply w-4 h-4 pointer-events-none;
+  }
+
+  /** Star button */
+  .tt-watchlist-star-btn {
+    @apply p-1.5 rounded-md
+    transition-all duration-200
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
+  }
+
+  .tt-watchlist-star-icon {
+    @apply w-4 h-4
+    text-gray-400 dark:text-gray-500
+    transition-all duration-200
+    pointer-events-none;
+  }
+
+  .tt-watchlist-star-btn:hover .tt-watchlist-star-icon {
+    @apply scale-105;
+  }
+
+  /** Load more */
+  .tt-watchlist-load-more-wrap {
+    @apply p-2;
+  }
+
+  .tt-watchlist-load-more-btn {
+    @apply w-full px-3 py-2 text-xs rounded-md
+    transition-all duration-200
+    text-gray-600 dark:text-gray-400
+    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08]
+    hover:text-gray-900 dark:hover:text-gray-200
+    disabled:opacity-50;
+  }
+
+  .tt-watchlist-star-btn:active {
+    @apply scale-95;
+  }
+  /** Sidebar collapse toggle (pill) */
+  .tt-sidebar-toggle {
+    @apply absolute top-1/2 -translate-y-1/2 z-[60]
+    flex items-center justify-center
+    h-[72px]
+    transition-all duration-200
+    border
+    bg-white dark:bg-gray-800
+    border-black/[0.06] dark:border-white/[0.08]
+    shadow-sm
+    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.10];
+
+  }
+
+  .tt-sidebar-toggle:hover {
+    @apply shadow-md;
+  }
+
+  /* collapsed state */
+  .tt-sidebar-toggle--collapsed {
+    @apply -right-[12px] w-[12px] rounded-r-xl
+    hover:w-[18px] hover:-right-[18px];
+  }
+
+  /* expanded state */
+  .tt-sidebar-toggle--expanded {
+    @apply -right-[10px] w-[20px] rounded-full;
+  }
+
+  /* icon wrapper */
+  .tt-sidebar-toggle-icon-wrap {
+    @apply flex items-center justify-center
+    transition-all duration-200
+    text-gray-400 dark:text-gray-500;
+  }
+
+  /* hover icon color */
+  .tt-sidebar-toggle:hover .tt-sidebar-toggle-icon-wrap {
+    @apply text-primary dark:text-primary-outline;
+  }
+
+  /* icon sizes */
+  .tt-sidebar-toggle-icon {
+    @apply w-4 h-4;
+  }
+
+  .tt-sidebar-toggle-icon--collapsed {
+    @apply w-3.5 h-3.5;
   }
 }
