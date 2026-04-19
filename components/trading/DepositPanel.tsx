@@ -258,66 +258,60 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
     switch (status) {
       case 'pending':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs font-semibold rounded-lg">
+          <span className="tt-deposit-status tt-deposit-status--pending">
             <Clock className="w-3 h-3" />
             <span>{t.statusPending || 'Pending'}</span>
           </span>
         );
       case 'paid':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-xs font-semibold rounded-lg">
+          <span className="tt-deposit-status tt-deposit-status--paid">
             <Clock className="w-3 h-3" />
             <span>{t.statusPaid || 'Verifying'}</span>
           </span>
         );
       case 'confirmed':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-semibold rounded-lg">
+          <span className="tt-deposit-status tt-deposit-status--confirmed">
             <CheckCircle className="w-3 h-3" />
             <span>{t.statusConfirmed || 'Confirmed'}</span>
           </span>
         );
       case 'rejected':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-semibold rounded-lg">
+          <span className="tt-deposit-status tt-deposit-status--rejected">
             <XCircle className="w-3 h-3" />
             <span>{t.statusRejected || 'Rejected'}</span>
           </span>
         );
       case 'cancelled':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-semibold rounded-lg">
+          <span className="tt-deposit-status tt-deposit-status--cancelled">
             <XCircle className="w-3 h-3" />
             <span>{t.statusCancelled || 'Cancelled'}</span>
           </span>
         );
       default:
-        return <span className="text-xs text-gray-500 dark:text-gray-400">{status}</span>;
+        return <span className="tt-deposit-status-fallback">{status}</span>;
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="tt-deposit-root">
       {/* View Tabs */}
-      <div className="flex space-x-2 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm rounded-lg p-1">
+      <div className="tt-deposit-view-tabs">
         <button
           onClick={() => setActiveView('create')}
-          className={`flex-1 flex items-center justify-center space-x-2 px-4 py-2 rounded-md text-sm font-semibold transition-all ${
-            activeView === 'create'
-              ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg'
-              : 'text-gray-600 dark:text-gray-400 hover:bg-white/80 dark:hover:bg-gray-800/80'
-          }`}
+          type="button"
+          className={`tt-deposit-tab ${activeView === 'create' ? 'tt-deposit-tab--active-create' : 'tt-deposit-tab--inactive'}`}
         >
           <DollarSign className="w-4 h-4" />
           <span>{t.createDeposit || 'New Deposit'}</span>
         </button>
         <button
           onClick={() => setActiveView('history')}
-          className={`flex-1 flex items-center justify-center space-x-2 px-4 py-2 rounded-md text-sm font-semibold transition-all ${
-            activeView === 'history'
-              ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
-              : 'text-gray-600 dark:text-gray-400 hover:bg-white/80 dark:hover:bg-gray-800/80'
-          }`}
+          type="button"
+          className={`tt-deposit-tab ${activeView === 'history' ? 'tt-deposit-tab--active-history' : 'tt-deposit-tab--inactive'}`}
         >
           <History className="w-4 h-4" />
           <span>{t.depositHistory || 'History'}</span>
@@ -326,30 +320,30 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
 
       {/* Create Deposit View */}
       {activeView === 'create' && (
-        <div className="space-y-4">
+        <div className="tt-deposit-stack">
           {redirectingToCardPayment ? (
-            <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-xl p-8 border-2 border-gray-200 dark:border-gray-700 shadow-lg text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-500 border-t-transparent mx-auto mb-4"></div>
-              <p className="text-gray-700 dark:text-gray-300 font-semibold">
+            <div className="tt-deposit-card-redirect">
+              <div className="tt-deposit-spinner-lg" aria-hidden />
+              <p className="tt-deposit-text-redirect-title">
                 {t.redirectingToPayment || 'Redirecting to payment page...'}
               </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+              <p className="tt-deposit-text-redirect-sub">
                 {t.pleaseWait || 'Please wait'}
               </p>
             </div>
           ) : cardBlockedScreen ? (
-            <div className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-xl p-8 border-2 border-amber-200 dark:border-amber-700 shadow-xl text-center max-w-md mx-auto">
-              <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">⚠️</div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+            <div className="tt-deposit-card-blocked">
+              <div className="tt-deposit-card-blocked-icon">⚠️</div>
+              <h3 className="tt-deposit-card-blocked-title">
                 {t.cardPaymentTitle || 'Card payment'}
               </h3>
-              <p className="text-amber-800 dark:text-amber-400 font-medium mb-6">
+              <p className="tt-deposit-card-blocked-text">
                 {t.visaUsOnly || 'Available only to US residents.'}
               </p>
               <button
                 type="button"
                 onClick={() => setCardBlockedScreen(false)}
-                className="w-full px-6 py-3 bg-gray-700 dark:bg-gray-600 text-white rounded-xl font-semibold hover:bg-gray-800 dark:hover:bg-gray-500 transition-colors"
+                className="tt-deposit-btn-back"
               >
                 {t.backToDeposit || 'Back to deposit methods'}
               </button>
@@ -357,12 +351,12 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
           ) : !createdDeposit ? (
             <>
               {/* Amount Input */}
-              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              <div className="tt-deposit-card">
+                <label className="tt-deposit-label">
                   {t.depositAmount || 'Deposit Amount (USD)'}
                 </label>
-                <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+                <div className="tt-deposit-input-wrap">
+                  <DollarSign className="tt-deposit-input-icon" />
                   <input
                     type="number"
                     value={amount}
@@ -370,11 +364,11 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
                     placeholder="100"
                     min="0"
                     step="0.01"
-                    className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 dark:border-gray-700 rounded-lg focus:border-green-500 focus:ring-2 focus:ring-green-500/20 outline-none transition-all font-semibold text-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                    className="tt-deposit-input-amount"
                   />
                 </div>
                 {selectedWallet && wallets.find(w => w.id === selectedWallet)?.min_deposit && (
-                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  <p className="tt-deposit-hint">
                     {t.minimumDeposit || 'Minimum'}: ${wallets.find(w => w.id === selectedWallet)?.min_deposit}
                   </p>
                 )}
@@ -382,51 +376,50 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
 
               {/* Wallet Selection */}
               {loadingWallets ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+                <div className="tt-deposit-loading-wrap">
+                  <div className="tt-deposit-spinner-md" aria-hidden />
                 </div>
               ) : wallets.length === 0 ? (
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-xl p-4 flex items-start space-x-3">
-                  <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" />
+                <div className="tt-deposit-alert-wallets">
+                  <AlertCircle className="tt-deposit-alert-wallets-icon" />
                   <div>
-                    <p className="text-sm font-semibold text-yellow-900 dark:text-yellow-300">
+                    <p className="tt-deposit-alert-wallets-title">
                       {t.noWalletsAvailable || 'No wallets available'}
                     </p>
-                    <p className="text-xs text-yellow-700 dark:text-yellow-400 mt-1">
+                    <p className="tt-deposit-alert-wallets-text">
                       {t.contactSupport || 'Please contact support to enable deposits.'}
                     </p>
                   </div>
                 </div>
               ) : (
                 <>
-                  <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  <div className="tt-deposit-card">
+                    <label className="tt-deposit-label-spaced">
                       {t.depositMethod || 'Deposit method'}
                     </label>
-                    <div className="space-y-2">
+                    <div className="tt-deposit-wallet-list">
                       {wallets.map((wallet) => (
                         <button
                           key={wallet.id}
+                          type="button"
                           onClick={() => setSelectedWallet(wallet.id)}
-                          className={`w-full flex items-center justify-between p-4 rounded-lg border-2 transition-all ${
-                            selectedWallet === wallet.id
-                              ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-                              : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-gray-300 dark:hover:border-gray-600'
+                          className={`tt-deposit-wallet-row ${
+                            selectedWallet === wallet.id ? 'tt-deposit-wallet-row--selected' : 'tt-deposit-wallet-row--idle'
                           }`}
                         >
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-lg flex items-center justify-center text-xl">
+                          <div className="tt-deposit-wallet-row-inner">
+                            <div className="tt-deposit-wallet-icon">
                               {getCurrencyIcon(wallet.currency)}
                             </div>
-                            <div className="text-left">
-                              <div className="font-bold text-gray-900 dark:text-white">{wallet.currency}</div>
+                            <div className="tt-deposit-wallet-text">
+                              <div className="tt-deposit-wallet-currency">{wallet.currency}</div>
                               {wallet.network && (
-                                <div className="text-xs text-gray-500 dark:text-gray-400">{wallet.network}</div>
+                                <div className="tt-deposit-wallet-network">{wallet.network}</div>
                               )}
                             </div>
                           </div>
                           {selectedWallet === wallet.id && (
-                            <Check className="w-5 h-5 text-green-600" />
+                            <Check className="tt-deposit-wallet-check" />
                           )}
                         </button>
                       ))}
@@ -435,13 +428,14 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
 
                   {/* Create Button */}
                   <button
+                    type="button"
                     onClick={createDeposit}
                     disabled={!amount || parseFloat(amount) <= 0 || !selectedWallet || creatingDeposit}
-                    className="w-full flex items-center justify-center space-x-2 px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold text-lg hover:from-green-600 hover:to-emerald-700 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg shadow-green-500/30"
+                    className="tt-deposit-btn-create"
                   >
                     {creatingDeposit ? (
                       <>
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                        <div className="tt-deposit-spinner-btn" aria-hidden />
                         <span>{t.creating || 'Creating...'}</span>
                       </>
                     ) : (
@@ -457,50 +451,49 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
             </>
           ) : (
             /* Payment Instructions */
-            <div className="space-y-4">
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200 dark:border-green-700 rounded-xl p-5">
-                <div className="flex items-center space-x-2 mb-4">
-                  <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-500" />
-                  <h3 className="text-lg font-bold text-green-900 dark:text-green-300">
+            <div className="tt-deposit-stack">
+              <div className="tt-deposit-success-banner">
+                <div className="tt-deposit-success-header">
+                  <CheckCircle className="tt-deposit-success-icon" />
+                  <h3 className="tt-deposit-success-title">
                     {t.depositCreatedTitle || 'Deposit Request Created!'}
                   </h3>
                 </div>
-                <p className="text-sm text-green-700 dark:text-green-400 mb-4">
+                <p className="tt-deposit-success-lead">
                   {t.depositInstructions || 'Transfer funds to the address below and confirm payment.'}
                 </p>
 
                 {/* Amount */}
-                <div className="bg-white/80 dark:bg-gray-800/80 rounded-lg p-4 mb-4">
-                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t.amount || 'Amount'}</div>
-                  <div className="text-2xl font-bold text-gray-900 dark:text-white">${createdDeposit.amount}</div>
+                <div className="tt-deposit-instruction-box">
+                  <div className="tt-deposit-instruction-label">{t.amount || 'Amount'}</div>
+                  <div className="tt-deposit-instruction-amount">${createdDeposit.amount}</div>
                 </div>
 
                 {/* Wallet Info */}
-                <div className="bg-white/80 dark:bg-gray-800/80 rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-emerald-500 rounded-lg flex items-center justify-center text-lg">
+                <div className="tt-deposit-instruction-box-tight">
+                  <div className="tt-deposit-wallet-header-row">
+                    <div className="tt-deposit-wallet-header-inner">
+                      <div className="tt-deposit-wallet-icon-sm">
                         {getCurrencyIcon(createdDeposit.wallet_currency || '')}
                       </div>
                       <div>
-                        <div className="font-bold text-gray-900 dark:text-white">{createdDeposit.wallet_currency}</div>
+                        <div className="tt-deposit-wallet-currency">{createdDeposit.wallet_currency}</div>
                         {createdDeposit.wallet_network && (
-                          <div className="text-xs text-gray-500 dark:text-gray-400">{createdDeposit.wallet_network}</div>
+                          <div className="tt-deposit-wallet-network">{createdDeposit.wallet_network}</div>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-2 bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
-                    <code className="flex-1 text-xs text-gray-800 dark:text-gray-200 break-all font-mono">
+                  <div className="tt-deposit-address-row">
+                    <code className="tt-deposit-address-code">
                       {createdDeposit.wallet_address}
                     </code>
                     <button
+                      type="button"
                       onClick={() => copyToClipboard(createdDeposit.wallet_address || '')}
-                      className={`p-2 rounded-lg transition-all ${
-                        copiedAddress === createdDeposit.wallet_address
-                          ? 'bg-green-500 text-white'
-                          : 'bg-white dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 text-gray-600 dark:text-gray-300'
+                      className={`tt-deposit-copy-btn ${
+                        copiedAddress === createdDeposit.wallet_address ? 'tt-deposit-copy-btn--active' : 'tt-deposit-copy-btn--idle'
                       }`}
                     >
                       {copiedAddress === createdDeposit.wallet_address ? (
@@ -512,12 +505,12 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
                   </div>
 
                   {createdDeposit.wallet_qr_code && (
-                    <div className="mt-4 flex justify-center">
-                      <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm">
+                    <div className="tt-deposit-qr-wrap">
+                      <div className="tt-deposit-qr-inner">
                         <img
                           src={createdDeposit.wallet_qr_code}
                           alt="QR Code"
-                          className="w-40 h-40 rounded"
+                          className="tt-deposit-qr-img"
                         />
                       </div>
                     </div>
@@ -526,8 +519,8 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
               </div>
 
               {/* Transaction Hash Input */}
-              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              <div className="tt-deposit-card">
+                <label className="tt-deposit-label">
                   {t.transactionHash || 'Transaction Hash (Optional)'}
                 </label>
                 <input
@@ -535,19 +528,20 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
                   value={transactionHash}
                   onChange={(e) => setTransactionHash(e.target.value)}
                   placeholder="0x..."
-                  className="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-700 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                  className="tt-deposit-input-hash"
                 />
               </div>
 
               {/* Confirm Payment Button */}
               <button
+                type="button"
                 onClick={() => confirmPayment(createdDeposit.id)}
                 disabled={confirmingPayment !== null}
-                className="w-full flex items-center justify-center space-x-2 px-6 py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-bold text-lg hover:from-blue-600 hover:to-indigo-700 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg shadow-blue-500/30"
+                className="tt-deposit-btn-confirm"
               >
                 {confirmingPayment ? (
                   <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <div className="tt-deposit-spinner-btn" aria-hidden />
                     <span>{t.confirming || 'Confirming...'}</span>
                   </>
                 ) : (
@@ -560,12 +554,13 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
 
               {/* Cancel Button */}
               <button
+                type="button"
                 onClick={() => {
                   setCreatedDeposit(null);
                   setAmount('');
                   setTransactionHash('');
                 }}
-                className="w-full px-6 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-semibold hover:bg-gray-50 dark:hover:bg-gray-800 transition-all"
+                className="tt-deposit-btn-cancel"
               >
                 {t.cancel || 'Cancel'}
               </button>
@@ -576,29 +571,29 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
 
       {/* History View */}
       {activeView === 'history' && (
-        <div className="space-y-3">
+        <div className="tt-deposit-stack-sm">
           {loadingDeposits ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="tt-deposit-history-loading">
+              <div className="tt-deposit-spinner-history" aria-hidden />
             </div>
           ) : deposits.length === 0 ? (
-            <div className="bg-white/60 dark:bg-gray-900/60 backdrop-blur-sm rounded-xl p-8 text-center border border-gray-200 dark:border-gray-700">
-              <History className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+            <div className="tt-deposit-history-empty">
+              <History className="tt-deposit-history-empty-icon" />
+              <p className="tt-deposit-history-empty-text">
                 {t.noDeposits || 'No deposit history yet'}
               </p>
             </div>
           ) : (
             deposits.map((deposit) => (
-              <div key={deposit.id} className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-lg flex items-center justify-center text-white font-bold">
+              <div key={deposit.id} className="tt-deposit-history-card">
+                <div className="tt-deposit-history-card-header">
+                  <div className="tt-deposit-history-card-main">
+                    <div className="tt-deposit-history-amount-badge">
                       ${deposit.amount}
                     </div>
                     <div>
-                      <div className="font-bold text-gray-900 dark:text-white">${deposit.amount} {deposit.currency}</div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                      <div className="tt-deposit-history-amount-title">${deposit.amount} {deposit.currency}</div>
+                      <div className="tt-deposit-history-date">
                         {new Date(deposit.created_at).toLocaleString(language)}
                       </div>
                     </div>
@@ -607,25 +602,25 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
                 </div>
 
                 {deposit.wallet_address && (
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 mb-3">
-                    <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                  <div className="tt-deposit-history-meta">
+                    <div className="tt-deposit-history-meta-label">
                       {deposit.wallet_currency} ({deposit.wallet_network})
                     </div>
-                    <code className="text-xs text-gray-700 dark:text-gray-300 break-all">{deposit.wallet_address}</code>
+                    <code className="tt-deposit-history-meta-code">{deposit.wallet_address}</code>
                   </div>
                 )}
 
                 {deposit.payment_proof && (
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 mb-3">
-                    <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t.transactionHash || 'Transaction'}</div>
-                    <code className="text-xs text-gray-700 dark:text-gray-300 break-all">{deposit.payment_proof}</code>
+                  <div className="tt-deposit-history-meta">
+                    <div className="tt-deposit-history-meta-label">{t.transactionHash || 'Transaction'}</div>
+                    <code className="tt-deposit-history-meta-code">{deposit.payment_proof}</code>
                   </div>
                 )}
 
                 {deposit.admin_notes && (
-                  <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-3">
-                    <div className="text-xs font-medium text-yellow-800 dark:text-yellow-400 mb-1">{t.adminNotes || 'Admin Notes'}</div>
-                    <p className="text-xs text-yellow-700 dark:text-yellow-400">{deposit.admin_notes}</p>
+                  <div className="tt-deposit-history-admin">
+                    <div className="tt-deposit-history-admin-label">{t.adminNotes || 'Admin Notes'}</div>
+                    <p className="tt-deposit-history-admin-text">{deposit.admin_notes}</p>
                   </div>
                 )}
               </div>

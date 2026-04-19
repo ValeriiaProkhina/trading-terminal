@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ArrowLeft, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, MessageCircle, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Camera, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ArrowLeft, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, MessageCircle, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Camera, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
@@ -18,6 +19,13 @@ import { savePreferencesToServer } from '../utils/savePreferences';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
 import { MarketStatus, getMarketStatus } from './TradingTerminal/utils/marketStatus';
+import {
+  TT_MOBILE_NAV_ACTIVE_BTN as activeBtn,
+  TT_MOBILE_NAV_BASE_BTN as baseBtn,
+  TT_MOBILE_NAV_IDLE_BTN as idleBtn,
+} from './TradingTerminal/mobileNavButtonClasses';
+import { TT_SMALL_ICON_BTN } from './TradingTerminal/smallIconButtonClasses';
+import { FavoriteStarButton } from './TradingTerminal/FavoriteStarButton';
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   favorites: Star,
@@ -147,98 +155,223 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
   };
 
   const row = (icon: React.ReactNode, label: string, value: React.ReactNode) => (
-    <div className="flex gap-3 py-2.5 border-b border-gray-100 dark:border-gray-700/80 last:border-0">
-      <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400">
+    <div className="flex gap-3 py-2.5 border-b border-gray-100 dark:border-white/10 last:border-0">
+      
+      <span className="flex-shrink-0 w-8 h-8 rounded-lg 
+                       bg-gray-200/70 
+                       text-gray-600
+                       dark:bg-white/[0.04] 
+                       dark:border dark:border-white/[0.06]
+                       dark:text-white/80
+                       flex items-center justify-center">
         {icon}
       </span>
+  
       <div className="min-w-0 flex-1">
-        <div className="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">{label}</div>
-        <div className="mt-0.5 text-gray-900 dark:text-gray-100">{value}</div>
+        <div className="text-xs font-medium uppercase tracking-wider 
+                        text-gray-400 dark:text-gray-500">
+          {label}
+        </div>
+  
+        <div className="mt-0.5 text-gray-900 dark:text-gray-100">
+          {value}
+        </div>
       </div>
+  
     </div>
   );
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      onClick={onClose}
+    >
       <div
-        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200/80 dark:border-gray-700 max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col"
+        className="bg-white dark:bg-gray-900 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.25)] border border-gray-200/70 dark:border-gray-800 max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-gray-50 to-white dark:from-gray-800 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-gray-50 to-white dark:from-gray-900 dark:to-gray-900 border-b border-gray-200/70 dark:border-gray-800">
           <div className="min-w-0">
-            <div className="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">{ip.title}</div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 truncate mt-0.5">{symbol}</h3>
+            <div className="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+              {ip.title}
+            </div>
+            <h3 className="text-xl font-semibold text-gray-900 dark:text-white truncate mt-0.5">
+              {symbol}
+            </h3>
           </div>
-          <button type="button" onClick={onClose} className="flex-shrink-0 p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+  
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-shrink-0 p-2 rounded-lg transition-colors text-gray-500 dark:text-gray-400 hover:bg-gray-200/70 dark:hover:bg-gray-800"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
-
-        <div className="p-5 overflow-y-auto flex-1">
+  
+        <div className="p-5 overflow-y-auto flex-1 tt-scrollbar-glass">
           {loading && (
             <div className="flex items-center justify-center py-12 text-gray-500 dark:text-gray-400">
               <RefreshCw className="w-8 h-8 animate-spin" />
             </div>
           )}
+  
           {error && !loading && (
             <div className="py-8 px-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-center">
               {error}
             </div>
           )}
+  
           {profile && !loading && (
             <div className="space-y-6">
+  
               {profile.name != null && (
-                <div className="pb-3 border-b border-gray-200 dark:border-gray-700">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{ip.name}</p>
-                  <p className="text-lg font-semibold text-gray-900 dark:text-gray-100 mt-1 leading-snug">{String(profile.name)}</p>
+                <div className="pb-3 border-b border-gray-200/70 dark:border-gray-800">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {ip.name}
+                  </p>
+                  <p className="text-lg font-semibold text-gray-900 dark:text-white mt-1 leading-snug">
+                    {String(profile.name)}
+                  </p>
                 </div>
               )}
-
+  
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">{ip.company}</p>
-                <div className="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">
+                  {ip.company}
+                </p>
+  
+                <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-3 space-y-0">
                   {profile.exchange != null && row(<Building2 className="w-4 h-4" />, ip.exchange, String(profile.exchange))}
                   {profile.sector != null && row(<Briefcase className="w-4 h-4" />, ip.sector, String(profile.sector))}
                   {profile.industry != null && row(<TrendingUp className="w-4 h-4" />, ip.industry, String(profile.industry))}
                   {profile.employees != null && row(<Users className="w-4 h-4" />, ip.employees, String(profile.employees))}
                 </div>
               </div>
-
+  
               {profile.description != null && (
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">{ip.description}</p>
-                  <div className="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-4">
-                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">{String(profile.description)}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">
+                    {ip.description}
+                  </p>
+  
+                  <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-4">
+                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">
+                      {String(profile.description)}
+                    </p>
                   </div>
                 </div>
               )}
-
+  
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">{ip.contact}</p>
-                <div className="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">
+                  {ip.contact}
+                </p>
+  
+                <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-3 border border-gray-200/60 dark:border-gray-700/60 divide-y divide-gray-200 dark:divide-white/10">
+
                   {profile.website != null && row(
-                    <Globe className="w-4 h-4" />,
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg 
+                                    bg-gray-200/70 
+                                    text-gray-600
+                                    dark:bg-white/[0.04] 
+                                    dark:border dark:border-white/[0.06]
+                                    dark:text-white/80">
+                      <Globe className="w-4 h-4" />
+                    </div>,
                     ip.website,
-                    <a href={String(profile.website)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:underline">
-                      {String(profile.website)} <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
+                    <a
+                      href={String(profile.website)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 
+                                text-primary/80 dark:text-primary-outline/60
+                                hover:text-primary dark:hover:text-white 
+                                transition-colors"
+                    >
+                      {String(profile.website)}
+                      <ExternalLink className="w-3.5 h-3.5 opacity-70" />
                     </a>
                   )}
-                  {profile.CEO != null && row(<User className="w-4 h-4" />, ip.ceo, String(profile.CEO))}
-                  {(profile.address != null || profile.address2 != null || profile.city != null) && row(
-                    <MapPin className="w-4 h-4" />,
-                    ip.address,
-                    [profile.address, profile.address2, profile.city, profile.state, profile.zip].filter(Boolean).join(', ')
+
+                  {profile.CEO != null && row(
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg 
+                                    bg-gray-200/70 
+                                    text-gray-600
+                                    dark:bg-white/[0.04] 
+                                    dark:border dark:border-white/[0.06]
+                                    dark:text-white/80">
+                      <User className="w-4 h-4" />
+                    </div>,
+                    ip.ceo,
+                    <span className="text-gray-800 dark:text-gray-100">
+                      {String(profile.CEO)}
+                    </span>
                   )}
-                  {profile.country != null && !profile.address && !profile.city && row(<MapPin className="w-4 h-4" />, ip.country, String(profile.country))}
-                  {profile.phone != null && row(<Phone className="w-4 h-4" />, ip.phone, <a href={`tel:${profile.phone}`} className="hover:underline">{String(profile.phone)}</a>)}
+
+                  {(profile.address != null || profile.address2 != null || profile.city != null) && row(
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg 
+                                    bg-gray-200/70 
+                                    text-gray-600
+                                    dark:bg-white/[0.04] 
+                                    dark:border dark:border-white/[0.06]
+                                    dark:text-white/80">
+                      <MapPin className="w-4 h-4" />
+                    </div>,
+                    ip.address,
+                    <span className="text-gray-700 dark:text-gray-300 leading-snug">
+                      {[profile.address, profile.address2, profile.city, profile.state, profile.zip]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </span>
+                  )}
+
+                  {profile.country != null && !profile.address && !profile.city && row(
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg 
+                                    bg-gray-200/70 
+                                    text-gray-600
+                                    dark:bg-white/[0.04] 
+                                    dark:border dark:border-white/[0.06]
+                                    dark:text-white/80">
+                      <MapPin className="w-4 h-4" />
+                    </div>,
+                    ip.country,
+                    <span className="text-gray-700 dark:text-gray-300">
+                      {String(profile.country)}
+                    </span>
+                  )}
+
+                  {profile.phone != null && row(
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg 
+                                    bg-gray-200/70 
+                                    text-gray-600
+                                    dark:bg-white/[0.04] 
+                                    dark:border dark:border-white/[0.06]
+                                    dark:text-white/80">
+                      <Phone className="w-4 h-4" />
+                    </div>,
+                    ip.phone,
+                    <a
+                      href={`tel:${profile.phone}`}
+                      className="text-primary/80 
+                                dark:text-primary-outline/60 
+                                dark:hover:text-white 
+                                transition-colors"
+                    >
+                      {String(profile.phone)}
+                    </a>
+                  )}
+
                 </div>
               </div>
+  
             </div>
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -552,18 +685,18 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
   };
 
   return (
-    <div className="space-y-6">
+    <div className="tt-wd-root">
       {/* Form */}
       {showForm && (
-        <div className="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/30 dark:to-red-900/30 rounded-xl p-5 border border-orange-100 dark:border-orange-800 shadow-sm">
-          <div className="flex items-center space-x-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-orange-600 dark:text-orange-400 rotate-180" />
-            <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t.wdTitle || 'Withdrawal request'}</h3>
+        <div className="tt-wd-form-card">
+          <div className="tt-wd-form-header">
+            <TrendingUp className="tt-wd-form-icon" />
+            <h3 className="tt-wd-form-title">{t.wdTitle || 'Withdrawal request'}</h3>
           </div>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
+
+          <form onSubmit={handleSubmit} className="tt-wd-form">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="tt-wd-label">
                 {t.wdAmountLabel || 'Withdrawal amount (USD)'}
               </label>
               <input
@@ -574,16 +707,16 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder={`${t.wdAvailablePlaceholder || 'Available:'} $${(balance || 0).toFixed(2)}`}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="tt-wd-input"
                 required
               />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className="tt-wd-hint">
                 {t.wdAvailableHint || 'Available for withdrawal:'} <span className="font-semibold">${(balance || 0).toFixed(2)}</span>
               </p>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="tt-wd-label">
                 {t.wdMethodLabel || 'Withdrawal method'}
               </label>
               <select
@@ -598,7 +731,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                   setRecipientName('');
                   setPaymentDetails('');
                 }}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="tt-wd-input"
               >
                 <option value="crypto">{t.wdMethodCrypto || 'Cryptocurrency'}</option>
                 <option value="card">{t.wdMethodCard || 'Bank card'}</option>
@@ -608,18 +741,18 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
             {paymentMethod === 'crypto' ? (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="tt-wd-label">
                     {t.wdMethodCrypto || 'Cryptocurrency'}
                   </label>
                   {loadingWallets ? (
-                    <div className="flex items-center justify-center py-3">
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-orange-600 dark:border-orange-400"></div>
+                    <div className="tt-wd-loading-sm">
+                      <div className="tt-wd-spinner-sm"></div>
                     </div>
                   ) : (
                     <select
                       value={cryptoCurrency}
                       onChange={(e) => setCryptoCurrency(e.target.value)}
-                      className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="tt-wd-input"
                       required
                     >
                       <option value="">{t.wdSelectCrypto || 'Select cryptocurrency'}</option>
@@ -631,19 +764,19 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                     </select>
                   )}
                   {availableWallets.length === 0 && !loadingWallets && (
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    <p className="tt-wd-hint">
                       {t.wdNoCrypto || 'No cryptocurrencies available for withdrawal'}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="tt-wd-label">
                     {t.wdNetworkLabel || 'Network'}
                   </label>
                   <select
                     value={cryptoNetwork}
                     onChange={(e) => setCryptoNetwork(e.target.value)}
-                    className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="tt-wd-input"
                     required
                   >
                     <option value="">{t.wdSelectNetwork || 'Select network'}</option>
@@ -657,7 +790,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="tt-wd-label">
                     {t.wdWalletLabel || 'Wallet address'}
                   </label>
                   <input
@@ -665,7 +798,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                     value={cryptoAddress}
                     onChange={(e) => setCryptoAddress(e.target.value)}
                     placeholder={t.wdWalletPlaceholder || 'Enter wallet address'}
-                    className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 focus:border-transparent font-mono text-sm"
+                    className="tt-wd-input--mono"
                     required
                   />
                 </div>
@@ -673,7 +806,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
             ) : (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="tt-wd-label">
                     {t.wdCardLabel || 'Card number'}
                   </label>
                   <input
@@ -682,12 +815,12 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                     onChange={handleCardNumberChange}
                     placeholder="0000 0000 0000 0000"
                     maxLength={19}
-                    className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 focus:border-transparent font-mono text-lg tracking-wider"
+                    className="tt-wd-input--card"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="tt-wd-label">
                     {t.wdRecipientLabel || 'Recipient name (Latin letters)'}
                   </label>
                   <input
@@ -695,10 +828,10 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                     value={recipientName}
                     onChange={handleRecipientNameChange}
                     placeholder="Ivan Petrov"
-                    className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="tt-wd-input"
                     required
                   />
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  <p className="tt-wd-hint">
                     {t.wdRecipientHint || 'Latin letters, spaces and hyphens only'}
                   </p>
                 </div>
@@ -708,7 +841,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
             <button
               type="submit"
               disabled={loading}
-              className="w-full px-4 py-3 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-lg font-semibold hover:from-orange-600 hover:to-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="tt-wd-btn-submit"
             >
               {loading ? (t.wdSubmitting || 'Submitting...') : (t.wdSubmit || 'Create request')}
             </button>
@@ -716,14 +849,14 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
         </div>
       )}
 
-      {/* Подтверждение вывода по коду из email */}
+      {/* Підтвердження виводу по коду з email */}
       {pendingConfirmRequestId != null && (
-        <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl p-5 border border-amber-200 dark:border-amber-800 shadow-sm">
-          <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">{t.wdConfirmTitle || 'Withdrawal confirmation'}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        <div className="tt-wd-confirm-card">
+          <h3 className="tt-wd-confirm-title">{t.wdConfirmTitle || 'Withdrawal confirmation'}</h3>
+          <p className="tt-wd-confirm-hint">
             {t.wdConfirmHint || 'A code has been sent to your email. Enter it within 15 minutes.'}
           </p>
-          <div className="flex flex-wrap items-end gap-2">
+          <div className="tt-wd-confirm-row">
             <input
               type="text"
               inputMode="numeric"
@@ -731,20 +864,20 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
               value={emailConfirmCode}
               onChange={(e) => setEmailConfirmCode(e.target.value.replace(/\D/g, ''))}
               placeholder={t.wdCodePlaceholder || 'Code from email (6 digits)'}
-              className="flex-1 min-w-[140px] px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-500 font-mono text-lg tracking-widest"
+              className="tt-wd-code-input"
             />
             <button
               type="button"
               onClick={handleConfirmWithdrawalCode}
               disabled={confirmingCode || emailConfirmCode.trim().length < 6}
-              className="px-4 py-3 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-lg font-semibold hover:from-orange-600 hover:to-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="tt-wd-btn-confirm"
             >
               {confirmingCode ? (t.wdVerifying || 'Verifying...') : (t.wdVerify || 'Confirm')}
             </button>
             <button
               type="button"
               onClick={() => { setPendingConfirmRequestId(null); setEmailConfirmCode(''); }}
-              className="px-3 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 text-sm"
+              className="tt-wd-btn-cancel-link"
             >
               {t.wdCancel || 'Cancel'}
             </button>
@@ -753,13 +886,14 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
       )}
 
       {/* Requests List */}
-      <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t.wdHistory || 'Request history'}</h3>
+      <div className="tt-wd-history-card">
+        <div className="tt-wd-history-header">
+          <h3 className="tt-wd-history-title">{t.wdHistory || 'Request history'}</h3>
           {!showForm && (
             <button
+              type="button"
               onClick={() => setShowForm(true)}
-              className="px-3 py-1.5 text-xs font-semibold bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-all"
+              className="tt-wd-btn-new"
             >
               {t.wdNewRequest || '+ New request'}
             </button>
@@ -767,32 +901,32 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
         </div>
 
         {loadingRequests ? (
-          <div className="flex items-center justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600 dark:border-orange-400"></div>
+          <div className="tt-wd-loading-lg">
+            <div className="tt-wd-spinner-lg"></div>
           </div>
         ) : requests.length === 0 ? (
-          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-            <TrendingUp className="w-12 h-12 mx-auto mb-3 text-gray-300 dark:text-gray-600 rotate-180" />
+          <div className="tt-wd-empty">
+            <TrendingUp className="tt-wd-empty-icon" />
             <p>{t.wdNoRequests || 'No withdrawal requests'}</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="tt-wd-list">
             {requests.map((request) => (
               <div
                 key={request.id}
-                className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700"
+                className="tt-wd-item"
               >
-                <div className="flex items-start justify-between mb-2">
+                <div className="tt-wd-item-top">
                   <div>
-                    <div className="flex items-center space-x-2 mb-1">
-                      <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    <div className="tt-wd-item-amount-row">
+                      <span className="tt-wd-item-amount">
                         ${request.amount.toFixed(2)} {request.currency}
                       </span>
                       <span className={`px-2 py-0.5 rounded text-xs font-semibold ${getStatusColor(request.status)}`}>
                         {getStatusText(request.status)}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                    <p className="tt-wd-item-method">
                       {t.wdMethod || 'Method'}: {request.payment_method === 'bank' ? (t.wdMethodBank || 'Bank transfer') :
                                request.payment_method === 'crypto' ? (t.wdMethodCrypto || 'Cryptocurrency') :
                                request.payment_method === 'card' ? (t.wdMethodCard || 'Bank card') : request.payment_method}
@@ -800,6 +934,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                   </div>
                   {(request.status === 'pending' || request.status === 'email_pending') && (
                     <button
+                      type="button"
                       onClick={() => {
                         const reqId = request.id;
                         setWdConfirmDialog({
@@ -825,22 +960,22 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
                           },
                         });
                       }}
-                      className="px-3 py-1 text-xs font-semibold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+                      className="tt-wd-btn-cancel-item"
                     >
                       {t.wdCancelRequest || 'Cancel'}
                     </button>
                   )}
                 </div>
-                <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                <div className="tt-wd-item-footer">
+                  <p className="tt-wd-item-details">
                     <strong>{t.wdDetails || 'Details'}:</strong> {request.payment_details}
                   </p>
                   {request.admin_notes && (
-                    <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">
+                    <p className="tt-wd-item-admin-notes">
                       <strong>{t.wdAdminNotes || 'Admin notes'}:</strong> {request.admin_notes}
                     </p>
                   )}
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                  <p className="tt-wd-item-date">
                     {t.wdCreated || 'Created'}: {request.created_at ? new Date(request.created_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-US') : '-'}
                     {request.processed_at && ` • ${t.wdProcessed || 'Processed'}: ${new Date(request.processed_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-US')}`}
                   </p>
@@ -850,16 +985,19 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
           </div>
         )}
       </div>
-      <ConfirmDialog
-        open={!!wdConfirmDialog}
-        title={wdConfirmDialog?.title || ''}
-        message={wdConfirmDialog?.message || ''}
-        danger={wdConfirmDialog?.danger}
-        confirmLabel={t.confirm || 'Confirm'}
-        cancelLabel={t.cancel || 'Cancel'}
-        onConfirm={() => wdConfirmDialog?.onConfirm()}
-        onCancel={() => setWdConfirmDialog(null)}
-      />
+      {createPortal(
+        <ConfirmDialog
+          open={!!wdConfirmDialog}
+          title={wdConfirmDialog?.title || ''}
+          message={wdConfirmDialog?.message || ''}
+          danger={wdConfirmDialog?.danger}
+          confirmLabel={t.confirm || 'Confirm'}
+          cancelLabel={t.cancel || 'Cancel'}
+          onConfirm={() => wdConfirmDialog?.onConfirm()}
+          onCancel={() => setWdConfirmDialog(null)}
+        />,
+        document.body
+      )}
     </div>
   );
 }
@@ -878,31 +1016,31 @@ function ProfileInfoCards({
 }) {
   return (
     <>
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-            <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+      <div className="tt-profile-info-card">
+        <div className="tt-profile-info-card-row">
+          <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--blue">
+            <User className="tt-profile-info-card-icon--blue" />
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
+          <div className="tt-profile-info-card-body">
+            <p className="tt-profile-info-card-label">
               {t.profile?.username || 'Username'}
             </p>
-            <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">{username}</p>
+            <p className="tt-profile-info-card-value">{username}</p>
           </div>
         </div>
       </div>
 
       {email && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+        <div className="tt-profile-info-card">
+          <div className="tt-profile-info-card-row">
+            <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--indigo">
+              <Mail className="tt-profile-info-card-icon--indigo" />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
+            <div className="tt-profile-info-card-body">
+              <p className="tt-profile-info-card-label">
                 {t.profile?.email || 'Email'}
               </p>
-              <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate">{email}</p>
+              <p className="tt-profile-info-card-value">{email}</p>
             </div>
           </div>
         </div>
@@ -974,14 +1112,18 @@ function ReferralCard({
 function LogoutButton({
   onClick,
   label,
+  className,
 }: {
   onClick: () => void;
   label: string;
+  className?: string;
 }) {
+  const defaultBtnClass =
+    'w-full group flex items-center justify-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-red-500 via-rose-500 to-pink-600 text-white rounded-lg text-xs font-semibold hover:from-red-600 hover:via-rose-600 hover:to-pink-700 transition-all shadow-md shadow-red-500/30';
   return (
     <button
       onClick={onClick}
-      className="w-full group flex items-center justify-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-red-500 via-rose-500 to-pink-600 text-white rounded-lg text-xs font-semibold hover:from-red-600 hover:via-rose-600 hover:to-pink-700 transition-all shadow-md shadow-red-500/30"
+      className={className ?? defaultBtnClass}
     >
       <LogOut className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
       <span>{label}</span>
@@ -999,42 +1141,58 @@ function ThemeToggleCard({
   t: TradingTranslations;
 }) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center space-x-2">
-          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-            isDarkMode
-              ? 'bg-indigo-100 dark:bg-indigo-900/30'
-              : 'bg-yellow-100 dark:bg-yellow-900/30'
-          }`}>
-            {isDarkMode ? (
-              <Moon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            ) : (
-              <Sun className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-            )}
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.themeLabel || 'Theme'}</h3>
-            <p className="text-[10px] text-gray-500 dark:text-gray-400">{isDarkMode ? (t.themeDark || 'Dark') : (t.themeLight || 'Light')}</p>
-          </div>
-        </div>
-        <div className={`relative w-12 h-6 rounded-full transition-all duration-300 shadow-inner ${
-          isDarkMode ? 'bg-indigo-600' : 'bg-gray-300'
-        }`}>
-          <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-300 ${
-            isDarkMode ? 'translate-x-5.5' : 'translate-x-0'
-          }`}></div>
-        </div>
+    <div className="tt-profile-card">
+  <div className="flex items-center justify-between">
+    
+    {/* LEFT */}
+    <div className="flex items-center gap-3">
+      <div className="tt-profile-icon-box">
+        {isDarkMode ? (
+          <Moon className="tt-profile-icon" />
+        ) : (
+          <Sun className="tt-profile-icon" />
+        )}
       </div>
-      <button
-        onClick={onToggle}
-        className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-700 rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
-      >
-        {t.switchTheme || 'Switch theme'}
-      </button>
+
+      <div className="leading-tight">
+        <h3 className="tt-profile-label">
+          {t.themeLabel || 'Theme'}
+        </h3>
+        <p className="tt-profile-sub">
+          {isDarkMode
+            ? (t.themeDark || 'Dark')
+            : (t.themeLight || 'Light')}
+        </p>
+      </div>
     </div>
+
+    {/* SWITCH */}
+    <button
+      onClick={onToggle}
+      className={`tt-theme-switch ${
+        isDarkMode ? 'tt-theme-switch--active' : ''
+      }`}
+      aria-pressed={isDarkMode}
+      type="button"
+    >
+      <span className="tt-theme-switch-thumb" />
+    </button>
+
+  </div>
+</div>
   );
 }
+
+const PROFILE_LANGUAGE_OPTIONS: Array<{
+  code: Language;
+  name: string;
+  flag: string;
+}> = [
+  { code: 'en', name: 'English', flag: '🇬🇧' },
+  { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+  { code: 'es', name: 'Español', flag: '🇪🇸' },
+  { code: 'pl', name: 'Polski', flag: '🇵🇱' },
+];
 
 function LanguageSelectorCard({
   language,
@@ -1046,45 +1204,51 @@ function LanguageSelectorCard({
   t: TradingTranslations;
 }) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-      <div className="flex items-center space-x-2 mb-3">
-        <div className="w-8 h-8 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-          <Globe className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-        </div>
-        <div>
-          <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.languageLabel || 'Language'}</h3>
-          <p className="text-[10px] text-gray-500 dark:text-gray-400">{t.languageOf || 'Interface'}</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        {[
-          { code: 'en' as Language, name: 'English', flag: '🇬🇧' },
-          { code: 'ru' as Language, name: 'Русский', flag: '🇷🇺' },
-          { code: 'es' as Language, name: 'Español', flag: '🇪🇸' },
-          { code: 'pl' as Language, name: 'Polski', flag: '🇵🇱' }
-        ].map((lang) => (
-          <button
-            key={lang.code}
-            onClick={() => onSelect(lang.code)}
-            className={`relative flex flex-col items-center justify-center space-y-1 px-2 py-2 rounded-lg border-2 transition-all ${
-              language === lang.code
-                ? 'border-purple-500 bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-md'
-                : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 hover:border-purple-300 dark:hover:border-purple-600 text-gray-700 dark:text-gray-300'
-            }`}
-          >
-            <span className="text-xl">{lang.flag}</span>
-            <span className={`text-[10px] font-semibold ${language === lang.code ? 'text-white' : 'text-gray-700 dark:text-gray-300'}`}>
-              {lang.name}
-            </span>
-            {language === lang.code && (
-              <div className="absolute top-1 right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center">
-                <Check className="w-2.5 h-2.5 text-purple-600" />
-              </div>
-            )}
-          </button>
-        ))}
-      </div>
+    <div className="tt-profile-language-card">
+  <div className="tt-profile-language-header">
+    
+    <div className="tt-profile-language-icon-box">
+      <Globe className="tt-profile-language-icon" />
     </div>
+
+    <div>
+      <h3 className="tt-profile-language-title">
+        {t.languageLabel || 'Language'}
+      </h3>
+      <p className="tt-profile-language-sub">
+        {t.languageOf || 'Interface'}
+      </p>
+    </div>
+
+  </div>
+
+    <div className="tt-profile-language-grid">
+      {PROFILE_LANGUAGE_OPTIONS.map((lang) => (
+        <button
+          key={lang.code}
+          type="button"
+          onClick={() => onSelect(lang.code)}
+          className={`tt-profile-language-item ${
+            language === lang.code ? 'is-active' : ''
+          }`}
+      >
+        <span className="tt-profile-language-flag">
+          {lang.flag}
+        </span>
+
+        <span className="tt-profile-language-name">
+          {lang.name}
+        </span>
+
+        {language === lang.code && (
+          <span className="tt-profile-language-check">
+            <Check className="w-2.5 h-2.5" />
+          </span>
+        )}
+      </button>
+    ))}
+  </div>
+</div>
   );
 }
 
@@ -1092,7 +1256,7 @@ function ChartLoadingOverlay({ t }: { t: TradingTranslations }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900 bg-opacity-90 dark:bg-opacity-90 z-10">
       <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary dark:border-primary-outline mx-auto mb-4"></div>
         <p className="text-gray-600 dark:text-gray-300">{t.loadingChart || 'Loading chart...'}</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">{t.loadingChartHint || 'This may take a few moments'}</p>
         <button
@@ -1116,68 +1280,38 @@ function ProfilePanelTabs({
   t: TradingTranslations;
 }) {
   return (
-    <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 backdrop-blur-sm flex-shrink-0">
-      <div className="flex space-x-0.5 px-2 py-1.5">
-        <button
-          onClick={() => setProfileTab('profile')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-            profileTab === 'profile'
-              ? 'bg-blue-500 text-white shadow-sm'
-              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-          }`}
-        >
-          <div className="flex items-center justify-center">
-            <User className={`w-3 h-3 flex-shrink-0 ${profileTab === 'profile' ? 'text-white' : ''}`} />
-          </div>
-        </button>
-        <button
-          onClick={() => setProfileTab('deposit')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-            profileTab === 'deposit'
-              ? 'bg-green-500 text-white shadow-sm'
-              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-          }`}
-        >
-          <div className="flex items-center justify-center">
-            <Wallet className={`w-3 h-3 flex-shrink-0 ${profileTab === 'deposit' ? 'text-white' : ''}`} />
-          </div>
-        </button>
-        <button
-          onClick={() => setProfileTab('withdrawal')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-            profileTab === 'withdrawal'
-              ? 'bg-orange-500 text-white shadow-sm'
-              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-          }`}
-        >
-          <div className="flex items-center justify-center">
-            <TrendingUp className={`w-3 h-3 rotate-180 flex-shrink-0 ${profileTab === 'withdrawal' ? 'text-white' : ''}`} />
-          </div>
-        </button>
-        <button
-          onClick={() => setProfileTab('settings')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
-            profileTab === 'settings'
-              ? 'bg-purple-500 text-white shadow-sm'
-              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-          }`}
-        >
-          <div className="flex items-center justify-center">
-            <Globe className={`w-3 h-3 flex-shrink-0 ${profileTab === 'settings' ? 'text-white' : ''}`} />
-          </div>
-        </button>
-        <button
-          onClick={() => setProfileTab('support')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group flex flex-col items-center justify-center gap-0.5 ${
-            profileTab === 'support'
-              ? 'bg-teal-500 text-white shadow-sm'
-              : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-          }`}
-          title={t.supportChat || 'Support Chat'}
-        >
-          <MessageCircle className={`w-3 h-3 flex-shrink-0 ${profileTab === 'support' ? 'text-white' : ''}`} />
-          <span className="leading-tight">{t.supportChatShort || 'Chat'}</span>
-        </button>
+    <div className="tt-profile-tabs">
+      <div className="tt-profile-tabs-inner">
+
+        {[
+          { key: 'profile', icon: User, title: 'Profile', mobileOnly: false },
+          { key: 'deposit', icon: Wallet, title: 'Deposit', mobileOnly: false },
+          { key: 'withdrawal', icon: TrendingUp, rotate: true, title: 'Withdrawal', mobileOnly: false },
+          { key: 'settings', icon: Globe, title: 'Settings', mobileOnly: false },
+          { key: 'support', icon: MessageCircle, label: t.supportChatShort || 'Chat', title: t.supportChat || 'Support Chat', mobileOnly: true },
+        ].map(({ key, icon: Icon, rotate, label, title, mobileOnly }) => {
+          const active = profileTab === key;
+
+          return (
+            <button
+              key={key}
+              title={title}
+              onClick={() => setProfileTab(key as any)}
+              className={`tt-profile-tab group ${active ? 'is-active' : ''} ${mobileOnly ? 'md:hidden' : ''}`}
+            >
+              <Icon
+                className={`tt-profile-tab-icon ${rotate ? 'is-rotated' : ''}`}
+              />
+
+              {label && (
+                <span className="tt-profile-tab-label">
+                  {label}
+                </span>
+              )}
+            </button>
+          );
+        })}
+
       </div>
     </div>
   );
@@ -1471,6 +1605,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [creditSignedAtLocal, setCreditSignedAtLocal] = useState<string | null>(null);
   const [showProfilePanel, setShowProfilePanel] = useState(false);
   const [showDesktopPanel, setShowDesktopPanel] = useState(false);
+  const [desktopProfilePanelClosing, setDesktopProfilePanelClosing] = useState(false);
+  const [desktopProfilePanelPeekOpen, setDesktopProfilePanelPeekOpen] = useState(false);
+
+  /** True while panel should appear fully open (after mount peek); drives CSS + mobile/desktop */
+  const profilePanelSlideOpen =
+    showDesktopPanel && !desktopProfilePanelClosing && desktopProfilePanelPeekOpen;
+
   const [isProfileClosing, setIsProfileClosing] = useState(false);
   const [generalConfirm, setGeneralConfirm] = useState<{ title: string; message: string; danger?: boolean; confirmLabel?: string; onConfirm: () => void } | null>(null);
   const [avatarTs, setAvatarTs] = useState(() => Date.now());
@@ -1485,6 +1626,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [idVerificationStatus, setIdVerificationStatus] = useState<string>('pending');
   const [idDocumentPath, setIdDocumentPath] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState(false);
+  const [idVerificationDropActive, setIdVerificationDropActive] = useState(false);
+  const [idVerificationSelectedLabel, setIdVerificationSelectedLabel] = useState<string | null>(null);
+  const idVerificationFileInputRef = useRef<HTMLInputElement>(null);
+  const idVerificationDropDepthRef = useRef(0);
   // netPL теперь берется из контекста, удалено локальное состояние
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [closedOrders, setClosedOrders] = useState<any[]>([]);
@@ -1508,6 +1653,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const latestBarPriceRef = useRef<Map<string, number>>(new Map());
   const priceUpdateBlinkRequestedRef = useRef(false);
   const setChartIntervalRef = useRef<((interval: string) => void) | null>(null);
+
+  const forwardIdVerificationFileToInput = useCallback((file: File) => {
+    const input = idVerificationFileInputRef.current;
+    if (!input || uploadingId) return;
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    // label is set in onChange after the event fires
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, [uploadingId]);
 
   // Persist trading state to sessionStorage so page refresh keeps the same view
   useEffect(() => {
@@ -2374,12 +2529,39 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, [showFloatingChatPanel, loadSupportChat]);
 
   // Автообновление чата поддержки, пока он открыт (чтобы видеть ответы администратора)
-  const supportChatVisible = showFloatingChatPanel || (showDesktopPanel && profileTab === 'support');
+  const supportChatVisible = showFloatingChatPanel || (profilePanelSlideOpen && profileTab === 'support');
   useEffect(() => {
     if (!supportChatVisible) return;
     const interval = setInterval(() => loadSupportChat(), 5000);
     return () => clearInterval(interval);
   }, [supportChatVisible, loadSupportChat]);
+
+  /** Slide-in after open: one frame at -translate-x so transition runs (matches mobile). */
+  useEffect(() => {
+    if (!showDesktopPanel) {
+      setDesktopProfilePanelPeekOpen(false);
+      return;
+    }
+    if (desktopProfilePanelClosing) return;
+    setDesktopProfilePanelPeekOpen(false);
+    const tid = window.setTimeout(() => setDesktopProfilePanelPeekOpen(true), 20);
+    return () => clearTimeout(tid);
+  }, [showDesktopPanel, desktopProfilePanelClosing]);
+
+  /** Finish close after slide-out (duration-300). Cleanup cancels if user cancels close. */
+  useEffect(() => {
+    if (!desktopProfilePanelClosing) return;
+    const tid = window.setTimeout(() => {
+      setShowDesktopPanel(false);
+      setDesktopProfilePanelClosing(false);
+    }, 300);
+    return () => clearTimeout(tid);
+  }, [desktopProfilePanelClosing]);
+
+  const requestCloseDesktopProfilePanel = useCallback(() => {
+    if (!showDesktopPanel) return;
+    setDesktopProfilePanelClosing(true);
+  }, [showDesktopPanel]);
 
   const hideFloatingSupport = () => {
     setShowFloatingSupportButton(false);
@@ -3389,26 +3571,41 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     <>
 
           {/* Header with modern gradient */}
-          <div className="relative bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-700 dark:via-indigo-700 dark:to-purple-700 px-4 py-3 flex items-center justify-between overflow-hidden flex-shrink-0">
-            <div className="absolute inset-0 bg-black/10"></div>
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24"></div>
-            <div className="relative z-10 flex items-center space-x-2 flex-1 min-w-0">
-              <div className="w-8 h-8 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center border border-white/30 shadow-lg flex-shrink-0 overflow-hidden">
+          <div className="tt-profile-header">
+            <div className="tt-profile-header-inner">
+
+              {/* avatar */}
+              <div className="tt-profile-avatar">
                 {effectiveUser?.avatar_url ? (
-                  <img src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`} alt="" className="w-full h-full object-cover" />
+                  <img
+                    src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
-                  <span className="text-white font-bold text-sm">{(effectiveUser?.username || '?')[0].toUpperCase()}</span>
+                  <span>
+                    {(effectiveUser?.username || '?')[0].toUpperCase()}
+                  </span>
                 )}
               </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-bold text-white truncate">{t.profile?.profileSettings || 'Profile Settings'}</h2>
-                <p className="text-[10px] text-white/80 truncate">{t.accountManagement || 'Account management'}</p>
+
+              {/* text */}
+              <div className="tt-profile-header-text">
+                <h2>
+                  {t.profile?.profileSettings || 'Profile Settings'}
+                </h2>
+                <p>
+                  {t.accountManagement || 'Account management'}
+                </p>
               </div>
+
             </div>
+
+            {/* close */}
             <button
-              onClick={() => setShowDesktopPanel(false)}
-              className="md:hidden relative z-10 text-white/90 hover:text-white hover:bg-white/20 rounded-lg p-1.5 transition-all backdrop-blur-sm border border-white/20 flex-shrink-0 ml-2"
+              type="button"
+              onClick={() => requestCloseDesktopProfilePanel()}
+              className="tt-profile-header-close"
             >
               <X className="w-4 h-4" />
             </button>
@@ -3417,123 +3614,183 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           {/* Tabs - Compact Design */}
           <ProfilePanelTabs profileTab={profileTab} setProfileTab={setProfileTab} t={t} />
 
-          <div className="flex-1 overflow-y-auto px-4 py-4">
+          <div className="tt-panel-content">
             {/* Profile Tab */}
             {profileTab === 'profile' && !effectiveUser && (
-              <div className="py-8 text-center text-gray-500 dark:text-gray-400">
-                <p className="mb-3">{t.loadingProfile || 'Loading profile...'}</p>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const token = localStorage.getItem('auth_token');
-                    if (!token) return;
-                    try {
-                      const res = await fetch(`${getServerUrl()}/api/auth/me`, {
-                        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-                      });
-                      if (res.ok) {
-                        const data = await res.json();
-                        setDisplayUser(data);
-                        onUserUpdate?.(data);
-                      }
-                    } catch (_) {}
-                  }}
-                  className="text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400"
-                >
-                  {t.retryButton || 'Retry'}
-                </button>
+              <div className="tt-panel-scroll">
+                {/* Loading */}
+                <div className="tt-empty-state">
+                  <p className="tt-empty-text">
+                    {t.loadingProfile || 'Loading profile...'}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const token = localStorage.getItem('auth_token');
+                      if (!token) return;
+                      try {
+                        const res = await fetch(`${getServerUrl()}/api/auth/me`, {
+                          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+                        });
+                        if (res.ok) {
+                          const data = await res.json();
+                          setDisplayUser(data);
+                          onUserUpdate?.(data);
+                        }
+                      } catch (_) {}
+                    }}
+                    className="tt-link-btn"
+                  >
+                    {t.retryButton || 'Retry'}
+                  </button>
+                </div>
               </div>
             )}
             {profileTab === 'profile' && effectiveUser && (
-              <div className="space-y-4">
+              <div className="tt-panel-stack">
                 {/* User Avatar Card */}
-                <div className="relative bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-xl p-4 shadow-lg overflow-hidden">
-                    <div className="absolute inset-0 bg-black/10"></div>
-                  <div className="relative z-10">
-                    <div className="flex items-center space-x-3">
-                      <div className="relative group flex-shrink-0">
-                        <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-white/30 shadow-lg overflow-hidden">
+                <div className="tt-profile-card">
+                  <div className="tt-profile-card-inner">
+
+                    <div className="flex items-center gap-3">
+
+                      {/* Avatar */}
+                      <div className="tt-profile-avatar-wrap group">
+                        <div className="tt-profile-avatar">
                           {effectiveUser.avatar_url ? (
-                            <img src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`} alt="" className="w-full h-full object-cover" />
+                            <img
+                              src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
+                              alt=""
+                              className="tt-profile-avatar-img"
+                            />
                           ) : (
-                            <span className="text-white font-bold text-lg">{(effectiveUser.username || '?')[0].toUpperCase()}</span>
+                            <span className="tt-profile-avatar-fallback">
+                              {(effectiveUser.username || '?')[0].toUpperCase()}
+                            </span>
                           )}
                         </div>
+
                         <button
                           onClick={() => avatarInputRef.current?.click()}
                           disabled={avatarUploading}
-                          className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-all cursor-pointer"
+                          className="tt-profile-avatar-overlay"
                         >
-                          <Camera className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <Camera className="tt-profile-avatar-icon" />
                         </button>
                       </div>
+
+                      {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-bold text-white truncate">{effectiveUser.username}</h3>
+                        <h3 className="tt-profile-username">
+                          {effectiveUser.username}
+                        </h3>
+
                         {effectiveUser.email && (
-                          <p className="text-xs text-white/80 truncate flex items-center space-x-1">
-                            <Mail className="w-3 h-3 flex-shrink-0" />
+                          <p className="tt-profile-email">
+                            <Mail className="tt-profile-email-icon" />
                             <span className="truncate">{effectiveUser.email}</span>
                           </p>
                         )}
-                        <div className="flex items-center gap-2 mt-1">
+
+                        <div className="tt-profile-actions">
                           <button
                             onClick={() => avatarInputRef.current?.click()}
                             disabled={avatarUploading}
-                            className="text-[10px] text-white/70 hover:text-white underline"
+                            className="tt-profile-link"
                           >
                             {avatarUploading ? '...' : (t.profile?.changeAvatar || 'Change avatar')}
                           </button>
+
                           {effectiveUser.avatar_url && (
                             <button
                               onClick={async () => {
                                 const tk = localStorage.getItem('auth_token');
                                 if (!tk) return;
                                 try {
-                                  const res = await fetch(`${getServerUrl()}/api/user/avatar`, { method: 'DELETE', headers: { Authorization: `Bearer ${tk}` } });
+                                  const res = await fetch(`${getServerUrl()}/api/user/avatar`, {
+                                    method: 'DELETE',
+                                    headers: { Authorization: `Bearer ${tk}` }
+                                  });
                                   if (res.ok) {
                                     setAvatarTs(Date.now());
-                                    const meRes = await fetch(`${getServerUrl()}/api/auth/me`, { headers: { Authorization: `Bearer ${tk}` } });
-                                    if (meRes.ok) { const d = await meRes.json(); setDisplayUser(d); onUserUpdate?.(d); try { localStorage.setItem('user', JSON.stringify(d)); } catch {} }
+                                    const meRes = await fetch(`${getServerUrl()}/api/auth/me`, {
+                                      headers: { Authorization: `Bearer ${tk}` }
+                                    });
+                                    if (meRes.ok) {
+                                      const d = await meRes.json();
+                                      setDisplayUser(d);
+                                      onUserUpdate?.(d);
+                                      try { localStorage.setItem('user', JSON.stringify(d)); } catch {}
+                                    }
                                   }
                                 } catch {}
                               }}
-                              className="text-[10px] text-red-200 hover:text-white flex items-center gap-0.5"
+                              className="tt-profile-link-danger"
                             >
-                              <Trash2 className="w-2.5 h-2.5" />
+                              <Trash2 className="w-3 h-3" />
                               {t.profile?.removeAvatar || 'Remove'}
                             </button>
                           )}
                         </div>
                       </div>
+
                     </div>
+
                   </div>
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
-                    <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12"></div>
-                  </div>
-                  <input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      const tk = localStorage.getItem('auth_token');
-                      if (!file || !tk) return;
-                      if (file.size > 5 * 1024 * 1024) { toast.error(t.profile?.avatarMaxSize || 'Max file size: 5 MB'); return; }
-                      setAvatarUploading(true);
-                      try {
-                        const fd = new FormData();
-                        fd.append('file', file);
-                        const res = await fetch(`${getServerUrl()}/api/user/avatar`, { method: 'POST', headers: { Authorization: `Bearer ${tk}` }, body: fd });
-                        if (res.ok) {
-                          setAvatarTs(Date.now());
-                          const meRes = await fetch(`${getServerUrl()}/api/auth/me`, { headers: { Authorization: `Bearer ${tk}` } });
-                          if (meRes.ok) { const d = await meRes.json(); setDisplayUser(d); onUserUpdate?.(d); try { localStorage.setItem('user', JSON.stringify(d)); } catch {} }
-                        } else { toast.error(t.profile?.avatarError || 'Failed to upload avatar'); }
-                      } catch { toast.error(t.profile?.avatarError || 'Failed to upload avatar'); }
-                      finally { setAvatarUploading(false); if (avatarInputRef.current) avatarInputRef.current.value = ''; }
-                    }}
-                  />
+                </div>
+
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    const tk = localStorage.getItem('auth_token');
+                    if (!file || !tk) return;
+
+                    if (file.size > 5 * 1024 * 1024) {
+                      toast.error(t.profile?.avatarMaxSize || 'Max file size: 5 MB');
+                      return;
+                    }
+
+                    setAvatarUploading(true);
+
+                    try {
+                      const fd = new FormData();
+                      fd.append('file', file);
+
+                      const res = await fetch(`${getServerUrl()}/api/user/avatar`, {
+                        method: 'POST',
+                        headers: { Authorization: `Bearer ${tk}` },
+                        body: fd
+                      });
+
+                      if (res.ok) {
+                        setAvatarTs(Date.now());
+
+                        const meRes = await fetch(`${getServerUrl()}/api/auth/me`, {
+                          headers: { Authorization: `Bearer ${tk}` }
+                        });
+
+                        if (meRes.ok) {
+                          const d = await meRes.json();
+                          setDisplayUser(d);
+                          onUserUpdate?.(d);
+                          try { localStorage.setItem('user', JSON.stringify(d)); } catch {}
+                        }
+                      } else {
+                        toast.error(t.profile?.avatarError || 'Failed to upload avatar');
+                      }
+                    } catch {
+                      toast.error(t.profile?.avatarError || 'Failed to upload avatar');
+                    } finally {
+                      setAvatarUploading(false);
+                      if (avatarInputRef.current) avatarInputRef.current.value = '';
+                    }
+                  }}
+                />
 
                 {/* Account Info Cards */}
                 <div className="space-y-2">
@@ -3545,32 +3802,32 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
 
                 {/* Edit profile: open form by button click */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div className="tt-profile-edit-section">
                   {!showEditProfileForm ? (
                     <button
                       type="button"
                       onClick={() => setShowEditProfileForm(true)}
-                      className="w-full flex items-center justify-center space-x-2 py-2.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+                      className="tt-profile-edit-open-btn"
                     >
-                      <Pencil className="w-3.5 h-3.5" />
+                      <Pencil className="tt-profile-edit-open-icon" />
                       <span>{t.profile?.editProfile || 'Change login, email or password'}</span>
                     </button>
                   ) : (
                     <>
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                      <div className="tt-profile-edit-form-header">
+                        <p className="tt-profile-edit-form-title">
                           {t.profile?.editProfile || 'Change login, email or password'}
                         </p>
                         <button
                           type="button"
                           onClick={() => setShowEditProfileForm(false)}
-                          className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                          className="tt-profile-edit-form-dismiss"
                         >
                           ✕
                         </button>
                       </div>
                       <form
-                        className="space-y-2"
+                        className="tt-profile-edit-form"
                         onSubmit={async (e) => {
                       e.preventDefault();
                       const token = localStorage.getItem('auth_token');
@@ -3623,7 +3880,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       value={editUsername}
                       onChange={(e) => setEditUsername(e.target.value)}
                       placeholder={t.profile?.newUsername || 'New username'}
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                      className="tt-profile-edit-field"
                       required
                     />
                     <input
@@ -3631,7 +3888,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       value={editEmail}
                       onChange={(e) => setEditEmail(e.target.value)}
                       placeholder={t.profile?.newEmail || 'New email'}
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                      className="tt-profile-edit-field"
                       required
                     />
                     <input
@@ -3640,7 +3897,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       onChange={(e) => setEditCurrentPassword(e.target.value)}
                       placeholder={t.profile?.currentPassword || 'Current password (for change)'}
                       autoComplete="current-password"
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                      className="tt-profile-edit-field"
                     />
                     <input
                       type="password"
@@ -3648,12 +3905,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       onChange={(e) => setEditNewPassword(e.target.value)}
                       placeholder={t.profile?.newPassword || 'New password (leave blank to keep)'}
                       autoComplete="new-password"
-                      className="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                      className="tt-profile-edit-field"
                     />
                     <button
                       type="submit"
                       disabled={profileSaving}
-                      className="w-full py-2 text-xs font-semibold bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+                      className="tt-profile-edit-submit"
                     >
                       {profileSaving ? '…' : (t.profile?.saveProfile || 'Save changes')}
                     </button>
@@ -3663,16 +3920,27 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
 
                 {/* ID Verification Section */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Info className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <div className="tt-profile-id-card">
+                  <div className="tt-profile-id-header">
+                    <div className="tt-profile-id-icon-wrap">
+                      <Info className="tt-profile-id-info-icon" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
+                    <div className="tt-profile-id-heading">
+                      <p className="tt-profile-id-label">
                         {t.idVerification || 'ID Verification'}
                       </p>
-                      <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
+                      <p
+                        className={[
+                          'tt-profile-id-status',
+                          idVerificationStatus === 'approved'
+                            ? 'tt-profile-id-status--approved'
+                            : idVerificationStatus === 'rejected'
+                              ? 'tt-profile-id-status--rejected'
+                              : idVerificationStatus === 'pending' || idDocumentPath
+                                ? 'tt-profile-id-status--pending'
+                                : 'tt-profile-id-status--action',
+                        ].join(' ')}
+                      >
                         {idVerificationStatus === 'approved'
                           ? `✅ ${t.idVerified || 'Account verified'}`
                           : idVerificationStatus === 'rejected'
@@ -3684,121 +3952,202 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                   </div>
 
-                  {!idDocumentPath ? (
-                    <div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
-                        {t.idUploadHint || 'Upload a document for verification (JPG, PNG, PDF, max 10MB)'}
-                      </p>
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
+                  {(!idDocumentPath || idVerificationStatus === 'rejected') && (
+                    <input
+                      ref={idVerificationFileInputRef}
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.pdf"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
 
-                          if (file.size > 10 * 1024 * 1024) {
-                            toast.error(t.idFileTooLarge || 'File size exceeds 10MB');
+                        if (file.size > 10 * 1024 * 1024) {
+                          toast.error(t.idFileTooLarge || 'File size exceeds 10MB');
+                          e.target.value = '';
+                          return;
+                        }
+
+                        setIdVerificationSelectedLabel(file.name);
+
+                        const isRejectedFlow = idVerificationStatus === 'rejected';
+
+                        setUploadingId(true);
+                        try {
+                          const token = localStorage.getItem('auth_token');
+                          if (!token) {
+                            toast.error(t.authRequired || 'Authorization required');
                             return;
                           }
 
-                          setUploadingId(true);
-                          try {
-                            const token = localStorage.getItem('auth_token');
-                            if (!token) {
-                              toast.error(t.authRequired || 'Authorization required');
-                              return;
-                            }
+                          const formData = new FormData();
+                          formData.append('file', file);
 
-                            const formData = new FormData();
-                            formData.append('file', file);
+                          const serverUrl = getServerUrl();
+                          const response = await fetch(`${serverUrl}/api/user/upload-id`, {
+                            method: 'POST',
+                            headers: {
+                              'Authorization': `Bearer ${token}`
+                            },
+                            body: formData
+                          });
 
-                            const serverUrl = getServerUrl();
-                            const response = await fetch(`${serverUrl}/api/user/upload-id`, {
-                              method: 'POST',
-                              headers: {
-                                'Authorization': `Bearer ${token}`
-                              },
-                              body: formData
-                            });
+                          if (response.ok) {
+                            toast.success(t.idUploadSuccess || (isRejectedFlow ? 'Document uploaded' : 'Document uploaded successfully'));
+                            setIdDocumentPath('uploaded');
+                            setIdVerificationStatus('pending');
+                            loadIdStatus();
+                          } else {
+                            const error = await response.json();
+                            toast.error(error.error || t.idUploadError || (isRejectedFlow ? 'Upload error' : 'Document upload error'));
+                          }
+                        } catch (error) {
+                          if (!isRejectedFlow && import.meta.env.DEV) console.error('Error uploading ID:', error);
+                          toast.error(t.idUploadError || (isRejectedFlow ? 'Upload error' : 'Document upload error'));
+                        } finally {
+                          setUploadingId(false);
+                          setIdVerificationSelectedLabel(null);
+                          e.target.value = '';
+                        }
+                      }}
+                      disabled={uploadingId}
+                      className="sr-only"
+                    />
+                  )}
 
-                            if (response.ok) {
-                              toast.success(t.idUploadSuccess || 'Document uploaded successfully');
-                              setIdDocumentPath('uploaded');
-                              setIdVerificationStatus('pending');
-                              loadIdStatus();
-                            } else {
-                              const error = await response.json();
-                              toast.error(error.error || t.idUploadError || 'Document upload error');
-                            }
-                          } catch (error) {
-                            if (import.meta.env.DEV) console.error('Error uploading ID:', error);
-                            toast.error(t.idUploadError || 'Document upload error');
-                          } finally {
-                            setUploadingId(false);
-                            e.target.value = '';
+                  {!idDocumentPath ? (
+                    <div>
+                      <div
+                        role="button"
+                        tabIndex={uploadingId ? -1 : 0}
+                        aria-disabled={uploadingId}
+                        aria-label="Upload document"
+                        className={`tt-profile-id-dropzone ${idVerificationDropActive ? 'tt-profile-id-dropzone--active' : ''} ${uploadingId ? 'tt-profile-id-dropzone--disabled pointer-events-none cursor-not-allowed opacity-60' : ''}`}
+                        onClick={() => {
+                          if (!uploadingId) idVerificationFileInputRef.current?.click();
+                        }}
+                        onKeyDown={(ev) => {
+                          if (uploadingId) return;
+                          if (ev.key === 'Enter' || ev.key === ' ') {
+                            ev.preventDefault();
+                            idVerificationFileInputRef.current?.click();
                           }
                         }}
-                        disabled={uploadingId}
-                        className="w-full text-xs text-gray-600 dark:text-gray-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-400"
-                      />
+                        onDragEnter={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          idVerificationDropDepthRef.current += 1;
+                          setIdVerificationDropActive(true);
+                        }}
+                        onDragLeave={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          idVerificationDropDepthRef.current -= 1;
+                          if (idVerificationDropDepthRef.current <= 0) {
+                            idVerificationDropDepthRef.current = 0;
+                            setIdVerificationDropActive(false);
+                          }
+                        }}
+                        onDragOver={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                        }}
+                        onDrop={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          idVerificationDropDepthRef.current = 0;
+                          setIdVerificationDropActive(false);
+                          const file = ev.dataTransfer.files?.[0];
+                          if (!file || uploadingId) return;
+                          forwardIdVerificationFileToInput(file);
+                        }}
+                      >
+                        {uploadingId ? (
+                          <RefreshCw className="tt-profile-id-dropzone-icon animate-spin" aria-hidden />
+                        ) : (
+                          <Upload className="tt-profile-id-dropzone-icon" aria-hidden />
+                        )}
+                        <span className="tt-profile-id-dropzone-text">Upload document</span>
+                        <span className="tt-profile-id-dropzone-hint">JPG, PNG, PDF • max 10MB • drag or click</span>
+                      </div>
+                      {idVerificationSelectedLabel && (
+                        <p className="tt-profile-id-file-name">{idVerificationSelectedLabel}</p>
+                      )}
                       {uploadingId && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t.loadingProfile || 'Loading...'}</p>
+                        <p className="tt-profile-id-upload-status">{t.loadingProfile || 'Loading...'}</p>
                       )}
                     </div>
                   ) : idVerificationStatus === 'approved' ? (
-                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                    <p className="tt-profile-id-copy">
                       {t.verifiedAccount || 'Your account is verified.'}
                     </p>
                   ) : idVerificationStatus === 'rejected' ? (
-                    <div className="space-y-2">
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                    <div className="tt-profile-id-stack">
+                      <p className="tt-profile-id-copy">
                         {t.idRejectedHint || 'Verification rejected. You can upload a new document.'}
                       </p>
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          if (file.size > 10 * 1024 * 1024) {
-                            toast.error(t.idFileTooLarge || 'File size exceeds 10MB');
-                            return;
-                          }
-                          setUploadingId(true);
-                          try {
-                            const token = localStorage.getItem('auth_token');
-                            if (!token) return;
-                            const formData = new FormData();
-                            formData.append('file', file);
-                            const serverUrl = getServerUrl();
-                            const response = await fetch(`${serverUrl}/api/user/upload-id`, {
-                              method: 'POST',
-                              headers: { 'Authorization': `Bearer ${token}` },
-                              body: formData
-                            });
-                            if (response.ok) {
-                              toast.success(t.idUploadSuccess || 'Document uploaded');
-                              setIdDocumentPath('uploaded');
-                              setIdVerificationStatus('pending');
-                              loadIdStatus();
-                            } else {
-                              const err = await response.json();
-                              toast.error(err.error || t.idUploadError || 'Upload error');
-                            }
-                          } catch {
-                            toast.error(t.idUploadError || 'Upload error');
-                          } finally {
-                            setUploadingId(false);
-                            e.target.value = '';
+                      <div
+                        role="button"
+                        tabIndex={uploadingId ? -1 : 0}
+                        aria-disabled={uploadingId}
+                        aria-label="Upload document"
+                        className={`tt-profile-id-dropzone ${idVerificationDropActive ? 'tt-profile-id-dropzone--active' : ''} ${uploadingId ? 'tt-profile-id-dropzone--disabled pointer-events-none cursor-not-allowed opacity-60' : ''}`}
+                        onClick={() => {
+                          if (!uploadingId) idVerificationFileInputRef.current?.click();
+                        }}
+                        onKeyDown={(ev) => {
+                          if (uploadingId) return;
+                          if (ev.key === 'Enter' || ev.key === ' ') {
+                            ev.preventDefault();
+                            idVerificationFileInputRef.current?.click();
                           }
                         }}
-                        disabled={uploadingId}
-                        className="w-full text-xs text-gray-600 dark:text-gray-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/30 dark:file:text-blue-400"
-                      />
+                        onDragEnter={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          idVerificationDropDepthRef.current += 1;
+                          setIdVerificationDropActive(true);
+                        }}
+                        onDragLeave={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          idVerificationDropDepthRef.current -= 1;
+                          if (idVerificationDropDepthRef.current <= 0) {
+                            idVerificationDropDepthRef.current = 0;
+                            setIdVerificationDropActive(false);
+                          }
+                        }}
+                        onDragOver={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                        }}
+                        onDrop={(ev) => {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          idVerificationDropDepthRef.current = 0;
+                          setIdVerificationDropActive(false);
+                          const file = ev.dataTransfer.files?.[0];
+                          if (!file || uploadingId) return;
+                          forwardIdVerificationFileToInput(file);
+                        }}
+                      >
+                        {uploadingId ? (
+                          <RefreshCw className="tt-profile-id-dropzone-icon animate-spin" aria-hidden />
+                        ) : (
+                          <Upload className="tt-profile-id-dropzone-icon" aria-hidden />
+                        )}
+                        <span className="tt-profile-id-dropzone-text">Upload document</span>
+                        <span className="tt-profile-id-dropzone-hint">JPG, PNG, PDF • max 10MB • drag or click</span>
+                      </div>
+                      {idVerificationSelectedLabel && (
+                        <p className="tt-profile-id-file-name">{idVerificationSelectedLabel}</p>
+                      )}
+                      {uploadingId && (
+                        <p className="tt-profile-id-upload-status">{t.loadingProfile || 'Loading...'}</p>
+                      )}
                     </div>
                   ) : (
-                    <div className="space-y-2">
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                    <div className="tt-profile-id-stack">
+                      <p className="tt-profile-id-copy">
                         {t.idDocUploaded || 'Document uploaded. Awaiting review.'}
                       </p>
                       <button
@@ -3828,7 +4177,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             toast.error(t.idUploadError || 'Document error');
                           }
                         }}
-                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer bg-transparent border-0 p-0"
+                        className="tt-profile-id-view-btn"
                       >
                         <span>📄 {t.idViewDoc || 'View document'}</span>
                       </button>
@@ -3837,83 +4186,125 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
 
                 {/* Personal Information */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Globe className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <div className="tt-profile-personal-card">
+                  <div className="tt-profile-personal-header">
+                    <div className="tt-profile-personal-icon-wrap">
+                      <Globe className="tt-profile-personal-icon" />
                     </div>
-                    <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                    <p className="tt-profile-personal-title">
                       {t.profile?.personalInfo || 'Personal Information'}
                     </p>
                   </div>
-                  <div className="space-y-2">
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <Phone className="w-3 h-3" />
+
+                  {/* 🔽 grid замість просто stack */}
+                  <div className="tt-profile-personal-grid">
+
+                    <div className="tt-profile-personal-field">
+                      <label className="tt-profile-personal-label">
+                        <Phone className="tt-profile-personal-label-icon" />
                         <span>{t.profile?.phone || 'Phone'}</span>
                       </label>
-                      <input type="tel" value={personalPhone} onChange={(e) => setPersonalPhone(e.target.value)} placeholder="+1 234 567 890" className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                      <input
+                        type="tel"
+                        value={personalPhone}
+                        onChange={(e) => setPersonalPhone(e.target.value)}
+                        placeholder="+1 234 567 890"
+                        className="tt-profile-personal-input"
+                      />
                     </div>
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <MapPin className="w-3 h-3" />
+
+                    <div className="tt-profile-personal-field">
+                      <label className="tt-profile-personal-label">
+                        <MapPin className="tt-profile-personal-label-icon" />
                         <span>{t.profile?.city || 'City'}</span>
                       </label>
-                      <input type="text" value={personalCity} onChange={(e) => setPersonalCity(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                      <input
+                        type="text"
+                        value={personalCity}
+                        onChange={(e) => setPersonalCity(e.target.value)}
+                        className="tt-profile-personal-input"
+                      />
                     </div>
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <Globe className="w-3 h-3" />
+
+                    <div className="tt-profile-personal-field">
+                      <label className="tt-profile-personal-label">
+                        <Globe className="tt-profile-personal-label-icon" />
                         <span>{t.profile?.country || 'Country'}</span>
                       </label>
-                      <input type="text" value={personalCountry} onChange={(e) => setPersonalCountry(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                      <input
+                        type="text"
+                        value={personalCountry}
+                        onChange={(e) => setPersonalCountry(e.target.value)}
+                        className="tt-profile-personal-input"
+                      />
                     </div>
-                    <div>
-                      <label className="flex items-center space-x-1 text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
-                        <Flag className="w-3 h-3" />
+
+                    <div className="tt-profile-personal-field">
+                      <label className="tt-profile-personal-label">
+                        <Flag className="tt-profile-personal-label-icon" />
                         <span>{t.profile?.citizenship || 'Citizenship'}</span>
                       </label>
-                      <input type="text" value={personalCitizenship} onChange={(e) => setPersonalCitizenship(e.target.value)} className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400" />
+                      <input
+                        type="text"
+                        value={personalCitizenship}
+                        onChange={(e) => setPersonalCitizenship(e.target.value)}
+                        className="tt-profile-personal-input"
+                      />
                     </div>
+
                   </div>
-                  <button
-                    type="button"
-                    disabled={personalSaving}
-                    onClick={async () => {
-                      const tk = localStorage.getItem('auth_token');
-                      if (!tk) return;
-                      setPersonalSaving(true);
-                      try {
-                        const res = await fetch(`${getServerUrl()}/api/auth/me`, {
-                          method: 'PUT',
-                          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
-                          body: JSON.stringify({ phone: personalPhone, city: personalCity, country: personalCountry, citizenship: personalCitizenship })
-                        });
-                        if (res.ok) {
-                          const d = await res.json();
-                          toast.success(t.profile?.personalInfoSaved || 'Personal info saved');
-                          setDisplayUser(d);
-                          if (onUserUpdate) onUserUpdate(d);
-                          try { localStorage.setItem('user', JSON.stringify(d)); } catch {}
-                        } else {
+
+                  {/* 🔽 кнопка окремо */}
+                  <div className="tt-profile-personal-actions">
+                    <button
+                      type="button"
+                      disabled={personalSaving}
+                      onClick={async () => {
+                        const tk = localStorage.getItem('auth_token');
+                        if (!tk) return;
+                        setPersonalSaving(true);
+                        try {
+                          const res = await fetch(`${getServerUrl()}/api/auth/me`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
+                            body: JSON.stringify({
+                              phone: personalPhone,
+                              city: personalCity,
+                              country: personalCountry,
+                              citizenship: personalCitizenship
+                            })
+                          });
+                          if (res.ok) {
+                            const d = await res.json();
+                            toast.success(t.profile?.personalInfoSaved || 'Personal info saved');
+                            setDisplayUser(d);
+                            onUserUpdate?.(d);
+                            try { localStorage.setItem('user', JSON.stringify(d)); } catch {}
+                          } else {
+                            toast.error(t.profile?.personalInfoError || 'Failed to save');
+                          }
+                        } catch {
                           toast.error(t.profile?.personalInfoError || 'Failed to save');
+                        } finally {
+                          setPersonalSaving(false);
                         }
-                      } catch {
-                        toast.error(t.profile?.personalInfoError || 'Failed to save');
-                      } finally {
-                        setPersonalSaving(false);
-                      }
-                    }}
-                    className="w-full mt-3 flex items-center justify-center space-x-1.5 py-2 text-xs font-semibold bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 transition-colors"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>{personalSaving ? (t.profile?.savingPersonalInfo || 'Saving...') : (t.profile?.savePersonalInfo || 'Save')}</span>
-                  </button>
+                      }}
+                      className="tt-profile-personal-save-btn"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>
+                        {personalSaving
+                          ? (t.profile?.savingPersonalInfo || 'Saving...')
+                          : (t.profile?.savePersonalInfo || 'Save')}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Logout Button */}
                 {onLogout && (
                   <LogoutButton
+                  className="tt-profile-logout-btn"
                     label={t.profile?.logout || 'Logout'}
                     onClick={() => {
                       setGeneralConfirm({
@@ -3970,40 +4361,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             )}
 
-            {/* Support Chat Tab */}
+            {/* Support Chat Tab — visible on mobile only; desktop uses sidebar chat */}
             {profileTab === 'support' && (
-              <div className="space-y-4 flex flex-col h-full min-h-0">
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm flex-1 flex flex-col min-h-0">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <div className="w-8 h-8 bg-teal-100 dark:bg-teal-900/30 rounded-lg flex items-center justify-center">
-                      <MessageCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.supportChat || 'Support Chat'}</h3>
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400">{t.chatWithAdmin || 'Chat with administrator'}</p>
-                    </div>
+              <div className="block md:hidden flex-1 flex flex-col min-h-0">
+                <div className="tt-chat flex-1 min-h-0 rounded-lg border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+                  <div className="tt-chat-header">
+                    <span className="tt-chat-title">{t.supportChat || 'Support Chat'}</span>
                   </div>
-                  <div
-                    ref={supportChatListRef}
-                    className="flex-1 min-h-[200px] max-h-[280px] overflow-y-auto rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 p-3 mb-3"
-                  >
+                  <div ref={supportChatListRef} className="tt-chat-body">
                     {supportChatLoading ? (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{t.loadingProfile || 'Loading...'}</p>
+                      <p className="tt-chat-meta">{t.loadingProfile || 'Loading...'}</p>
                     ) : supportMessages.length === 0 ? (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{t.chatNoMessages || 'No messages yet. Write to support — we will reply here.'}</p>
+                      <p className="tt-chat-meta">{t.chatNoMessages || 'No messages yet. Write to support — we will reply here.'}</p>
                     ) : (
                       <div className="space-y-2">
                         {supportMessages.map((m) => (
-                          <div
-                            key={m.id}
-                            className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}
-                          >
-                            <div className={`max-w-[85%] rounded-lg px-3 py-2 text-left ${
-                              m.is_from_staff
-                                ? 'bg-teal-100 dark:bg-teal-900/40 text-gray-900 dark:text-gray-100'
-                                : 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
-                            }`}>
-                              <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+                          <div key={m.id} className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}>
+                            <div className={m.is_from_staff ? 'tt-chat-msg--staff' : 'tt-chat-msg--user'}>
+                              <p className="tt-chat-meta">
                                 {m.is_from_staff ? (t.supportStaffName || 'Support') : (m.sender_username || '')}
                                 {m.created_at && (
                                   <span className="ml-1">
@@ -4019,14 +4394,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     )}
                   </div>
                   {supportChatError && (
-                    <p className="text-xs text-red-500 dark:text-red-400 mb-2">{supportChatError}</p>
+                    <p className="text-xs text-red-500 dark:text-red-400 px-3 pb-1">{supportChatError}</p>
                   )}
-                  <div className="flex gap-2">
+                  <div className="tt-chat-input-wrap">
                     <textarea
                       ref={supportChatInputRef}
                       placeholder={t.chatPlaceholder || 'Type a message...'}
                       rows={2}
-                      className="flex-1 min-h-[44px] rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-xs p-2 resize-y focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                      className="tt-chat-input"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
                           e.preventDefault();
@@ -4048,9 +4423,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         }
                       }}
                       disabled={supportChatSending}
-                      className="px-4 py-2 bg-teal-500 hover:bg-teal-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg self-end transition-colors"
+                      className="tt-chat-send"
+                      title={t.chatSend || 'Send'}
                     >
-                      {supportChatSending ? (t.chatSending || 'Sending...') : (t.chatSend || 'Send')}
+                      {supportChatSending
+                        ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        : <SendHorizontal className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
@@ -4065,73 +4443,139 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     <>
     <div className="flex flex-col md:flex-row h-screen w-full overflow-hidden relative">
       {/* Mobile Header */}
-      <div className="tt-terminal-mobile-topbar">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              if (!showDesktopPanel) setShowNotificationsPanel(false);
-              setShowDesktopPanel(p => !p);
-            }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
-            title={showDesktopPanel ? 'Close' : 'Menu'}
-          >
-            {showDesktopPanel ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-          <a href="/" className="flex items-center">
-            <img src="/icons/frontegra-logo.svg" alt="Logo" className="h-6 w-auto" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-          </a>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
-            className={`p-1.5 rounded-lg transition-colors ${
-              !showPortfolioPanel
-                ? 'text-white bg-white/10'
-                : 'text-gray-400 hover:text-white hover:bg-white/10'
-            }`}
-            title="Trade"
-          >
-            <TrendingUp className="w-5 h-5" />
-          </button>
-          <button
-            onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); setShowDesktopPanel(false); }}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
-            title="Portfolio"
-          >
-            <Briefcase className="w-5 h-5" />
-          </button>
-          <button
-            onClick={() => {
-              setShowNotificationsPanel(!showNotificationsPanel);
-              if (!showNotificationsPanel) {
-                loadNotifications();
-                setShowDesktopPanel(false);
-                setShowFloatingChatPanel(false);
-              }
-            }}
-            className={`relative p-1.5 rounded-lg transition-colors ${
-              showNotificationsPanel
-                ? 'text-white bg-white/10'
-                : 'text-gray-400 hover:text-white hover:bg-white/10'
-            }`}
-            title="Notifications"
-          >
-            <Bell className="w-5 h-5" />
-            {unreadCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full"></span>
-            )}
-          </button>
-        </div>
-      </div>
+      <div className="tt-terminal-mobile-topbar md:hidden flex items-center justify-between px-3 py-2
+  bg-white dark:bg-[#0f172a] border-b border-gray-200 dark:border-gray-800">
+
+  {/* LEFT */}
+  <div className="flex items-center gap-2">
+    <button
+      type="button"
+      onClick={() => {
+        if (!showDesktopPanel) {
+          setShowNotificationsPanel(false);
+          setShowFloatingChatPanel(false);
+          setDesktopProfilePanelClosing(false);
+          setShowDesktopPanel(true);
+          return;
+        }
+        if (desktopProfilePanelClosing) {
+          setDesktopProfilePanelClosing(false);
+          return;
+        }
+        requestCloseDesktopProfilePanel();
+      }}
+      className="p-1.5 rounded-lg transition-colors
+        text-gray-600 hover:text-gray-900 hover:bg-gray-100
+        dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/10"
+      title={showDesktopPanel ? 'Close' : 'Menu'}
+    >
+      {showDesktopPanel ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+    </button>
+
+    {/* LOGO */}
+    <div className="flex md:hidden items-center min-w-[90px]">
+      <a href="/" className="flex items-center">
+        <img 
+          src="icons/logo-light-theme.svg"
+          alt="Logo"
+          className="h-6 w-auto object-contain dark:hidden opacity-90"
+        />
+        <img 
+          src="icons/logo-dark-theme.svg"
+          alt="Logo"
+          className="h-6 w-auto object-contain hidden dark:block opacity-90"
+        />
+      </a>
+    </div>
+  </div>
+
+  {/* RIGHT */}
+  <div className="flex items-center gap-2">
+
+    {/* TRADE */}
+    <button
+      type="button"
+      onClick={() => { 
+        setShowNotificationsPanel(false); 
+        setShowPortfolioPanel(false); 
+        requestCloseDesktopProfilePanel(); 
+      }}
+      className={`
+        ${baseBtn}
+        ${!showPortfolioPanel ? activeBtn : idleBtn}
+      `}
+      title="Trade"
+    >
+      <TrendingUp className="w-5 h-5 transition-transform group-hover:scale-105" />
+    </button>
+
+    {/* PORTFOLIO */}
+    <button
+        type="button"
+        onClick={() => { 
+          setShowNotificationsPanel(false); 
+          setShowPortfolioPanel(true); 
+          setShowTradesPanel(false); 
+          requestCloseDesktopProfilePanel(); 
+        }}
+        className={`
+          ${baseBtn}
+          ${showPortfolioPanel ? activeBtn : idleBtn}
+        `}
+        title="Portfolio"
+      >
+        <Briefcase className="w-5 h-5 transition-transform group-hover:scale-105" />
+    </button>
+
+        {/* NOTIFICATIONS */}
+        <button
+      type="button"
+      onClick={() => {
+        setShowNotificationsPanel(!showNotificationsPanel);
+        if (!showNotificationsPanel) {
+          loadNotifications();
+          requestCloseDesktopProfilePanel();
+          setShowFloatingChatPanel(false);
+        }
+      }}
+      className={`
+        relative
+        ${baseBtn}
+        ${showNotificationsPanel ? activeBtn : idleBtn}
+      `}
+      title="Notifications"
+    >
+      <Bell className="w-5 h-5 transition-transform group-hover:scale-105" />
+
+      {unreadCount > 0 && (
+        <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full
+          bg-primary dark:bg-primary-outline
+          shadow-[0_0_4px_rgba(3,89,74,0.5)] dark:shadow-[0_0_8px_rgba(100,241,187,0.8)]" />
+      )}
+    </button>
+
+  </div>
+</div>
 
       {/* terminal-sidebar-left */}
       <div className="tt-terminal-sidebar-rail">
 
   {/* Menu Button */}
   <button
+    type="button"
     onClick={() => {
-      if (!showDesktopPanel) setShowNotificationsPanel(false);
-      setShowDesktopPanel(p => !p);
+      if (!showDesktopPanel) {
+        setShowNotificationsPanel(false);
+        setShowFloatingChatPanel(false);
+        setDesktopProfilePanelClosing(false);
+        setShowDesktopPanel(true);
+        return;
+      }
+      if (desktopProfilePanelClosing) {
+        setDesktopProfilePanelClosing(false);
+        return;
+      }
+      requestCloseDesktopProfilePanel();
     }}
     className="group p-2.5 rounded-lg 
       text-gray-500 dark:text-gray-400
@@ -4155,7 +4599,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   {/* Trade Button */}
   <button
-    onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(false); setShowDesktopPanel(false); }}
+    type="button"
+    onClick={() => { setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(false); requestCloseDesktopProfilePanel(); }}
     className={`group p-2.5 rounded-lg transition-all duration-200 ${
       !showPortfolioPanel
         ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
@@ -4168,7 +4613,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   {/* Portfolio Button */}
   <button
-    onClick={() => { setShowNotificationsPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); setShowDesktopPanel(false); }}
+    type="button"
+    onClick={() => { setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); requestCloseDesktopProfilePanel(); }}
     className={`group p-2.5 rounded-lg transition-all duration-200 ${
       showPortfolioPanel
         ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
@@ -4181,11 +4627,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   {/* Notifications Button */}
   <button
+    type="button"
     onClick={() => {
       setShowNotificationsPanel(!showNotificationsPanel);
       if (!showNotificationsPanel) {
         loadNotifications();
-        setShowDesktopPanel(false);
+        requestCloseDesktopProfilePanel();
         setShowFloatingChatPanel(false);
       }
     }}
@@ -4214,6 +4661,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         setShowFloatingChatPanel(false);
       } else {
         setShowNotificationsPanel(false);
+        requestCloseDesktopProfilePanel();
         showFloatingSupport();
         setShowFloatingChatPanel(true);
       }
@@ -4229,10 +4677,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   </button>
 </div>
 
-      {/* Desktop profile panel */}
+      {/* Desktop profile panel — slide open/close (duration-300, sync with closing timeout) */}
       {showDesktopPanel && (
         <div
-          className="hidden md:flex absolute top-0 h-full w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden"
+          className={`hidden md:flex absolute top-0 h-full w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden transition-transform duration-300 ease-out motion-reduce:transition-none ${
+            profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
           style={{ left: '64px' }}
         >
           {profileContent}
@@ -4242,9 +4692,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Overlay — desktop only */}
       {showDesktopPanel && (
         <div
-          className="hidden md:block fixed inset-0 bg-black/40 z-30"
+          role="presentation"
+          className={`hidden md:block fixed inset-0 z-30 bg-black/40 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+            profilePanelSlideOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
           style={{ left: '64px' }}
-          onClick={() => setShowDesktopPanel(false)}
+          onClick={() => requestCloseDesktopProfilePanel()}
         />
       )}
 
@@ -4441,9 +4894,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Sidebar Panels Container - Categories and Watchlist (row + single collapse) */}
       {!showPortfolioPanel && !showCreditConditionsPanel && !showReferralPanel && (
-        <div className={`relative hidden md:flex h-full min-h-0 shrink-0 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ${
-          isSidebarCollapsed ? 'w-0' : 'w-[min(560px,42vw)]'
-        }`}>
+        <div
+          className={`relative hidden md:flex h-full min-h-0 shrink-0 border-r border-gray-200 dark:border-gray-700 transition-[width] duration-300 ease-out motion-reduce:transition-none ${
+            isSidebarCollapsed ? 'w-0' : 'w-[min(560px,42vw)]'
+          }`}
+        >
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((p) => !p)}
@@ -4463,8 +4918,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
           </button>
 
-          {/* Inner content — hidden when collapsed */}
-          <div className={`flex h-full w-full overflow-hidden transition-all duration-300 ${isSidebarCollapsed ? 'opacity-0 invisible' : 'opacity-100 visible'}`}>
+          {/* Inner content — fade + slide when expanding/collapsing (aligned with panel timing) */}
+          <div
+            className={`flex h-full w-full min-w-0 overflow-hidden transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+              isSidebarCollapsed
+                ? 'pointer-events-none opacity-0 -translate-x-4'
+                : 'translate-x-0 opacity-100'
+            }`}
+          >
             <div className="flex h-full flex-1 min-h-0 min-w-0">
               {/* Categories */}
               <div className="tt-categories-column">
@@ -4581,75 +5042,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           ) : (
             <>
             {watchlistInstruments.map((instrument) => {
-              const handleStarClick = async (e: React.MouseEvent) => {
-                e.stopPropagation();
-                e.preventDefault();
-
-                // Защита от множественных одновременных запросов
-                if (isUpdatingFavorite) {
-                  return;
-                }
-                
-                const isFavorite = favoriteInstruments.has(instrument.name);
-                const serverUrl = getServerUrl();
-                const token = localStorage.getItem('auth_token');
-                
-                if (!token) {
-                  toast.error(t.authRequired || 'Authorization required');
-                  return;
-                }
-
-                setIsUpdatingFavorite(true);
-                try {
-                  if (isFavorite) {
-                    const encodedSymbol = encodeURIComponent(instrument.name);
-                    const response = await fetch(`${serverUrl}/api/favorites/${encodedSymbol}`, {
-                      method: 'DELETE',
-                      headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                      }
-                    });
-
-                    if (response.ok) {
-                      setFavoriteInstruments(prev => {
-                        const newSet = new Set(prev);
-                        newSet.delete(instrument.name);
-                        return newSet;
-                      });
-                      toast.success(t.removedFromFavorites || 'Removed from favorites');
-                    } else {
-                      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-                      if (import.meta.env.DEV) console.error('Delete favorite error:', errorData);
-                      toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
-                    }
-                  } else {
-                    const response = await fetch(`${serverUrl}/api/favorites`, {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                      },
-                      body: JSON.stringify({ instrument_symbol: instrument.name })
-                    });
-
-                    if (response.ok) {
-                      setFavoriteInstruments(prev => new Set(prev).add(instrument.name));
-                      toast.success(t.addedToFavorites || 'Added to favorites');
-                    } else {
-                      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-                      if (import.meta.env.DEV) console.error('Add favorite error:', errorData);
-                      toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
-                    }
-                  }
-                } catch (error) {
-                  if (import.meta.env.DEV) console.error('Error toggling favorite:', error);
-                  toast.error(t.favoriteError || 'Favorites error');
-                } finally {
-                  setIsUpdatingFavorite(false);
-                }
-              };
 
               // Цена уже отформатирована в instrument.sellPrice (с учётом крипто/малых значений)
               const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
@@ -4770,29 +5162,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         <Info className="tt-watchlist-info-icon" />
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="star-button star-wrapper tt-watchlist-star-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        handleStarClick(e);
-                      }}
-                      onMouseDown={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                      }}
-                      title={favoriteInstruments.has(instrument.name) ? (t.removeFromFavorites || 'Remove from favorites') : (t.addToFavorites || 'Add to favorites')}
-                      style={{ pointerEvents: 'auto' }}
-                    >
-                      <Star 
-                        className={`star-icon tt-watchlist-star-icon ${
-                          favoriteInstruments.has(instrument.name)
-                            ? 'text-yellow-500 fill-yellow-500'
-                            : 'text-gray-400 dark:text-gray-500'
-                        }`}
-                      />
-                    </button>
+                    <FavoriteStarButton
+                      symbol={instrument.name}
+                      isFavorite={favoriteInstruments.has(instrument.name)}
+                      disabled={isUpdatingFavorite}
+                      setFavoriteInstruments={setFavoriteInstruments}
+                      setIsUpdatingFavorite={setIsUpdatingFavorite}
+                      t={t}
+                      extraButtonClass="star-button star-wrapper"
+                      withStarIconClass
+                      withMouseDownGuard
+                      withPointerEventsAuto
+                    />
                   </div>
                 </div>
               </div>
@@ -4830,13 +5211,29 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main Trading Area */}
-      <div className={`flex-1 flex flex-col min-w-0${(showFloatingChatPanel || showNotificationsPanel) ? ' md:pr-80' : ''}`}>
+      <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-300 ease-out${(showFloatingChatPanel || showNotificationsPanel) ? ' md:pr-80' : ''}`}>
         {/* Top Header Bar */}
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
           <div className="flex items-center space-x-2 md:space-x-3 w-full md:w-auto min-w-0">
-            <a href="/" className="flex-shrink-0 flex items-center">
-              <img src="/icons/frontegra-logo.svg" alt="" className="h-6 md:h-8 w-auto max-w-[140px] md:max-w-[180px] object-contain object-left" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          <div className="hidden md:flex items-center gap-3 min-w-[140px]">
+            <a href="/" className="flex items-center">
+              
+              {/* Light theme */}
+              <img 
+                src="icons/logo-light-theme.svg"
+                alt="Logo"
+                className="h-7 md:h-8 lg:h-12 w-auto object-contain dark:hidden"
+              />
+
+              {/* Dark theme */}
+              <img 
+                src="icons/logo-dark-theme.svg"
+                alt="Logo"
+                className="h-7 md:h-8 lg:h-12 w-auto object-contain hidden dark:block"
+              />
+
             </a>
+          </div>
             {/* Mobile: Show instrument name */}
             {selectedInstrument && (
               <div className="md:hidden">
@@ -4845,308 +5242,277 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             )}
           </div>
 
-          <div className="flex items-center space-x-2 md:space-x-4 w-full md:w-auto justify-between md:justify-end">
-            {/* Отображаем username, если он есть */}
-            {(() => {
-              let username = displayUser?.username;
-              if (!username) {
-                try {
-                  const savedUser = localStorage.getItem('user');
-                  if (savedUser && savedUser !== 'undefined' && savedUser !== 'null') {
-                    const parsed = JSON.parse(savedUser);
-                    username = parsed?.username;
-                  }
-                } catch (e) {
-                  if (import.meta.env.DEV) console.error('Error loading username:', e);
-                  localStorage.removeItem('user');
-                }
-              }
-              
-              if (username) {
-                return (
-                  <div className="text-sm text-gray-600 dark:text-gray-400">
-                    <span className="text-gray-500 dark:text-gray-500">{t.user || 'User'}:</span>{' '}
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">{username}</span>
-                  </div>
-                );
-              }
-              return null;
-            })()}
-            {/* Баланс, Маржа, Кредитный счет, Свободная маржа и PnL */}
-            <div className="flex items-center space-x-4">
-              <div className="text-sm">
-                <div className="text-gray-500 dark:text-gray-500 text-xs">{t.balance}</div>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">
-                  {loadingBalance ? (
-                    '...'
-                  ) : balance !== null ? (
-                    `$${balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                  ) : (
-                    '$0.00'
-                  )}
-                </span>
-              </div>
-              {(creditEnabled || leverageEnabled) && (
-              <div className="text-sm">
-                <div className="text-gray-500 dark:text-gray-500 text-xs">{t.marginLabel}</div>
-                <span className="font-semibold text-gray-900 dark:text-gray-100">
-                  {margin !== null ? (
-                    `$${margin.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                  ) : (
-                    '$0.00'
-                  )}
-                </span>
-              </div>
-              )}
-              {creditEnabled && (
-              <div className="text-sm">
-                <div className="text-gray-500 dark:text-gray-500 text-xs">{t.creditAccount}</div>
-                <span className={`font-semibold ${(creditAccount ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}>
-                  {loadingBalance ? (
-                    '...'
-                  ) : creditAccount !== null ? (
-                    `$${creditAccount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                  ) : creditAmount !== null && usedCredit !== null ? (
-                    // Fallback: рассчитываем если creditAccount не загружен
-                    `$${Math.max(0, (creditAmount ?? 0) - (usedCredit ?? 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                  ) : (
-                    '$0.00'
-                  )}
-                </span>
-              </div>
-              )}
-              {(creditEnabled || leverageEnabled) && (
-              <div className="text-sm">
-                <div className="text-gray-500 dark:text-gray-500 text-xs">{t.freeMargin}</div>
-                <span className="font-semibold text-green-600 dark:text-green-400">
-                  {loadingBalance ? (
-                    '...'
-                  ) : freeMargin !== null ? (
-                    `$${Math.max(0, freeMargin).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                  ) : (
-                    '—'
-                  )}
-                </span>
-              </div>
-              )}
-              <div className="text-sm">
-                <div className="text-gray-500 dark:text-gray-500 text-xs">PnL</div>
-                <span className={`font-semibold ${netPL >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                  {netPL >= 0 ? '+' : ''}${netPL.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  <span className="ml-1 text-xs font-medium opacity-90">
-                    {netPLPct != null ? `(${netPLPct >= 0 ? '+' : ''}${netPLPct.toFixed(2)}%)` : '(—%)'}
-                  </span>
-                </span>
-              </div>
-            </div>
-            <button 
-              onClick={() => {
-                setShowDesktopPanel(true);
-                setProfileTab('deposit');
-              }}
-              className="px-4 py-1.5 bg-gray-800 text-white rounded text-sm hover:bg-gray-700 transition-colors"
-            >
-              {t.addFunds}
-            </button>
-            {/* Кнопка выхода */}
-            {(() => {
-              const hasToken = (() => {
-                try {
-                  return !!localStorage.getItem('auth_token');
-                } catch {
-                  return false;
-                }
-              })();
-              
-              if (hasToken || onLogout) {
-                return (
-                  <button 
-                    onClick={() => {
-                      if (onLogout) {
-                        onLogout();
-                      } else {
-                        localStorage.removeItem('auth_token');
-                        localStorage.removeItem('user');
-                        window.location.href = '/';
-                      }
-                    }}
-                    className="px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors flex items-center space-x-1"
-                    title={tNav.logout || 'Logout'}
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>{tNav.logout || 'Logout'}</span>
-                  </button>
-                );
-              }
-              return null;
-            })()}
-          </div>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-end gap-2 md:gap-6 w-full">
+
+  {/* TOP ROW (user + actions) */}
+  <div className="flex items-center justify-between md:justify-end gap-3 flex-wrap">
+
+    {/* USER */}
+    {(() => {
+      let username = displayUser?.username;
+      if (!username) {
+        try {
+          const savedUser = localStorage.getItem('user');
+          if (savedUser && savedUser !== 'undefined' && savedUser !== 'null') {
+            const parsed = JSON.parse(savedUser);
+            username = parsed?.username;
+          }
+        } catch (e) {
+          if (import.meta.env.DEV) console.error(e);
+          localStorage.removeItem('user');
+        }
+      }
+
+      return username ? (
+        <div className="text-xs text-gray-500 dark:text-gray-400">
+          {t.user || 'User'}:{' '}
+          <span className="font-semibold text-gray-900 dark:text-gray-100">
+            {username}
+          </span>
+        </div>
+      ) : null;
+    })()}
+
+    {/* ACTIONS */}
+    <div className="flex items-center gap-2">
+
+    <button
+      onClick={() => {
+        setDesktopProfilePanelClosing(false);
+        setShowDesktopPanel(true);
+        setProfileTab('deposit');
+      }}
+      className="
+        px-3 py-1.5 text-xs font-medium rounded-md
+        backdrop-blur-md
+
+        bg-primary/10 text-primary border border-primary/20
+        hover:bg-primary/15
+
+        dark:bg-primary/[0.12] dark:text-primary-outline dark:border-primary-outline/30
+        dark:hover:bg-primary/[0.18]
+
+        transition-all duration-200
+      "
+    >
+      {t.addFunds}
+    </button>
+
+    <button
+      onClick={() => {
+        if (onLogout) onLogout();
+        else {
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('user');
+          window.location.href = '/';
+        }
+      }}
+      className="
+      p-2 rounded-lg transition-colors
+      text-gray-500 dark:text-gray-400
+
+      hover:text-primary hover:bg-primary/5
+      dark:hover:text-primary-outline dark:hover:bg-primary/10
+    "
+    >
+      <LogOut className="w-4 h-4" />
+    </button>
+    </div>
+  </div>
+
+  {/* BOTTOM ROW (metrics) */}
+  <div className="flex items-center gap-4 flex-wrap text-xs">
+
+    {/* BALANCE */}
+    <div>
+      <div className="text-gray-400">{t.balance}</div>
+      <div className="font-semibold text-gray-900 dark:text-gray-100">
+        {loadingBalance ? '...' : `$${balance?.toFixed(2) ?? '0.00'}`}
+      </div>
+    </div>
+
+    {/* MARGIN */}
+    {(creditEnabled || leverageEnabled) && (
+      <div>
+        <div className="text-gray-400">{t.marginLabel}</div>
+        <div className="font-semibold text-gray-900 dark:text-gray-100">
+          ${margin?.toFixed(2) ?? '0.00'}
+        </div>
+      </div>
+    )}
+
+    {/* FREE MARGIN */}
+    {(creditEnabled || leverageEnabled) && (
+      <div>
+        <div className="text-gray-400">{t.freeMargin}</div>
+        <div className="font-semibold text-green-600">
+          {freeMargin != null ? `$${freeMargin.toFixed(2)}` : '—'}
+        </div>
+      </div>
+    )}
+
+    {/* PNL */}
+    <div>
+      <div className="text-gray-400">PnL</div>
+      <div className={`font-semibold ${netPL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+        {netPL >= 0 ? '+' : ''}${netPL.toFixed(2)}
+        <span className="ml-1 opacity-70">
+          ({netPLPct != null ? `${netPLPct >= 0 ? '+' : ''}${netPLPct.toFixed(2)}%` : '—'})
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
         </div>
 
-        {/* Blue Banner — не показываем, если верификация уже пройдена */}
+        {/* Banner — не показываем, если верификация уже пройдена */}
         {showBanner && idVerificationStatus !== 'approved' && (
-          <div className="bg-blue-500 text-white px-3 md:px-6 py-2 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
-            <div className="flex items-center space-x-2">
-              <Info className="w-5 h-5" />
-              <span className="text-sm font-medium">{t.banner?.uploadId || 'Please Upload your ID'}</span>
-              <span className="text-xs opacity-90">{daysLeft} {t.banner?.daysLeft || 'days left'}</span>
-            </div>
-            <button onClick={() => setShowBanner(false)} className="hover:bg-blue-600 p-1 rounded">
-              <X className="w-4 h-4" />
+          <div className="relative
+            flex flex-col md:flex-row items-start md:items-center justify-between
+            gap-2 md:gap-0
+            px-3 md:px-6 py-2.5
+            bg-primary/10 dark:bg-primary/20
+            border-b border-primary/20 dark:border-primary/30"
+          >
+            <button
+              type="button"
+              onClick={() => setShowBanner(false)}
+              className={`absolute top-1 right-2 z-10 ${TT_SMALL_ICON_BTN}`}
+            >
+              <X className="w-4 h-4 shrink-0" />
             </button>
+
+            <div className="flex items-center gap-2 pr-6">
+              <Info className="w-5 h-5 text-primary" />
+
+              <span className="text-sm font-medium text-gray-800 dark:text-gray-100">
+                {t.banner?.uploadId || 'Please upload your ID'}
+              </span>
+
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                {daysLeft} {t.banner?.daysLeft || 'days left'}
+              </span>
+            </div>
           </div>
         )}
 
         {/* Instrument Header */}
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
-          <div className="flex items-center space-x-2 md:space-x-4 flex-wrap w-full md:w-auto">
-            {/* Mobile: Watchlist button */}
-            <button
-              onClick={() => setShowMobileWatchlist(!showMobileWatchlist)}
-              className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-              title="Watchlist"
-            >
-              <Search className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-            </button>
-            <button 
-              onClick={() => setShowDesktopPanel(true)}
-              className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-              title={t.profile?.profileSettings || 'Profile Settings'}
-            >
-              <Settings className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-            </button>
-            {selectedData && (
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col gap-2">
+
+          {/* TOP ROW */}
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+
+            {/* LEFT SIDE */}
+            <div className="flex items-center gap-2 md:gap-4 min-w-0">
+
+              {/* Mobile: Watchlist */}
               <button
-                type="button"
-                onClick={async (e) => {
-                  e.stopPropagation();
-
-                  if (isUpdatingFavorite) return;
-
-                  const isFavorite = favoriteInstruments.has(selectedData.name);
-                  const serverUrl = getServerUrl();
-                  const token = localStorage.getItem('auth_token');
-
-                  if (!token) {
-                    toast.error(t.authRequired || 'Authorization required');
-                    return;
-                  }
-
-                  setIsUpdatingFavorite(true);
-
-                  try {
-                    if (isFavorite) {
-                      const encodedSymbol = encodeURIComponent(selectedData.name);
-
-                      const response = await fetch(`${serverUrl}/api/favorites/${encodedSymbol}`, {
-                        method: 'DELETE',
-                        headers: {
-                          'Accept': 'application/json',
-                          'Authorization': `Bearer ${token}`
-                        }
-                      });
-
-                      if (response.ok) {
-                        setFavoriteInstruments(prev => {
-                          const newSet = new Set(prev);
-                          newSet.delete(selectedData.name);
-                          return newSet;
-                        });
-
-                        toast.success(t.removedFromFavorites || 'Removed from favorites');
-                      } else {
-                        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-                        toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
-                      }
-
-                    } else {
-                      const response = await fetch(`${serverUrl}/api/favorites`, {
-                        method: 'POST',
-                        headers: {
-                          'Content-Type': 'application/json',
-                          'Accept': 'application/json',
-                          'Authorization': `Bearer ${token}`
-                        },
-                        body: JSON.stringify({ instrument_symbol: selectedData.name })
-                      });
-
-                      if (response.ok) {
-                        setFavoriteInstruments(prev => new Set(prev).add(selectedData.name));
-                        toast.success(t.addedToFavorites || 'Added to favorites');
-                      } else {
-                        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-                        toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
-                      }
-                    }
-
-                  } catch (error) {
-                    if (import.meta.env.DEV) console.error('Error toggling favorite:', error);
-                    toast.error(t.favoriteError || 'Favorites error');
-                  } finally {
-                    setIsUpdatingFavorite(false);
-                  }
-                }}
-                className={`tt-watchlist-star-btn ${
-                  favoriteInstruments.has(selectedData.name)
-                    ? 'text-yellow-500'
-                    : 'text-gray-400 dark:text-gray-500'
-                }`}
-                title={
-                  favoriteInstruments.has(selectedData.name)
-                    ? (t.removeFromFavorites || 'Remove from favorites')
-                    : (t.addToFavorites || 'Add to favorites')
-                }
+                onClick={() => setShowMobileWatchlist(!showMobileWatchlist)}
+                className="lg:hidden p-2 rounded-lg transition-colors
+                  text-gray-500 hover:text-gray-900 hover:bg-gray-100
+                  dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/10"
+                title="Watchlist"
               >
-                <Star
-                  className={`tt-watchlist-star-icon ${
-                    favoriteInstruments.has(selectedData.name)
-                      ? 'fill-yellow-500 text-yellow-500'
-                      : ''
-                  }`}
+                <Search className="w-5 h-5" />
+              </button>
+
+              {/* Favorite */}
+              {selectedData && (
+                <FavoriteStarButton
+                  symbol={selectedData.name}
+                  isFavorite={favoriteInstruments.has(selectedData.name)}
+                  disabled={isUpdatingFavorite}
+                  setFavoriteInstruments={setFavoriteInstruments}
+                  setIsUpdatingFavorite={setIsUpdatingFavorite}
+                  t={t}
                 />
-              </button>
-            )}
-            {selectedData ? (
-              <>
-                <InstrumentLogo symbol={selectedData.name} fallbackIcon={selectedData.icon || '📊'} className="w-7 h-7" />
-                <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{selectedData.name}</h1>
-                {selectedData.companyName && selectedData.companyName !== selectedData.name && (
-                  <span className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-[220px]" title={selectedData.companyName}>{selectedData.companyName}</span>
-                )}
-                <span className={`text-sm font-medium ${selectedData.changePercent.startsWith('-') ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
-                  {selectedData.changePercent.startsWith('-') ? '▼' : '▲'} {selectedData.changePercent}
-                </span>
-              </>
-            ) : (
-              <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t.noInstruments || 'No instruments available'}</h1>
-            )}
-          </div>
+              )}
 
-          <div className="flex items-center space-x-2 md:space-x-3 w-full md:w-auto justify-end">
-            {selectedData ? (
-              <button 
-                onClick={() => {
-                  setOrderType('buy');
-                  setShowOrderPanel(true);
-                  setShowTradesPanel(false);
-                  setShowPortfolioPanel(false);
-                }}
-                className="px-4 md:px-6 py-2 md:py-2.5 bg-blue-500 dark:bg-blue-600 text-white rounded-md hover:bg-blue-600 dark:hover:bg-blue-700 transition-colors font-semibold text-sm md:text-base"
-              >
-                {t.buy}<br />
-                <span className="text-base md:text-lg">
-                  {selectedPriceStr}
+              {/* Instrument */}
+              {selectedData ? (
+                <>
+                  <InstrumentLogo
+                    symbol={selectedData.name}
+                    fallbackIcon={selectedData.icon || '📊'}
+                    className="h-7 md:w-8 md:h-8 flex-shrink-0"
+                  />
+
+                  <div className="flex flex-col leading-tight min-w-0">
+                    <span className="text-base md:text-lg font-semibold text-gray-900 dark:text-gray-100 truncate">
+                      {selectedData.name}
+                    </span>
+
+                    {selectedData.companyName && (
+                      <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[160px] md:max-w-[240px]">
+                        {selectedData.companyName}
+                      </span>
+                    )}
+                  </div>
+
+                  <span
+                    className={`text-sm font-medium ml-auto md:ml-0 ${
+                      selectedData.changePercent.startsWith('-')
+                        ? 'text-red-600 dark:text-red-400'
+                        : 'text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    {selectedData.changePercent.startsWith('-') ? '▼' : '▲'}{' '}
+                    {selectedData.changePercent}
+                  </span>
+                </>
+              ) : (
+                <span className="text-gray-500 dark:text-gray-400 text-sm">
+                  {t.noInstruments || 'No instruments'}
                 </span>
-              </button>
-            ) : (
-              <button disabled className="px-4 md:px-6 py-2 md:py-2.5 bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-md cursor-not-allowed font-semibold text-sm md:text-base">
-                {t.buy}<br />
-                <span className="text-base md:text-lg">-</span>
-              </button>
-            )}
-            <button className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 p-1">
-              <TrendingUp className="w-4 h-4 md:w-5 md:h-5" />
-            </button>
+              )}
+            </div>
+
+            {/* RIGHT SIDE (BUY) */}
+            <div className="flex justify-end md:justify-start">
+
+              {/* BUY BUTTON */}
+              {selectedData ? (
+                <button
+                  onClick={() => {
+                    setOrderType('buy');
+                    setShowOrderPanel(true);
+                    setShowTradesPanel(false);
+                    setShowPortfolioPanel(false);
+                  }}
+                  className="
+                  w-full sm:w-auto
+                  max-w-[260px] sm:max-w-none
+                  mx-auto sm:mx-0
+                  px-4 py-2
+                  bg-emerald-600 hover:bg-emerald-700
+                  text-white rounded-lg
+                  font-medium text-sm
+                  transition-colors
+                "
+                >
+                  {t.buy}
+                  <div className="text-base md:text-lg leading-tight">
+                    {selectedPriceStr}
+                  </div>
+                </button>
+              ) : (
+                <button
+                  disabled
+                  className="
+                    w-full md:w-auto
+                    px-4 md:px-6 py-2 md:py-2.5
+                    bg-gray-200 dark:bg-gray-700
+                    text-gray-400 dark:text-gray-500
+                    rounded-md cursor-not-allowed
+                    font-semibold text-sm md:text-base
+                  "
+                >
+                  {t.buy}
+                </button>
+              )}
+
+            </div>
           </div>
         </div>
 
@@ -5362,91 +5728,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               <Info className="tt-watchlist-info-icon" />
                             </button>
                           )}
-                          <button
-                            type="button"
-                            className="star-button tt-watchlist-star-btn"
-                            onClick={async (e) => {
-                              e.stopPropagation();
-
-                              if (isUpdatingFavorite) return;
-                              setIsUpdatingFavorite(true);
-
-                              try {
-                                const serverUrl = getServerUrl();
-                                const token = localStorage.getItem('auth_token');
-
-                                if (!token) {
-                                  toast.error(t.authRequired || 'Authorization required');
-                                  return;
-                                }
-
-                                const isFav = favoriteInstruments.has(instrument.name);
-
-                                let response;
-
-                                if (isFav) {
-                                  // DELETE
-                                  const encodedSymbol = encodeURIComponent(instrument.name);
-
-                                  response = await fetch(`${serverUrl}/api/favorites/${encodedSymbol}`, {
-                                    method: 'DELETE',
-                                    headers: {
-                                      'Accept': 'application/json',
-                                      'Authorization': `Bearer ${token}`
-                                    }
-                                  });
-                                } else {
-                                  // POST
-                                  response = await fetch(`${serverUrl}/api/favorites`, {
-                                    method: 'POST',
-                                    headers: {
-                                      'Content-Type': 'application/json',
-                                      'Accept': 'application/json',
-                                      'Authorization': `Bearer ${token}`
-                                    },
-                                    body: JSON.stringify({ instrument_symbol: instrument.name })
-                                  });
-                                }
-
-                                if (response.ok) {
-                                  setFavoriteInstruments(prev => {
-                                    const newSet = new Set(prev);
-                                    isFav ? newSet.delete(instrument.name) : newSet.add(instrument.name);
-                                    return newSet;
-                                  });
-
-                                  toast.success(
-                                    isFav
-                                      ? (t.removedFromFavorites || 'Removed from favorites')
-                                      : (t.addedToFavorites || 'Added to favorites')
-                                  );
-                                } else {
-                                  const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-                                  if (import.meta.env.DEV) console.error('Favorite error:', errorData);
-                                  toast.error(errorData.error || (t.favoriteError || 'Favorites error'));
-                                }
-
-                              } catch (err) {
-                                if (import.meta.env.DEV) console.error('Error toggling favorite:', err);
-                                toast.error(t.favoriteError || 'Favorites error');
-                              } finally {
-                                setIsUpdatingFavorite(false);
-                              }
-                            }}
-                            title={
-                              favoriteInstruments.has(instrument.name)
-                                ? (t.removeFromFavorites || 'Remove from favorites')
-                                : (t.addToFavorites || 'Add to favorites')
-                            }
-                          >
-                            <Star
-                              className={`tt-watchlist-star-icon ${
-                                favoriteInstruments.has(instrument.name)
-                                  ? 'text-yellow-500 fill-yellow-500'
-                                  : 'text-gray-400 dark:text-gray-500'
-                              }`}
-                            />
-                          </button>
+                          <FavoriteStarButton
+                            symbol={instrument.name}
+                            isFavorite={favoriteInstruments.has(instrument.name)}
+                            disabled={isUpdatingFavorite}
+                            setFavoriteInstruments={setFavoriteInstruments}
+                            setIsUpdatingFavorite={setIsUpdatingFavorite}
+                            t={t}
+                            extraButtonClass="star-button"
+                          />
                         </div>
                       </div>
                     </div>
@@ -5638,7 +5928,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
 
             {/* Content */}
-            <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="flex-1 min-h-0 overflow-y-auto tt-scrollbar-glass">
               {portfolioTab === 'trades' && (
                 <div>
                   {loadingOrders ? (
@@ -6071,7 +6361,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       </div>
 
       {/* Close All Orders Confirmation Dialog */}
-      {closeAllInstrument && (
+      {closeAllInstrument && createPortal(
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]" onClick={() => setCloseAllInstrument(null)}>
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4" onClick={e => e.stopPropagation()}>
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">{t.closeAllConfirm || 'Close all orders?'}</h3>
@@ -6151,7 +6441,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
         {/* Credit Conditions Panel - Full Width */}
@@ -6325,7 +6616,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   )}
                   {referralPanelLoading ? (
                     <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <RefreshCw className="w-4 h-4 animate-spin text-primary dark:text-primary-outline" />
                       {t.loadingChart ? `${t.referralProgram || 'Referral'}...` : 'Loading referral code...'}
                     </p>
                   ) : (effectiveUser?.referral_code != null && effectiveUser?.referral_code !== '') ? (
@@ -6727,8 +7018,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
 
           {/* Order Confirmation Dialog */}
-          {showOrderConfirm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowOrderConfirm(false)}>
+          {showOrderConfirm && createPortal(
+            <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setShowOrderConfirm(false)}>
               <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 w-80 max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">{t.confirmOrder || 'Confirm Order'}</h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t.confirmOrderDesc || 'Please review your order details:'}</p>
@@ -6900,7 +7191,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </button>
                 </div>
               </div>
-            </div>
+            </div>,
+            document.body
           )}
         </div>
         );
@@ -7068,8 +7360,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
 
             {/* Sell Confirmation Dialog */}
-            {showSellConfirm && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowSellConfirm(false)}>
+            {showSellConfirm && createPortal(
+              <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setShowSellConfirm(false)}>
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 w-80 max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">{t.confirmSell || 'Confirm Sale'}</h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t.confirmSellDesc || 'Review your sell order:'}</p>
@@ -7187,7 +7479,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </button>
                   </div>
                 </div>
-              </div>
+              </div>,
+              document.body
             )}
           </div>
         );
@@ -7320,7 +7613,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             const orderToClose = orders.find((o: any) => o.id === closeConfirmOrderId);
             if (!orderToClose) return null;
             const closeCat = instruments.find((i: Instrument) => i.name === orderToClose.instrument_symbol)?.category;
-            return (
+            return createPortal(
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]" onClick={() => setCloseConfirmOrderId(null)}>
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4" onClick={e => e.stopPropagation()}>
                   <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">{t.confirmCloseOrder || 'Close Order?'}</h3>
@@ -7419,7 +7712,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </button>
                   </div>
                 </div>
-              </div>
+              </div>,
+              document.body
             );
           })()}
         </div>
@@ -7428,165 +7722,141 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Profile Panel backdrop — removed */}
 
       {/* Profile Panel Inline Sidebar — content moved to profileContent const */}
-
-      {/* Права панель: чат + нотифікації в одному контейнері */}
-      {(showFloatingChatPanel || showNotificationsPanel) && (
-        <div className="fixed right-0 top-0 w-full max-w-80 h-full z-[60] border-l border-gray-800 bg-gray-900 flex flex-col transition-all">
+      <div
+        className={`
+        fixed right-0 top-0
+        w-full max-w-80 h-full
+        z-[70]
+        border-l border-white/10
+        bg-gray-900/80 backdrop-blur-xl
+        flex flex-col
+        transition-transform duration-300 ease-out motion-reduce:transition-none
+        ${(showFloatingChatPanel || showNotificationsPanel) ? 'translate-x-0' : 'translate-x-full'}
+      `}
+      >
           {showNotificationsPanel ? (
             /* Нотифікації */
-            <div className="w-full h-full flex flex-col" onClick={(e) => e.stopPropagation()}>
-              <div className="bg-gray-800 px-4 py-3 flex items-center justify-between flex-shrink-0 border-b border-gray-700">
-                <div className="flex items-center space-x-3">
-                  <Bell className="w-5 h-5 text-white" />
-                  <h2 className="text-base font-bold text-white">{t.notificationsTitle || 'Notifications'}</h2>
-                  {unreadCount > 0 && (
-                    <span className="bg-blue-500/30 text-blue-200 text-xs px-2 py-0.5 rounded-full font-semibold">
-                      {unreadCount} {t.notificationsNew || 'new'}
+            <div className="tt-notifications" onClick={(e) => e.stopPropagation()}>
+
+              <div className="tt-notifications-header">
+                <div className="tt-notifications-header-left">
+                  <div className="tt-notifications-icon-wrap">
+                    <Bell className="w-4 h-4" />
+                  </div>
+
+                  <div className="tt-notifications-heading">
+                    <span className="tt-notifications-title">
+                      {t.notificationsTitle || 'Notifications'}
                     </span>
-                  )}
+
+                    {unreadCount > 0 && (
+                      <span className="tt-notifications-count">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center space-x-1">
-                  {unreadCount > 0 && (
-                    <button
-                      onClick={markAllAsRead}
-                      className="text-gray-400 hover:text-white text-xs px-2 py-1 hover:bg-white/10 rounded transition-all"
-                    >
-                      {t.markAllRead || 'Mark all as read'}
-                    </button>
-                  )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowNotificationsPanel(false)}
+                  className="tt-notifications-close"
+                  title={t.cancel || 'Close'}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {unreadCount > 0 && (
+                <div className="tt-notifications-toolbar">
                   <button
-                    onClick={() => setShowNotificationsPanel(false)}
-                    className="text-gray-400 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition-all"
+                    type="button"
+                    onClick={markAllAsRead}
+                    className="tt-notifications-mark-all"
                   >
-                    <X className="w-4 h-4" />
+                    {t.markAllRead || 'Mark all as read'}
                   </button>
                 </div>
-              </div>
-              <div className="flex-1 overflow-y-auto p-4">
+              )}
+
+              <div className="tt-notifications-list">
                 {loadingNotifications ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                   </div>
                 ) : notifications.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <Bell className="w-12 h-12 text-gray-600 mb-4" />
-                    <p className="text-gray-400 font-medium">{t.noNotifications || 'No notifications'}</p>
-                    <p className="text-sm text-gray-500 mt-2">{t.noNotificationsHint || 'Your notifications will appear here'}</p>
+                  <div className="tt-notifications-empty">
+                    <Bell className="tt-notifications-empty-icon" />
+                    <p className="tt-notifications-empty-text">{t.noNotifications || 'No notifications'}</p>
+                    <p className="tt-notifications-empty-text text-xs mt-1">{t.noNotificationsHint || 'Your notifications will appear here'}</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {notifications.map((notification) => {
-                      const getTypeColor = (type: string) => {
-                        switch (type) {
-                          case 'success':
-                            return 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700';
-                          case 'warning':
-                            return 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700';
-                          case 'error':
-                            return 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700';
-                          case 'order':
-                            return 'bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700';
-                          case 'balance':
-                            return 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700';
-                          default:
-                            return 'bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600';
-                        }
-                      };
-                      return (
-                        <div
-                          key={notification.id}
-                          onClick={() => !notification.is_read && markAsRead(notification.id)}
-                          className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                            notification.is_read
-                              ? 'opacity-60'
-                              : 'opacity-100 shadow-sm hover:shadow-md'
-                          } ${getTypeColor(notification.type)}`}
-                        >
-                          <div className="flex items-start justify-between mb-2">
-                            <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
-                              {notification.title}
-                            </h3>
-                            {!notification.is_read && (
-                              <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-1 ml-2"></div>
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                            {notification.message?.replace(/\s+администратором\.?/g, (m: string) => m.endsWith('.') ? '.' : '') ?? notification.message}
-                          </p>
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">
-                              {notification.created_at
-                                ? new Date(notification.created_at).toLocaleString('ru-RU', {
-                                    day: '2-digit',
-                                    month: '2-digit',
-                                    year: 'numeric',
-                                    hour: '2-digit',
-                                    minute: '2-digit'
-                                  })
-                                : ''}
-                            </span>
-                            <span className={`text-xs px-2 py-0.5 rounded ${
-                              notification.type === 'success' ? 'bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200' :
-                              notification.type === 'warning' ? 'bg-yellow-200 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200' :
-                              notification.type === 'error' ? 'bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200' :
-                              notification.type === 'order' ? 'bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200' :
-                              notification.type === 'balance' ? 'bg-purple-200 dark:bg-purple-800 text-purple-800 dark:text-purple-200' :
-                              'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
-                            }`}>
-                              {notification.type}
-                            </span>
-                          </div>
+                    {notifications.map((notification) => (
+                      <div
+                        key={notification.id}
+                        onClick={() => !notification.is_read && markAsRead(notification.id)}
+                        className={`tt-notification tt-notification--${notification.type} ${
+                          !notification.is_read ? 'tt-notification--unread cursor-pointer' : 'opacity-60'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between">
+                          <h3 className="tt-notification-title">{notification.title}</h3>
+                          {!notification.is_read && <span className="tt-notification-dot" />}
                         </div>
-                      );
-                    })}
+                        <p className="tt-notification-text">
+                          {notification.message?.replace(/\s+администратором\.?/g, (m: string) => m.endsWith('.') ? '.' : '') ?? notification.message}
+                        </p>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="tt-notification-meta">
+                            {notification.created_at
+                              ? new Date(notification.created_at).toLocaleString('ru-RU', {
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })
+                              : ''}
+                          </span>
+                          <span className="tt-notification-type">{notification.type}</span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
+
             </div>
           ) : (
             /* Чат підтримки */
-            <div className="w-full bg-transparent overflow-hidden flex flex-col h-full">
-              <div className="flex items-center justify-between px-3 py-2 bg-primary-outline text-black flex-shrink-0">
-                <span className="text-sm font-semibold">{t.supportChat || 'Support Chat'}</span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowFloatingChatPanel(false)}
-                    className="p-1.5 rounded hover:bg-white/20"
-                    title={t.chatMinimize || 'Minimize'}
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={hideFloatingSupport}
-                    className="p-1.5 rounded hover:bg-white/20"
-                    title={t.chatHide || 'Close and hide button'}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+            <div className="tt-chat">
+              <div className="tt-chat-header">
+                <span className="tt-chat-title">{t.supportChat || 'Support Chat'}</span>
+                <button
+                  type="button"
+                  onClick={hideFloatingSupport}
+                  className="tt-chat-header-btn"
+                  title={t.chatHide || 'Close'}
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <div
-                ref={supportChatListRef}
-                className="flex-1 overflow-y-auto p-3 bg-gray-900/50"
-              >
+              <div ref={supportChatListRef} className="tt-chat-body">
                 {supportChatLoading ? (
-                  <p className="text-xs text-gray-400">{t.loadingProfile || 'Loading...'}</p>
+                  <p className="tt-chat-meta">{t.loadingProfile || 'Loading...'}</p>
                 ) : supportMessages.length === 0 ? (
-                  <p className="text-xs text-gray-400">{t.chatNoMessages || 'No messages yet. Write to support.'}</p>
+                  <p className="tt-chat-meta">{t.chatNoMessages || 'No messages yet. Write to support.'}</p>
                 ) : (
                   <div className="space-y-2">
                     {supportMessages.map((m) => (
                       <div key={m.id} className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[90%] rounded-lg px-3 py-2 text-left text-xs ${
-                          m.is_from_staff ? 'bg-teal-900/50 text-teal-100' : 'bg-gray-700 text-gray-100'
-                        }`}>
-                          <p className="text-[10px] text-gray-400 mb-0.5">
+                        <div className={m.is_from_staff ? 'tt-chat-msg--staff' : 'tt-chat-msg--user'}>
+                          <p className="tt-chat-meta">
                             {m.is_from_staff ? (t.supportStaffName || 'Support') : (m.sender_username || '')}
                             {m.created_at && ` · ${new Date(m.created_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })}`}
                           </p>
-                          <p className="whitespace-pre-wrap break-words">{m.message}</p>
+                          <p className="text-xs whitespace-pre-wrap break-words">{m.message}</p>
                         </div>
                       </div>
                     ))}
@@ -7596,12 +7866,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               {supportChatError && (
                 <p className="text-xs text-red-400 px-3 pb-1">{supportChatError}</p>
               )}
-              <div className="flex gap-2 p-2 border-t border-gray-700 flex-shrink-0">
+              <div className="tt-chat-input-wrap">
                 <textarea
                   ref={supportChatInputRef}
                   placeholder={t.chatPlaceholderShort || 'Message...'}
                   rows={2}
-                  className="flex-1 min-h-[44px] rounded-lg border border-gray-600 bg-gray-800 text-gray-100 text-xs p-2 resize-y placeholder-gray-500"
+                  className="tt-chat-input"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -7623,31 +7893,36 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }
                   }}
                   disabled={supportChatSending}
-                  className="px-3 py-2 bg-teal-500 hover:bg-teal-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg self-end"
+                  className="tt-chat-send"
+                  title={t.chatSendShort || 'Send'}
                 >
-                  {supportChatSending ? '...' : (t.chatSendShort || 'Send')}
+                  {supportChatSending
+                    ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    : <SendHorizontal className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
           )}
         </div>
-      )}
 
       {/* General Confirm Dialog */}
-      <ConfirmDialog
-        open={!!generalConfirm}
-        title={generalConfirm?.title || ''}
-        message={generalConfirm?.message || ''}
-        danger={generalConfirm?.danger}
-        confirmLabel={generalConfirm?.confirmLabel || t.confirm || 'Confirm'}
-        cancelLabel={t.cancel || 'Cancel'}
-        onConfirm={() => generalConfirm?.onConfirm()}
-        onCancel={() => setGeneralConfirm(null)}
-      />
+      {createPortal(
+        <ConfirmDialog
+          open={!!generalConfirm}
+          title={generalConfirm?.title || ''}
+          message={generalConfirm?.message || ''}
+          danger={generalConfirm?.danger}
+          confirmLabel={generalConfirm?.confirmLabel || t.confirm || 'Confirm'}
+          cancelLabel={t.cancel || 'Cancel'}
+          onConfirm={() => generalConfirm?.onConfirm()}
+          onCancel={() => setGeneralConfirm(null)}
+        />,
+        document.body
+      )}
 
       {/* Модальное окно «Поделиться сделкой» */}
-      {shareOrder != null && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShareOrder(null)}>
+      {shareOrder != null && createPortal(
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4" onClick={() => setShareOrder(null)}>
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full p-4 flex flex-col items-center gap-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between w-full">
               <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t.shareTrade || 'Share trade'}</h3>
@@ -7686,12 +7961,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Модальное окно редактирования SL/TP */}
-      {editSlTpOrderId != null && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setEditSlTpOrderId(null)}>
+      {editSlTpOrderId != null && createPortal(
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4" onClick={() => setEditSlTpOrderId(null)}>
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-sm w-full p-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t.editSlTp}</h3>
@@ -7780,7 +8056,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
@@ -7788,11 +8065,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Mobile panel — outside overflow-hidden */}
       <div
-        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-300 ${showDesktopPanel ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+          profilePanelSlideOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
       >
-        <div className="absolute inset-0 bg-black/50" onClick={() => setShowDesktopPanel(false)} />
+        <div className="absolute inset-0 bg-black/50" role="presentation" onClick={() => requestCloseDesktopProfilePanel()} />
         <div
-          className={`absolute top-0 left-0 h-full w-full max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${showDesktopPanel ? 'translate-x-0' : '-translate-x-full'}`}
+          className={`absolute top-0 left-0 h-full w-full max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-out motion-reduce:transition-none ${
+            profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
         >
           {profileContent}
         </div>

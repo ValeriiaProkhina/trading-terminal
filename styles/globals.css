@@ -1,6 +1,10 @@
 @import './button.css';
 @import './about-page-ui.css';
 @import './trading-terminal.css';
+@import './trading-terminal-profile.css';
+@import './deposit-panel.css';
+@import './withdrawal-panel.css';
+
 
 @tailwind base;
 @tailwind components;
@@ -1037,4 +1041,81 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
     rgba(0, 0, 0, 0.55) 60%,
     rgba(0, 0, 0, 0.85) 100%
   );
+}
+
+/* ─────────────────────────────
+ * Scrollbar — mac-like glass (trading terminal)
+ * Профіль: tt-panel-content / tt-panel-scroll
+ * Ліва колонка: tt-categories-scroll, tt-desktop-watchlist-instruments-scroll
+ * Мобільний watchlist: tt-mobile-watchlist-panel
+ * Додатково: клас .tt-scrollbar-glass на будь-якому overflow-контейнері
+ * ───────────────────────────── */
+
+.tt-panel-scroll,
+.tt-panel-content,
+.tt-categories-scroll,
+.tt-desktop-watchlist-instruments-scroll,
+.tt-mobile-watchlist-panel,
+.tt-scrollbar-glass {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.tt-panel-scroll::-webkit-scrollbar,
+.tt-panel-content::-webkit-scrollbar,
+.tt-categories-scroll::-webkit-scrollbar,
+.tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar,
+.tt-mobile-watchlist-panel::-webkit-scrollbar,
+.tt-scrollbar-glass::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tt-panel-scroll::-webkit-scrollbar-track,
+.tt-panel-content::-webkit-scrollbar-track,
+.tt-categories-scroll::-webkit-scrollbar-track,
+.tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar-track,
+.tt-mobile-watchlist-panel::-webkit-scrollbar-track,
+.tt-scrollbar-glass::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tt-panel-scroll::-webkit-scrollbar-thumb,
+.tt-panel-content::-webkit-scrollbar-thumb,
+.tt-categories-scroll::-webkit-scrollbar-thumb,
+.tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar-thumb,
+.tt-mobile-watchlist-panel::-webkit-scrollbar-thumb,
+.tt-scrollbar-glass::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background 0.2s ease;
+}
+
+.tt-panel-scroll:hover::-webkit-scrollbar-thumb,
+.tt-panel-content:hover::-webkit-scrollbar-thumb,
+.tt-categories-scroll:hover::-webkit-scrollbar-thumb,
+.tt-desktop-watchlist-instruments-scroll:hover::-webkit-scrollbar-thumb,
+.tt-mobile-watchlist-panel:hover::-webkit-scrollbar-thumb,
+.tt-scrollbar-glass:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.dark .tt-panel-scroll::-webkit-scrollbar-thumb,
+.dark .tt-panel-content::-webkit-scrollbar-thumb,
+.dark .tt-categories-scroll::-webkit-scrollbar-thumb,
+.dark .tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar-thumb,
+.dark .tt-mobile-watchlist-panel::-webkit-scrollbar-thumb,
+.dark .tt-scrollbar-glass::-webkit-scrollbar-thumb {
+  background: rgba(100, 241, 187, 0.18);
+}
+
+.dark .tt-panel-scroll:hover::-webkit-scrollbar-thumb,
+.dark .tt-panel-content:hover::-webkit-scrollbar-thumb,
+.dark .tt-categories-scroll:hover::-webkit-scrollbar-thumb,
+.dark .tt-desktop-watchlist-instruments-scroll:hover::-webkit-scrollbar-thumb,
+.dark .tt-mobile-watchlist-panel:hover::-webkit-scrollbar-thumb,
+.dark .tt-scrollbar-glass:hover::-webkit-scrollbar-thumb {
+  background: rgba(100, 241, 187, 0.28);
 }

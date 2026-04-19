@@ -35,4 +35,34 @@
     pointer-events: none;
     flex-shrink: 0;
   }
+
+  /* ── Trading terminal: shared button base ── */
+  .tt-btn {
+    @apply w-full flex items-center justify-center gap-1.5
+    py-2 rounded-lg text-[11px] font-medium
+
+    transition-all duration-200
+
+    disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .tt-btn--primary {
+    @apply text-white
+
+    bg-primary
+    hover:bg-primary/90
+
+    shadow-[0_2px_8px_rgba(3,89,74,0.15)]
+    dark:shadow-[0_4px_14px_rgba(100,241,187,0.18)];
+  }
+
+  .tt-btn--ghost {
+    @apply text-gray-400
+
+    bg-white/[0.03]
+    border border-white/[0.08]
+
+    hover:bg-white/[0.06]
+    hover:text-gray-300;
+  }
 }

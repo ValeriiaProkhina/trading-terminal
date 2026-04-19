@@ -1,0 +1,1556 @@
+@layer components {
+
+    /* ── Header shell ── */
+    .tt-profile-header {
+        @apply relative
+        px-4 py-3
+        flex items-center justify-between
+        flex-shrink-0
+
+        bg-white/60 dark:bg-white/[0.04]
+        backdrop-blur-xl
+
+        border-b border-black/[0.06] dark:border-white/[0.08]
+
+        overflow-hidden;
+    }
+
+    /* subtle glass highlight */
+    .tt-profile-header::after {
+        content: "";
+        @apply pointer-events-none absolute inset-0;
+        background: radial-gradient(
+        circle at 70% 0%,
+        rgba(255,255,255,0.12),
+        transparent 60%
+        );
+        opacity: 0.4;
+    }
+
+
+    .tt-profile-header::before {
+        content: "";
+        @apply absolute left-0 top-0 h-full w-[2px]
+        bg-primary dark:bg-primary-outline
+        opacity-70;
+    }
+
+    /* inner */
+    .tt-profile-header-inner {
+        @apply flex items-center gap-3 min-w-0 relative z-10;
+    }
+
+    /* avatar */
+    .tt-profile-avatar {
+        @apply w-9 h-9 rounded-xl
+        flex items-center justify-center
+        flex-shrink-0 overflow-hidden
+
+        bg-primary/10 dark:bg-primary/[0.15]
+        text-primary dark:text-primary-outline
+
+        border border-primary/20 dark:border-primary-outline/30;
+    }
+
+    .tt-profile-avatar span {
+        @apply font-semibold text-sm;
+    }
+
+    /* text */
+    .tt-profile-header-text h2 {
+        @apply text-sm font-semibold
+        text-gray-900 dark:text-white
+        truncate;
+    }
+
+    .tt-profile-header-text p {
+        @apply text-[11px]
+        text-gray-500 dark:text-gray-400
+        truncate;
+    }
+
+    /* close btn */
+    .tt-profile-header-close {
+        @apply md:hidden
+        p-1.5 rounded-lg
+        transition-all duration-200
+
+        text-gray-500 dark:text-gray-400;
+    }
+
+    .tt-profile-header-close:hover {
+        @apply text-primary
+        bg-primary/5
+        dark:text-primary-outline
+        dark:bg-primary/10;
+    }
+
+    /* ─────────────────────────────
+     * CONTAINER (glass strip)
+     * ───────────────────────────── */
+    .tt-profile-tabs {
+      @apply border-b border-gray-200/60 dark:border-white/10
+      bg-white/[0.02] dark:bg-white/[0.02]
+      backdrop-blur-md flex-shrink-0;
+    }
+  
+    .tt-profile-tabs-inner {
+      @apply flex gap-1 px-2 py-1.5;
+    }
+  
+  
+    /* ─────────────────────────────
+     * TAB BASE (rounded + glass)
+     * ───────────────────────────── */
+    .tt-profile-tab {
+      @apply relative flex-1 flex flex-col items-center justify-center gap-0.5
+      px-2 py-1.5 rounded-xl min-h-12
+      text-[11px] font-medium
+      text-gray-500 dark:text-gray-400
+      border border-transparent
+      transition-all duration-200;
+    }
+  
+  
+    /* ─────────────────────────────
+     * HOVER (soft glass)
+     * ───────────────────────────── */
+    .tt-profile-tab:hover {
+      @apply text-primary dark:text-primary-outline
+      bg-white/[0.04] dark:bg-white/[0.06]
+      border-white/10;
+    }
+  
+  
+    /* ─────────────────────────────
+     * ACTIVE (glass + brand)
+     * ───────────────────────────── */
+    .tt-profile-tab.is-active {
+      @apply text-primary dark:text-primary-outline
+      bg-primary/[0.10] dark:bg-primary-outline/[0.12]
+      border-primary/30 dark:border-primary-outline/40
+      shadow-[0_4px_12px_rgba(0,0,0,0.25)];
+    }
+  
+  
+    /* ─────────────────────────────
+     * TOP INDICATOR (clean, premium)
+     * ───────────────────────────── */
+    .tt-profile-tab.is-active::before {
+      content: "";
+      @apply absolute top-0 left-1/2 -translate-x-1/2
+      w-5 h-[2px] rounded-full
+      bg-primary dark:bg-primary-outline
+      opacity-80;
+    }
+  
+  
+    /* ─────────────────────────────
+     * ICON
+     * ───────────────────────────── */
+    .tt-profile-tab-icon {
+      @apply w-4 h-4 transition-all duration-200;
+    }
+  
+    .tt-profile-tab:hover .tt-profile-tab-icon {
+      @apply scale-105;
+    }
+  
+    .tt-profile-tab-icon.is-rotated {
+      @apply rotate-180;
+    }
+  
+  
+    /* ─────────────────────────────
+     * LABEL (optional)
+     * ───────────────────────────── */
+    .tt-profile-tab-label {
+      @apply leading-tight text-[10px];
+    }
+  
+  
+    /* ─────────────────────────────
+     * OPTIONAL: subtle glass highlight
+     * ───────────────────────────── */
+    .tt-profile-tab::after {
+      content: "";
+      @apply pointer-events-none absolute inset-0 rounded-xl
+      bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.08),transparent_60%)]
+      opacity-0 transition-opacity duration-200;
+    }
+  
+    .tt-profile-tab:hover::after {
+      @apply opacity-100;
+    }
+
+    /* ───────── Panel layout ───────── */
+      
+        /* flex-1 + min-h-0: займає решту колонки й дозволяє overflow-y (інакше flex дитина не стискається) */
+        .tt-panel-content {
+          @apply flex flex-col flex-1 min-h-0 w-full max-w-[420px] mx-auto px-3 md:px-4 py-3 overflow-y-auto;
+        }
+      
+        .tt-panel-scroll {
+          @apply flex-1 min-h-0 overflow-y-auto px-1 md:px-2;
+        }
+      
+        .tt-stack {
+          @apply space-y-4;
+        }
+      
+        /* ───────── Empty state ───────── */
+      
+        .tt-empty-state {
+          @apply py-10 text-center;
+        }
+      
+        .tt-empty-text {
+          @apply text-sm text-gray-500 dark:text-gray-400 mb-3;
+        }
+      
+        .tt-link-btn {
+          @apply text-sm text-primary hover:opacity-80;
+        }
+      
+        /* ───────── Card base ───────── */
+      
+        .tt-card {
+          @apply relative rounded-xl p-4 overflow-hidden
+          border border-black/[0.06] dark:border-white/[0.08]
+          bg-white/[0.04] dark:bg-white/[0.03]
+          backdrop-blur-xl
+          shadow-sm;
+        }
+      
+        /* Accent (hero card) */
+        .tt-card--accent {
+          @apply border-primary/20 dark:border-primary-outline/30;
+        }
+      
+        .tt-card-glow {
+          @apply pointer-events-none absolute inset-0
+          bg-[radial-gradient(circle_at_80%_0%,rgba(255,255,255,0.12),transparent_60%)];
+        }
+      
+        .tt-card-inner {
+          @apply relative z-10 flex items-center gap-3;
+        }
+      
+        /* ───────── Avatar ───────── */
+      
+        .tt-avatar-wrap {
+          @apply relative flex-shrink-0;
+        }
+      
+        .tt-avatar {
+          @apply w-12 h-12 rounded-full flex items-center justify-center
+          bg-white/20 dark:bg-white/[0.08]
+          border border-white/30 dark:border-white/10
+          backdrop-blur-md overflow-hidden;
+        }
+      
+        .tt-avatar-img {
+          @apply w-full h-full object-cover;
+        }
+      
+        .tt-avatar-text {
+          @apply text-white font-bold text-lg;
+        }
+      
+        .tt-avatar-overlay {
+          @apply absolute inset-0 rounded-full
+          flex items-center justify-center
+          bg-black/0 hover:bg-black/40
+          transition-all;
+        }
+      
+        .tt-avatar-icon {
+          @apply w-4 h-4 text-white opacity-0
+          transition-opacity;
+        }
+      
+        .tt-avatar-overlay:hover .tt-avatar-icon {
+          @apply opacity-100;
+        }
+      
+        /* ───────── User info ───────── */
+      
+        .tt-user-info {
+          @apply min-w-0 flex-1;
+        }
+      
+        .tt-user-name {
+          @apply text-sm font-semibold text-gray-900 dark:text-white truncate;
+        }
+      
+        .tt-user-email {
+          @apply text-xs text-gray-500 dark:text-gray-400
+          flex items-center gap-1 truncate;
+        }
+      
+        .tt-user-email-icon {
+          @apply w-3 h-3 opacity-70;
+        }
+
+       /* ── Card (glass style) ── */
+  .tt-profile-card {
+    @apply relative rounded-2xl
+    border border-black/[0.06] dark:border-white/[0.08]
+    bg-white/[0.04] dark:bg-white/[0.03]
+    backdrop-blur-xl
+    shadow-[0_10px_30px_rgba(0,0,0,0.15)];
+  }
+
+  .tt-profile-card-inner {
+    @apply p-3.5 md:p-4;
+  }
+
+  /* subtle glow */
+  .tt-profile-card::before {
+    content: "";
+    @apply absolute inset-0 rounded-2xl pointer-events-none
+    bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent_60%)];
+  }
+
+  /* ── Avatar ── */
+  .tt-profile-avatar-wrap {
+    @apply relative flex-shrink-0;
+  }
+
+  .tt-profile-avatar {
+    @apply w-12 h-12 rounded-full
+    flex items-center justify-center
+    overflow-hidden
+    bg-primary/10 dark:bg-primary/[0.15]
+    border border-primary/20 dark:border-primary-outline/30;
+  }
+
+  .tt-profile-avatar-img {
+    @apply w-full h-full object-cover;
+  }
+
+  .tt-profile-avatar-fallback {
+    @apply text-sm font-semibold
+    text-primary dark:text-primary-outline;
+  }
+
+  /* hover overlay */
+  .tt-profile-avatar-overlay {
+    @apply absolute inset-0 rounded-full
+    flex items-center justify-center
+    bg-black/0 group-hover:bg-black/40
+    transition-all;
+  }
+
+  .tt-profile-avatar-icon {
+    @apply w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity;
+  }
+
+  /* ── Text ── */
+  .tt-profile-username {
+    @apply text-sm font-semibold
+    text-gray-900 dark:text-white
+    truncate;
+  }
+
+  .tt-profile-email {
+    @apply flex items-center gap-1 mt-1
+    text-xs text-gray-500 dark:text-gray-400
+    truncate;
+  }
+
+  .tt-profile-email-icon {
+    @apply w-3 h-3 flex-shrink-0;
+  }
+
+  /* ── Actions ── */
+  .tt-profile-actions {
+    @apply flex items-center gap-2 mt-1;
+  }
+
+  .tt-profile-link {
+    @apply flex items-center gap-1
+    text-[11px]
+    text-gray-500 dark:text-gray-400
+    hover:text-primary dark:hover:text-primary-outline
+    transition-colors duration-200;
+  }
+
+  .tt-profile-link-danger {
+    @apply flex items-center gap-1
+    text-[11px]
+    text-gray-400
+    hover:text-red-400
+  
+    transition-colors duration-200
+  
+    hover:bg-red-500/10
+    rounded-md px-1.5 py-0.5
+  
+    focus:outline-none
+    focus:ring-1 focus:ring-red-500/30;
+  }
+  .tt-profile-actions svg {
+    @apply w-3 h-3 flex-shrink-0;
+  }
+  .tt-panel-stack {
+    @apply space-y-3;
+  }
+
+  .tt-form-card {
+    @apply px-3 py-3;
+  }
+
+  /* ── Edit profile (glass block) ── */
+.tt-profile-edit-section {
+    @apply rounded-xl p-3.5
+  
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-xl
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    shadow-[0_10px_30px_rgba(0,0,0,0.15)];
+  }
+  
+  
+  /* ── Open button ── */
+  .tt-profile-edit-open-btn {
+    @apply w-full flex items-center justify-center gap-2
+    py-2.5 text-[11px] font-medium rounded-lg
+  
+    text-primary dark:text-primary-outline
+  
+    bg-primary/10 dark:bg-primary/[0.12]
+  
+    hover:bg-primary/15 dark:hover:bg-primary/[0.18]
+  
+    transition-all duration-200;
+  }
+  
+  .tt-profile-edit-open-icon {
+    @apply w-3.5 h-3.5;
+  }
+  
+  
+  /* ── Header ── */
+  .tt-profile-edit-form-header {
+    @apply flex items-center justify-between mb-2;
+  }
+  
+  .tt-profile-edit-form-title {
+    @apply text-[10px] font-medium
+    text-gray-500 dark:text-gray-400
+    uppercase tracking-wide;
+  }
+  
+  .tt-profile-edit-form-dismiss {
+    @apply flex items-center justify-center
+    w-5 h-5 rounded-md
+  
+    text-gray-400
+    hover:text-primary dark:hover:text-primary-outline
+  
+    hover:bg-primary/10 dark:hover:bg-primary/[0.15]
+  
+    transition-all duration-200;
+  }
+  
+  
+  /* ── Form ── */
+  .tt-profile-edit-form {
+    @apply space-y-2.5;
+  }
+  
+  
+  /* ── Shared: усі текстові інпути профілю (glass + hover + focus) ── */
+  .tt-profile-input {
+    @apply w-full px-3 py-2 text-[11px] rounded-lg
+
+    bg-white/[0.04] dark:bg-white/[0.03]
+    backdrop-blur-sm
+
+    border border-black/[0.06] dark:border-white/[0.08]
+
+    text-gray-900 dark:text-white
+    placeholder:text-gray-500 dark:placeholder:text-gray-500
+
+    hover:border-black/[0.12] dark:hover:border-white/[0.14]
+    hover:bg-white/[0.06] dark:hover:bg-white/[0.05]
+
+    focus:outline-none
+    focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-outline/40
+    focus:border-primary/40 dark:focus:border-primary-outline/40
+    focus:bg-white/[0.06] dark:focus:bg-white/[0.05]
+
+    disabled:opacity-60 disabled:cursor-not-allowed
+
+    transition-all duration-200;
+  }
+
+  /* ── Input ── */
+  .tt-profile-edit-field {
+    @apply tt-profile-input;
+  }
+  
+  
+  /* ── Submit ── */
+  .tt-profile-edit-submit {
+    @apply tt-btn tt-btn--primary;
+  }
+
+  /* ── ID verification card ── */
+.tt-profile-id-card {
+    @apply rounded-xl p-3.5
+  
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-xl
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    shadow-[0_10px_30px_rgba(0,0,0,0.15)];
+  }
+  
+  
+  /* ── Header ── */
+  .tt-profile-id-header {
+    @apply flex items-start gap-2.5 mb-3;
+  }
+  
+  .tt-profile-id-icon-wrap {
+    @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+  
+    bg-primary/10 dark:bg-primary/[0.15]
+  
+    border border-primary/20 dark:border-primary-outline/30;
+  }
+  
+  .tt-profile-id-info-icon {
+    @apply w-4 h-4
+    text-primary dark:text-primary-outline;
+  }
+  
+  
+  /* ── Heading ── */
+  .tt-profile-id-heading {
+    @apply flex-1 min-w-0;
+  }
+  
+  .tt-profile-id-label {
+    @apply text-[10px] font-medium
+    text-gray-500 dark:text-gray-400
+    uppercase tracking-wide mb-0.5;
+  }
+  
+  
+  .tt-profile-id-status {
+    @apply text-[12px] font-semibold;
+  }
+  
+  .tt-profile-id-status--approved {
+    @apply text-primary dark:text-primary-outline;
+  }
+  
+  .tt-profile-id-status--pending {
+    @apply text-amber-600 dark:text-amber-400;
+  }
+  
+  .tt-profile-id-status--rejected {
+    @apply text-red-600 dark:text-red-400;
+  }
+
+
+  .tt-profile-id-status--action {
+    @apply text-gray-900 dark:text-gray-100;
+  }
+
+  
+  /* ── Text ── */
+  .tt-profile-id-hint {
+    @apply text-[11px] text-gray-500 dark:text-gray-400 mb-2;
+  }
+  
+  .tt-profile-id-copy {
+    @apply text-[11px] text-gray-500 dark:text-gray-400;
+  }
+  
+  
+  /* file input: база як у текстових полях + стилізація кнопки обрання файлу */
+  .tt-profile-id-file-input {
+    @apply tt-profile-input
+
+    text-gray-900 dark:text-white
+
+    file:mr-3
+    file:cursor-pointer
+    file:py-1.5 file:px-3
+    file:rounded-md
+    file:border-0
+    file:text-[11px] file:font-medium
+
+    file:bg-primary/15
+    file:text-primary
+
+    hover:file:bg-primary/25
+
+    dark:file:bg-primary/[0.18]
+    dark:file:text-primary-outline
+
+    hover:dark:file:bg-primary/[0.28]
+  }
+
+  .tt-profile-id-dropzone {
+    @apply relative flex flex-col items-center justify-center gap-1.5
+    w-full min-h-[88px] px-4 py-3.5 rounded-xl cursor-pointer select-none text-center
+
+    bg-white/[0.02] dark:bg-white/[0.03]
+    backdrop-blur-md
+
+    border border-dashed border-black/[0.12] dark:border-white/[0.14]
+
+    outline-none
+    focus-visible:ring-2 focus-visible:ring-primary/35 dark:focus-visible:ring-primary-outline/40
+    focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
+
+    transition-colors duration-200 ease-out;
+  }
+
+  .tt-profile-id-dropzone--active {
+    @apply bg-primary/[0.06] dark:bg-primary/[0.08]
+
+    border-primary/45 dark:border-primary-outline/45;
+  }
+
+  .tt-profile-id-dropzone-icon {
+    @apply w-5 h-5 shrink-0
+
+    text-gray-400 dark:text-gray-500
+
+    opacity-90;
+  }
+
+  .tt-profile-id-dropzone-text {
+    @apply text-[11px] leading-snug font-medium
+
+    text-gray-600 dark:text-gray-300;
+  }
+
+  .tt-profile-id-dropzone-hint {
+    @apply text-[10px] leading-snug
+
+    text-gray-500 dark:text-gray-500;
+  }
+
+  .tt-profile-id-file-name {
+    @apply mt-2 text-[11px] font-medium truncate max-w-full
+
+    text-gray-700 dark:text-gray-200;
+  }
+
+  
+  /* ── Upload status ── */
+  .tt-profile-id-upload-status {
+    @apply text-[11px] text-gray-500 dark:text-gray-400 mt-2;
+  }
+  
+  
+  /* ── Stack ── */
+  .tt-profile-id-stack {
+    @apply space-y-2.5;
+  }
+  
+  
+  /* ── View document button ── */
+  .tt-profile-id-view-btn {
+    @apply inline-flex items-center gap-1.5
+    text-[11px] font-medium
+  
+    text-primary dark:text-primary-outline
+  
+    hover:bg-primary/10 dark:hover:bg-primary/[0.15]
+  
+    px-2 py-1 rounded-md
+  
+    transition-all duration-200;
+  }
+
+  /* ── Info cards (username / email) ── */
+.tt-profile-info-card {
+    @apply rounded-xl p-3
+  
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-xl
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    shadow-[0_6px_20px_rgba(0,0,0,0.12)]
+  
+    transition-all duration-200;
+  }
+  
+  /* subtle hover (як у інших картках) */
+  .tt-profile-info-card:hover {
+    @apply bg-white/[0.05] dark:bg-white/[0.04];
+  }
+  
+  
+  /* ── Row ── */
+  .tt-profile-info-card-row {
+    @apply flex items-center gap-2.5;
+  }
+  
+  
+  /* ── Icon wrap (brand unified) ── */
+  .tt-profile-info-card-icon-wrap {
+    @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+  
+    bg-primary/10 dark:bg-primary/[0.15]
+  
+    border border-primary/20 dark:border-primary-outline/30;
+  }
+  
+  /* ❌ прибрали сині варіанти — більше не потрібні */
+  .tt-profile-info-card-icon-wrap--blue {
+    @apply bg-primary/10 dark:bg-primary/[0.15];
+  }
+  
+  .tt-profile-info-card-icon-wrap--indigo {
+    @apply bg-primary/10 dark:bg-primary/[0.15];
+  }
+  
+  
+  /* ── Icon ── */
+  .tt-profile-info-card-icon--blue,
+  .tt-profile-info-card-icon--indigo {
+    @apply w-4 h-4
+    text-primary dark:text-primary-outline;
+  }
+  
+  
+  /* ── Body ── */
+  .tt-profile-info-card-body {
+    @apply flex-1 min-w-0;
+  }
+  
+  
+  /* ── Label ── */
+  .tt-profile-info-card-label {
+    @apply text-[10px] font-medium
+    text-gray-500 dark:text-gray-400
+    uppercase tracking-wide mb-0.5;
+  }
+  
+  
+  /* ── Value ── */
+  .tt-profile-info-card-value {
+    @apply text-[12px] font-semibold
+    text-gray-900 dark:text-white
+    truncate;
+  }
+
+  /* ─────────────────────────────
+ * Personal info section (glass, system-aligned)
+ * ───────────────────────────── */
+
+.tt-profile-personal-card {
+  @apply relative rounded-xl p-3.5
+
+  bg-white/[0.03] dark:bg-white/[0.02]
+  backdrop-blur-xl
+
+  border border-black/[0.06] dark:border-white/[0.08]
+
+  shadow-[0_10px_30px_rgba(0,0,0,0.15)];
+}
+
+/* subtle glow */
+.tt-profile-personal-card::before {
+  content: "";
+  @apply absolute inset-0 rounded-xl pointer-events-none
+  bg-[radial-gradient(circle_at_80%_0%,rgba(255,255,255,0.08),transparent_60%)];
+}
+
+
+/* ── Header ── */
+.tt-profile-personal-header {
+  @apply flex items-center gap-2.5 mb-3;
+}
+
+.tt-profile-personal-icon-wrap {
+  @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+
+  bg-primary/10 dark:bg-primary/[0.15]
+
+  border border-primary/20 dark:border-primary-outline/30;
+}
+
+.tt-profile-personal-icon {
+  @apply w-4 h-4
+  text-primary dark:text-primary-outline;
+}
+
+.tt-profile-personal-title {
+  @apply text-[10px] font-medium
+  text-gray-500 dark:text-gray-400
+  uppercase tracking-wide;
+}
+
+
+/* ── Grid ── */
+.tt-profile-personal-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-2.5;
+}
+
+
+/* ── Field ── */
+.tt-profile-personal-field {
+  @apply flex flex-col;
+}
+
+
+/* ── Label ── */
+.tt-profile-personal-label {
+  @apply flex items-center gap-1.5 mb-0.5
+
+  text-[10px]
+  text-gray-500 dark:text-gray-400;
+}
+
+.tt-profile-personal-label-icon {
+  @apply w-3 h-3 opacity-70;
+}
+
+
+/* ── Input ── */
+.tt-profile-personal-input {
+  @apply tt-profile-input;
+}
+
+
+/* ── Actions ── */
+.tt-profile-personal-actions {
+  @apply mt-3;
+}
+
+
+/* ── Save button ── */
+.tt-profile-personal-save-btn {
+  @apply tt-btn tt-btn--primary;
+}
+
+.tt-profile-logout-btn {
+    @apply w-full mt-3 flex items-center justify-center gap-1.5
+  
+    py-2 rounded-xl text-[11px] font-medium
+  
+    text-gray-500 dark:text-gray-400
+  
+    bg-transparent
+  
+    border border-white/10
+  
+    hover:text-red-400
+    hover:border-red-400/40
+    hover:bg-red-500/5
+  
+    transition-all duration-200;
+  }
+ /* Theme card (aligned with system) */
+.tt-profile-card {
+    @apply relative rounded-2xl p-3
+  
+    bg-white/[0.04] dark:bg-white/[0.03]
+    backdrop-blur-xl
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    shadow-[0_8px_24px_rgba(0,0,0,0.12)];
+  }
+  
+  /* subtle glow */
+  .tt-profile-card::before {
+    content: "";
+    @apply absolute inset-0 rounded-2xl pointer-events-none
+    bg-[radial-gradient(circle_at_80%_0%,rgba(255,255,255,0.08),transparent_60%)];
+  }
+
+  /* Micro title vs value (e.g. “Theme” / “Dark”) — clear hierarchy */
+  .tt-profile-label {
+    @apply block m-0
+    text-[11px] font-medium uppercase tracking-wide
+    leading-tight
+    text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-profile-sub {
+    @apply block m-0 mt-1
+    text-[12px] font-semibold leading-snug
+    text-gray-900 dark:text-gray-100;
+  }
+
+  /* Theme switch — subtle glass (aligned with tt-profile-card / panels) */
+  .tt-theme-switch {
+    @apply relative w-11 h-6 shrink-0 rounded-full
+    overflow-hidden cursor-pointer
+
+    backdrop-blur-md
+
+    border border-black/[0.07] dark:border-white/[0.10]
+
+    shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),0_1px_4px_rgba(0,0,0,0.06)]
+    dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_2px_10px_rgba(0,0,0,0.35)]
+
+    transition-[background-color,border-color,box-shadow] duration-300 ease-out;
+
+    /* Light UI: soft gray glass so the white thumb does not blend into the track */
+    background: linear-gradient(
+      180deg,
+      rgba(243, 244, 246, 0.78) 0%,
+      rgba(229, 231, 235, 0.68) 100%
+    );
+  }
+
+  .dark .tt-theme-switch {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .tt-theme-switch:hover {
+    @apply border-primary/25 dark:border-primary-outline/30;
+
+    background: linear-gradient(
+      180deg,
+      rgba(249, 250, 251, 0.92) 0%,
+      rgba(243, 244, 246, 0.82) 100%
+    );
+  }
+
+  .dark .tt-theme-switch:hover {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  /* Dark theme ON — brand-tinted track */
+  .tt-theme-switch--active {
+    @apply border-primary/40 dark:border-primary-outline/50
+
+    bg-primary/10 dark:bg-primary/15
+
+    shadow-[inset_0_1px_2px_rgba(255,255,255,0.35),0_0_0_1px_rgba(3,89,74,0.08),0_4px_14px_rgba(3,89,74,0.10)]
+    dark:shadow-[inset_0_1px_1px_rgba(100,241,187,0.06),0_0_0_1px_rgba(100,241,187,0.12),0_4px_18px_rgba(0,0,0,0.32)];
+  }
+
+  .tt-theme-switch--active:hover {
+    @apply border-primary/50 dark:border-primary-outline/60
+    bg-primary/[0.13] dark:bg-primary/[0.17];
+  }
+
+  .tt-theme-switch:focus-visible {
+    @apply outline-none ring-2 ring-primary/30 dark:ring-primary-outline/40
+    ring-offset-2 ring-offset-white dark:ring-offset-[#0b1117];
+  }
+
+  .tt-theme-switch-thumb {
+    @apply absolute top-1/2 left-[3px]
+    h-[18px] w-[18px] rounded-full pointer-events-none
+
+    bg-white/95 dark:bg-white/[0.88]
+
+    border border-white/70 dark:border-white/[0.22]
+
+    shadow-[0_2px_6px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.95)]
+    dark:shadow-[0_2px_10px_rgba(0,0,0,0.42),inset_0_1px_1px_rgba(255,255,255,0.45)]
+
+    backdrop-blur-sm
+
+    transition-transform duration-300 ease-out;
+
+    transform: translateY(-50%);
+  }
+
+  /* Soft highlight — keeps thumb readable without heavy “liquid” chrome */
+  .tt-theme-switch-thumb::before {
+    content: "";
+    @apply absolute inset-0 rounded-full pointer-events-none opacity-70;
+
+    background: radial-gradient(
+      circle at 30% 22%,
+      rgba(255, 255, 255, 0.95),
+      transparent 62%
+    );
+  }
+
+  .dark .tt-theme-switch-thumb::before {
+    opacity: 0.45;
+    background: radial-gradient(
+      circle at 30% 22%,
+      rgba(255, 255, 255, 0.55),
+      transparent 62%
+    );
+  }
+
+  /* Thumb when dark theme selected — faint brand rim + slide */
+  .tt-theme-switch--active .tt-theme-switch-thumb {
+    @apply border-primary/25 dark:border-primary-outline/35;
+
+    transform: translate(22px, -50%);
+
+    box-shadow:
+      0 2px 8px rgba(3, 89, 74, 0.18),
+      inset 0 1px 1px rgba(255, 255, 255, 0.92);
+  }
+
+  /* Dark UI: shorter travel so the thumb stays centered in the tinted track */
+  .dark .tt-theme-switch--active .tt-theme-switch-thumb {
+    transform: translate(18px, -50%);
+
+    box-shadow:
+      0 2px 12px rgba(100, 241, 187, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  }
+  
+  /* icon box — same brand glass as .tt-profile-language-icon-box */
+  .tt-profile-icon-box {
+    @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+
+    bg-primary/10 dark:bg-primary/[0.15]
+
+    border border-primary/20 dark:border-primary-outline/30;
+  }
+  
+  /* icon — size base; Sun/Moon inherit brand inside theme card only */
+  .tt-profile-icon {
+    @apply w-4 h-4;
+  }
+
+  .tt-profile-icon-box .tt-profile-icon {
+    @apply text-primary dark:text-primary-outline;
+  }
+  /* Language card */
+.tt-profile-language-card {
+    @apply rounded-xl p-3
+  
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-xl
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    shadow-[0_8px_24px_rgba(0,0,0,0.12)];
+  }
+  
+  /* header */
+  .tt-profile-language-header {
+    @apply flex items-center gap-2.5 mb-3;
+  }
+  
+  /* icon */
+  .tt-profile-language-icon-box {
+    @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+  
+    bg-primary/10 dark:bg-primary/[0.15]
+  
+    border border-primary/20 dark:border-primary-outline/30;
+  }
+  
+  .tt-profile-language-icon {
+    @apply w-4 h-4
+    text-primary dark:text-primary-outline;
+  }
+  
+  /* text */
+  .tt-profile-language-title {
+    @apply text-[11px] font-semibold
+    text-gray-900 dark:text-white;
+  }
+  
+  .tt-profile-language-sub {
+    @apply text-[10px]
+    text-gray-500 dark:text-gray-400;
+  }
+  
+  /* grid */
+  .tt-profile-language-grid {
+    @apply grid grid-cols-2 gap-2;
+  }
+  
+  /* item base */
+  .tt-profile-language-item {
+    @apply relative flex flex-col items-center justify-center gap-1
+  
+    px-2 py-2 rounded-lg
+  
+    text-[10px] font-medium
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    bg-white/[0.04] dark:bg-white/[0.03]
+  
+    text-gray-700 dark:text-gray-300
+  
+    transition-all duration-200;
+  }
+  
+  /* hover */
+  .tt-profile-language-item:hover {
+    @apply text-primary dark:text-primary-outline
+  
+    bg-white/[0.06] dark:bg-white/[0.05]
+  
+    border-black/[0.12] dark:border-white/[0.14];
+  }
+  
+  /* active */
+  .tt-profile-language-item.is-active {
+    @apply text-primary dark:text-primary-outline
+  
+    bg-primary/[0.10] dark:bg-primary/[0.12]
+  
+    border-primary/40 dark:border-primary-outline/40
+  
+    shadow-[0_4px_12px_rgba(0,0,0,0.2)];
+  }
+  
+  /* flag */
+  .tt-profile-language-flag {
+    @apply text-lg leading-none;
+  }
+  
+  /* name */
+  .tt-profile-language-name {
+    @apply leading-tight;
+  }
+  
+  /* check */
+  .tt-profile-language-check {
+    @apply absolute top-1 right-1
+  
+    w-4 h-4 rounded-full flex items-center justify-center
+  
+    bg-primary text-white;
+  }
+
+  /* ── Notifications Panel ── */
+  /* ─────────────────────────────
+ * Notifications (glass system)
+ * ───────────────────────────── */
+
+.tt-notifications {
+    @apply flex flex-col w-full h-full overflow-hidden
+  
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-xl;
+  }
+  
+  
+  /* ───────── HEADER ───────── */
+  
+  .tt-notifications-header {
+    @apply relative flex items-center justify-between
+    px-3 py-2.5
+  
+    border-b border-black/[0.06] dark:border-white/[0.08]
+  
+    bg-white/[0.05] dark:bg-white/[0.03]
+    backdrop-blur-md;
+  }
+  
+  .tt-notifications-header::before {
+    content: "";
+    @apply absolute left-0 top-0 h-full w-[2px]
+    bg-primary dark:bg-primary-outline
+    opacity-70;
+  }
+
+  /* subtle glow */
+  .tt-notifications-header::after {
+    content: "";
+    @apply absolute inset-0 pointer-events-none;
+  
+    background: radial-gradient(
+      circle at 70% 0%,
+      rgba(255,255,255,0.08),
+      transparent 60%
+    );
+  }
+  
+  
+  /* LEFT */
+  
+  .tt-notifications-header-left {
+    @apply flex items-center gap-2.5;
+  }
+  
+  .tt-notifications-icon-wrap {
+    @apply w-7 h-7 rounded-lg flex items-center justify-center
+  
+    bg-primary/10
+    border border-primary/20
+  
+    text-primary dark:text-primary-outline
+  
+    transition-all duration-200;
+  }
+  
+  .tt-notifications-header-left:hover .tt-notifications-icon-wrap {
+    @apply bg-primary/15;
+  }
+  
+  
+  /* TITLE + COUNT */
+  
+  .tt-notifications-heading {
+    @apply flex items-center gap-2;
+  }
+  
+  .tt-notifications-title {
+    @apply text-sm font-semibold
+    text-gray-900 dark:text-white;
+  }
+  
+  .tt-notifications-count {
+    @apply text-[11px] font-medium px-1.5 py-0.5 rounded-md
+  
+    bg-primary/15
+    text-primary
+  
+    dark:text-primary-outline;
+  }
+  
+  
+  /* RIGHT ACTIONS */
+  
+  .tt-notifications-toolbar {
+    @apply px-3 py-2 flex items-center justify-end flex-shrink-0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  }
+
+  :is(.dark) .tt-notifications-toolbar {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .tt-notifications-mark-all {
+    @apply text-[11px] px-2.5 py-1 rounded-md
+
+    text-primary dark:text-primary-outline
+
+    hover:bg-primary/[0.08] dark:hover:bg-primary/[0.12]
+
+    transition-all duration-150;
+  }
+
+  .tt-notifications-mark-all:disabled {
+    @apply opacity-40 cursor-not-allowed;
+  }
+  
+  .tt-notifications-close {
+    @apply p-1.5 rounded-md
+
+    text-gray-400
+
+    hover:text-primary dark:hover:text-primary-outline
+    hover:bg-primary/5 dark:hover:bg-primary/10
+
+    transition-all duration-150;
+  }
+  
+  
+  /* ───────── LIST ───────── */
+  
+  .tt-notifications-list {
+    @apply flex-1 overflow-y-auto p-3 space-y-2;
+  }
+  
+  
+  /* ───────── CARD ───────── */
+  
+  .tt-notification {
+    @apply relative rounded-xl p-3 pl-4
+  
+    bg-white/[0.04] dark:bg-white/[0.03]
+    backdrop-blur-md
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    transition-all duration-200;
+  }
+  
+  /* hover */
+  .tt-notification:hover {
+    @apply bg-white/[0.06] dark:bg-white/[0.05];
+  }
+  
+  
+  /* UNREAD */
+  
+  .tt-notification--unread {
+    @apply border-primary/30;
+  }
+  
+  
+  /* LEFT ACCENT LINE */
+  
+  .tt-notification::before {
+    content: "";
+    @apply absolute left-0 top-2 bottom-2 w-[2px] rounded-full
+    bg-transparent;
+  }
+  
+  /* type colors */
+  .tt-notification--success::before  { background: rgba(16,185,129,0.6); }
+  .tt-notification--warning::before  { background: rgba(245,158,11,0.6); }
+  .tt-notification--error::before    { background: rgba(239,68,68,0.6); }
+  .tt-notification--order::before    { background: rgba(99,102,241,0.6); }
+  .tt-notification--balance::before  { background: rgba(168,85,247,0.6); }
+  
+  
+  /* ───────── CONTENT ───────── */
+  
+  .tt-notification-title {
+    @apply text-sm font-medium
+    text-gray-900 dark:text-white;
+  }
+  
+  .tt-notification-text {
+    @apply text-xs mt-1
+    text-gray-600 dark:text-gray-300;
+  }
+  
+  .tt-notification-meta {
+    @apply text-[10px] mt-2
+    text-gray-500 dark:text-gray-400;
+  }
+  
+  
+  /* unread dot */
+  .tt-notification-dot {
+    @apply w-2 h-2 rounded-full
+    bg-primary
+    flex-shrink-0 mt-1 ml-2;
+  }
+  
+  
+  /* type badge */
+  
+  .tt-notification-type {
+    @apply text-[10px] px-2 py-0.5 rounded-md
+  
+    bg-white/[0.06] dark:bg-white/[0.05]
+  
+    text-gray-600 dark:text-gray-300;
+  }
+  
+  
+  /* ───────── EMPTY ───────── */
+  
+  .tt-notifications-empty {
+    @apply flex flex-col items-center justify-center py-10 text-center;
+  }
+  
+  .tt-notifications-empty-icon {
+    @apply w-10 h-10 mb-3
+    text-gray-400 dark:text-gray-500;
+  }
+  
+  .tt-notifications-empty-text {
+    @apply text-sm
+    text-gray-500 dark:text-gray-400;
+  }
+
+  /* ── Support Chat ── */
+  .tt-chat {
+    @apply flex flex-col h-full overflow-hidden
+
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-xl;
+  }
+
+  .tt-chat-header {
+    @apply relative flex items-center justify-between
+    px-3 py-2
+    flex-shrink-0
+  
+    border-b border-black/[0.06] dark:border-white/[0.08]
+  
+    bg-white/[0.05] dark:bg-white/[0.04]
+    backdrop-blur-md;
+  }
+  
+
+  .tt-chat-header::before {
+    content: "";
+    @apply absolute left-0 top-0 h-full w-[2px]
+    bg-primary dark:bg-primary-outline
+    opacity-70;
+  }
+  
+
+  .tt-chat-header::after {
+    content: "";
+    @apply absolute inset-0 pointer-events-none;
+    background: radial-gradient(
+      circle at 80% 0%,
+      rgba(255,255,255,0.08),
+      transparent 60%
+    );
+  }
+
+  .tt-chat-title {
+    @apply text-xs font-semibold
+    text-gray-900 dark:text-white;
+  }
+
+  .tt-chat-header-btn {
+    @apply p-1.5 rounded-lg
+    text-gray-500 dark:text-gray-400
+    transition-all duration-200
+
+    hover:text-primary dark:hover:text-primary-outline
+    hover:bg-primary/5 dark:hover:bg-primary/10
+
+    focus:outline-none
+    focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-outline/40;
+  }
+
+  .tt-chat-body {
+    @apply flex-1 overflow-y-auto px-3 py-3 pb-2 space-y-2;
+  }
+  .tt-chat-msg--staff {
+    @apply ml-auto max-w-[85%] px-3 py-2 rounded-xl text-left
+
+    bg-primary/[0.12] dark:bg-primary/[0.18]
+
+    text-gray-900 dark:text-white
+
+    border border-primary/30;
+  }
+
+  .tt-chat-msg--user {
+    @apply mr-auto max-w-[85%] px-3 py-2 rounded-xl text-left
+
+    bg-white/[0.05] dark:bg-white/[0.04]
+
+    text-gray-800 dark:text-gray-200
+
+    border border-black/[0.06] dark:border-white/[0.08];
+  }
+
+  .tt-chat-meta {
+    @apply text-[10px] mb-1
+    text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-chat-input-wrap {
+    @apply relative p-2.5
+    flex-shrink-0
+  
+    bg-white/[0.05] dark:bg-white/[0.04]
+    backdrop-blur-xl
+  
+    border-t border-black/[0.06] dark:border-white/[0.08];
+  }
+  
+  .tt-chat-input-wrap::before {
+    content: "";
+    @apply absolute top-0 left-0 right-0 h-px;
+  
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(3, 89, 74, 0.20),
+      transparent
+    );
+  }
+  
+  /* INPUT */
+  .tt-chat-input {
+    @apply w-full rounded-xl px-3 pt-2.5 pb-12 pr-10 text-xs
+  
+    bg-white/[0.06] dark:bg-white/[0.05]
+  
+    border border-black/[0.06] dark:border-white/[0.08]
+  
+    text-gray-900 dark:text-white
+    placeholder:text-gray-500
+  
+    resize-none
+  
+    hover:border-black/[0.12] dark:hover:border-white/[0.14]
+    hover:bg-white/[0.08] dark:hover:bg-white/[0.07]
+  
+    focus:outline-none
+    focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-outline/40
+    focus:border-primary/40 dark:focus:border-primary-outline/40
+    focus:bg-white/[0.08] dark:focus:bg-white/[0.07]
+  
+    transition-all duration-200;
+  }
+  
+  /* BUTTON */
+  .tt-chat-send {
+    @apply absolute right-4 bottom-[20%]
+  
+    w-8 h-8 rounded-lg
+    flex items-center justify-center
+  
+    bg-primary/85 dark:bg-primary/75
+    text-white
+  
+    transition-all duration-150;
+  
+    box-shadow:
+      0 4px 10px rgba(0,0,0,0.18),
+      0 0 0 1px rgba(255,255,255,0.06) inset;
+  }
+  
+  /* HOVER */
+  .tt-chat-send:hover {
+    @apply bg-primary dark:bg-primary/90;
+  
+    box-shadow:
+    0 2px 6px rgba(0,0,0,0.18),
+    0 0 6px rgba(16,185,129,0.25);
+  }
+  
+  /* ACTIVE  */
+  .tt-chat-send:active {
+    transform: scale(0.92);
+  }
+  
+  /* DISABLED */
+  .tt-chat-send:disabled {
+    @apply opacity-40 cursor-not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ── Scrollbars ── */
+  .tt-chat-body::-webkit-scrollbar,
+  .tt-chat-input::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  .tt-chat-body::-webkit-scrollbar-track,
+  .tt-chat-input::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .tt-chat-body::-webkit-scrollbar-thumb,
+  .tt-chat-input::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 99px;
+  }
+
+  :is(.dark) .tt-chat-body::-webkit-scrollbar-thumb,
+  :is(.dark) .tt-chat-input::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .tt-chat-body::-webkit-scrollbar-thumb:hover,
+  .tt-chat-input::-webkit-scrollbar-thumb:hover {
+    background: rgba(3, 89, 74, 0.35);
+  }
+
+  :is(.dark) .tt-chat-body::-webkit-scrollbar-thumb:hover,
+  :is(.dark) .tt-chat-input::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 241, 187, 0.30);
+  }
+
+}

@@ -51,7 +51,7 @@ export function InstrumentLogo({ symbol, fallbackIcon, className = 'w-8 h-8' }: 
         alt=""
         loading="lazy"
         decoding="async"
-        className={`${className} flex-shrink-0 rounded object-contain bg-gray-100 dark:bg-gray-700`}
+        className={`${className} flex-shrink-0 rounded object-cover bg-gray-100 dark:bg-gray-700`}
       />
     );
   }

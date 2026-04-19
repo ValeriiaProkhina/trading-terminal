@@ -1,0 +1,285 @@
+@layer components {
+
+  .tt-deposit-root {
+    @apply space-y-3;
+  }
+
+  .tt-deposit-view-tabs {
+    @apply flex gap-1 p-1 rounded-xl
+  
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-md
+  
+    border border-black/[0.06] dark:border-white/[0.08];
+  }
+  
+  .tt-deposit-tab {
+    @apply flex-1 flex items-center justify-center gap-1.5
+    px-3 py-1.5 rounded-lg text-[11px] font-medium
+  
+    transition-all duration-200;
+  }
+  
+  .tt-deposit-tab--inactive {
+    @apply text-gray-500 dark:text-gray-400
+    hover:bg-white/[0.05] dark:hover:bg-white/[0.04];
+  }
+  
+  .tt-deposit-tab--active-create,
+  .tt-deposit-tab--active-history {
+    @apply text-primary dark:text-primary-outline
+  
+    bg-primary/10 dark:bg-primary/[0.12]
+  
+    hover:bg-primary/15 dark:hover:bg-primary/[0.18];
+  }
+
+  .tt-deposit-stack {
+    @apply space-y-3;
+  }
+
+  .tt-deposit-stack-sm {
+    @apply space-y-2.5;
+  }
+
+  .tt-deposit-card {
+    @apply rounded-xl p-3.5
+
+    bg-white/[0.03] dark:bg-white/[0.02]
+    backdrop-blur-xl
+
+    border border-black/[0.06] dark:border-white/[0.08]
+
+    shadow-[0_10px_30px_rgba(0,0,0,0.15)];
+  }
+
+  .tt-deposit-label,
+  .tt-deposit-label-spaced {
+    @apply block text-[10px] font-medium mb-1.5
+    text-gray-500 dark:text-gray-400 uppercase tracking-wide;
+  }
+
+  .tt-deposit-input-wrap {
+    @apply relative;
+  }
+
+  .tt-deposit-input-icon {
+    @apply absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4
+    text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-deposit-input-amount {
+    @apply tt-profile-input pl-9 font-semibold text-base;
+  }
+
+  .tt-deposit-input-hash {
+    @apply tt-profile-input;
+  }
+
+  .tt-deposit-hint {
+    @apply mt-1 text-[10px] text-gray-500;
+  }
+
+  .tt-deposit-loading-wrap {
+    @apply flex items-center justify-center py-6;
+  }
+
+  .tt-deposit-spinner-md {
+    @apply animate-spin w-6 h-6
+    border border-primary/40 border-t-transparent rounded-full;
+  }
+
+  .tt-deposit-alert-wallets {
+    @apply rounded-xl p-3 flex gap-2
+
+    bg-yellow-500/10
+    border border-yellow-500/20;
+  }
+
+  .tt-deposit-alert-wallets-icon {
+    @apply w-4 h-4 text-yellow-400 mt-0.5;
+  }
+
+  .tt-deposit-alert-wallets-title {
+    @apply text-[11px] font-medium text-yellow-300;
+  }
+
+  .tt-deposit-alert-wallets-text {
+    @apply text-[10px] text-yellow-400 mt-0.5;
+  }
+
+  .tt-deposit-wallet-list {
+    @apply space-y-1.5;
+  }
+
+  .tt-deposit-wallet-row {
+    @apply w-full flex items-center justify-between px-3 py-2 rounded-lg
+    border transition-all duration-200;
+  }
+
+  .tt-deposit-wallet-row--idle {
+    @apply border-black/[0.06] dark:border-white/[0.08]
+    bg-white/[0.02]
+    hover:bg-white/[0.05];
+  }
+
+  .tt-deposit-wallet-row--selected {
+    @apply border-primary/30
+  
+    bg-primary/10 dark:bg-primary/[0.12]
+  
+    hover:bg-primary/15 dark:hover:bg-primary/[0.18];
+  }
+  
+  .tt-deposit-wallet-check {
+    @apply w-4 h-4
+    text-primary dark:text-primary-outline;
+  }
+  
+
+  .tt-deposit-wallet-row-inner {
+    @apply flex items-center gap-2.5;
+  }
+
+  .tt-deposit-wallet-icon {
+    @apply w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-shrink-0
+
+    bg-primary/10 dark:bg-primary/[0.15]
+
+    border border-primary/20 dark:border-primary-outline/30;
+  }
+
+  .tt-deposit-wallet-currency {
+    @apply text-[11px] font-medium text-gray-900 dark:text-white;
+  }
+
+  .tt-deposit-wallet-network {
+    @apply text-[10px] text-gray-500;
+  }
+
+  .tt-deposit-btn-create {
+    @apply tt-btn tt-btn--primary;
+  }
+
+  .tt-deposit-spinner-btn {
+    @apply animate-spin w-4 h-4
+    border border-white/40 border-t-transparent rounded-full;
+  }
+
+  .tt-deposit-success-banner {
+    @apply rounded-xl p-3.5
+
+    bg-primary/10
+    border border-primary/20;
+  }
+
+  .tt-deposit-success-title {
+    @apply text-[12px] font-semibold text-white;
+  }
+
+  .tt-deposit-success-lead {
+    @apply text-[11px] text-gray-300 mt-1;
+  }
+
+  .tt-deposit-instruction-box,
+  .tt-deposit-instruction-box-tight {
+    @apply mt-2 rounded-lg p-2.5
+
+    bg-white/[0.04]
+    border border-white/[0.06];
+  }
+
+  .tt-deposit-instruction-label {
+    @apply text-[10px] text-gray-500;
+  }
+
+  .tt-deposit-instruction-amount {
+    @apply text-[16px] font-semibold text-white;
+  }
+
+  .tt-deposit-address-row {
+    @apply flex items-center gap-2 mt-2
+    bg-black/20 rounded-lg p-2;
+  }
+
+  .tt-deposit-address-code {
+    @apply flex-1 text-[10px] font-mono text-gray-300 break-all;
+  }
+
+  .tt-deposit-copy-btn {
+    @apply p-1.5 rounded-md transition;
+  }
+
+  .tt-deposit-copy-btn--idle {
+    @apply bg-white/[0.05] hover:bg-white/[0.1] text-gray-400;
+  }
+
+  .tt-deposit-copy-btn--active {
+    @apply bg-primary text-white;
+  }
+
+  .tt-deposit-btn-confirm {
+    @apply tt-btn tt-btn--primary;
+  }
+
+  .tt-deposit-btn-cancel {
+    @apply tt-btn tt-btn--ghost;
+  }
+
+  .tt-deposit-history-card {
+    @apply rounded-xl p-3
+
+    bg-white/[0.03]
+    border border-white/[0.06]
+    backdrop-blur-md;
+  }
+
+  .tt-deposit-history-amount-title {
+    @apply text-[12px] font-medium text-white;
+  }
+
+  .tt-deposit-history-date {
+    @apply text-[10px] text-gray-500;
+  }
+
+  .tt-deposit-history-meta {
+    @apply mt-2 rounded-lg p-2
+    bg-black/20;
+  }
+
+  .tt-deposit-history-meta-code {
+    @apply text-[10px] text-gray-300 break-all;
+  }
+
+  .tt-deposit-status {
+    @apply inline-flex items-center gap-1 px-2 py-0.5
+    text-[10px] rounded-md font-medium;
+  }
+
+  .tt-deposit-status--pending {
+    @apply bg-yellow-500/10 text-yellow-400;
+  }
+
+  .tt-deposit-status--paid {
+    @apply bg-blue-500/10 text-blue-400;
+  }
+
+  .tt-deposit-status--confirmed {
+    @apply bg-green-500/10 text-green-400;
+  }
+
+  .tt-deposit-status--rejected {
+    @apply bg-red-500/10 text-red-400;
+  }
+
+  .tt-deposit-status--cancelled {
+    @apply bg-white/[0.06] text-gray-400;
+  }
+
+  .tt-deposit-status-fallback {
+    @apply text-[10px] text-gray-500;
+  }
+  .tt-deposit-wallet-text {
+    @apply text-left;
+  }
+}
