@@ -430,7 +430,11 @@
   }
 
   .tt-portfolio-actions-cell {
-    @apply py-2 align-middle whitespace-nowrap;
+    @apply py-2 pr-1.5 align-middle whitespace-nowrap;
+  }
+
+  .tt-portfolio-table > tbody > tr > td:first-child {
+    @apply pl-1.5;
   }
 
   .tt-portfolio-actions-row {

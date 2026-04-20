@@ -1282,10 +1282,12 @@ function ProfilePanelTabs({
   profileTab,
   setProfileTab,
   t,
+  unreadChatCount = 0,
 }: {
   profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support';
   setProfileTab: (tab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support') => void;
   t: TradingTranslations;
+  unreadChatCount?: number;
 }) {
   return (
     <div className="tt-profile-tabs">
@@ -1296,8 +1298,8 @@ function ProfilePanelTabs({
           { key: 'deposit', icon: Wallet, title: 'Deposit', mobileOnly: false },
           { key: 'withdrawal', icon: TrendingUp, rotate: true, title: 'Withdrawal', mobileOnly: false },
           { key: 'settings', icon: Globe, title: 'Settings', mobileOnly: false },
-          { key: 'support', icon: MessageCircle, label: t.supportChatShort || 'Chat', title: t.supportChat || 'Support Chat', mobileOnly: true },
-        ].map(({ key, icon: Icon, rotate, label, title, mobileOnly }) => {
+          { key: 'support', icon: MessageCircle, label: t.supportChatShort || 'Chat', title: t.supportChat || 'Support Chat', mobileOnly: true, badge: unreadChatCount },
+        ].map(({ key, icon: Icon, rotate, label, title, mobileOnly, badge }) => {
           const active = profileTab === key;
 
           return (
@@ -1310,7 +1312,11 @@ function ProfilePanelTabs({
               <Icon
                 className={`tt-profile-tab-icon ${rotate ? 'is-rotated' : ''}`}
               />
-
+              {badge != null && badge > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                  {badge}
+                </span>
+              )}
               {label && (
                 <span className="tt-profile-tab-label">
                   {label}
@@ -1359,6 +1365,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [supportChatLoading, setSupportChatLoading] = useState(false);
   const [supportChatSending, setSupportChatSending] = useState(false);
   const [supportChatError, setSupportChatError] = useState<string | null>(null);
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
   const supportChatInputRef = useRef<HTMLTextAreaElement>(null);
   const supportChatListRef = useRef<HTMLDivElement>(null);
   
@@ -2574,13 +2581,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   };
 
   // Чат поддержки: загрузка сообщений
-  const loadSupportChat = useCallback(async () => {
+  const loadSupportChat = useCallback(async (silent = false) => {
     const token = localStorage.getItem('auth_token');
     if (!token) {
       setSupportMessages([]);
       return;
     }
-    setSupportChatLoading(true);
+    if (!silent) setSupportChatLoading(true);
     setSupportChatError(null);
     try {
       const serverUrl = getServerUrl();
@@ -2645,9 +2652,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const supportChatVisible = showFloatingChatPanel || (profilePanelSlideOpen && profileTab === 'support');
   useEffect(() => {
     if (!supportChatVisible) return;
-    const interval = setInterval(() => loadSupportChat(), 5000);
+    const interval = setInterval(() => loadSupportChat(true), 5000);
     return () => clearInterval(interval);
   }, [supportChatVisible, loadSupportChat]);
+
+  // Unread chat badge: mark as read when chat is open, count unread when closed
+  useEffect(() => {
+    if (supportChatVisible && supportMessages.length > 0) {
+      const maxId = Math.max(...supportMessages.map(m => m.id));
+      try { localStorage.setItem('chat_last_seen_id', String(maxId)); } catch {}
+      setUnreadChatCount(0);
+    } else if (!supportChatVisible) {
+      const raw = localStorage.getItem('chat_last_seen_id');
+      if (!raw) return;
+      const lastSeenId = parseInt(raw, 10);
+      const unread = supportMessages.filter(m => m.is_from_staff && m.id > lastSeenId).length;
+      setUnreadChatCount(unread);
+    }
+  }, [supportMessages, supportChatVisible]);
 
   /** Slide-in after open: one frame at -translate-x so transition runs (matches mobile). */
   useEffect(() => {
@@ -3754,7 +3776,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
 
           {/* Tabs - Compact Design */}
-          <ProfilePanelTabs profileTab={profileTab} setProfileTab={setProfileTab} t={t} />
+          <ProfilePanelTabs profileTab={profileTab} setProfileTab={setProfileTab} t={t} unreadChatCount={unreadChatCount} />
 
           <div className="tt-panel-content">
             {/* Profile Tab */}
@@ -4813,7 +4835,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         setShowFloatingChatPanel(true);
       }
     }}
-    className={`group p-2.5 rounded-lg transition-all duration-200 ${
+    className={`relative group p-2.5 rounded-lg transition-all duration-200 ${
       showFloatingChatPanel
         ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
         : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
@@ -4821,6 +4843,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     title={t.supportChat || 'Support Chat'}
   >
     <MessageCircle className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+    {unreadChatCount > 0 && (
+      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+        {unreadChatCount}
+      </span>
+    )}
   </button>
 </div>
 
