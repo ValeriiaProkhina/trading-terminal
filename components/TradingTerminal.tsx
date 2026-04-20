@@ -26,6 +26,13 @@ import {
 } from './TradingTerminal/mobileNavButtonClasses';
 import { TT_SMALL_ICON_BTN } from './TradingTerminal/smallIconButtonClasses';
 import { FavoriteStarButton } from './TradingTerminal/FavoriteStarButton';
+import {
+  getPortfolioStyleMockAlerts,
+  getPortfolioStyleMockClosedOrders,
+  getPortfolioStyleMockInstruments,
+  getPortfolioStyleMockOrdersPayload,
+  isPortfolioStyleMockEnabled,
+} from './TradingTerminal/portfolioPanelStyleMock';
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   favorites: Star,
@@ -183,7 +190,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="tt-modal-backdrop"
       onClick={onClose}
     >
       <div
@@ -1254,12 +1261,13 @@ function LanguageSelectorCard({
 
 function ChartLoadingOverlay({ t }: { t: TradingTranslations }) {
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900 bg-opacity-90 dark:bg-opacity-90 z-10">
+    <div className="tt-chart-loading">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary dark:border-primary-outline mx-auto mb-4"></div>
         <p className="text-gray-600 dark:text-gray-300">{t.loadingChart || 'Loading chart...'}</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">{t.loadingChartHint || 'This may take a few moments'}</p>
         <button
+          type="button"
           onClick={() => window.location.reload()}
           className="mt-4 px-4 py-2 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
         >
@@ -1420,6 +1428,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Дедлайн и статус ID задаются одним вызовом /api/auth/me при монтировании (см. loadMeOnce ниже)
   
   const [showMobileWatchlist, setShowMobileWatchlist] = useState(false);
+  const [watchlistExiting, setWatchlistExiting] = useState(false);
+  const watchlistExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [favoriteInstruments, setFavoriteInstruments] = useState<Set<string>>(new Set());
   const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false);
@@ -1486,9 +1496,108 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Balance loaded by loadMeOnce effect below (single /api/auth/me fetch)
   
   const [showOrderPanel, setShowOrderPanel] = useState(false);
+  const orderPanelExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [orderPanelExiting, setOrderPanelExiting] = useState(false);
   const [showSellPanel, setShowSellPanel] = useState(false);
   const [sellOrderId, setSellOrderId] = useState<number | null>(null);
   const [sellQuantity, setSellQuantity] = useState<number>(1);
+  const sellPanelExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sellPanelExiting, setSellPanelExiting] = useState(false);
+  const closeOrderPanel = useCallback((immediate?: boolean) => {
+    const instant =
+      immediate ||
+      typeof window === 'undefined' ||
+      !window.matchMedia('(max-width: 767px)').matches;
+    if (instant) {
+      if (orderPanelExitTimerRef.current) {
+        clearTimeout(orderPanelExitTimerRef.current);
+        orderPanelExitTimerRef.current = null;
+      }
+      setShowOrderPanel(false);
+      setOrderPanelExiting(false);
+      return;
+    }
+    setOrderPanelExiting(true);
+    if (orderPanelExitTimerRef.current) clearTimeout(orderPanelExitTimerRef.current);
+    orderPanelExitTimerRef.current = setTimeout(() => {
+      setShowOrderPanel(false);
+      setOrderPanelExiting(false);
+      orderPanelExitTimerRef.current = null;
+    }, 300);
+  }, []);
+
+  const closeSellPanel = useCallback((immediate?: boolean) => {
+    const done = () => {
+      setShowSellPanel(false);
+      setSellOrderId(null);
+      setSellPanelExiting(false);
+      setSellQuantity(1);
+    };
+    const instant =
+      immediate ||
+      typeof window === 'undefined' ||
+      !window.matchMedia('(max-width: 767px)').matches;
+    if (instant) {
+      if (sellPanelExitTimerRef.current) {
+        clearTimeout(sellPanelExitTimerRef.current);
+        sellPanelExitTimerRef.current = null;
+      }
+      done();
+      return;
+    }
+    setSellPanelExiting(true);
+    if (sellPanelExitTimerRef.current) clearTimeout(sellPanelExitTimerRef.current);
+    sellPanelExitTimerRef.current = setTimeout(() => {
+      done();
+      sellPanelExitTimerRef.current = null;
+    }, 300);
+  }, []);
+
+  const closeWatchlist = useCallback(() => {
+    if (watchlistExitTimerRef.current) clearTimeout(watchlistExitTimerRef.current);
+    setWatchlistExiting(true);
+    watchlistExitTimerRef.current = setTimeout(() => {
+      setShowMobileWatchlist(false);
+      setWatchlistExiting(false);
+      watchlistExitTimerRef.current = null;
+    }, 300);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (orderPanelExitTimerRef.current) clearTimeout(orderPanelExitTimerRef.current);
+      if (sellPanelExitTimerRef.current) clearTimeout(sellPanelExitTimerRef.current);
+      if (watchlistExitTimerRef.current) clearTimeout(watchlistExitTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showOrderPanel) return;
+    setOrderPanelExiting(false);
+    if (orderPanelExitTimerRef.current) {
+      clearTimeout(orderPanelExitTimerRef.current);
+      orderPanelExitTimerRef.current = null;
+    }
+  }, [showOrderPanel]);
+
+  useEffect(() => {
+    if (!showSellPanel) return;
+    setSellPanelExiting(false);
+    if (sellPanelExitTimerRef.current) {
+      clearTimeout(sellPanelExitTimerRef.current);
+      sellPanelExitTimerRef.current = null;
+    }
+  }, [showSellPanel]);
+
+  useEffect(() => {
+    if (!showMobileWatchlist) return;
+    setWatchlistExiting(false);
+    if (watchlistExitTimerRef.current) {
+      clearTimeout(watchlistExitTimerRef.current);
+      watchlistExitTimerRef.current = null;
+    }
+  }, [showMobileWatchlist]);
+
   const [sellPreview, setSellPreview] = useState<{ estimated_pl: number; estimated_pl_pct: number } | null>(null);
   const [loadingSellPreview, setLoadingSellPreview] = useState(false);
   const [editSlTpOrderId, setEditSlTpOrderId] = useState<number | null>(null);
@@ -1621,6 +1730,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     try { return localStorage.getItem('floating_support_chat') !== 'hidden'; } catch { return true; }
   });
   const [showFloatingChatPanel, setShowFloatingChatPanel] = useState(false);
+  const closeFloatingPanels = () => {
+    setShowFloatingChatPanel(false);
+    setShowNotificationsPanel(false);
+  };
   // orders теперь берется из контекста, удалено локальное состояние
   const [netAmount, setNetAmount] = useState<number>(0);
   const [idVerificationStatus, setIdVerificationStatus] = useState<string>('pending');
@@ -2582,6 +2695,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Функция для загрузки закрытых ордеров (история)
   const loadClosedOrders = async () => {
     try {
+      if (isPortfolioStyleMockEnabled()) {
+        setClosedOrders(getPortfolioStyleMockClosedOrders());
+        setLoadingClosedOrders(false);
+        setTotalClosedPL(245);
+        return;
+      }
       setLoadingClosedOrders(true);
       const serverUrl = getServerUrl();
       const token = localStorage.getItem('auth_token');
@@ -2618,6 +2737,23 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Функция для загрузки ордеров
   const loadOrders = async (showLoading: boolean = false) => {
     try {
+      if (isPortfolioStyleMockEnabled()) {
+        if (showLoading) setLoadingOrders(false);
+        const p = getPortfolioStyleMockOrdersPayload();
+        setOrders(p.orders);
+        setNetAmount(p.net_amount);
+        setNetPL(p.net_pl);
+        setNetPLPct(p.net_pl_pct);
+        setByInstrument(p.by_instrument);
+        setInstruments((prev) => {
+          const stubs = getPortfolioStyleMockInstruments();
+          const have = new Set(prev.map((i) => i.name));
+          const add = stubs.filter((s) => !have.has(s.name));
+          return add.length ? [...prev, ...add] : prev;
+        });
+        setTotalClosedPL(245);
+        return;
+      }
       if (showLoading) {
         setLoadingOrders(true);
       }
@@ -2693,6 +2829,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   };
 
   const loadAlerts = async () => {
+    if (isPortfolioStyleMockEnabled()) {
+      const a = getPortfolioStyleMockAlerts();
+      setLiquidationAlerts(a.alerts);
+      setActiveAlertsCount(a.active_count);
+      return;
+    }
     const token = localStorage.getItem('auth_token');
     if (!token) return;
     try {
@@ -3317,13 +3459,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         if (closeConfirmOrderId != null) { setCloseConfirmOrderId(null); return; }
         if (showOrderConfirm) { setShowOrderConfirm(false); return; }
         if (showSellConfirm) { setShowSellConfirm(false); return; }
-        if (showOrderPanel) { setShowOrderPanel(false); return; }
-        if (showSellPanel) { setShowSellPanel(false); setSellOrderId(null); return; }
+        if (showOrderPanel) { closeOrderPanel(); return; }
+        if (showSellPanel) { closeSellPanel(); return; }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [closeAllInstrument, closeConfirmOrderId, showOrderConfirm, showSellConfirm, showOrderPanel, showSellPanel]);
+  }, [closeAllInstrument, closeConfirmOrderId, showOrderConfirm, showSellConfirm, showOrderPanel, showSellPanel, closeOrderPanel, closeSellPanel]);
 
   // Функция для обновления последней свечи на графике (используем хук)
   const updateLastBar = useCallback((symbol: string, price: number) => {
@@ -4368,7 +4510,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <div className="tt-chat-header">
                     <span className="tt-chat-title">{t.supportChat || 'Support Chat'}</span>
                   </div>
-                  <div ref={supportChatListRef} className="tt-chat-body">
+                  <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">
                     {supportChatLoading ? (
                       <p className="tt-chat-meta">{t.loadingProfile || 'Loading...'}</p>
                     ) : supportMessages.length === 0 ? (
@@ -4401,7 +4543,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       ref={supportChatInputRef}
                       placeholder={t.chatPlaceholder || 'Type a message...'}
                       rows={2}
-                      className="tt-chat-input"
+                      className="tt-chat-input tt-scrollbar-glass"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
                           e.preventDefault();
@@ -4439,9 +4581,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     </>
   );
 
+  const shouldApplyRightInset =
+    (showFloatingChatPanel || showNotificationsPanel) &&
+    !showOrderPanel &&
+    !showSellPanel;
+
   return (
     <>
-    <div className="flex flex-col md:flex-row h-screen w-full overflow-hidden relative">
+    <div className="flex flex-col md:flex-row h-screen w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative">
       {/* Mobile Header */}
       <div className="tt-terminal-mobile-topbar md:hidden flex items-center justify-between px-3 py-2
   bg-white dark:bg-[#0f172a] border-b border-gray-200 dark:border-gray-800">
@@ -4680,7 +4827,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Desktop profile panel — slide open/close (duration-300, sync with closing timeout) */}
       {showDesktopPanel && (
         <div
-          className={`hidden md:flex absolute top-0 h-full w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          className={`hidden md:flex absolute top-0 h-full w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
           style={{ left: '64px' }}
@@ -4702,7 +4849,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main content */}
-      <div className={`flex-1 min-w-0 flex flex-col md:flex-row h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden ${isDarkMode ? 'dark' : ''}${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
+      <div className={`flex-1 min-h-0 min-w-0 flex flex-col md:flex-row bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden ${isDarkMode ? 'dark' : ''}${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
       {/* OLD SIDEBAR — temporary disabled */}
       {/*
       <div className="hidden md:flex w-20 bg-gray-900 flex-col items-center py-4 space-y-2">
@@ -5211,7 +5358,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main Trading Area */}
-      <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-300 ease-out${(showFloatingChatPanel || showNotificationsPanel) ? ' md:pr-80' : ''}`}>
+      <div className={`flex-1 flex flex-col min-h-0 min-w-0 duration-300 ease-out${shouldApplyRightInset ? ' md:pr-80' : ''}`}>
         {/* Top Header Bar */}
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
           <div className="flex items-center space-x-2 md:space-x-3 w-full md:w-auto min-w-0">
@@ -5222,14 +5369,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <img 
                 src="icons/logo-light-theme.svg"
                 alt="Logo"
-                className="h-7 md:h-8 lg:h-12 w-auto object-contain dark:hidden"
+                className="h-7 md:h-8 2xl:h-12 w-auto object-contain dark:hidden"
               />
 
               {/* Dark theme */}
               <img 
                 src="icons/logo-dark-theme.svg"
                 alt="Logo"
-                className="h-7 md:h-8 lg:h-12 w-auto object-contain hidden dark:block"
+                className="h-7 md:h-8 2xl:h-12 w-auto object-contain hidden dark:block"
               />
 
             </a>
@@ -5408,7 +5555,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
               {/* Mobile: Watchlist */}
               <button
-                onClick={() => setShowMobileWatchlist(!showMobileWatchlist)}
+                onClick={() => showMobileWatchlist ? closeWatchlist() : setShowMobileWatchlist(true)}
                 className="lg:hidden p-2 rounded-lg transition-colors
                   text-gray-500 hover:text-gray-900 hover:bg-gray-100
                   dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/10"
@@ -5475,7 +5622,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               {selectedData ? (
                 <button
                   onClick={() => {
+                    closeFloatingPanels();
                     setOrderType('buy');
+                    closeSellPanel(true);
                     setShowOrderPanel(true);
                     setShowTradesPanel(false);
                     setShowPortfolioPanel(false);
@@ -5518,8 +5667,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
         {/* Mobile Watchlist Overlay */}
         {showMobileWatchlist && (
-          <div className="tt-mobile-watchlist-overlay-backdrop" onClick={() => setShowMobileWatchlist(false)}>
-            <div className="tt-mobile-watchlist-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="tt-mobile-watchlist-overlay-backdrop" onClick={closeWatchlist}>
+            <div className={`tt-mobile-watchlist-panel${watchlistExiting ? ' tt-mobile-watchlist-panel--exiting' : ''}`} onClick={(e) => e.stopPropagation()}>
               <div className="tt-mobile-watchlist-header">
                 <h2 className="tt-mobile-watchlist-title">WATCHLIST</h2>
                 <div className="tt-mobile-watchlist-header-actions">
@@ -5531,7 +5680,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   >
                     <RefreshCw className={`tt-mobile-watchlist-refresh-icon ${loadingInstruments ? 'animate-spin' : ''}`} />
                   </button>
-                  <button onClick={() => setShowMobileWatchlist(false)} className="tt-mobile-watchlist-close-btn">
+                  <button onClick={closeWatchlist} className="tt-mobile-watchlist-close-btn">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
@@ -5647,7 +5796,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       key={instrument.name}
                       onClick={() => {
                         setSelectedInstrument(instrument.name);
-                        setShowMobileWatchlist(false);
+                        closeWatchlist();
                       }}
                       className={`tt-watchlist-item ${
                         selectedInstrument === instrument.name
@@ -5763,17 +5912,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         )}
 
         {/* Main Chart Area - Show when Portfolio and Credit panels are closed */}
-        <div className={showPortfolioPanel || showCreditConditionsPanel || showReferralPanel ? 'hidden' : 'flex-1 flex flex-col'}>
+        <div className={showPortfolioPanel || showCreditConditionsPanel || showReferralPanel ? 'hidden' : 'flex-1 flex flex-col min-h-0'}>
           <ErrorBoundary
             fallback={
-              <div className="flex-1 bg-white flex items-center justify-center min-h-[300px] md:min-h-0">
+              <div className="tt-chart-error">
                 <div className="text-center p-8">
                   <div className="text-red-500 text-4xl mb-4">⚠️</div>
                   <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Chart Error</h2>
-                  <p className="text-gray-600 mb-4">Failed to load TradingView chart</p>
+                  <p className="text-gray-600 dark:text-gray-400 mb-4">Failed to load TradingView chart</p>
                   <button
+                    type="button"
                     onClick={() => window.location.reload()}
-                    className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                    className="tt-chart-error-btn"
                   >
                     Reload Page
                   </button>
@@ -5781,7 +5931,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             }
           >
-            <div key="main-chart-area" className="flex-1 bg-white relative overflow-hidden" style={{ display: 'flex', flexDirection: 'column', minHeight: '400px', width: '100%', height: '100%' }}>
+            <div key="main-chart-area" className="tt-chart-container">
               {/* Chart Container */}
               {instruments.length === 0 && !loadingInstruments ? (
                 <div className="w-full h-full flex items-center justify-center">
@@ -5810,10 +5960,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         </div>
 
         {/* Portfolio Panel - Full Width */}
-        <div className={showPortfolioPanel ? 'flex-1 flex flex-col min-h-0' : 'hidden'}>
-          <div className="flex-1 min-h-0 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden">
+        <div className={showPortfolioPanel ? 'tt-portfolio-root' : 'hidden'}>
+          <div className="tt-portfolio-shell">
             {/* Tabs */}
-            <div className="flex border-b border-gray-200 dark:border-gray-700">
+            <div className="tt-portfolio-tabs">
               {([
                 { id: 'trades' as const, label: t.portfolioTabs.trades, count: orders.filter((o: any) => o.status === 'open').length },
                 { id: 'orders' as const, label: t.portfolioTabs.orders, count: orders.filter((o: any) => o.status === 'pending').length },
@@ -5823,15 +5973,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <button
                   key={tab.id}
                   onClick={() => setPortfolioTab(tab.id)}
-                  className={`relative flex-1 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                    portfolioTab === tab.id
-                      ? 'border-blue-500 text-blue-600'
-                      : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                  }`}
+                  className={`tt-portfolio-tab ${portfolioTab === tab.id ? 'tt-portfolio-tab--active' : 'tt-portfolio-tab--inactive'}`}
                 >
                   {tab.label}
                   {tab.count > 0 && (
-                    <span className="ml-2 px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 text-xs rounded">
+                    <span className="tt-portfolio-tab-badge">
                       {tab.count}
                     </span>
                   )}
@@ -5840,9 +5986,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
 
             {/* Global Controls */}
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800/50">
+            <div className="tt-portfolio-toolbar">
               <div className="flex items-center space-x-2">
-                <label className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
+                <label className="tt-portfolio-expand-label">
                   <input
                     type="checkbox"
                     checked={expandAll}
@@ -5855,35 +6001,35 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         setExpandedInstruments(new Set());
                       }
                     }}
-                    className="w-4 h-4 text-blue-600 rounded"
+                    className="tt-portfolio-checkbox"
                   />
                   <span>{t.expandAll}</span>
                 </label>
               </div>
-              <div className="flex items-center space-x-4">
+              <div className="tt-portfolio-toolbar-right">
                 {portfolioTab === 'closed' ? (
-                  <span className={`text-sm font-semibold ${totalClosedPL != null ? (totalClosedPL >= 0 ? 'text-green-600' : 'text-red-600') : ''}`}>
+                  <span className={`tt-portfolio-pl-summary ${totalClosedPL != null ? (totalClosedPL >= 0 ? 'tt-portfolio-pl-summary--green' : 'tt-portfolio-pl-summary--red') : ''}`}>
                     {t.totalClosedPL || 'Total closed deals P/L:'}{' '}
                     {totalClosedPL != null ? formatPL(totalClosedPL) : '—'}
                   </span>
                 ) : (
-                  <span className={`text-sm font-semibold ${netPL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <span className={`tt-portfolio-pl-summary ${netPL >= 0 ? 'tt-portfolio-pl-summary--green' : 'tt-portfolio-pl-summary--red'}`}>
                     Net P/L: {formatPL(netPL)}
                     {netPLPct != null && (
-                      <span className="ml-1 text-xs font-medium opacity-90">
+                      <span className="tt-portfolio-net-pl-sub">
                         ({netPLPct >= 0 ? '+' : ''}{netPLPct.toFixed(2)}%)
                       </span>
                     )}
                   </span>
                 )}
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                <div className="tt-portfolio-filter-row">
+                  <span className="tt-portfolio-filter-label">
                     {t.categoryInstrumentFilter ?? t.categoryFilter}:
                   </span>
                   <select
                     value={portfolioCategoryFilter ?? ''}
                     onChange={(e) => setPortfolioCategoryFilter(e.target.value || null)}
-                    className="text-sm border border-gray-300 dark:border-gray-600 rounded px-3 py-1.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 min-w-[140px]"
+                    className="tt-portfolio-filter-select"
                     title={t.categoryInstrumentFilter ?? t.categoryFilter}
                   >
                     <option value="">{t.allCategories}</option>
@@ -5918,25 +6064,25 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       URL.revokeObjectURL(url);
                     } catch (_) {}
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-600"
+                  className="tt-portfolio-pdf-btn"
                   title={t.downloadTradesPdf || 'Download trades PDF'}
                 >
                   <FileDown className="w-4 h-4" />
-                  <span className="hidden sm:inline">{t.downloadPdfShort || 'Download PDF'}</span>
+                  <span className="tt-portfolio-pdf-btn-label">{t.downloadPdfShort || 'Download PDF'}</span>
                 </button>
               </div>
             </div>
 
             {/* Content */}
-            <div className="flex-1 min-h-0 overflow-y-auto tt-scrollbar-glass">
+            <div className="tt-portfolio-scroll tt-scrollbar-glass">
               {portfolioTab === 'trades' && (
                 <div>
                   {loadingOrders ? (
-                    <div className="px-4 py-8 text-center text-gray-400">
+                    <div className="tt-portfolio-empty">
                       <p>{t.loading}</p>
                     </div>
                   ) : orders.length === 0 ? (
-                    <div className="px-4 py-8 text-center text-gray-400">
+                    <div className="tt-portfolio-empty">
                       <p>{t.noOpenOrders}</p>
                     </div>
                   ) : (() => {
@@ -5946,7 +6092,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     const openOrders = openOrdersAll.filter((o: any) => matchesCategory(o.instrument_symbol));
                     if (openOrders.length === 0) {
                       return (
-                        <div className="px-4 py-8 text-center text-gray-400">
+                        <div className="tt-portfolio-empty">
                           <p>{t.noOpenOrders}</p>
                         </div>
                       );
@@ -5967,10 +6113,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           const instCategory = instruments.find((i: Instrument) => i.name === instrument)?.category;
 
                       return (
-                        <div key={instrument} className="border-b border-gray-200 dark:border-gray-700">
+                        <div key={instrument} className="tt-portfolio-instrument-block">
                           {/* Instrument Header */}
                           <div
-                            className="px-4 py-3 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer flex items-center justify-between flex-wrap gap-2"
+                            className="tt-portfolio-instrument-header"
                             onClick={() => {
                               const newExpanded = new Set(expandedInstruments);
                               if (isExpanded) {
@@ -5982,29 +6128,31 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             }}
                           >
                             <div className="flex items-center space-x-2">
-                              <ChevronRight className={`w-4 h-4 text-gray-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                              <ChevronRight className={`tt-portfolio-chevron ${isExpanded ? 'rotate-90' : ''}`} />
                               <InstrumentLogo symbol={instrument} fallbackIcon="📊" className="w-5 h-5" />
-                              <span className="font-semibold text-gray-900 dark:text-gray-100">{instrument}</span>
+                              <span className="tt-portfolio-instrument-title">{instrument}</span>
                             </div>
-                            <div className="flex items-center space-x-4 text-sm flex-1 min-w-0 justify-end">
-                              <span className="text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                                {t.netAmount} <span className="font-semibold text-gray-900 dark:text-gray-100">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
+                            <div className="tt-portfolio-instrument-stats">
+                              <span className="tt-portfolio-stat-muted">
+                                {t.netAmount} <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
                               </span>
-                              <span className={`font-semibold whitespace-nowrap ${stats != null ? (stats.net_pl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') : ''}`}>
+                              <span className={stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-pl-pos' : 'tt-portfolio-pl-neg') : 'tt-portfolio-pl-muted'}>
                                 {t.totalNetPL} {stats != null ? formatPL(stats.net_pl) : '—'}
                               </span>
-                              <span className="text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                                {t.avgEntryPrice} <span className="font-semibold text-gray-900 dark:text-gray-100">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
+                              <span className="tt-portfolio-stat-muted">
+                                {t.avgEntryPrice} <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
                               </span>
                             </div>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
+                                closeFloatingPanels();
                                 setSelectedInstrument(instrument);
+                                closeSellPanel(true);
                                 setShowOrderPanel(true);
                                 setShowPortfolioPanel(false);
                               }}
-                              className="px-3 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 flex items-center space-x-1 flex-shrink-0"
+                              className="tt-portfolio-new-trade-btn"
                             >
                               <Plus className="w-3 h-3" />
                               <span>{t.newTrade}</span>
@@ -6013,21 +6161,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                           {/* Instrument Summary — только при развёрнутом виде */}
                           {isExpanded && (
-                          <div className="px-4 py-2 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-100 dark:border-gray-600 text-sm">
-                            <div className="flex items-center space-x-6">
+                          <div className="tt-portfolio-summary-band">
+                            <div className="tt-portfolio-summary-grid">
                               <div>
-                                <span className="text-gray-600 dark:text-gray-400">{t.netAmount} </span>
-                                <span className="font-semibold text-gray-900 dark:text-gray-100">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
+                                <span className="tt-portfolio-summary-label">{t.netAmount} </span>
+                                <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
                               </div>
                               <div>
-                                <span className="text-gray-600 dark:text-gray-400">{t.totalNetPL} </span>
-                                <span className={`font-semibold ${stats != null ? (stats.net_pl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') : ''}`}>
+                                <span className="tt-portfolio-summary-label">{t.totalNetPL} </span>
+                                <span className={stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-summary-pl-pos' : 'tt-portfolio-summary-pl-neg') : ''}>
                                   {stats != null ? formatPL(stats.net_pl) : '—'}
                                 </span>
                               </div>
                               <div>
-                                <span className="text-gray-600 dark:text-gray-400">{t.avgEntryPrice} </span>
-                                <span className="font-semibold text-gray-900 dark:text-gray-100">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
+                                <span className="tt-portfolio-summary-label">{t.avgEntryPrice} </span>
+                                <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
                               </div>
                             </div>
                           </div>
@@ -6035,21 +6183,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                           {/* Trades Table */}
                           {isExpanded && (
-                            <div className="px-4 py-2">
-                              <table className="w-full text-sm">
+                            <div className="tt-portfolio-table-wrap">
+                              <table className="tt-portfolio-table">
                                 <thead>
-                                  <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 text-xs">
-                                    <th className="text-left py-2">{t.tableHeaders.amount}</th>
-                                    {leverageEnabled && <th className="text-left py-2">{t.tableHeaders.leverage || 'Leverage'}</th>}
-                                    <th className="text-left py-2">{t.tableHeaders.direction}</th>
-                                    <th className="text-left py-2">{t.tableHeaders.openTime}</th>
-                                    <th className="text-left py-2">{t.tableHeaders.openPrice}</th>
-                                    <th className="text-left py-2">{t.tableHeaders.currentPrice}</th>
-                                    <th className="text-left py-2">{t.tableHeaders.dayChg}</th>
-                                    <th className="text-left py-2">{t.tableHeaders.pl}</th>
-                                    <th className="text-left py-2">{t.tableHeaders.stopLoss}</th>
-                                    <th className="text-left py-2">{t.tableHeaders.takeProfit}</th>
-                                    <th className="text-right py-2"></th>
+                                  <tr className="tt-portfolio-thead-row">
+                                    <th className="tt-portfolio-th">{t.tableHeaders.amount}</th>
+                                    {leverageEnabled && <th className="tt-portfolio-th">{t.tableHeaders.leverage || 'Leverage'}</th>}
+                                    <th className="tt-portfolio-th">{t.tableHeaders.direction}</th>
+                                    <th className="tt-portfolio-th">{t.tableHeaders.openTime}</th>
+                                    <th className="tt-portfolio-th">{t.tableHeaders.openPrice}</th>
+                                    <th className="tt-portfolio-th">{t.tableHeaders.currentPrice}</th>
+                                    <th className="tt-portfolio-th">{t.tableHeaders.dayChg}</th>
+                                    <th className="tt-portfolio-th">{t.tableHeaders.pl}</th>
+                                    <th className="tt-portfolio-th">{t.tableHeaders.stopLoss}</th>
+                                    <th className="tt-portfolio-th">{t.tableHeaders.takeProfit}</th>
+                                    <th className="tt-portfolio-th-right"></th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -6076,31 +6224,31 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                       : `${orderChangePercent.toFixed(2)}%`;
                                     
                                     return (
-                                      <tr key={order.id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                                        <td className="py-2">
-                                          <button className="px-2 py-1 bg-blue-500 text-white text-xs rounded font-semibold">
+                                      <tr key={order.id} className="tt-portfolio-tr">
+                                        <td className="tt-portfolio-td">
+                                          <button className="tt-portfolio-qty-badge" type="button">
                                             +{(Number(order.quantity) || 0).toFixed(0)}
                                           </button>
                                         </td>
-                                        {leverageEnabled && <td className="py-2 text-gray-700 dark:text-gray-300">{(order.leverage ?? 1)}x</td>}
-                                        <td className="py-2 text-gray-700 dark:text-gray-300">{isSellOrder ? (t.sell || 'Sell') : t.bought}</td>
-                                        <td className="py-2 text-gray-600 dark:text-gray-400 text-xs">{formattedDate}</td>
-                                        <td className="py-2 text-gray-700 dark:text-gray-300">${formatPrice(orderPrice, instCategory)}</td>
-                                        <td className="py-2 text-gray-700 dark:text-gray-300">${formatPrice(effectivePrice, instCategory)}</td>
-                                        <td className={`py-2 ${orderChangePercent === 0 ? 'text-gray-500' : orderChangePercent > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                        {leverageEnabled && <td className="tt-portfolio-td-muted">{(order.leverage ?? 1)}x</td>}
+                                        <td className="tt-portfolio-td-muted">{isSellOrder ? (t.sell || 'Sell') : t.bought}</td>
+                                        <td className="tt-portfolio-td-date">{formattedDate}</td>
+                                        <td className="tt-portfolio-td-muted">${formatPrice(orderPrice, instCategory)}</td>
+                                        <td className="tt-portfolio-td-muted">${formatPrice(effectivePrice, instCategory)}</td>
+                                        <td className={orderChangePercent === 0 ? 'tt-portfolio-chg-zero' : orderChangePercent > 0 ? 'tt-portfolio-chg-pos' : 'tt-portfolio-chg-neg'}>
                                           {orderChangePercentStr}
                                         </td>
-                                        <td className={`py-2 font-semibold ${displayPl >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                        <td className={displayPl >= 0 ? 'tt-portfolio-pl-cell-pos' : 'tt-portfolio-pl-cell-neg'}>
                                           {formatPL(displayPl)}
                                         </td>
-                                        <td className="py-2 text-gray-700 dark:text-gray-300 text-xs">
+                                        <td className="tt-portfolio-td-xs">
                                           {order.stop_loss != null ? `$${formatPrice(Number(order.stop_loss), instCategory)}` : '-'}
                                         </td>
-                                        <td className="py-2 text-gray-700 dark:text-gray-300 text-xs">
+                                        <td className="tt-portfolio-td-xs">
                                           {order.take_profit != null ? `$${formatPrice(Number(order.take_profit), instCategory)}` : '-'}
                                         </td>
-                                            <td className="py-2">
-                                          <div className="flex items-center justify-end gap-1">
+                                            <td className="tt-portfolio-actions-cell">
+                                          <div className="tt-portfolio-actions-row">
                                             <button
                                               type="button"
                                               onClick={(e) => {
@@ -6108,7 +6256,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                                 setShareOrder(order);
                                                 setShareOrderClosed(false);
                                               }}
-                                              className="p-1 text-gray-500 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"
+                                              className="tt-portfolio-icon-btn-share"
                                               title={t.shareTrade || 'Share trade'}
                                             >
                                               <Share2 className="w-3.5 h-3.5" />
@@ -6121,26 +6269,28 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                                 setEditSlTpSl(order.stop_loss != null ? String(order.stop_loss) : '');
                                                 setEditSlTpTp(order.take_profit != null ? String(order.take_profit) : '');
                                               }}
-                                              className="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded"
+                                              className="tt-portfolio-icon-btn-edit"
                                               title={t.editSlTp}
                                             >
                                               <Pencil className="w-3.5 h-3.5" />
                                             </button>
                                             <button 
+                                              type="button"
                                               onClick={(e) => {
                                                 e.stopPropagation();
+                                                closeFloatingPanels();
                                                 const symbol = order.instrument_symbol;
                                                 if (symbol) setSelectedInstrument(symbol);
                                                 setSellOrderId(order.id);
                                                 setSellQuantity(Math.min(order.quantity, 1));
                                                 setShowSellPanel(true);
-                                                setShowOrderPanel(false);
+                                                closeOrderPanel(true);
                                                 setShowPortfolioPanel(false);
                                                 // Цена берётся с 1-минутного графика — переключаем интервал сразу
                                                 const setIntervalFn = setChartIntervalRef.current || setChartInterval;
                                                 if (typeof setIntervalFn === 'function') setIntervalFn('1');
                                               }}
-                                              className="px-3 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600 font-medium"
+                                              className="tt-portfolio-sell-row-btn"
                                             >
                                               {t.sell}
                                             </button>
@@ -6151,11 +6301,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   })}
                                 </tbody>
                               </table>
-                              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t.plNote}</p>
-                              <div className="mt-2 flex justify-end">
+                              <p className="tt-portfolio-pl-note">{t.plNote}</p>
+                              <div className="tt-portfolio-close-all-row">
                                 <button 
+                                  type="button"
                                   onClick={() => setCloseAllInstrument(instrument)}
-                                  className="px-3 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
+                                  className="tt-portfolio-close-all-btn"
                                 >
                                   {t.closeAll}
                                 </button>
@@ -6172,20 +6323,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               )}
 
               {portfolioTab === 'closed' && (
-                <div className="px-4 py-2">
+                <div className="tt-portfolio-section-pad">
                   {loadingClosedOrders ? (
-                    <div className="px-4 py-8 text-center text-gray-400">
+                    <div className="tt-portfolio-empty">
                       <p>{t.loading}</p>
                     </div>
                   ) : (() => {
                     const getCat = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
                     const closedFiltered = !portfolioCategoryFilter ? closedOrders : closedOrders.filter((o: any) => getCat(o.instrument_symbol) === portfolioCategoryFilter);
                     return closedFiltered.length === 0 ? (
-                      <div className="px-4 py-8 text-center text-gray-400">
+                      <div className="tt-portfolio-empty">
                         <p>{t.noClosedTrades}</p>
                       </div>
                     ) : (
-                    <div className="space-y-3">
+                    <div className="tt-portfolio-closed-stack">
                       {closedFiltered.map((order) => {
                         const closedDate = order.closed_at ? new Date(order.closed_at) : null;
                         const openedDate = order.opened_at ? new Date(order.opened_at) : null;
@@ -6195,53 +6346,53 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         const pl = order.pl != null ? Number(order.pl) : 0;
                         const closePrice = order.close_price != null ? Number(order.close_price) : (order.price != null ? Number(order.price) : (qty ? entryPrice + pl / qty : entryPrice));
                         return (
-                          <div key={order.id} className="py-3 px-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50/50 dark:bg-gray-800/50">
-                            <div className="flex justify-between items-start mb-2">
+                          <div key={order.id} className="tt-portfolio-closed-card">
+                            <div className="tt-portfolio-closed-card-head">
                               <div>
-                                <div className="font-semibold text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
+                                <div className="tt-portfolio-closed-symbol">
                                   <InstrumentLogo symbol={order.instrument_symbol} fallbackIcon="📊" className="w-5 h-5" />
                                   {order.instrument_symbol}
                                 </div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400">
+                                <div className="tt-portfolio-closed-meta">
                                   {t.orderId ?? 'ID'}: {order.id}
                                   {closedDate && ` · ${closedDate.toLocaleDateString()} ${closedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="tt-portfolio-closed-actions">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setShareOrder(order);
                                     setShareOrderClosed(true);
                                   }}
-                                  className="p-1.5 text-gray-500 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded border border-transparent hover:border-green-200"
+                                  className="tt-portfolio-share-btn-closed"
                                   title={t.shareTrade || 'Share trade'}
                                 >
                                   <Share2 className="w-4 h-4" />
                                 </button>
-                                <div className={`text-sm font-semibold ${order.pl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                <div className={order.pl >= 0 ? 'tt-portfolio-pl-inline-pos' : 'tt-portfolio-pl-inline-neg'}>
                                   {formatPL(order.pl != null ? Number(order.pl) : 0)}
                                 </div>
                               </div>
                             </div>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-400">
-                              <span><span className="text-gray-500 dark:text-gray-500">{t.orderType ?? 'Type'}:</span> {typeLabel}</span>
+                            <div className="tt-portfolio-closed-grid">
+                              <span><span className="tt-portfolio-muted-k">{t.orderType ?? 'Type'}:</span> {typeLabel}</span>
                               {openedDate && (
-                                <span><span className="text-gray-500 dark:text-gray-500">{t.openedAt ?? 'Opened'}:</span> {openedDate.toLocaleDateString()} {openedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                <span><span className="tt-portfolio-muted-k">{t.openedAt ?? 'Opened'}:</span> {openedDate.toLocaleDateString()} {openedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                               )}
-                              <span><span className="text-gray-500 dark:text-gray-500">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}</span>
-                              <span><span className="text-gray-500 dark:text-gray-500">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}</span>
-                              <span><span className="text-gray-500 dark:text-gray-500">{t.qtyLabel || 'Qty'}:</span> {qty.toFixed(0)}</span>
-                              <span><span className="text-gray-500 dark:text-gray-500">{t.statusLabel || 'Status'}:</span> {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {qty.toFixed(0)}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.statusLabel || 'Status'}:</span> {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}</span>
                             </div>
                             {(order.trade_date != null || order.settle_date != null || order.exchange != null || order.commission != null || order.fees != null || order.exec_id != null) && (
-                              <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                {order.trade_date != null && <span><span className="text-gray-400">Trade date:</span> {String(order.trade_date)}</span>}
-                                {order.settle_date != null && <span><span className="text-gray-400">Settle date:</span> {String(order.settle_date)}</span>}
-                                {order.exchange != null && <span><span className="text-gray-400">Exchange:</span> {String(order.exchange)}</span>}
-                                {order.commission != null && <span><span className="text-gray-400">Commission:</span> ${Number(order.commission).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
-                                {order.fees != null && <span><span className="text-gray-400">Fees:</span> ${Number(order.fees).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
-                                {order.exec_id != null && <span><span className="text-gray-400">Exec ID:</span> {String(order.exec_id)}</span>}
+                              <div className="tt-portfolio-closed-extra">
+                                {order.trade_date != null && <span><span className="tt-portfolio-meta-k">Trade date:</span> {String(order.trade_date)}</span>}
+                                {order.settle_date != null && <span><span className="tt-portfolio-meta-k">Settle date:</span> {String(order.settle_date)}</span>}
+                                {order.exchange != null && <span><span className="tt-portfolio-meta-k">Exchange:</span> {String(order.exchange)}</span>}
+                                {order.commission != null && <span><span className="tt-portfolio-meta-k">Commission:</span> ${Number(order.commission).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
+                                {order.fees != null && <span><span className="tt-portfolio-meta-k">Fees:</span> ${Number(order.fees).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
+                                {order.exec_id != null && <span><span className="tt-portfolio-meta-k">Exec ID:</span> {String(order.exec_id)}</span>}
                               </div>
                             )}
                           </div>
@@ -6254,9 +6405,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               )}
 
               {portfolioTab === 'orders' && (
-                <div className="px-4 py-2">
+                <div className="tt-portfolio-section-pad">
                   {loadingOrders ? (
-                    <div className="px-4 py-8 text-center text-gray-400">
+                    <div className="tt-portfolio-empty">
                       <p>{t.loading}</p>
                     </div>
                   ) : (() => {
@@ -6264,32 +6415,32 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     const pendingAll = orders.filter((o: any) => o.status === 'pending');
                     const pendingOrders = !portfolioCategoryFilter ? pendingAll : pendingAll.filter((o: any) => getCat(o.instrument_symbol) === portfolioCategoryFilter);
                     return pendingOrders.length === 0 ? (
-                      <div className="px-4 py-8 text-center text-gray-400">
+                      <div className="tt-portfolio-empty">
                         <p>{t.noPendingOrders}</p>
                       </div>
                     ) : (
-                      <div className="space-y-2">
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                      <div className="tt-portfolio-pending-stack">
+                        <p className="tt-portfolio-pending-hint">
                           {t.pendingOrdersDescription}
                         </p>
                         {pendingOrders.map((order: any) => (
                           <div
                             key={order.id}
-                            className="text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 p-3 rounded-lg border border-amber-200 dark:border-amber-800 flex justify-between items-center gap-3"
+                            className="tt-portfolio-pending-card"
                           >
-                            <div className="min-w-0 flex-1">
-                              <div className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1">
+                            <div className="tt-portfolio-pending-body">
+                              <div className="tt-portfolio-pending-symbol">
                                 <InstrumentLogo symbol={order.instrument_symbol} fallbackIcon="📊" className="w-4 h-4" />
                                 {order.instrument_symbol}
                               </div>
-                              <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                              <div className="tt-portfolio-pending-detail">
                                 {t.qtyLabel || 'Qty'}: {Number(order.quantity).toFixed(0)} | {t.buyWhenPrice}: {order.buy_when_price != null ? formatPrice(Number(order.buy_when_price), instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category) : '—'}
                               </div>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleCancelPending(order.id)}
-                              className="flex-shrink-0 px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800"
+                              className="tt-portfolio-cancel-pending-btn"
                               title={t.cancelPendingOrder || 'Cancel'}
                             >
                               {t.cancelPendingOrder || 'Cancel'}
@@ -6303,16 +6454,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               )}
 
               {portfolioTab === 'alerts' && (
-                <div className="px-4 py-4">
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                <div className="tt-portfolio-alerts-section">
+                  <p className="tt-portfolio-alerts-intro">
                     {t.liquidationAlertsDesc || 'Trades close to liquidation (low free margin) are shown here. When margin recovers, the alert is removed.'}
                   </p>
                   {liquidationAlerts.length === 0 ? (
-                    <div className="py-8 text-center text-gray-400">
+                    <div className="tt-portfolio-alerts-empty">
                       <p>{t.noAlerts || 'No alerts'}</p>
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="tt-portfolio-alerts-stack">
                       {liquidationAlerts.map((alert: any) => {
                         const isSl = alert.alert_type === 'stop_loss_warning';
                         const title = isSl
@@ -6321,30 +6472,26 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         return (
                           <div
                             key={alert.id}
-                            className={`rounded-lg border p-3 text-sm ${
-                              alert.active
-                                ? 'border-amber-400 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-600'
-                                : 'border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-600'
-                            }`}
+                            className={`tt-portfolio-alert-card ${alert.active ? 'tt-portfolio-alert-card--active' : 'tt-portfolio-alert-card--inactive'}`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0 flex-1">
+                            <div className="tt-portfolio-alert-inner">
+                              <div className="tt-portfolio-alert-body">
                                 {isSl && alert.instrument_symbol && (
-                                  <div className="text-xs text-gray-500 dark:text-gray-400">{alert.instrument_symbol}</div>
+                                  <div className="tt-portfolio-alert-symbol">{alert.instrument_symbol}</div>
                                 )}
-                                <div className={`font-medium ${alert.active ? 'text-amber-800 dark:text-amber-200' : 'text-gray-600 dark:text-gray-400'}`}>
+                                <div className={alert.active ? 'tt-portfolio-alert-title-active' : 'tt-portfolio-alert-title-inactive'}>
                                   {title}
                                 </div>
-                                {alert.message && <p className="mt-1 text-gray-600 dark:text-gray-400">{alert.message}</p>}
+                                {alert.message && <p className="tt-portfolio-alert-msg">{alert.message}</p>}
                                 {(alert.free_margin != null || alert.margin != null) && (
-                                  <div className="mt-2 text-xs text-gray-500">
+                                  <div className="tt-portfolio-alert-metrics">
                                     {alert.free_margin != null && <span>{t.freeMargin || 'Free margin'}: ${Number(alert.free_margin).toFixed(2)}</span>}
                                     {alert.free_margin != null && alert.margin != null && ' · '}
                                     {alert.margin != null && <span>{t.marginLabel || 'Margin'}: ${Number(alert.margin).toFixed(2)}</span>}
                                   </div>
                                 )}
                                 {alert.resolved_at && (
-                                  <div className="mt-1 text-xs text-gray-400">{t.resolvedAt || 'Resolved'}: {new Date(alert.resolved_at).toLocaleString()}</div>
+                                  <div className="tt-portfolio-alert-resolved">{t.resolvedAt || 'Resolved'}: {new Date(alert.resolved_at).toLocaleString()}</div>
                                 )}
                               </div>
                             </div>
@@ -6362,15 +6509,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Close All Orders Confirmation Dialog */}
       {closeAllInstrument && createPortal(
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]" onClick={() => setCloseAllInstrument(null)}>
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">{t.closeAllConfirm || 'Close all orders?'}</h3>
+        <div className="tt-modal-backdrop" onClick={() => setCloseAllInstrument(null)}>
+          <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
+            <h3 className="text-lg font-bold tracking-tight text-gray-900 dark:text-gray-100 mb-2">{t.closeAllConfirm || 'Close all orders?'}</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t.closeAllConfirmDesc || 'Are you sure you want to close all open orders for this instrument?'}</p>
             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-5">{closeAllInstrument}</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setCloseAllInstrument(null)}
-                className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-gray-300 hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
               >
                 {t.orderCancel || 'Cancel'}
               </button>
@@ -6435,7 +6582,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setIsClosingOrder(false);
                   }
                 }}
-                className="flex-1 py-2.5 bg-red-500 dark:bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-600 dark:hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-red-500 dark:bg-red-600 text-white hover:bg-red-600 dark:hover:bg-red-700 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 dark:focus-visible:ring-red-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isClosingOrder ? (t.closingOrder || 'Closing...') : (t.orderConfirm || 'Confirm')}
               </button>
@@ -6447,8 +6594,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
         {/* Credit Conditions Panel - Full Width */}
         <div className={showCreditConditionsPanel ? 'flex-1 flex flex-col min-h-0' : 'hidden'}>
-          <div className="flex-1 min-h-0 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex-1 min-h-0 bg-white dark:bg-dark-primary border-l border-black/[0.04] dark:border-white/[0.06] flex flex-col overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-black/[0.04] dark:border-white/[0.06] bg-white/80 dark:bg-dark-primary/80 backdrop-blur-sm">
               <button
                 type="button"
                 onClick={() => {
@@ -6457,28 +6604,28 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setSelectedInstrument(instruments[0].name);
                   }
                 }}
-                className="p-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
                 title={t.backButton || 'Back'}
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <h2 className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 {t.creditTerms || 'Credit terms'}
               </h2>
             </div>
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto min-h-0 p-6 tt-scrollbar-glass">
               {creditEnabled ? (
                 <div className="max-w-2xl mx-auto space-y-6">
-                  <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl p-5 border border-amber-100 dark:border-amber-800/50 shadow-sm">
+                  <div className="tt-info-card">
                     <div className="flex items-center space-x-2 mb-4">
-                      <FileSignature className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                      <FileSignature className="w-5 h-5 text-primary dark:text-primary-outline" />
                       <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t.creditConditionsTitle || 'Credit conditions'}</h3>
                     </div>
-                    <div className="rounded-lg bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm p-4 border border-amber-100 dark:border-amber-800/30 text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line mb-4">
+                    <div className="tt-sub-card p-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line mb-4">
                       {t.creditConditionsText || 'By using credit you agree to repay the borrowed amount according to the terms set by the platform. Interest and fees may apply. Failure to meet obligations may result in position closure and collection measures.'}
                     </div>
                     {(creditSignedAtLocal ?? effectiveUser?.credit_agreement_signed_at) ? (
-                      <div className="flex items-center space-x-2 text-amber-700 dark:text-amber-300 bg-amber-100/60 dark:bg-amber-900/30 rounded-lg px-3 py-2 text-sm">
+                      <div className="flex items-center space-x-2 text-green-700 dark:text-green-400 bg-green-500/[0.08] dark:bg-green-400/[0.12] rounded-lg px-3 py-2 text-sm">
                         <Check className="w-4 h-4 flex-shrink-0" />
                         <span>{t.creditSignedOn || 'Agreement signed on'}: {new Date(creditSignedAtLocal ?? effectiveUser?.credit_agreement_signed_at ?? '').toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}</span>
                       </div>
@@ -6489,7 +6636,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             type="checkbox"
                             checked={creditAgreeChecked}
                             onChange={(e) => setCreditAgreeChecked(e.target.checked)}
-                            className="mt-1 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                            className="mt-1 rounded border-primary/40 text-primary focus:ring-primary/40 dark:focus:ring-primary-outline/50"
                           />
                           <span className="text-sm text-gray-700 dark:text-gray-300">{t.creditAgreeLabel || 'I have read and agree to the credit terms and conditions'}</span>
                         </label>
@@ -6497,7 +6644,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           type="button"
                           onClick={handleSignCreditAgreement}
                           disabled={!creditAgreeChecked || creditSigning}
-                          className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-semibold hover:from-amber-600 hover:to-orange-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-amber-500/30"
+                          className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary/90 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <FileSignature className="w-5 h-5" />
                           <span>{creditSigning ? (t.creditSigning || 'Signing...') : (t.creditSignButton || 'Sign agreement')}</span>
@@ -6507,8 +6654,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
                 </div>
               ) : (
-                <div className="max-w-2xl mx-auto rounded-xl bg-gray-100 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 p-5 text-center">
-                  <FileSignature className="w-10 h-10 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
+                <div className="max-w-2xl mx-auto tt-sub-card p-5 text-center">
+                  <FileSignature className="w-10 h-10 text-primary/45 dark:text-primary-outline/55 mx-auto mb-3" />
                   <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                     {t.creditNotEnabled || 'Credit is not enabled for your account. Contact your manager to enable credit.'}
                   </p>
@@ -6520,8 +6667,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
         {/* Условия и реклама (реферальная программа) — панель слева */}
         <div className={showReferralPanel ? 'flex-1 flex flex-col min-h-0' : 'hidden'}>
-          <div className="flex-1 min-h-0 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex-1 min-h-0 bg-white dark:bg-dark-primary border-l border-black/[0.04] dark:border-white/[0.06] flex flex-col overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-black/[0.04] dark:border-white/[0.06] bg-white/80 dark:bg-dark-primary/80 backdrop-blur-sm">
               <button
                 type="button"
                 onClick={() => {
@@ -6530,21 +6677,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setSelectedInstrument(instruments[0].name);
                   }
                 }}
-                className="p-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
                 title={t.backButton || 'Back'}
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <h2 className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 {t.termsAndReferral || 'Terms & Referral'}
               </h2>
             </div>
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto min-h-0 p-6 tt-scrollbar-glass">
               <div className="max-w-2xl mx-auto space-y-6">
                 {/* Реферальная программа */}
-                <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-xl p-5 border border-emerald-100 dark:border-emerald-800/50 shadow-sm">
+                <div className="tt-info-card">
                   <div className="flex items-center space-x-2 mb-4">
-                    <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                    <Users className="w-5 h-5 text-primary dark:text-primary-outline" />
                     <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
                       {t.referralProgram || 'Referral program'}
                     </h3>
@@ -6553,7 +6700,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     {t.referralDesc || 'Invite friends with your code or link. You earn a share of their deposits and profits.'}
                   </p>
                   {effectiveUser?.referral_conditions && (
-                    <div className="text-sm text-gray-700 dark:text-gray-300 mb-4 rounded-lg bg-white/60 dark:bg-gray-800/60 px-3 py-2 border border-emerald-100 dark:border-emerald-800/40">
+                    <div className="tt-sub-card mb-4 px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
                       {(() => {
                         const c = effectiveUser.referral_conditions as { default_pct_from_deposit?: number; default_pct_from_profit?: number; levels?: Array<{ min_refs?: number; max_refs?: number; pct_from_deposit?: number; pct_from_profit?: number }> };
                         const levels = (c.levels && Array.isArray(c.levels) && c.levels.length > 0) ? c.levels : null;
@@ -6576,7 +6723,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         if (levels && levels.length > 0) {
                           return (
                             <div className="space-y-1.5">
-                              <p className="font-medium text-emerald-700 dark:text-emerald-400">
+                              <p className="font-medium text-primary dark:text-primary-outline">
                                 {currentLevel ? (() => {
                                   const min = currentLevel.lev.min_refs ?? 0;
                                   const max = currentLevel.lev.max_refs ?? 99999;
@@ -6594,7 +6741,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   const range = max >= 99999 ? `${min}+ ${t.referralRefs || 'refs'}` : `${min}–${max} ${t.referralRefs || 'refs'}`;
                                   const isCurrent = currentLevel?.i === i;
                                   return (
-                                    <li key={i} className={isCurrent ? 'font-semibold text-emerald-700 dark:text-emerald-400' : ''}>
+                                    <li key={i} className={isCurrent ? 'font-semibold text-primary dark:text-primary-outline' : ''}>
                                       {range}: {pd}% {t.referralFromDeposit || 'from deposit'}, {pp}% {t.referralFromProfit || 'from profit'}
                                       {isCurrent ? ` — ${t.referralCurrentLevel || 'current'}` : ''}
                                     </li>
@@ -6608,7 +6755,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           <p>
                             {t.referralTermsByLevel || 'Default:'}{' '}
                             <strong>{defDep}%</strong> {t.referralFromDeposit || 'from deposit'}, <strong>{defProf}%</strong> {t.referralFromProfit || 'from profit'}.
-                            {refCount >= 0 && <span className="block mt-1 text-emerald-700 dark:text-emerald-400">({t.referralInvited || 'Invited'}: {refCount})</span>}
+                            {refCount >= 0 && <span className="block mt-1 text-primary dark:text-primary-outline">({t.referralInvited || 'Invited'}: {refCount})</span>}
                           </p>
                         );
                       })()}
@@ -6626,7 +6773,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           {t.referralYourCode || 'Your referral code'}
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xl font-mono font-bold text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 px-3 py-2 rounded-lg border border-emerald-200 dark:border-emerald-700">
+                          <span className="text-xl font-mono font-bold text-gray-900 dark:text-gray-100 bg-white dark:bg-white/[0.04] px-3 py-2 rounded-lg border border-black/[0.04] dark:border-white/[0.06]">
                             {effectiveUser.referral_code}
                           </span>
                           <button
@@ -6635,7 +6782,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               navigator.clipboard?.writeText(effectiveUser?.referral_code || '');
                               toast.success(t.referralCopied || 'Referral code copied!');
                             }}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 text-sm font-medium"
+                            className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
                           >
                             <Copy className="w-4 h-4" />
                             {t.referralYourCode || 'Copy code'}
@@ -6657,25 +6804,25 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               navigator.clipboard?.writeText(link);
                               toast.success(t.referralLinkCopied || 'Referral link copied!');
                             }}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 text-sm font-medium flex-shrink-0"
+                            className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-medium flex-shrink-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
                           >
                             <Copy className="w-4 h-4" />
                             {t.referralYourLink || 'Copy link'}
                           </button>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-emerald-200 dark:border-emerald-700/50">
-                        <div className="bg-white/80 dark:bg-gray-800/80 rounded-lg p-3 border border-emerald-100 dark:border-emerald-800/30">
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-black/[0.04] dark:border-white/[0.06]">
+                        <div className="tt-sub-card p-3">
                           <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                             {t.referralTotalRefs || 'Referrals'}
                           </p>
                           <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{effectiveUser?.referral_count ?? 0}</p>
                         </div>
-                        <div className="bg-white/80 dark:bg-gray-800/80 rounded-lg p-3 border border-emerald-100 dark:border-emerald-800/30">
+                        <div className="tt-sub-card p-3">
                           <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                             {t.referralTotalEarned || 'Earned'}
                           </p>
-                          <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">${Number(effectiveUser?.referral_earnings ?? 0).toFixed(2)}</p>
+                          <p className="text-lg font-bold text-green-600 dark:text-green-400">${Number(effectiveUser?.referral_earnings ?? 0).toFixed(2)}</p>
                         </div>
                       </div>
                     </>
@@ -6702,51 +6849,59 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         const tpWarning = Number.isFinite(tpNum) && Number.isFinite(selectedPriceNum) && tpNum <= selectedPriceNum;
         const minQty = selectedData.minQuantity || 1;
         return (
-        <div className="w-96 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col h-screen overflow-y-auto">
+        <>
+          <button
+            type="button"
+            aria-label={t.orderCancel || 'Close'}
+            className="tt-order-panel-backdrop"
+            onClick={() => closeOrderPanel()}
+          />
+          <div className={`tt-order-panel tt-scrollbar-glass${orderPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
           {/* Header */}
-          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-            <div className="flex items-center space-x-2">
+          <div className="tt-order-panel-header">
+            <div className="tt-order-panel-head-left">
               <InstrumentLogo symbol={selectedData.name} fallbackIcon="🟡" />
               <div>
-                <div className="font-semibold text-gray-900 dark:text-gray-100">{selectedData.name}</div>
+                <div className="tt-order-panel-title">{selectedData.name}</div>
                 {selectedData.companyName && selectedData.companyName !== selectedData.name && (
-                  <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px]" title={selectedData.companyName}>{selectedData.companyName}</div>
+                  <div className="tt-order-panel-meta" title={selectedData.companyName}>{selectedData.companyName}</div>
                 )}
                 <div className={`text-sm font-medium ${selectedData.changePercent.startsWith('-') ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>{selectedData.changePercent.startsWith('-') ? '▼' : '▲'} {selectedData.changePercent}</div>
               </div>
             </div>
             <button
-              onClick={() => setShowOrderPanel(false)}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              onClick={() => closeOrderPanel()}
+              className="tt-order-panel-close"
+              type="button"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Buy Price Display */}
-          <div className="px-4 py-4">
-            <div className="w-full py-3 px-4 rounded-lg font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border-2 border-blue-500 text-center">
+          <div className="tt-order-panel-buy-wrap">
+            <div className="tt-order-panel-buy-box">
               {t.buy}
-              <div className="text-lg mt-1 text-blue-600 dark:text-blue-400">
+              <div className="tt-order-panel-buy-price">
                 {selectedPriceStr}
               </div>
             </div>
           </div>
 
           {/* Quantity */}
-          <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <div className="tt-order-panel-section">
+            <div className="tt-order-panel-qty-head">
+              <label className="tt-order-panel-label">
                 {t.quantity}
               </label>
               {minQty > 1 && (
-                <span className="text-xs text-gray-400 dark:text-gray-500">{t.minQuantityLabel || 'Min:'} {minQty}</span>
+                <span className="tt-order-panel-hint">{t.minQuantityLabel || 'Min:'} {minQty}</span>
               )}
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="tt-order-panel-row-flex">
               <button
                 onClick={() => setQuantity(Math.max(minQty, quantity - 1))}
-                className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                className="tt-order-panel-step-btn"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -6755,24 +6910,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 value={quantity}
                 onChange={(e) => setQuantity(Math.min(999999, Math.max(minQty, parseInt(e.target.value) || minQty)))}
                 onWheel={(e) => e.currentTarget.blur()}
-                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-center bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                className="tt-order-panel-qty-input"
                 min={minQty}
                 max="999999"
               />
               <button
                 onClick={() => setQuantity(Math.min(999999, quantity + 1))}
-                className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                className="tt-order-panel-step-btn"
               >
                 <Plus className="w-4 h-4" />
               </button>
             </div>
             {/* Quick quantity buttons */}
-            <div className="flex items-center space-x-1 mt-2">
+            <div className="tt-order-panel-quick-row">
               {[5, 10, 50].map((mult) => (
                 <button
                   key={mult}
                   onClick={() => setQuantity(Math.min(999999, minQty * mult))}
-                  className="flex-1 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+                  className="tt-order-panel-qty-quick"
                 >
                   {minQty * mult}
                 </button>
@@ -6785,7 +6940,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setQuantity(Math.max(minQty, Math.min(999999, maxQ)));
                   }
                 }}
-                className="flex-1 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-blue-600 dark:text-blue-400"
+                className="tt-order-panel-qty-quick-max"
               >
                 {t.quickQtyMax || 'Max'}
               </button>
@@ -6795,14 +6950,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           {leverageEnabled && (
           <>
           {/* Leverage */}
-          <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 transition-none">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <div className="tt-order-panel-section tt-order-panel-section--instant">
+            <label className="tt-order-panel-label-inline">
               {t.leverage || 'Leverage'}
             </label>
             <select
               value={leverage}
               onChange={(e) => setLeverage(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-none"
+              className="tt-order-panel-select"
             >
               {[1, 2, 5, 10, 20, 50].map((x) => (
                 <option key={x} value={x}>{x}x</option>
@@ -6811,15 +6966,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
 
           {/* Financial Details — быстрый отклик при смене плеча */}
-          <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 space-y-3 transition-[opacity] duration-75 ease-out">
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600 dark:text-gray-400">{t.value}</span>
-              <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
+          <div className="tt-order-panel-section-fade">
+            <div className="tt-order-panel-fin-row">
+              <span className="tt-order-panel-fin-label">{t.value}</span>
+              <span className="tt-order-panel-fin-value">
                 {Number.isFinite(selectedPriceNum) ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}` : '—'}
               </span>
             </div>
             {leverage > 1 && (
-              <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 tabular-nums">
+              <div className="tt-order-panel-fin-row-sm">
                 <span>{t.marginWithLeverage || 'Margin'} ({leverage}x)</span>
                 <span>{Number.isFinite(selectedPriceNum) ? `$${formatPrice((selectedPriceNum * quantity) / leverage, selectedData?.category)}` : '—'}</span>
               </div>
@@ -6828,10 +6983,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </>
           )}
           {!leverageEnabled && (
-          <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 space-y-3">
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600 dark:text-gray-400">{t.value}</span>
-              <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
+          <div className="tt-order-panel-section-space">
+            <div className="tt-order-panel-fin-row">
+              <span className="tt-order-panel-fin-label">{t.value}</span>
+              <span className="tt-order-panel-fin-value">
                 {Number.isFinite(selectedPriceNum) ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}` : '—'}
               </span>
             </div>
@@ -6839,9 +6994,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           )}
 
           {/* Available Free Margin */}
-          <div className="px-4 py-2 border-t border-gray-200 dark:border-gray-700">
-            <div className="flex justify-between items-center">
-              <span className="text-xs text-gray-500 dark:text-gray-400">{t.availableFreeMargin || 'Available'}</span>
+          <div className="tt-order-panel-section-compact">
+            <div className="tt-order-panel-available-row">
+              <span className="tt-order-panel-available-label">{t.availableFreeMargin || 'Available'}</span>
               <span className={`text-xs font-semibold tabular-nums ${isInsufficientFunds ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
                 ${availableFM.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
@@ -6849,10 +7004,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
 
           {/* Advanced Orders */}
-          <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+          <div className="tt-order-panel-section">
             <button
               onClick={() => setShowAdvancedOrders(!showAdvancedOrders)}
-              className="w-full flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100"
+              className="tt-order-panel-adv-toggle"
             >
               <span>{t.advancedOrders}</span>
               {showAdvancedOrders ? (
@@ -6863,102 +7018,98 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </button>
 
             {showAdvancedOrders && (
-              <div className="mt-3 space-y-4">
+              <div className="tt-order-panel-adv-stack">
                 {/* Buy when price is */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">{t.buyWhenPrice}</span>
+                <div className="tt-order-panel-adv-group">
+                  <div className="tt-order-panel-adv-row">
+                    <span className="tt-order-panel-adv-label">{t.buyWhenPrice}</span>
                     <button
                       role="switch"
                       aria-checked={buyWhenPrice}
                       aria-label={t.buyWhenPrice}
                       onClick={() => setBuyWhenPrice(!buyWhenPrice)}
-                      className={`w-11 h-6 rounded-full transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 ${
-                        buyWhenPrice ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'
+                      className={`tt-order-panel-switch ${
+                        buyWhenPrice ? 'tt-order-panel-switch--on' : 'tt-order-panel-switch--off'
                       }`}
                     >
-                      <span className={`block w-4 h-4 bg-white rounded-full transform transition-transform ${buyWhenPrice ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className={`tt-order-panel-switch-thumb ${buyWhenPrice ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </div>
                   {buyWhenPrice && (
-                    <div className="pl-2">
+                    <div className="tt-order-panel-field-pl">
                       <input
                         type="number"
                         value={buyWhenPriceValue}
                         onChange={(e) => setBuyWhenPriceValue(e.target.value)}
                         placeholder={t.enterPrice}
                         step="0.01"
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="tt-order-panel-field"
                       />
                     </div>
                   )}
                 </div>
 
                 {/* Stop Loss */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">{t.stopLoss}</span>
+                <div className="tt-order-panel-adv-group">
+                  <div className="tt-order-panel-adv-row">
+                    <span className="tt-order-panel-adv-label">{t.stopLoss}</span>
                     <button
                       role="switch"
                       aria-checked={stopLoss}
                       aria-label={t.stopLoss}
                       onClick={() => setStopLoss(!stopLoss)}
-                      className={`w-11 h-6 rounded-full transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 ${
-                        stopLoss ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'
+                      className={`tt-order-panel-switch ${
+                        stopLoss ? 'tt-order-panel-switch--on' : 'tt-order-panel-switch--off'
                       }`}
                     >
-                      <span className={`block w-4 h-4 bg-white rounded-full transform transition-transform ${stopLoss ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className={`tt-order-panel-switch-thumb ${stopLoss ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </div>
                   {stopLoss && (
-                    <div className="pl-2">
+                    <div className="tt-order-panel-field-pl">
                       <input
                         type="number"
                         value={stopLossValue}
                         onChange={(e) => setStopLossValue(e.target.value)}
                         placeholder={t.enterStopLossPrice}
                         step="0.01"
-                        className={`w-full px-3 py-2 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 ${
-                          slWarning ? 'border-amber-400 dark:border-amber-500' : 'border-gray-300 dark:border-gray-600'
-                        }`}
+                        className={`tt-order-panel-field ${slWarning ? 'tt-order-panel-field--warn' : ''}`}
                       />
                       {slWarning && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t.slWarningBuy || 'Stop Loss should be below current price'}</p>
+                        <p className="tt-order-panel-warn-text">{t.slWarningBuy || 'Stop Loss should be below current price'}</p>
                       )}
                     </div>
                   )}
                 </div>
 
                 {/* Take Profit */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">{t.takeProfit}</span>
+                <div className="tt-order-panel-adv-group">
+                  <div className="tt-order-panel-adv-row">
+                    <span className="tt-order-panel-adv-label">{t.takeProfit}</span>
                     <button
                       role="switch"
                       aria-checked={takeProfit}
                       aria-label={t.takeProfit}
                       onClick={() => setTakeProfit(!takeProfit)}
-                      className={`w-11 h-6 rounded-full transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 ${
-                        takeProfit ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'
+                      className={`tt-order-panel-switch ${
+                        takeProfit ? 'tt-order-panel-switch--on' : 'tt-order-panel-switch--off'
                       }`}
                     >
-                      <span className={`block w-4 h-4 bg-white rounded-full transform transition-transform ${takeProfit ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className={`tt-order-panel-switch-thumb ${takeProfit ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </div>
                   {takeProfit && (
-                    <div className="pl-2">
+                    <div className="tt-order-panel-field-pl">
                       <input
                         type="number"
                         value={takeProfitValue}
                         onChange={(e) => setTakeProfitValue(e.target.value)}
                         placeholder={t.enterTakeProfitPrice}
                         step="0.01"
-                        className={`w-full px-3 py-2 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 ${
-                          tpWarning ? 'border-amber-400 dark:border-amber-500' : 'border-gray-300 dark:border-gray-600'
-                        }`}
+                        className={`tt-order-panel-field ${tpWarning ? 'tt-order-panel-field--warn' : ''}`}
                       />
                       {tpWarning && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t.tpWarningBuy || 'Take Profit should be above current price'}</p>
+                        <p className="tt-order-panel-warn-text">{t.tpWarningBuy || 'Take Profit should be above current price'}</p>
                       )}
                     </div>
                   )}
@@ -6969,27 +7120,27 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
           {/* Estimated P/L when SL or TP are set */}
           {(Number.isFinite(slNum) || Number.isFinite(tpNum)) && Number.isFinite(selectedPriceNum) && (
-            <div className="px-4 py-2 border-t border-gray-200 dark:border-gray-700 space-y-1">
+            <div className="tt-order-panel-est-block">
               {Number.isFinite(tpNum) && (
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-500 dark:text-gray-400">{t.estProfit || 'Est. Profit'}</span>
-                  <span className="font-semibold text-green-600 dark:text-green-400 tabular-nums">
+                <div className="tt-order-panel-est-row">
+                  <span className="tt-order-panel-est-label">{t.estProfit || 'Est. Profit'}</span>
+                  <span className="tt-order-panel-est-profit">
                     +${((tpNum - selectedPriceNum) * quantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               )}
               {Number.isFinite(slNum) && (
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-500 dark:text-gray-400">{t.estLoss || 'Est. Loss'}</span>
-                  <span className="font-semibold text-red-600 dark:text-red-400 tabular-nums">
+                <div className="tt-order-panel-est-row">
+                  <span className="tt-order-panel-est-label">{t.estLoss || 'Est. Loss'}</span>
+                  <span className="tt-order-panel-est-loss">
                     -${((selectedPriceNum - slNum) * quantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               )}
               {Number.isFinite(slNum) && Number.isFinite(tpNum) && (selectedPriceNum - slNum) > 0 && (
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-500 dark:text-gray-400">{t.riskReward || 'Risk/Reward'}</span>
-                  <span className="font-semibold text-gray-700 dark:text-gray-300 tabular-nums">
+                <div className="tt-order-panel-est-row">
+                  <span className="tt-order-panel-est-label">{t.riskReward || 'Risk/Reward'}</span>
+                  <span className="tt-order-panel-est-rr">
                     1:{((tpNum - selectedPriceNum) / (selectedPriceNum - slNum)).toFixed(1)}
                   </span>
                 </div>
@@ -6998,73 +7149,73 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           )}
 
           {/* Place Order Button */}
-          <div className="px-4 py-4 border-t border-gray-200 dark:border-gray-700 mt-auto">
+          <div className="tt-order-panel-section-mt">
             <button
               disabled={isPlacingOrder || isInsufficientFunds || isMarketClosed}
               onClick={() => {
                 if (isPlacingOrder || isInsufficientFunds || isMarketClosed) return;
                 setShowOrderConfirm(true);
               }}
-              className="w-full py-3 bg-blue-500 dark:bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-600 dark:hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="tt-order-panel-submit"
             >
               {isPlacingOrder ? (t.placingOrder || 'Placing order...') : t.placeNewOrder}
             </button>
             {isMarketClosed && (
-              <p className="text-xs text-red-500 dark:text-red-400 mt-2 text-center">{t.marketClosedCannotTrade || 'Trading is unavailable while the exchange is closed'}</p>
+              <p className="tt-order-panel-foot-msg">{t.marketClosedCannotTrade || 'Trading is unavailable while the exchange is closed'}</p>
             )}
             {isInsufficientFunds && !isMarketClosed && (
-              <p className="text-xs text-red-500 dark:text-red-400 mt-2 text-center">{t.insufficientFreeMargin || 'Insufficient free margin'}</p>
+              <p className="tt-order-panel-foot-msg">{t.insufficientFreeMargin || 'Insufficient free margin'}</p>
             )}
           </div>
 
           {/* Order Confirmation Dialog */}
           {showOrderConfirm && createPortal(
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setShowOrderConfirm(false)}>
-              <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 w-80 max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">{t.confirmOrder || 'Confirm Order'}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t.confirmOrderDesc || 'Please review your order details:'}</p>
-                <div className="space-y-2 mb-5">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500 dark:text-gray-400">{t.orderInstrument || 'Instrument'}</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">{selectedData.name}</span>
+            <div className="tt-modal-backdrop" onClick={() => setShowOrderConfirm(false)}>
+              <div className="tt-modal-panel" onClick={(e) => e.stopPropagation()}>
+                <h3 className="tt-order-dialog-title">{t.confirmOrder || 'Confirm Order'}</h3>
+                <p className="tt-order-dialog-desc">{t.confirmOrderDesc || 'Please review your order details:'}</p>
+                <div className="tt-order-dialog-rows">
+                  <div className="tt-order-dialog-row">
+                    <span className="tt-order-dialog-label">{t.orderInstrument || 'Instrument'}</span>
+                    <span className="tt-order-dialog-value">{selectedData.name}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500 dark:text-gray-400">{t.orderQuantity || 'Quantity'}</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">{quantity}</span>
+                  <div className="tt-order-dialog-row">
+                    <span className="tt-order-dialog-label">{t.orderQuantity || 'Quantity'}</span>
+                    <span className="tt-order-dialog-value">{quantity}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500 dark:text-gray-400">{t.orderPrice || 'Price'}</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">{selectedPriceStr}</span>
+                  <div className="tt-order-dialog-row">
+                    <span className="tt-order-dialog-label">{t.orderPrice || 'Price'}</span>
+                    <span className="tt-order-dialog-value">{selectedPriceStr}</span>
                   </div>
                   {leverageEnabled && leverage > 1 && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.orderLeverage || 'Leverage'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">{leverage}x</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderLeverage || 'Leverage'}</span>
+                      <span className="tt-order-dialog-value">{leverage}x</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500 dark:text-gray-400">{t.value}</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
+                  <div className="tt-order-dialog-row">
+                    <span className="tt-order-dialog-label">{t.value}</span>
+                    <span className="tt-order-dialog-value-num">
                       ${Number.isFinite(orderCost) ? formatPrice(orderCost, selectedData?.category) : '—'}
                     </span>
                   </div>
                   {stopLoss && stopLossValue && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.stopLoss}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">${stopLossValue}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.stopLoss}</span>
+                      <span className="tt-order-dialog-value">${stopLossValue}</span>
                     </div>
                   )}
                   {takeProfit && takeProfitValue && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.takeProfit}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">${takeProfitValue}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.takeProfit}</span>
+                      <span className="tt-order-dialog-value">${takeProfitValue}</span>
                     </div>
                   )}
                 </div>
-                <div className="flex space-x-3">
+                <div className="tt-order-dialog-actions">
                   <button
                     onClick={() => setShowOrderConfirm(false)}
-                    className="flex-1 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    className="tt-order-dialog-cancel"
                   >
                     {t.orderCancel || 'Cancel'}
                   </button>
@@ -7163,7 +7314,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                         // Закрываем панель ордера и диалог
                         setShowOrderConfirm(false);
-                        setShowOrderPanel(false);
+                        closeOrderPanel();
 
                         // Сбрасываем значения
                         setQuantity(selectedData?.minQuantity || 1);
@@ -7185,7 +7336,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         setIsPlacingOrder(false);
                       }
                     }}
-                    className="flex-1 py-2.5 bg-blue-500 dark:bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-600 dark:hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="tt-order-dialog-confirm"
                   >
                     {isPlacingOrder ? (t.placingOrder || 'Placing order...') : (t.orderConfirm || 'Confirm')}
                   </button>
@@ -7195,6 +7346,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             document.body
           )}
         </div>
+        </>
         );
       })()}
 
@@ -7227,9 +7379,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         const displayPlPct = estimatedPlPctLocal != null ? estimatedPlPctLocal : (sellPreview?.estimated_pl_pct ?? null);
         
         return (
-          <div className="w-96 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col h-screen overflow-y-auto">
+          <>
+          <button
+            type="button"
+            aria-label={t.orderCancel || 'Close'}
+            className="tt-order-panel-backdrop"
+            onClick={() => closeSellPanel()}
+          />
+          <div className={`tt-order-panel tt-scrollbar-glass${sellPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
             {/* Header */}
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <div className="px-4 py-3 border-b border-black/[0.04] dark:border-white/[0.06] flex items-center justify-between shrink-0 max-md:bg-white max-md:dark:bg-dark-primary md:bg-white/80 md:dark:bg-dark-primary/80 md:backdrop-blur-sm">
               <div className="flex items-center space-x-2">
                 <InstrumentLogo symbol={orderToSell.instrument_symbol} fallbackIcon="🔴" />
                 <div>
@@ -7238,11 +7397,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
               </div>
               <button
-                onClick={() => {
-                  setShowSellPanel(false);
-                  setSellOrderId(null);
-                }}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                type="button"
+                onClick={() => closeSellPanel()}
+                className="tt-order-panel-close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -7361,8 +7518,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
             {/* Sell Confirmation Dialog */}
             {showSellConfirm && createPortal(
-              <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => setShowSellConfirm(false)}>
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 w-80 max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
+              <div className="tt-modal-backdrop" onClick={() => setShowSellConfirm(false)}>
+                <div className="tt-modal-panel" onClick={(e) => e.stopPropagation()}>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">{t.confirmSell || 'Confirm Sale'}</h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t.confirmSellDesc || 'Review your sell order:'}</p>
                   <div className="space-y-2 mb-5">
@@ -7453,9 +7610,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                           // Закрываем панели
                           setShowSellConfirm(false);
-                          setShowSellPanel(false);
-                          setSellOrderId(null);
-                          setSellQuantity(1);
+                          closeSellPanel();
 
                           // Обновляем списки
                           loadOrders(true);
@@ -7483,12 +7638,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               document.body
             )}
           </div>
+          </>
         );
       })()}
 
       {/* Trades Panel - Right Side */}
       {showTradesPanel && (
-        <div className="w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-screen overflow-y-auto">
+        <div className="w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-screen overflow-y-auto tt-scrollbar-glass">
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -7524,7 +7680,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
 
           {/* Orders List */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto tt-scrollbar-glass">
             {loadingOrders ? (
               <div className="px-4 py-8 text-center text-gray-400 dark:text-gray-500">
                 <p>{t.loading}</p>
@@ -7614,8 +7770,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             if (!orderToClose) return null;
             const closeCat = instruments.find((i: Instrument) => i.name === orderToClose.instrument_symbol)?.category;
             return createPortal(
-              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]" onClick={() => setCloseConfirmOrderId(null)}>
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4" onClick={e => e.stopPropagation()}>
+              <div className="tt-modal-backdrop" onClick={() => setCloseConfirmOrderId(null)}>
+                <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
                   <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">{t.confirmCloseOrder || 'Close Order?'}</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{t.confirmCloseOrderDesc || 'Are you sure you want to close this order?'}</p>
                   <div className="space-y-2 mb-5 text-sm">
@@ -7721,16 +7877,29 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Profile Panel backdrop — removed */}
 
+      {/* Mobile: dim layer behind floating notifications/chat (matches watchlist/order backdrop idea) */}
+      {(showFloatingChatPanel || showNotificationsPanel) && (
+        <button
+          type="button"
+          aria-label={t.cancel || 'Close'}
+          className="md:hidden fixed inset-0 z-[69] bg-black/40 backdrop-blur-[2px] m-0 appearance-none border-0 p-0 cursor-pointer"
+          onClick={() => {
+            setShowNotificationsPanel(false);
+            setShowFloatingChatPanel(false);
+          }}
+        />
+      )}
+
       {/* Profile Panel Inline Sidebar — content moved to profileContent const */}
       <div
         className={`
         fixed right-0 top-0
         w-full max-w-80 h-full
         z-[70]
-        border-l border-white/10
-        bg-gray-900/80 backdrop-blur-xl
+        border-l border-black/[0.06] dark:border-white/10
+        bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl
         flex flex-col
-        transition-transform duration-300 ease-out motion-reduce:transition-none
+        transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
         ${(showFloatingChatPanel || showNotificationsPanel) ? 'translate-x-0' : 'translate-x-full'}
       `}
       >
@@ -7779,7 +7948,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
               )}
 
-              <div className="tt-notifications-list">
+              <div className="tt-notifications-list tt-scrollbar-glass">
                 {loadingNotifications ? (
                   <div className="flex items-center justify-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -7842,7 +8011,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div ref={supportChatListRef} className="tt-chat-body">
+              <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">
                 {supportChatLoading ? (
                   <p className="tt-chat-meta">{t.loadingProfile || 'Loading...'}</p>
                 ) : supportMessages.length === 0 ? (
@@ -7871,7 +8040,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   ref={supportChatInputRef}
                   placeholder={t.chatPlaceholderShort || 'Message...'}
                   rows={2}
-                  className="tt-chat-input"
+                  className="tt-chat-input tt-scrollbar-glass"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -7922,15 +8091,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Модальное окно «Поделиться сделкой» */}
       {shareOrder != null && createPortal(
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4" onClick={() => setShareOrder(null)}>
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full p-4 flex flex-col items-center gap-4" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between w-full">
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t.shareTrade || 'Share trade'}</h3>
-              <button type="button" onClick={() => setShareOrder(null)} className="p-1 text-gray-400 hover:text-gray-600">
+        <div className="tt-modal-backdrop" onClick={() => setShareOrder(null)}>
+          <div className="tt-modal-panel tt-modal-panel--md flex flex-col gap-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between w-full gap-2">
+              <h3 className="tt-order-dialog-title mb-0">{t.shareTrade || 'Share trade'}</h3>
+              <button type="button" onClick={() => setShareOrder(null)} className="tt-order-panel-close shrink-0" aria-label={t.orders?.cancel ?? 'Close'}>
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex justify-center" ref={shareCardRef}>
+            <div className="flex justify-center w-full" ref={shareCardRef}>
               <ShareTradeCard order={shareOrder} isClosed={shareOrderClosed} />
             </div>
             <div className="w-full">
@@ -7954,9 +8123,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     toast.error(e?.message || (t.unknownError || 'Error'));
                   }
                 }}
-                className="w-full py-2.5 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600 active:bg-blue-700 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="tt-order-dialog-confirm w-full flex items-center justify-center gap-2 !flex-none"
               >
-                <FileDown className="w-4 h-4" />
+                <FileDown className="w-4 h-4 shrink-0" />
                 {t.downloadImage || 'Download image'}
               </button>
             </div>
@@ -7967,43 +8136,45 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Модальное окно редактирования SL/TP */}
       {editSlTpOrderId != null && createPortal(
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4" onClick={() => setEditSlTpOrderId(null)}>
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-sm w-full p-4" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100">{t.editSlTp}</h3>
-              <button type="button" onClick={() => setEditSlTpOrderId(null)} className="p-1 text-gray-400 hover:text-gray-600">
+        <div className="tt-modal-backdrop" onClick={() => setEditSlTpOrderId(null)}>
+          <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between w-full gap-2 mb-4">
+              <h3 className="tt-order-dialog-title mb-0">{t.editSlTp}</h3>
+              <button type="button" onClick={() => setEditSlTpOrderId(null)} className="tt-order-panel-close shrink-0" aria-label={t.orders?.cancel ?? 'Close'}>
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t.tableHeaders?.stopLoss ?? t.stopLoss}</label>
+                <label className="tt-order-panel-label mb-1.5" htmlFor="edit-sl-tp-sl">{t.tableHeaders?.stopLoss ?? t.stopLoss}</label>
                 <input
+                  id="edit-sl-tp-sl"
                   type="number"
                   step="0.01"
                   value={editSlTpSl}
                   onChange={e => setEditSlTpSl(e.target.value)}
                   placeholder="—"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm"
+                  className="tt-wd-input w-full"
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t.tableHeaders?.takeProfit ?? t.takeProfit}</label>
+                <label className="tt-order-panel-label mb-1.5" htmlFor="edit-sl-tp-tp">{t.tableHeaders?.takeProfit ?? t.takeProfit}</label>
                 <input
+                  id="edit-sl-tp-tp"
                   type="number"
                   step="0.01"
                   value={editSlTpTp}
                   onChange={e => setEditSlTpTp(e.target.value)}
                   placeholder="—"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm"
+                  className="tt-wd-input w-full"
                 />
               </div>
             </div>
-            <div className="flex gap-2 mt-4">
+            <div className="tt-order-dialog-actions mt-5">
               <button
                 type="button"
                 onClick={() => setEditSlTpOrderId(null)}
-                className="flex-1 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-500"
+                className="tt-order-dialog-cancel"
               >
                 {t.orders?.cancel ?? 'Cancel'}
               </button>
@@ -8050,7 +8221,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     toast.error(e?.message || (t.unknownError || 'Error'), { duration: 5000 });
                   }
                 }}
-                className="flex-1 py-2 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
+                className="tt-order-dialog-confirm"
               >
                 {t.save}
               </button>
@@ -8065,13 +8236,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Mobile panel — outside overflow-hidden */}
       <div
-        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
-          profilePanelSlideOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`md:hidden fixed inset-0 z-50 ${
+          profilePanelSlideOpen || desktopProfilePanelClosing
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none'
         }`}
       >
         <div className="absolute inset-0 bg-black/50" role="presentation" onClick={() => requestCloseDesktopProfilePanel()} />
         <div
-          className={`absolute top-0 left-0 h-full w-full max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          className={`absolute top-0 left-0 h-full w-full max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

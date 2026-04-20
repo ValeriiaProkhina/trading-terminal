@@ -172,10 +172,33 @@
   
   .tt-mobile-watchlist-panel {
     @apply absolute right-0 top-0 bottom-0 w-[88%] max-w-sm
+    min-h-0 h-full max-h-[100dvh]
     bg-white dark:bg-dark-primary
     shadow-2xl
     overflow-y-auto
-    flex flex-col;
+    flex flex-col
+    translate-x-0;
+  }
+
+  /* Transition scoped to the breakpoint where the overlay is visible (lg:hidden = max 1023px).
+     Desktop never renders this panel, so no desktop transition leaks. */
+  @media (max-width: 1023px) {
+    .tt-mobile-watchlist-panel {
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Entry: "before-shown" state so transition fires on mount */
+    @starting-style {
+      .tt-mobile-watchlist-panel {
+        transform: translateX(100%);
+      }
+    }
+  }
+
+  /* Exit: mirrors tt-order-panel--exiting; add this class via JS to animate out before unmount */
+  .tt-mobile-watchlist-panel--exiting {
+    transform: translateX(100%);
+    pointer-events: none;
   }
 
   .tt-mobile-watchlist-header {
@@ -514,5 +537,424 @@
     @apply w-3.5 h-3.5;
   }
 
+  /* ── Chart (TradingView container) ── */
+  .tt-chart-container {
+    @apply flex flex-col flex-1 min-h-0 relative w-full overflow-hidden
+
+    min-h-[400px] md:min-h-0
+
+    bg-white dark:bg-dark-primary
+
+    border-l border-black/[0.04]
+    dark:border-white/[0.06];
+  }
+
+  .tt-chart-container:focus-within {
+    @apply ring-2 ring-primary/30
+    dark:ring-primary-outline/50;
+  }
+
+  .tt-chart-loading {
+    @apply absolute inset-0 z-10
+    flex items-center justify-center
+
+    bg-white/70 dark:bg-dark-primary/70
+    backdrop-blur-sm;
+  }
+
+  .tt-chart-error {
+    @apply flex-1 flex items-center justify-center
+    min-h-[300px] md:min-h-0
+
+    bg-white dark:bg-dark-primary
+
+    text-gray-700 dark:text-gray-300;
+  }
+
+  .tt-chart-error-btn {
+    @apply px-4 py-2 rounded-md
+    bg-primary text-white
+    hover:bg-primary/90
+    transition-all duration-200
+
+    focus-visible:outline-none
+    focus-visible:ring-2
+    focus-visible:ring-primary/40
+    dark:focus-visible:ring-primary-outline/50;
+  }
+
+  /** Shared info panels (credit terms, referral, etc.) */
+  .tt-info-card {
+    @apply rounded-xl p-5
+    bg-primary/[0.04]
+    dark:bg-primary-outline/[0.08]
+    border border-primary/[0.08]
+    dark:border-primary-outline/[0.12];
+  }
+
+  .tt-sub-card {
+    @apply rounded-lg
+    bg-white/80 dark:bg-white/[0.04]
+    border border-black/[0.04] dark:border-white/[0.06]
+    backdrop-blur-sm;
+  }
+
+  /* Dim layer behind mobile order/sell sheets (same idea as watchlist overlay). */
+  .tt-order-panel-backdrop {
+    @apply md:hidden fixed inset-0 z-[59] bg-black/40 backdrop-blur-[2px]
+    m-0 appearance-none border-0 p-0 cursor-pointer;
+  }
+
+  /* ── Order placement panel (right drawer) — use with .tt-scrollbar-glass on root.
+      Mobile: fixed right sheet, width up to max-w-sm (24rem = ex. w-96), full dynamic viewport height.
+      Desktop: in-flow right drawer. ── */
+  .tt-order-panel {
+    @apply flex flex-col overflow-y-auto
+    bg-white dark:bg-dark-primary
+    border-l border-black/[0.04] dark:border-white/[0.06]
+    max-md:fixed max-md:right-0 max-md:top-0 max-md:bottom-0 max-md:left-auto
+    max-md:z-[60] max-md:w-full max-md:max-w-sm
+    max-md:h-[100dvh] max-md:max-h-[100dvh] max-md:min-h-0
+    max-md:border-l-0 max-md:shadow-2xl
+    max-md:translate-x-0
+    md:relative md:inset-auto md:z-auto md:h-screen md:w-96 md:max-w-[24rem] md:shrink-0;
+  }
+
+  /* Transition only on mobile; desktop is in-flow, no sliding */
+  @media (max-width: 767px) {
+    .tt-order-panel {
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Entry: define "before-shown" state so transition fires on mount (no @keyframes needed) */
+    @starting-style {
+      .tt-order-panel {
+        transform: translateX(100%);
+      }
+    }
+  }
+
+  /* Exit: slide back off-screen; transition above handles the motion */
+  .tt-order-panel--exiting {
+    @apply max-md:translate-x-full max-md:pointer-events-none;
+  }
+
+  /* Respect OS-level "reduce motion" preference — suppress slide transitions */
+  @media (prefers-reduced-motion: reduce) {
+    .tt-mobile-watchlist-panel,
+    .tt-order-panel {
+      transition: none;
+    }
+  }
+
+  .tt-order-panel-header {
+    @apply px-4 py-3 flex items-center justify-between shrink-0
+    border-b border-black/[0.04] dark:border-white/[0.06]
+    /* Mobile: opaque bar — no blur / translucent layer over chart */
+    max-md:bg-white max-md:dark:bg-dark-primary max-md:backdrop-blur-none
+    /* Desktop: glass strip to match watchlist header */
+    md:bg-white/80 md:dark:bg-dark-primary/80 md:backdrop-blur-sm;
+  }
+
+  .tt-order-panel-head-left {
+    @apply flex items-center space-x-2;
+  }
+
+  .tt-order-panel-title {
+    @apply font-semibold text-gray-900 dark:text-gray-100;
+  }
+
+  .tt-order-panel-meta {
+    @apply text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px];
+  }
+
+  .tt-order-panel-close {
+    @apply p-2 rounded-md
+    text-gray-400 hover:text-gray-600
+    dark:text-gray-500 dark:hover:text-gray-300
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
+  }
+
+  .tt-order-panel-buy-wrap {
+    @apply px-4 py-4;
+  }
+
+  .tt-order-panel-buy-box {
+    @apply w-full py-3 px-4 rounded-lg font-semibold text-center
+    bg-primary/[0.08] dark:bg-primary-outline/[0.12]
+    text-primary dark:text-primary-outline
+    border border-primary/[0.2] dark:border-primary-outline/[0.3];
+  }
+
+  .tt-order-panel-buy-price {
+    @apply text-lg mt-1 text-primary dark:text-primary-outline;
+  }
+
+  .tt-order-panel-section {
+    @apply px-4 py-3 border-t border-gray-200 dark:border-gray-700;
+  }
+
+  .tt-order-panel-section-space {
+    @apply px-4 py-3 border-t border-gray-200 dark:border-gray-700 space-y-3;
+  }
+
+  .tt-order-panel-qty-head {
+    @apply flex items-center justify-between mb-2;
+  }
+
+  .tt-order-panel-row-flex {
+    @apply flex items-center space-x-2;
+  }
+
+  .tt-order-panel-fin-row {
+    @apply flex justify-between;
+  }
+
+  .tt-order-panel-available-row {
+    @apply flex justify-between items-center;
+  }
+
+  .tt-order-panel-section--instant {
+    @apply transition-none;
+  }
+
+  .tt-order-panel-section-fade {
+    @apply px-4 py-3 border-t border-gray-200 dark:border-gray-700 space-y-3 transition-[opacity] duration-75 ease-out;
+  }
+
+  .tt-order-panel-section-compact {
+    @apply px-4 py-2 border-t border-gray-200 dark:border-gray-700;
+  }
+
+  .tt-order-panel-section-mt {
+    @apply px-4 py-4 border-t border-gray-200 dark:border-gray-700 mt-auto;
+  }
+
+  .tt-order-panel-label {
+    @apply block text-sm font-medium text-gray-700 dark:text-gray-300;
+  }
+
+  .tt-order-panel-label-inline {
+    @apply text-sm font-medium text-gray-700 dark:text-gray-300 mb-2;
+  }
+
+  .tt-order-panel-hint {
+    @apply text-xs text-gray-400 dark:text-gray-500;
+  }
+
+  .tt-order-panel-step-btn {
+    @apply w-8 h-8 flex items-center justify-center
+    border border-black/[0.06] dark:border-white/[0.08]
+    rounded-md
+    text-gray-600 dark:text-gray-300
+    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08]
+    transition-all duration-200;
+  }
+
+  /* Inputs / select — same shell as .tt-mobile-watchlist-search-input (watchlist mobile) */
+  .tt-order-panel-qty-input {
+    @apply tt-mobile-watchlist-search-input flex-1 min-w-0 text-center px-3 py-2.5;
+  }
+
+  .tt-order-panel-qty-quick {
+    @apply flex-1 py-1 text-xs font-medium rounded-md
+    bg-gray-100 dark:bg-white/5
+    text-gray-600 dark:text-gray-400
+    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08]
+    transition-all duration-200;
+  }
+
+  .tt-order-panel-qty-quick-max {
+    @apply flex-1 py-1 text-xs font-medium rounded-md
+    bg-primary/[0.1] dark:bg-primary-outline/[0.15]
+    text-primary dark:text-primary-outline;
+  }
+
+  .tt-order-panel-quick-row {
+    @apply flex items-center space-x-1 mt-2;
+  }
+
+  .tt-order-panel-select {
+    @apply tt-mobile-watchlist-search-input w-full px-3 py-2.5 appearance-none cursor-pointer;
+    color-scheme: light dark;
+  }
+
+  .tt-order-panel-fin-label {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+
+  .tt-order-panel-fin-value {
+    @apply text-sm font-semibold text-gray-900 dark:text-gray-100 tabular-nums;
+  }
+
+  .tt-order-panel-fin-row-sm {
+    @apply flex justify-between text-xs text-gray-500 dark:text-gray-400 tabular-nums;
+  }
+
+  .tt-order-panel-available-label {
+    @apply text-xs text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-order-panel-adv-toggle {
+    @apply w-full flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100;
+  }
+
+  .tt-order-panel-adv-stack {
+    @apply mt-3 space-y-4;
+  }
+
+  .tt-order-panel-adv-group {
+    @apply space-y-2;
+  }
+
+  .tt-order-panel-adv-row {
+    @apply flex items-center justify-between;
+  }
+
+  .tt-order-panel-adv-label {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+
+  .tt-order-panel-switch {
+    @apply w-11 h-6 rounded-full transition-colors
+    focus:ring-2 focus:ring-primary/40
+    dark:focus:ring-primary-outline/50;
+  }
+
+  .tt-order-panel-switch--on {
+    @apply bg-primary;
+  }
+
+  .tt-order-panel-switch--off {
+    @apply bg-gray-300 dark:bg-gray-600;
+  }
+
+  .tt-order-panel-switch-thumb {
+    @apply block w-4 h-4 bg-white rounded-full transform transition-transform;
+  }
+
+  .tt-order-panel-field {
+    @apply tt-mobile-watchlist-search-input w-full px-3 py-2.5;
+  }
+
+  .tt-order-panel-field--warn {
+    @apply border-amber-400 dark:border-amber-500;
+  }
+
+  .tt-order-panel-field-pl {
+    @apply pl-2;
+  }
+
+  .tt-order-panel-warn-text {
+    @apply text-xs text-amber-600 dark:text-amber-400 mt-1;
+  }
+
+  .tt-order-panel-est-block {
+    @apply px-4 py-2 border-t border-gray-200 dark:border-gray-700 space-y-1;
+  }
+
+  .tt-order-panel-est-row {
+    @apply flex justify-between text-xs;
+  }
+
+  .tt-order-panel-est-label {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-order-panel-est-profit {
+    @apply font-semibold text-green-600 dark:text-green-400 tabular-nums;
+  }
+
+  .tt-order-panel-est-loss {
+    @apply font-semibold text-red-600 dark:text-red-400 tabular-nums;
+  }
+
+  .tt-order-panel-est-rr {
+    @apply font-semibold text-gray-700 dark:text-gray-300 tabular-nums;
+  }
+
+  .tt-order-panel-submit {
+    @apply w-full py-3 rounded-lg font-semibold text-white
+    bg-primary hover:bg-primary/90
+    dark:bg-primary-outline dark:hover:bg-primary-outline/90
+    transition-all duration-200
+    active:scale-[0.98]
+    disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .tt-order-panel-foot-msg {
+    @apply text-xs text-red-500 dark:text-red-400 mt-2 text-center;
+  }
+
+  /**
+   * Shared modal shell — same backdrop + panel for all trading-terminal portals
+   * (confirm order, sell, close order, close all, share, SL/TP, InstrumentProfile overlay uses backdrop + custom inner size).
+   */
+  .tt-modal-backdrop {
+    @apply fixed inset-0 z-[9999] flex items-center justify-center p-4
+    bg-black/60 backdrop-blur-[2px];
+  }
+
+  .tt-modal-panel {
+    @apply bg-white dark:bg-dark-primary
+    rounded-2xl shadow-2xl
+    border border-black/[0.04] dark:border-white/[0.06]
+    p-6 w-full max-w-sm mx-auto;
+  }
+
+  /** Wider compact dialogs (share card, etc.) */
+  .tt-modal-panel--md {
+    @apply max-w-md;
+  }
+
+  /** Panels with internal padding/layout (e.g. ConfirmDialog footer split) */
+  .tt-modal-panel--flush {
+    @apply p-0 overflow-hidden;
+  }
+
+  /* Order confirm — content typography (panel shell = .tt-modal-panel) */
+
+  .tt-order-dialog-title {
+    @apply text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1;
+  }
+
+  .tt-order-dialog-desc {
+    @apply text-sm text-gray-500 dark:text-gray-400 mb-4;
+  }
+
+  .tt-order-dialog-rows {
+    @apply space-y-2 mb-5;
+  }
+
+  .tt-order-dialog-row {
+    @apply flex justify-between text-sm;
+  }
+
+  .tt-order-dialog-label {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-order-dialog-value {
+    @apply font-semibold text-gray-900 dark:text-gray-100;
+  }
+
+  .tt-order-dialog-value-num {
+    @apply font-semibold text-gray-900 dark:text-gray-100 tabular-nums;
+  }
+
+  .tt-order-dialog-actions {
+    @apply flex space-x-3;
+  }
+
+  .tt-order-dialog-cancel {
+    @apply flex-1 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors;
+  }
+
+  .tt-order-dialog-confirm {
+    @apply flex-1 py-2.5 text-white rounded-lg text-sm font-semibold
+    transition-colors disabled:opacity-50 disabled:cursor-not-allowed
+    bg-primary hover:bg-primary/90
+    dark:bg-primary-outline dark:hover:bg-primary-outline/90;
+  }
 
 }

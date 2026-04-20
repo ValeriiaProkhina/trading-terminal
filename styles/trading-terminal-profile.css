@@ -69,20 +69,13 @@
         truncate;
     }
 
-    /* close btn */
+    /* close btn — hover aligned with .tt-mobile-watchlist-close-btn */
     .tt-profile-header-close {
         @apply md:hidden
-        p-1.5 rounded-lg
-        transition-all duration-200
-
-        text-gray-500 dark:text-gray-400;
-    }
-
-    .tt-profile-header-close:hover {
-        @apply text-primary
-        bg-primary/5
-        dark:text-primary-outline
-        dark:bg-primary/10;
+        p-2 rounded-md
+        text-gray-400 hover:text-gray-600
+        dark:text-gray-500 dark:hover:text-gray-300
+        hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
     }
 
     /* ─────────────────────────────
@@ -948,33 +941,49 @@
     ring-offset-2 ring-offset-white dark:ring-offset-[#0b1117];
   }
 
+  /* Light UI: brand-tinted frosted thumb (glass via blur + translucent layers) */
   .tt-theme-switch-thumb {
     @apply absolute top-1/2 left-[3px]
     h-[18px] w-[18px] rounded-full pointer-events-none
 
-    bg-white/95 dark:bg-white/[0.88]
-
-    border border-white/70 dark:border-white/[0.22]
-
-    shadow-[0_2px_6px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.95)]
-    dark:shadow-[0_2px_10px_rgba(0,0,0,0.42),inset_0_1px_1px_rgba(255,255,255,0.45)]
-
     backdrop-blur-sm
+
+    border border-primary/35
+
+    shadow-[0_2px_8px_rgba(3,89,74,0.16),inset_0_1px_1px_rgba(255,255,255,0.7)]
 
     transition-transform duration-300 ease-out;
 
     transform: translateY(-50%);
+
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(3, 89, 74, 0.2) 48%,
+      rgba(3, 89, 74, 0.12) 100%
+    );
   }
 
-  /* Soft highlight — keeps thumb readable without heavy “liquid” chrome */
+  .dark .tt-theme-switch-thumb {
+    @apply border-white/[0.22];
+
+    box-shadow:
+      0 2px 10px rgba(0, 0, 0, 0.42),
+      inset 0 1px 1px rgba(255, 255, 255, 0.45);
+
+    background: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Soft highlight — glass readout; light = white sheen over brand tint */
   .tt-theme-switch-thumb::before {
     content: "";
-    @apply absolute inset-0 rounded-full pointer-events-none opacity-70;
+    @apply absolute inset-0 rounded-full pointer-events-none opacity-80;
 
     background: radial-gradient(
       circle at 30% 22%,
-      rgba(255, 255, 255, 0.95),
-      transparent 62%
+      rgba(255, 255, 255, 0.88),
+      rgba(3, 89, 74, 0.06) 42%,
+      transparent 64%
     );
   }
 
@@ -989,13 +998,13 @@
 
   /* Thumb when dark theme selected — faint brand rim + slide */
   .tt-theme-switch--active .tt-theme-switch-thumb {
-    @apply border-primary/25 dark:border-primary-outline/35;
+    @apply border-primary/40 dark:border-primary-outline/35;
 
     transform: translate(22px, -50%);
 
     box-shadow:
-      0 2px 8px rgba(3, 89, 74, 0.18),
-      inset 0 1px 1px rgba(255, 255, 255, 0.92);
+      0 2px 10px rgba(3, 89, 74, 0.22),
+      inset 0 1px 1px rgba(255, 255, 255, 0.85);
   }
 
   /* Dark UI: shorter travel so the thumb stays centered in the tinted track */
@@ -1128,14 +1137,11 @@
   }
 
   /* ── Notifications Panel ── */
-  /* ─────────────────────────────
- * Notifications (glass system)
- * ───────────────────────────── */
 
 .tt-notifications {
     @apply flex flex-col w-full h-full overflow-hidden
   
-    bg-white/[0.03] dark:bg-white/[0.02]
+    bg-white/[0.04] dark:bg-white/[0.02]
     backdrop-blur-xl;
   }
   
@@ -1146,9 +1152,9 @@
     @apply relative flex items-center justify-between
     px-3 py-2.5
   
-    border-b border-black/[0.06] dark:border-white/[0.08]
+    border-b border-gray-200/90 dark:border-white/[0.08]
   
-    bg-white/[0.05] dark:bg-white/[0.03]
+    bg-white/[0.06] dark:bg-white/[0.03]
     backdrop-blur-md;
   }
   
@@ -1159,11 +1165,18 @@
     opacity-70;
   }
 
-  /* subtle glow */
+  /* subtle glow — light: primary tint; dark: unchanged */
   .tt-notifications-header::after {
     content: "";
     @apply absolute inset-0 pointer-events-none;
-  
+    background: radial-gradient(
+      circle at 70% 0%,
+      rgba(3, 89, 74, 0.07),
+      transparent 62%
+    );
+  }
+
+  :is(.dark) .tt-notifications-header::after {
     background: radial-gradient(
       circle at 70% 0%,
       rgba(255,255,255,0.08),
@@ -1219,11 +1232,11 @@
   
   .tt-notifications-toolbar {
     @apply px-3 py-2 flex items-center justify-end flex-shrink-0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 
   :is(.dark) .tt-notifications-toolbar {
-    border-color: rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   .tt-notifications-mark-all {
@@ -1240,15 +1253,12 @@
     @apply opacity-40 cursor-not-allowed;
   }
   
+  /* hover aligned with .tt-mobile-watchlist-close-btn */
   .tt-notifications-close {
-    @apply p-1.5 rounded-md
-
-    text-gray-400
-
-    hover:text-primary dark:hover:text-primary-outline
-    hover:bg-primary/5 dark:hover:bg-primary/10
-
-    transition-all duration-150;
+    @apply p-2 rounded-md
+    text-gray-400 hover:text-gray-600
+    dark:text-gray-500 dark:hover:text-gray-300
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
   }
   
   
@@ -1264,17 +1274,20 @@
   .tt-notification {
     @apply relative rounded-xl p-3 pl-4
   
-    bg-white/[0.04] dark:bg-white/[0.03]
+    bg-white/[0.06] dark:bg-white/[0.03]
     backdrop-blur-md
   
-    border border-black/[0.06] dark:border-white/[0.08]
+    shadow-sm dark:shadow-none
+  
+    border border-gray-200/95 dark:border-white/[0.08]
   
     transition-all duration-200;
   }
   
   /* hover */
   .tt-notification:hover {
-    @apply bg-white/[0.06] dark:bg-white/[0.05];
+    @apply bg-white/[0.08] dark:bg-white/[0.05]
+    border-gray-300/90 dark:border-white/[0.08];
   }
   
   
@@ -1332,7 +1345,7 @@
   .tt-notification-type {
     @apply text-[10px] px-2 py-0.5 rounded-md
   
-    bg-white/[0.06] dark:bg-white/[0.05]
+    bg-gray-100 dark:bg-white/[0.05]
   
     text-gray-600 dark:text-gray-300;
   }
@@ -1358,7 +1371,7 @@
   .tt-chat {
     @apply flex flex-col h-full overflow-hidden
 
-    bg-white/[0.03] dark:bg-white/[0.02]
+    bg-white/[0.04] dark:bg-white/[0.02]
     backdrop-blur-xl;
   }
 
@@ -1367,9 +1380,9 @@
     px-3 py-2
     flex-shrink-0
   
-    border-b border-black/[0.06] dark:border-white/[0.08]
+    border-b border-gray-200/90 dark:border-white/[0.08]
   
-    bg-white/[0.05] dark:bg-white/[0.04]
+    bg-white/[0.06] dark:bg-white/[0.04]
     backdrop-blur-md;
   }
   
@@ -1387,6 +1400,14 @@
     @apply absolute inset-0 pointer-events-none;
     background: radial-gradient(
       circle at 80% 0%,
+      rgba(3, 89, 74, 0.07),
+      transparent 62%
+    );
+  }
+
+  :is(.dark) .tt-chat-header::after {
+    background: radial-gradient(
+      circle at 80% 0%,
       rgba(255,255,255,0.08),
       transparent 60%
     );
@@ -1397,14 +1418,13 @@
     text-gray-900 dark:text-white;
   }
 
+  /* hover aligned with .tt-mobile-watchlist-close-btn */
   .tt-chat-header-btn {
-    @apply p-1.5 rounded-lg
-    text-gray-500 dark:text-gray-400
+    @apply p-2 rounded-md
+    text-gray-400 hover:text-gray-600
+    dark:text-gray-500 dark:hover:text-gray-300
+    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
     transition-all duration-200
-
-    hover:text-primary dark:hover:text-primary-outline
-    hover:bg-primary/5 dark:hover:bg-primary/10
-
     focus:outline-none
     focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-outline/40;
   }
@@ -1425,11 +1445,11 @@
   .tt-chat-msg--user {
     @apply mr-auto max-w-[85%] px-3 py-2 rounded-xl text-left
 
-    bg-white/[0.05] dark:bg-white/[0.04]
+    bg-gray-100 dark:bg-white/[0.04]
 
     text-gray-800 dark:text-gray-200
 
-    border border-black/[0.06] dark:border-white/[0.08];
+    border border-gray-200/95 dark:border-white/[0.08];
   }
 
   .tt-chat-meta {
@@ -1441,16 +1461,25 @@
     @apply relative p-2.5
     flex-shrink-0
   
-    bg-white/[0.05] dark:bg-white/[0.04]
+    bg-white/[0.06] dark:bg-white/[0.04]
     backdrop-blur-xl
   
-    border-t border-black/[0.06] dark:border-white/[0.08];
+    border-t border-gray-200/90 dark:border-white/[0.08];
   }
   
   .tt-chat-input-wrap::before {
     content: "";
     @apply absolute top-0 left-0 right-0 h-px;
   
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(3, 89, 74, 0.26),
+      transparent
+    );
+  }
+
+  :is(.dark) .tt-chat-input-wrap::before {
     background: linear-gradient(
       to right,
       transparent,
@@ -1465,20 +1494,20 @@
   
     bg-white/[0.06] dark:bg-white/[0.05]
   
-    border border-black/[0.06] dark:border-white/[0.08]
+    border border-gray-300/90 dark:border-white/[0.08]
   
     text-gray-900 dark:text-white
     placeholder:text-gray-500
   
     resize-none
   
-    hover:border-black/[0.12] dark:hover:border-white/[0.14]
+    hover:border-gray-400 dark:hover:border-white/[0.14]
     hover:bg-white/[0.08] dark:hover:bg-white/[0.07]
   
     focus:outline-none
     focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-outline/40
     focus:border-primary/40 dark:focus:border-primary-outline/40
-    focus:bg-white/[0.08] dark:focus:bg-white/[0.07]
+    focus:bg-white dark:focus:bg-white/[0.07]
   
     transition-all duration-200;
   }
@@ -1496,6 +1525,12 @@
     transition-all duration-150;
   
     box-shadow:
+      0 4px 14px rgba(3, 89, 74, 0.22),
+      0 0 0 1px rgba(0, 0, 0, 0.05) inset;
+  }
+
+  :is(.dark) .tt-chat-send {
+    box-shadow:
       0 4px 10px rgba(0,0,0,0.18),
       0 0 0 1px rgba(255,255,255,0.06) inset;
   }
@@ -1505,8 +1540,14 @@
     @apply bg-primary dark:bg-primary/90;
   
     box-shadow:
-    0 2px 6px rgba(0,0,0,0.18),
-    0 0 6px rgba(16,185,129,0.25);
+      0 3px 10px rgba(3, 89, 74, 0.28),
+      0 0 8px rgba(16, 185, 129, 0.22);
+  }
+
+  :is(.dark) .tt-chat-send:hover {
+    box-shadow:
+      0 2px 6px rgba(0,0,0,0.18),
+      0 0 6px rgba(16,185,129,0.25);
   }
   
   /* ACTIVE  */
@@ -1519,38 +1560,6 @@
     @apply opacity-40 cursor-not-allowed;
     transform: none;
     box-shadow: none;
-  }
-
-  /* ── Scrollbars ── */
-  .tt-chat-body::-webkit-scrollbar,
-  .tt-chat-input::-webkit-scrollbar {
-    width: 3px;
-  }
-
-  .tt-chat-body::-webkit-scrollbar-track,
-  .tt-chat-input::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .tt-chat-body::-webkit-scrollbar-thumb,
-  .tt-chat-input::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.12);
-    border-radius: 99px;
-  }
-
-  :is(.dark) .tt-chat-body::-webkit-scrollbar-thumb,
-  :is(.dark) .tt-chat-input::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .tt-chat-body::-webkit-scrollbar-thumb:hover,
-  .tt-chat-input::-webkit-scrollbar-thumb:hover {
-    background: rgba(3, 89, 74, 0.35);
-  }
-
-  :is(.dark) .tt-chat-body::-webkit-scrollbar-thumb:hover,
-  :is(.dark) .tt-chat-input::-webkit-scrollbar-thumb:hover {
-    background: rgba(100, 241, 187, 0.30);
   }
 
 }
