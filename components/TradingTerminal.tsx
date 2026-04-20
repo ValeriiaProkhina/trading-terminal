@@ -200,7 +200,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 mb-4">
           <div className="min-w-0">
-            <div className="text-xs uppercase tracking-wide text-white/50 mb-1">
+            <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-white/50 mb-1">
               {ip.title}
             </div>
             <h3 className="tt-order-dialog-title mb-0 truncate">
