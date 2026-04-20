@@ -84,8 +84,7 @@ describe('ConfirmDialog', () => {
       const onCancel = vi.fn();
       renderDialog({ onCancel });
 
-      // The outer overlay div has the backdrop-blur-sm class and the onClick=onCancel
-      const backdrop = document.querySelector('.backdrop-blur-sm')!;
+      const backdrop = document.querySelector('.tt-modal-backdrop')!;
       fireEvent.click(backdrop);
 
       expect(onCancel).toHaveBeenCalledOnce();
@@ -95,8 +94,7 @@ describe('ConfirmDialog', () => {
       const onCancel = vi.fn();
       renderDialog({ onCancel });
 
-      // The inner dialog card with rounded-xl is the content div that stops propagation
-      const dialogContent = document.querySelector('.rounded-xl')!;
+      const dialogContent = document.querySelector('.tt-modal-panel')!;
       fireEvent.click(dialogContent);
 
       expect(onCancel).not.toHaveBeenCalled();
@@ -111,9 +109,8 @@ describe('ConfirmDialog', () => {
       const iconWrapper = document.querySelector('.bg-red-100');
       expect(iconWrapper).toBeInTheDocument();
 
-      // The confirm button should have red text class
       const confirmBtn = screen.getByRole('button', { name: 'Confirm' });
-      expect(confirmBtn.className).toContain('text-red-600');
+      expect(confirmBtn.className).toContain('tt-order-dialog-confirm--danger');
     });
 
     it('applies blue-themed classes when danger=false (default)', () => {
@@ -123,9 +120,8 @@ describe('ConfirmDialog', () => {
       const iconWrapper = document.querySelector('.bg-blue-100');
       expect(iconWrapper).toBeInTheDocument();
 
-      // The confirm button should have blue text class
       const confirmBtn = screen.getByRole('button', { name: 'Confirm' });
-      expect(confirmBtn.className).toContain('text-blue-600');
+      expect(confirmBtn.className).toContain('tt-order-dialog-confirm');
     });
   });
 

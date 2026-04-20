@@ -268,19 +268,20 @@
   }
 
   .tt-portfolio-new-trade-btn {
-    @apply inline-flex items-center gap-1 shrink-0 px-2.5 py-1 text-[11px] font-medium rounded-md
-  
-      text-white bg-primary hover:bg-primary/90
-  
-      dark:bg-primary-outline dark:hover:bg-primary-outline/90 dark:text-dark-primary
-  
-      shadow-[0_1px_4px_rgba(3,89,74,0.2)] dark:shadow-[0_1px_8px_rgba(100,241,187,0.15)]
-  
-      transition-colors duration-200
-  
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40
-  
-      dark:focus-visible:ring-primary-outline/50;
+    @apply tt-btn shrink-0 px-2.5 py-1 rounded-md
+
+    text-primary dark:text-primary-outline
+
+    bg-primary/[0.12] dark:bg-primary/[0.16]
+
+    border border-primary/[0.30] dark:border-primary-outline/[0.40]
+
+    hover:bg-primary/[0.18] dark:hover:bg-primary/[0.22]
+
+    shadow-[0_1px_4px_rgba(3,89,74,0.12)]
+    dark:shadow-[0_1px_8px_rgba(0,0,0,0.25)]
+
+    focus-visible:ring-primary/[0.30] dark:focus-visible:ring-primary-outline/[0.40];
   }
 
   .tt-portfolio-new-trade-btn :is(svg) {

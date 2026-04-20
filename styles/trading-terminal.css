@@ -668,11 +668,16 @@
     @apply text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px];
   }
 
+  /**
+   * Order sheet + modal header close — same as `.tt-profile-header-close`, but always visible
+   * (profile uses `md:hidden` on that control; here we override for desktop modals/panels).
+   */
   .tt-order-panel-close {
-    @apply p-2 rounded-md
-    text-gray-400 hover:text-gray-600
-    dark:text-gray-500 dark:hover:text-gray-300
-    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
+    @apply tt-profile-header-close shrink-0 md:!inline-flex md:items-center md:justify-center;
+  }
+
+  .tt-order-panel-close :is(svg) {
+    @apply shrink-0 text-current;
   }
 
   .tt-order-panel-buy-wrap {
@@ -688,6 +693,53 @@
 
   .tt-order-panel-buy-price {
     @apply text-lg mt-1 text-primary dark:text-primary-outline;
+  }
+
+  /* Sell sheet — layout mirrors buy (wrap + accent box + sections); colors = red */
+  .tt-order-panel-sell-entry {
+    @apply px-4 py-3
+    border-b border-black/[0.04] dark:border-white/[0.06]
+    bg-gray-50/90 dark:bg-white/[0.03];
+  }
+
+  .tt-order-panel-sell-entry-label {
+    @apply text-xs text-gray-500 dark:text-gray-400 mb-0.5;
+  }
+
+  .tt-order-panel-sell-entry-value {
+    @apply text-lg font-bold text-gray-900 dark:text-gray-100 tabular-nums;
+  }
+
+  .tt-order-panel-sell-wrap {
+    @apply px-4 py-4;
+  }
+
+  .tt-order-panel-sell-box {
+    @apply w-full py-3 px-4 rounded-lg font-semibold text-center
+    bg-red-500/[0.08] dark:bg-red-500/[0.12]
+    text-red-600 dark:text-red-400
+    border border-red-500/[0.22] dark:border-red-400/[0.32];
+  }
+
+  .tt-order-panel-sell-price {
+    @apply text-lg mt-1 text-red-600 dark:text-red-400 tabular-nums;
+  }
+
+  .tt-order-panel-qty-quick-max--sell {
+    @apply flex-1 py-1 text-xs font-medium rounded-md
+    bg-red-500/[0.1] dark:bg-red-500/[0.14]
+    text-red-600 dark:text-red-400
+    hover:bg-red-500/[0.14] dark:hover:bg-red-500/[0.2]
+    transition-all duration-200;
+  }
+
+  .tt-order-panel-sell-submit {
+    @apply w-full py-3 rounded-lg font-semibold text-white
+    bg-red-600 hover:bg-red-600/90
+    dark:bg-red-600 dark:hover:bg-red-500
+    transition-all duration-200
+    active:scale-[0.98]
+    disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .tt-order-panel-section {
@@ -892,14 +944,60 @@
    */
   .tt-modal-backdrop {
     @apply fixed inset-0 z-[9999] flex items-center justify-center p-4
-    bg-black/60 backdrop-blur-[2px];
+    bg-black/60 backdrop-blur-[2px]
+    transition-opacity duration-200;
+  }
+
+  /** Softer dim + less blur — use alongside `.tt-modal-backdrop` when stacking or for lighter feel */
+  .tt-modal-backdrop--soft {
+    @apply bg-black/45 backdrop-blur-none;
   }
 
   .tt-modal-panel {
-    @apply bg-white dark:bg-dark-primary
-    rounded-2xl shadow-2xl
-    border border-black/[0.04] dark:border-white/[0.06]
-    p-6 w-full max-w-sm mx-auto;
+    @apply relative isolate
+    bg-white/[0.75] dark:bg-[#0b1117]/80
+    backdrop-blur-xl
+    rounded-2xl
+    border border-black/[0.06] dark:border-white/[0.08]
+    shadow-[0_20px_60px_rgba(0,0,0,0.25)]
+    p-5 w-full max-w-sm mx-auto
+    transition-all duration-200 ease-out;
+  }
+
+  @keyframes tt-modal-panel-share-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .tt-modal-panel--share {
+    @apply bg-gradient-to-br from-[#1a1d29] to-[#252936];
+    animation: tt-modal-panel-share-in 200ms ease-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tt-modal-panel--share {
+      animation: none;
+    }
+  }
+
+  .tt-modal-panel::before {
+    content: "";
+    @apply absolute inset-0 z-0 rounded-2xl pointer-events-none;
+    background: radial-gradient(
+      circle at 80% 0%,
+      rgba(255, 255, 255, 0.08),
+      transparent 60%
+    );
+  }
+
+  .tt-modal-panel > * {
+    @apply relative z-[1];
   }
 
   /** Wider compact dialogs (share card, etc.) */
@@ -910,6 +1008,11 @@
   /** Panels with internal padding/layout (e.g. ConfirmDialog footer split) */
   .tt-modal-panel--flush {
     @apply p-0 overflow-hidden;
+  }
+
+  /** Long body content — scroll inside panel, keep header/footer layout in markup */
+  .tt-modal-panel--scroll {
+    @apply max-h-[85vh] overflow-y-auto;
   }
 
   /* Order confirm — content typography (panel shell = .tt-modal-panel) */
@@ -943,18 +1046,54 @@
   }
 
   .tt-order-dialog-actions {
-    @apply flex space-x-3;
+    @apply flex gap-2 mt-5;
   }
 
+  /**
+   * Order modal footer buttons: `.tt-btn` defaults to text-[11px] (dense UI rails).
+   * Dialog CTAs need text-sm + comfortable tap target so they match portal confirms
+   * and beat base `button { font-size: var(--text-base) }` where cascade is ambiguous.
+   */
   .tt-order-dialog-cancel {
-    @apply flex-1 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors;
+    @apply tt-btn tt-btn--ghost flex-1
+    text-sm font-semibold py-2.5;
   }
 
   .tt-order-dialog-confirm {
-    @apply flex-1 py-2.5 text-white rounded-lg text-sm font-semibold
-    transition-colors disabled:opacity-50 disabled:cursor-not-allowed
-    bg-primary hover:bg-primary/90
-    dark:bg-primary-outline dark:hover:bg-primary-outline/90;
+    @apply tt-btn tt-btn--primary flex-1
+    text-sm font-semibold py-2.5;
+  }
+
+  /**
+   * Destructive confirm — single definition (no `tt-btn--danger` stack) so every portal
+   * (close-all, sell confirm, etc.) renders identical: same size as cancel + outline red CTA.
+   */
+  .tt-order-dialog-confirm--danger {
+    @apply inline-flex items-center justify-center gap-1.5 flex-1
+    rounded-lg px-3 py-2.5 text-sm font-semibold
+    transition-all duration-200
+    focus-visible:outline-none focus-visible:ring-2
+    disabled:opacity-50 disabled:cursor-not-allowed
+    text-red-600 dark:text-red-400
+    bg-red-500/10 dark:bg-red-500/15
+    border border-red-500/30 dark:border-red-400/35
+    hover:bg-red-500/20 dark:hover:bg-red-500/25
+    focus-visible:ring-red-500/40 dark:focus-visible:ring-red-400/45;
+  }
+
+  /** One full-width primary (or stacked actions); children `.tt-btn` span full row */
+  .tt-order-dialog-actions--single {
+    @apply flex flex-col gap-2 mt-5;
+  }
+
+  .tt-order-dialog-actions--single .tt-btn {
+    @apply w-full;
+  }
+
+  /** Flush modal card (e.g. ConfirmDialog): footer full-bleed under padded body, no extra top gap */
+  .tt-order-dialog-actions--flush {
+    @apply flex gap-2 mt-0 px-5 py-3
+    border-t border-black/[0.06] dark:border-white/[0.08];
   }
 
 }

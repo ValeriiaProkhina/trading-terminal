@@ -158,7 +158,7 @@
   }
 
   .tt-deposit-btn-create {
-    @apply tt-btn tt-btn--primary;
+    @apply tt-btn tt-btn--primary w-full;
   }
 
   .tt-deposit-spinner-btn {
@@ -219,11 +219,11 @@
   }
 
   .tt-deposit-btn-confirm {
-    @apply tt-btn tt-btn--primary;
+    @apply tt-btn tt-btn--primary w-full;
   }
 
   .tt-deposit-btn-cancel {
-    @apply tt-btn tt-btn--ghost;
+    @apply tt-btn tt-btn--ghost w-full;
   }
 
   .tt-deposit-history-card {

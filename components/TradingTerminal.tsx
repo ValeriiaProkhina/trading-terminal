@@ -194,16 +194,16 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-gray-900 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.25)] border border-gray-200/70 dark:border-gray-800 max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col"
+        className="tt-modal-panel tt-modal-panel--scroll max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-gray-50 to-white dark:from-gray-900 dark:to-gray-900 border-b border-gray-200/70 dark:border-gray-800">
+        <div className="flex items-center justify-between px-5 py-4 mb-4">
           <div className="min-w-0">
-            <div className="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+            <div className="text-xs uppercase tracking-wide text-white/50 mb-1">
               {ip.title}
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white truncate mt-0.5">
+            <h3 className="tt-order-dialog-title mb-0 truncate">
               {symbol}
             </h3>
           </div>
@@ -211,7 +211,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
           <button
             type="button"
             onClick={onClose}
-            className="flex-shrink-0 p-2 rounded-lg transition-colors text-gray-500 dark:text-gray-400 hover:bg-gray-200/70 dark:hover:bg-gray-800"
+            className="tt-order-panel-close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -6511,17 +6511,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {closeAllInstrument && createPortal(
         <div className="tt-modal-backdrop" onClick={() => setCloseAllInstrument(null)}>
           <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-bold tracking-tight text-gray-900 dark:text-gray-100 mb-2">{t.closeAllConfirm || 'Close all orders?'}</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t.closeAllConfirmDesc || 'Are you sure you want to close all open orders for this instrument?'}</p>
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-5">{closeAllInstrument}</p>
-            <div className="flex gap-3">
+            <h3 className="tt-order-dialog-title">{t.closeAllConfirm || 'Close all orders?'}</h3>
+            <p className="tt-order-dialog-desc">{t.closeAllConfirmDesc || 'Are you sure you want to close all open orders for this instrument?'}</p>
+            <div className="tt-order-dialog-rows">
+              <div className="tt-order-dialog-row">
+                <span className="tt-order-dialog-label">{t.orderInstrument || 'Instrument'}</span>
+                <span className="tt-order-dialog-value">{closeAllInstrument}</span>
+              </div>
+            </div>
+            <div className="tt-order-dialog-actions">
               <button
+                type="button"
                 onClick={() => setCloseAllInstrument(null)}
-                className="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-gray-300 hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
+                className="tt-order-dialog-cancel"
               >
                 {t.orderCancel || 'Cancel'}
               </button>
               <button
+                type="button"
                 disabled={isClosingOrder}
                 onClick={async () => {
                   setIsClosingOrder(true);
@@ -6582,7 +6589,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setIsClosingOrder(false);
                   }
                 }}
-                className="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-red-500 dark:bg-red-600 text-white hover:bg-red-600 dark:hover:bg-red-700 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 dark:focus-visible:ring-red-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="tt-order-dialog-confirm--danger"
               >
                 {isClosingOrder ? (t.closingOrder || 'Closing...') : (t.orderConfirm || 'Confirm')}
               </button>
@@ -7387,13 +7394,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             onClick={() => closeSellPanel()}
           />
           <div className={`tt-order-panel tt-scrollbar-glass${sellPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
-            {/* Header */}
-            <div className="px-4 py-3 border-b border-black/[0.04] dark:border-white/[0.06] flex items-center justify-between shrink-0 max-md:bg-white max-md:dark:bg-dark-primary md:bg-white/80 md:dark:bg-dark-primary/80 md:backdrop-blur-sm">
-              <div className="flex items-center space-x-2">
+            {/* Header — same shell as buy panel */}
+            <div className="tt-order-panel-header">
+              <div className="tt-order-panel-head-left">
                 <InstrumentLogo symbol={orderToSell.instrument_symbol} fallbackIcon="🔴" />
                 <div>
-                  <div className="font-semibold text-gray-900 dark:text-gray-100">{orderToSell.instrument_symbol}</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">{t.sellOrder || 'Sell Order'}</div>
+                  <div className="tt-order-panel-title">{orderToSell.instrument_symbol}</div>
+                  <div className="tt-order-panel-meta">{t.sellOrder || 'Sell Order'}</div>
                 </div>
               </div>
               <button
@@ -7405,33 +7412,38 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </button>
             </div>
 
-            {/* Entry price */}
-            <div className="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
-              <div className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">
+            {/* Entry price — compact strip before sell quote (sell-only) */}
+            <div className="tt-order-panel-sell-entry">
+              <div className="tt-order-panel-sell-entry-label">
                 {t.entryPrice || 'Entry price'}
               </div>
-              <div className="text-lg font-bold text-gray-900 dark:text-gray-100">
+              <div className="tt-order-panel-sell-entry-value">
                 ${formatPrice(typeof orderToSell.price === 'number' ? orderToSell.price : parseFloat(String(orderToSell.price || 0)), instrumentData?.category)}
               </div>
             </div>
 
-            {/* Sell Price Display */}
-            <div className="px-4 py-4">
-              <div className="w-full py-3 px-4 rounded-lg font-semibold bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 border-2 border-red-500 text-center">
+            {/* Sell price — mirrors tt-order-panel-buy-wrap / buy-box */}
+            <div className="tt-order-panel-sell-wrap">
+              <div className="tt-order-panel-sell-box">
                 {t.sell}
-                <div className="text-lg mt-1 text-red-600 dark:text-red-400">${formatPrice(currentPrice, instrumentData?.category)}</div>
+                <div className="tt-order-panel-sell-price">
+                  ${formatPrice(currentPrice, instrumentData?.category)}
+                </div>
               </div>
             </div>
 
-            {/* Quantity */}
-            <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t.quantity}
-              </label>
-              <div className="flex items-center space-x-2">
+            {/* Quantity — same structure as buy panel */}
+            <div className="tt-order-panel-section">
+              <div className="tt-order-panel-qty-head">
+                <label className="tt-order-panel-label mb-0">
+                  {t.quantity}
+                </label>
+              </div>
+              <div className="tt-order-panel-row-flex">
                 <button
+                  type="button"
                   onClick={() => setSellQuantity(Math.max(1, sellQuantity - 1))}
-                  className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                  className="tt-order-panel-step-btn"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -7443,57 +7455,67 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setSellQuantity(val);
                   }}
                   onWheel={(e) => e.currentTarget.blur()}
-                  className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-center bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  className="tt-order-panel-qty-input"
                   min="1"
                   max={maxQuantity}
                 />
                 <button
+                  type="button"
                   onClick={() => setSellQuantity(Math.min(maxQuantity, sellQuantity + 1))}
-                  className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                  className="tt-order-panel-step-btn"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
-              {/* Quick sell quantity buttons */}
-              <div className="flex items-center space-x-1 mt-2">
+              <div className="tt-order-panel-quick-row">
                 {maxQuantity > 1 && [0.25, 0.5, 0.75].map((pct) => {
                   const qty = Math.max(1, Math.floor(maxQuantity * pct));
                   return (
                     <button
                       key={pct}
+                      type="button"
                       onClick={() => setSellQuantity(qty)}
-                      className="flex-1 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+                      className="tt-order-panel-qty-quick"
                     >
                       {Math.round(pct * 100)}%
                     </button>
                   );
                 })}
                 <button
+                  type="button"
                   onClick={() => setSellQuantity(maxQuantity)}
-                  className="flex-1 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-red-600 dark:text-red-400"
+                  className="tt-order-panel-qty-quick-max--sell"
                 >
                   {t.quickQtyMax || 'Max'}
                 </button>
               </div>
             </div>
 
-            {/* Financial Details */}
-            <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 space-y-3">
-              <div className="flex justify-between">
-                <span className="text-sm text-gray-600 dark:text-gray-400">{t.value}</span>
-                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
+            {/* Financial details — same row pattern as buy */}
+            <div className="tt-order-panel-section-space">
+              <div className="tt-order-panel-fin-row">
+                <span className="tt-order-panel-fin-label">{t.value}</span>
+                <span className="tt-order-panel-fin-value">
                   ${formatPrice(currentPrice * sellQuantity, instrumentData?.category)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-sm text-gray-600 dark:text-gray-400">{t.entryPrice || 'Entry price'}</span>
-                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
+              <div className="tt-order-panel-fin-row">
+                <span className="tt-order-panel-fin-label">{t.entryPrice || 'Entry price'}</span>
+                <span className="tt-order-panel-fin-value">
                   ${formatPrice(typeof orderToSell.price === 'number' ? orderToSell.price : parseFloat(String(orderToSell.price || 0)), instrumentData?.category)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-sm text-gray-600 dark:text-gray-400">{t.tableHeaders.estimatedPL}</span>
-                <span className={`text-sm font-semibold tabular-nums ${displayPl != null ? (displayPl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-500 dark:text-gray-400'}`}>
+              <div className="tt-order-panel-fin-row">
+                <span className="tt-order-panel-fin-label">{t.tableHeaders.estimatedPL}</span>
+                <span
+                  className={
+                    displayPl != null
+                      ? displayPl >= 0
+                        ? 'tt-order-panel-est-profit text-sm'
+                        : 'tt-order-panel-est-loss text-sm'
+                      : 'tt-order-panel-fin-value text-sm'
+                  }
+                >
                   {displayPl != null
                     ? formatPL(displayPl)
                     + (displayPlPct != null ? ` (${displayPlPct >= 0 ? '+' : ''}${displayPlPct.toFixed(2)}%)` : '')
@@ -7502,58 +7524,62 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             </div>
 
-            {/* Place Sell Order Button */}
-            <div className="px-4 py-4 border-t border-gray-200 dark:border-gray-700 mt-auto">
+            {/* Place sell — footer matches buy submit slot; red CTA */}
+            <div className="tt-order-panel-section-mt">
               <button
+                type="button"
                 disabled={isClosingOrder || isSellMarketClosed}
                 onClick={() => setShowSellConfirm(true)}
-                className="w-full py-3 px-4 bg-red-500 dark:bg-red-600 text-white rounded-lg font-semibold hover:bg-red-600 dark:hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="tt-order-panel-sell-submit"
               >
                 {isClosingOrder ? (t.closingOrder || 'Closing order...') : `${t.sell} ${sellQuantity.toFixed(0)}`}
               </button>
               {isSellMarketClosed && (
-                <p className="text-xs text-red-500 dark:text-red-400 mt-2 text-center">{t.marketClosedCannotTrade || 'Trading is unavailable while the exchange is closed'}</p>
+                <p className="tt-order-panel-foot-msg">{t.marketClosedCannotTrade || 'Trading is unavailable while the exchange is closed'}</p>
               )}
             </div>
 
-            {/* Sell Confirmation Dialog */}
-            {showSellConfirm && createPortal(
+          </div>
+          {/* Sell Confirmation Dialog — portal sibling of panel (same shell as close-all) */}
+          {showSellConfirm && createPortal(
               <div className="tt-modal-backdrop" onClick={() => setShowSellConfirm(false)}>
                 <div className="tt-modal-panel" onClick={(e) => e.stopPropagation()}>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">{t.confirmSell || 'Confirm Sale'}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t.confirmSellDesc || 'Review your sell order:'}</p>
-                  <div className="space-y-2 mb-5">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.orderInstrument || 'Instrument'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">{orderToSell.instrument_symbol}</span>
+                  <h3 className="tt-order-dialog-title">{t.confirmSell || 'Confirm Sale'}</h3>
+                  <p className="tt-order-dialog-desc">{t.confirmSellDesc || 'Review your sell order:'}</p>
+                  <div className="tt-order-dialog-rows">
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderInstrument || 'Instrument'}</span>
+                      <span className="tt-order-dialog-value">{orderToSell.instrument_symbol}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.orderQuantity || 'Quantity'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">{sellQuantity}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderQuantity || 'Quantity'}</span>
+                      <span className="tt-order-dialog-value">{sellQuantity}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.entryPrice || 'Entry price'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">${formatPrice(entryPriceNum, instrumentData?.category)}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.entryPrice || 'Entry price'}</span>
+                      <span className="tt-order-dialog-value">${formatPrice(entryPriceNum, instrumentData?.category)}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.currentPrice || 'Current price'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">${formatPrice(currentPrice, instrumentData?.category)}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.currentPrice || 'Current price'}</span>
+                      <span className="tt-order-dialog-value">${formatPrice(currentPrice, instrumentData?.category)}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t.tableHeaders.estimatedPL}</span>
-                      <span className={`font-semibold ${displayPl != null ? (displayPl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-500'}`}>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.tableHeaders.estimatedPL}</span>
+                      <span className={`tt-order-dialog-value ${displayPl != null ? (displayPl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-500 dark:text-gray-400'}`}>
                         {displayPl != null ? formatPL(displayPl) : '—'}
                       </span>
                     </div>
                   </div>
-                  <div className="flex space-x-3">
+                  <div className="tt-order-dialog-actions">
                     <button
+                      type="button"
                       onClick={() => setShowSellConfirm(false)}
-                      className="flex-1 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                      className="tt-order-dialog-cancel"
                     >
                       {t.orderCancel || 'Cancel'}
                     </button>
                     <button
+                      type="button"
                       disabled={isClosingOrder}
                       onClick={async () => {
                         if (isClosingOrder) return;
@@ -7628,7 +7654,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           setIsClosingOrder(false);
                         }
                       }}
-                      className="flex-1 py-2.5 bg-red-500 dark:bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-600 dark:hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="tt-order-dialog-confirm--danger"
                     >
                       {isClosingOrder ? (t.closingOrder || 'Closing...') : (t.orderConfirm || 'Confirm')}
                     </button>
@@ -7637,7 +7663,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>,
               document.body
             )}
-          </div>
           </>
         );
       })()}
@@ -7772,9 +7797,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             return createPortal(
               <div className="tt-modal-backdrop" onClick={() => setCloseConfirmOrderId(null)}>
                 <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">{t.confirmCloseOrder || 'Close Order?'}</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{t.confirmCloseOrderDesc || 'Are you sure you want to close this order?'}</p>
-                  <div className="space-y-2 mb-5 text-sm">
+                  <h3 className="tt-order-dialog-title">{t.confirmCloseOrder || 'Close Order?'}</h3>
+                  <p className="tt-order-dialog-desc">{t.confirmCloseOrderDesc || 'Are you sure you want to close this order?'}</p>
+                  <div className="tt-order-dialog-rows">
                     <div className="flex justify-between">
                       <span className="text-gray-500 dark:text-gray-400">{t.orderInstrument || 'Instrument'}</span>
                       <span className="font-semibold text-gray-900 dark:text-gray-100">{orderToClose.instrument_symbol}</span>
@@ -7794,10 +7819,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </span>
                     </div>
                   </div>
-                  <div className="flex gap-3">
+                  <div className="tt-order-dialog-actions">
                     <button
                       onClick={() => setCloseConfirmOrderId(null)}
-                      className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                      className="tt-order-dialog-cancel"
                     >
                       {t.orderCancel || 'Cancel'}
                     </button>
@@ -7862,7 +7887,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           setIsClosingOrder(false);
                         }
                       }}
-                      className="flex-1 py-2.5 bg-red-500 dark:bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-600 dark:hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="tt-order-dialog-confirm--danger"
                     >
                       {isClosingOrder ? (t.closingOrder || 'Closing...') : (t.orderConfirm || 'Confirm')}
                     </button>
@@ -8092,7 +8117,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Модальное окно «Поделиться сделкой» */}
       {shareOrder != null && createPortal(
         <div className="tt-modal-backdrop" onClick={() => setShareOrder(null)}>
-          <div className="tt-modal-panel tt-modal-panel--md flex flex-col gap-4" onClick={e => e.stopPropagation()}>
+          <div className="tt-modal-panel tt-modal-panel--md tt-modal-panel--share flex flex-col gap-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between w-full gap-2">
               <h3 className="tt-order-dialog-title mb-0">{t.shareTrade || 'Share trade'}</h3>
               <button type="button" onClick={() => setShareOrder(null)} className="tt-order-panel-close shrink-0" aria-label={t.orders?.cancel ?? 'Close'}>
@@ -8170,7 +8195,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 />
               </div>
             </div>
-            <div className="tt-order-dialog-actions mt-5">
+            <div className="tt-order-dialog-actions">
               <button
                 type="button"
                 onClick={() => setEditSlTpOrderId(null)}

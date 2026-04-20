@@ -706,15 +706,15 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
       </div>
 
       {shareOrder != null && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShareOrder(null)} role="dialog" aria-modal="true" aria-labelledby="share-trade-title">
-          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl max-w-md w-full p-4 flex flex-col items-center gap-4" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between w-full">
-              <h3 id="share-trade-title" className="font-semibold text-gray-900 dark:text-white">{t.shareTrade}</h3>
-              <button type="button" onClick={() => setShareOrder(null)} className="p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300" aria-label="Close">
+        <div className="tt-modal-backdrop" onClick={() => setShareOrder(null)} role="dialog" aria-modal="true" aria-labelledby="share-trade-title">
+          <div className="tt-modal-panel tt-modal-panel--md tt-modal-panel--share flex flex-col gap-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between w-full gap-2">
+              <h3 id="share-trade-title" className="tt-order-dialog-title mb-0">{t.shareTrade}</h3>
+              <button type="button" onClick={() => setShareOrder(null)} className="tt-order-panel-close shrink-0" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex justify-center" ref={shareCardRef}>
+            <div className="flex justify-center w-full" ref={shareCardRef}>
               <ShareTradeCard order={shareOrder} isClosed={shareOrderClosed} />
             </div>
             <div className="w-full">
@@ -738,9 +738,9 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                     toast.error(e?.message || t.error);
                   }
                 }}
-                className="w-full py-2.5 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600 active:bg-blue-700 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="tt-order-dialog-confirm w-full flex items-center justify-center gap-2 !flex-none"
               >
-                <FileDown className="w-4 h-4" />
+                <FileDown className="w-4 h-4 shrink-0" />
                 {t.downloadImage}
               </button>
             </div>
@@ -749,43 +749,45 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
       )}
 
       {editSlTpOrderId != null && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setEditSlTpOrderId(null)} role="dialog" aria-modal="true" aria-labelledby="edit-sltp-title">
-          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl max-w-sm w-full p-4" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3">
-              <h3 id="edit-sltp-title" className="font-semibold text-gray-900 dark:text-white">{t.editSlTp}</h3>
-              <button type="button" onClick={() => setEditSlTpOrderId(null)} className="p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300" aria-label="Close">
+        <div className="tt-modal-backdrop" onClick={() => setEditSlTpOrderId(null)} role="dialog" aria-modal="true" aria-labelledby="edit-sltp-title">
+          <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between w-full gap-2 mb-4">
+              <h3 id="edit-sltp-title" className="tt-order-dialog-title mb-0">{t.editSlTp}</h3>
+              <button type="button" onClick={() => setEditSlTpOrderId(null)} className="tt-order-panel-close shrink-0" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t.tableHeaders?.stopLoss ?? t.stopLoss}</label>
+                <label className="tt-order-panel-label mb-1.5" htmlFor="portfolio-edit-sl">{t.tableHeaders?.stopLoss ?? t.stopLoss}</label>
                 <input
+                  id="portfolio-edit-sl"
                   type="number"
                   step="0.01"
                   value={editSlTpSl}
                   onChange={e => setEditSlTpSl(e.target.value)}
                   placeholder="—"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
+                  className="tt-wd-input w-full"
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t.tableHeaders?.takeProfit ?? t.takeProfit}</label>
+                <label className="tt-order-panel-label mb-1.5" htmlFor="portfolio-edit-tp">{t.tableHeaders?.takeProfit ?? t.takeProfit}</label>
                 <input
+                  id="portfolio-edit-tp"
                   type="number"
                   step="0.01"
                   value={editSlTpTp}
                   onChange={e => setEditSlTpTp(e.target.value)}
                   placeholder="—"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
+                  className="tt-wd-input w-full"
                 />
               </div>
             </div>
-            <div className="flex gap-2 mt-4">
+            <div className="tt-order-dialog-actions">
               <button
                 type="button"
                 onClick={() => setEditSlTpOrderId(null)}
-                className="flex-1 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600"
+                className="tt-order-dialog-cancel"
               >
                 {t.orders?.cancel || t.cancelPendingOrder}
               </button>
@@ -832,7 +834,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                     toast.error(e?.message || t.error, { duration: 5000 });
                   }
                 }}
-                className="flex-1 py-2 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
+                className="tt-order-dialog-confirm"
               >
                 {t.save}
               </button>

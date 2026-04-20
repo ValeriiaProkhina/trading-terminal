@@ -43,7 +43,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-5">
-          <div className="flex items-start space-x-3">
+          <div className="flex items-start gap-3">
             <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
               danger
                 ? 'bg-red-100 dark:bg-red-900/30'
@@ -54,31 +54,19 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               }`} />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                {title}
-              </h3>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                {message}
-              </p>
+              <h3 className="tt-order-dialog-title mb-0">{title}</h3>
+              <p className="tt-order-dialog-desc mt-1 mb-0">{message}</p>
             </div>
           </div>
         </div>
-        <div className="flex border-t border-gray-200 dark:border-gray-700">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-          >
+        <div className="tt-order-dialog-actions--flush">
+          <button type="button" onClick={onCancel} className="tt-order-dialog-cancel">
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`flex-1 px-4 py-3 text-sm font-semibold border-l border-gray-200 dark:border-gray-700 transition-colors ${
-              danger
-                ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
-                : 'text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
-            }`}
+            className={danger ? 'tt-order-dialog-confirm--danger' : 'tt-order-dialog-confirm'}
           >
             {confirmLabel}
           </button>

@@ -85,7 +85,7 @@
 
   .tt-wd-btn-submit,
   .tt-wd-btn-confirm {
-    @apply tt-btn tt-btn--primary;
+    @apply tt-btn tt-btn--primary w-full;
   }
 
   /* secondary (cancel / link) */

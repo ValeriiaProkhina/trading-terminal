@@ -69,13 +69,18 @@
         truncate;
     }
 
-    /* close btn — hover aligned with .tt-mobile-watchlist-close-btn */
+    /* close btn — hover: brand accent on label + X (currentColor) */
     .tt-profile-header-close {
         @apply md:hidden
         p-2 rounded-md
-        text-gray-400 hover:text-gray-600
-        dark:text-gray-500 dark:hover:text-gray-300
-        hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
+        text-gray-400 hover:text-primary
+        dark:text-gray-500 dark:hover:text-primary-outline
+        hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
+        transition-colors duration-200;
+    }
+
+    .tt-profile-header-close :is(svg) {
+        @apply shrink-0 text-current;
     }
 
     /* ─────────────────────────────
@@ -489,7 +494,7 @@
   
   /* ── Submit ── */
   .tt-profile-edit-submit {
-    @apply tt-btn tt-btn--primary;
+    @apply tt-btn tt-btn--primary w-full;
   }
 
   /* ── ID verification card ── */
@@ -828,7 +833,7 @@
 
 /* ── Save button ── */
 .tt-profile-personal-save-btn {
-  @apply tt-btn tt-btn--primary;
+  @apply tt-btn tt-btn--primary w-full;
 }
 
 .tt-profile-logout-btn {

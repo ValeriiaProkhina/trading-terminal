@@ -36,33 +36,38 @@
     flex-shrink: 0;
   }
 
-  /* ── Trading terminal: shared button base ── */
+  /* ── Trading terminal: shared button system (modals, profile, deposit, etc.) ── */
   .tt-btn {
-    @apply w-full flex items-center justify-center gap-1.5
-    py-2 rounded-lg text-[11px] font-medium
-
+    @apply inline-flex items-center justify-center gap-1.5
+    px-3 py-2 rounded-lg text-[11px] font-medium
     transition-all duration-200
-
+    focus-visible:outline-none
+    focus-visible:ring-2
     disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .tt-btn--primary {
-    @apply text-white
-
-    bg-primary
-    hover:bg-primary/90
-
-    shadow-[0_2px_8px_rgba(3,89,74,0.15)]
-    dark:shadow-[0_4px_14px_rgba(100,241,187,0.18)];
+    @apply text-primary dark:text-primary-outline
+    bg-primary/[0.12] dark:bg-primary/[0.16]
+    border border-primary/[0.30] dark:border-primary-outline/[0.40]
+    hover:bg-primary/[0.18] dark:hover:bg-primary/[0.22]
+    focus-visible:ring-primary/[0.30] dark:focus-visible:ring-primary-outline/[0.40];
   }
 
   .tt-btn--ghost {
-    @apply text-gray-400
+    @apply text-gray-600 dark:text-gray-300
+    bg-white/[0.04] dark:bg-white/[0.03]
+    border border-black/[0.06] dark:border-white/[0.08]
+    hover:bg-white/[0.06] dark:hover:bg-white/[0.05]
+    focus-visible:ring-2
+    focus-visible:ring-white/20
+    dark:focus-visible:ring-white/30;
+  }
 
-    bg-white/[0.03]
-    border border-white/[0.08]
-
-    hover:bg-white/[0.06]
-    hover:text-gray-300;
+  .tt-btn--danger {
+    @apply text-red-500
+    bg-red-500/10
+    border border-red-500/30
+    hover:bg-red-500/20;
   }
 }

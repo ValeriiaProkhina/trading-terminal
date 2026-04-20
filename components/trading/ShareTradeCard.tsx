@@ -37,19 +37,8 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, ShareTradeCardProps>(({
 
   return (
     <div
-      className={className}
-      style={{
-        width: 420,
-        minHeight: 240,
-        background: 'linear-gradient(145deg, #1a1d29 0%, #252936 100%)',
-        borderRadius: 16,
-        padding: 24,
-        boxSizing: 'border-box',
-        color: '#e2e8f0',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
-        ...style
-      }}
+      className={`box-border w-[420px] min-h-[240px] rounded-2xl bg-gradient-to-br from-[#1a1d29] to-[#252936] p-6 font-sans text-slate-200 shadow-[0_20px_40px_rgba(0,0,0,0.4)] ${className}`.trim()}
+      style={style}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
         <span style={{ fontSize: 13, fontWeight: 600, color: '#94a3b8', letterSpacing: '0.05em' }}>BIRGA</span>
@@ -57,8 +46,8 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, ShareTradeCardProps>(({
           fontSize: 11,
           padding: '4px 10px',
           borderRadius: 8,
-          background: isClosed ? 'rgba(34,197,94,0.2)' : 'rgba(59,130,246,0.2)',
-          color: isClosed ? '#4ade80' : '#60a5fa',
+          background: isClosed ? 'rgba(34,197,94,0.2)' : 'rgba(245,158,11,0.22)',
+          color: isClosed ? '#4ade80' : '#fbbf24',
           fontWeight: 600
         }}>
           {isClosed ? 'CLOSED' : 'OPEN'}

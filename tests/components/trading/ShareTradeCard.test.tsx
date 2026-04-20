@@ -6,8 +6,9 @@ import { ShareTradeCard, ShareTradeCardProps } from '../../../components/trading
  * Unit tests for the ShareTradeCard component.
  *
  * ShareTradeCard renders a styled card with trade details, designed
- * to be captured as an image for social sharing. It uses inline styles
- * with a dark gradient background and shows order information:
+ * to be captured as an image for social sharing. The root shell uses
+ * utility classes (dark gradient, fixed width); inner rows still use
+ * inline styles for export fidelity. It shows order information:
  * instrument, type, quantity, leverage, prices, P/L, and date.
  */
 
@@ -186,8 +187,7 @@ describe('ShareTradeCard', () => {
       const { container } = renderCard({ style: { opacity: 0.5 } });
       const root = container.firstElementChild as HTMLElement;
       expect(root.style.opacity).toBe('0.5');
-      // Default styles should still be present
-      expect(root.style.width).toBe('420px');
+      expect(root.className).toContain('w-[420px]');
     });
   });
 
