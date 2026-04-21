@@ -1331,6 +1331,46 @@ function ProfilePanelTabs({
   );
 }
 
+/** GET /api/bars за останні 24h → останні 30 закриттів для початкового priceHistory (sparkline). */
+async function fetchBarsInitialHistory(symbol: string): Promise<number[]> {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const token = localStorage.getItem('auth_token');
+    if (!token) return [];
+
+    const serverUrl = getServerUrl();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const fromSec = nowSec - 24 * 60 * 60;
+    const params = new URLSearchParams({
+      symbol,
+      resolution: '5',
+      from_time: String(fromSec),
+      to_time: String(nowSec),
+    });
+    const base = serverUrl ? `${serverUrl}/api/bars` : '/api/bars';
+    const res = await fetch(`${base}?${params.toString()}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    });
+    if (!res.ok) return [];
+
+    const data = (await res.json()) as { s?: string; c?: unknown[] };
+    if (data?.s !== 'ok' || !Array.isArray(data.c)) return [];
+
+    const closes = data.c.map((x) => Number(x)).filter((n) => !Number.isNaN(n));
+    return closes.slice(-30);
+  } catch {
+    return [];
+  }
+}
+
+/** Presentational only: subtle wave when histSeries is flat (UX fallback). */
+function generateFlatWavePath(): string {
+  return 'M 0,30 Q 25,28 50,30 T 100,30';
+}
+
 export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage }: TradingTerminalProps = {}) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
@@ -1470,7 +1510,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   watchlistExchangeFilterRef.current = watchlistExchangeFilter;
   // История цен для мини-графиков (храним последние 30 точек для каждого инструмента)
   const [priceHistory, setPriceHistory] = useState<Map<string, number[]>>(new Map());
-  
+  /** Зеркало priceHistory для чтения внутри setInstruments без устаревшего замыкания */
+  const priceHistoryRef = useRef<Map<string, number[]>>(new Map());
+  useEffect(() => {
+    priceHistoryRef.current = priceHistory;
+  }, [priceHistory]);
+  /** Одна порция цен для merge в setPriceHistory после обработки price_update (один ключ на символ за сообщение) */
+  const pendingPriceAddsRef = useRef<Map<string, number>>(new Map());
+
   // Функция для генерации SVG path из массива цен
   const generateChartPath = (prices: number[]): string => {
     if (prices.length === 0) return 'M 0,25 L 100,25';
@@ -1479,18 +1526,25 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       return `M 0,${y} L 100,${y}`;
     }
     
-    const maxPrice = Math.max(...prices);
-    const minPrice = Math.min(...prices);
-    const priceRange = maxPrice - minPrice || 1; // Избегаем деления на ноль
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const range = max - min || 1;
+
+    if (import.meta.env.DEV) {
+      console.log('[chart debug]', {
+        points: prices.length,
+        min,
+        max,
+        range,
+        sample: prices.slice(0, 5),
+      });
+    }
+
     const width = 100;
-    const height = 50;
-    const padding = 5; // Отступы сверху и снизу
-    
+
     const points = prices.map((price, index) => {
       const x = (index / (prices.length - 1)) * width;
-      // Инвертируем Y (0 вверху, height внизу), нормализуем цену
-      const normalizedPrice = (price - minPrice) / priceRange;
-      const y = height - padding - (normalizedPrice * (height - padding * 2));
+      const y = 50 - ((price - min) / range) * 50;
       return `${x},${y}`;
     });
     
@@ -1956,11 +2010,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     setInstruments(prev => {
       let found = false;
       const updated = prev.map(inst => {
+        console.log('WS symbol:', symbol);
+console.log('INST:', inst.name);
         if (inst.name === symbol || symNorm(inst.name) === symbolNorm) {
           found = true;
           const priceStr = formatPrice(price, inst.category);
+          console.log('history', inst.name, priceHistoryRef.current.get(inst.name));
           return { ...inst, sellPrice: priceStr, buyPrice: priceStr };
         }
+        
         return inst;
       });
       if (found) return updated;
@@ -2239,6 +2297,47 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         initialHistory.forEach((h, sym) => { if (!next.has(sym)) next.set(sym, h); });
         return next;
       });
+
+      void (async () => {
+        const authTok = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null;
+        if (!authTok || !list.length) return;
+        const results = await Promise.all(
+          list.map(async (inst: any) => {
+            const symbol = String(inst.symbol ?? '');
+            if (!symbol) return { symbol: '', closes: [] as number[] };
+            const closes = await fetchBarsInitialHistory(symbol);
+            if (import.meta.env.DEV) {
+              if (closes.length > 0) {
+                const min = Math.min(...closes);
+                const max = Math.max(...closes);
+                console.log('[bars loaded]', symbol, {
+                  points: closes.length,
+                  min,
+                  max,
+                  range: max - min,
+                  sample: closes.slice(0, 5),
+                });
+              } else {
+                console.log('[bars loaded]', symbol, {
+                  points: 0,
+                  min: undefined,
+                  max: undefined,
+                  range: undefined,
+                  sample: [],
+                });
+              }
+            }
+            return { symbol, closes };
+          })
+        );
+        setPriceHistory(prev => {
+          const next = new Map(prev);
+          for (const { symbol, closes } of results) {
+            if (symbol && closes.length > 0) next.set(symbol, closes);
+          }
+          return next;
+        });
+      })();
 
       const instrumentsData = mapApiInstrumentsToState(list, initialHistory);
 
@@ -2881,6 +2980,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     const ws = wsRef.current;
     if (!selectedInstrument || !ws || ws.readyState !== WebSocket.OPEN) return;
     try {
+      console.log('[WS subscribe]', selectedInstrument);
       ws.send(JSON.stringify({ type: 'watch_symbol', symbol: selectedInstrument }));
     } catch (_) {}
   }, [selectedInstrument]);
@@ -2988,6 +3088,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           const sym = selectedInstrumentRef.current;
           if (sym && ws.readyState === WebSocket.OPEN) {
             try {
+              console.log('[WS subscribe]', sym);
               ws.send(JSON.stringify({ type: 'watch_symbol', symbol: sym }));
             } catch (_) {}
           }
@@ -3053,10 +3154,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               data.data = { [raw.symbol]: { price: raw.price, change: raw.change, change_percent: raw.change_percent } };
             }
 
-            // Update prices for instruments
+            console.log('[WS] price_update received', data.data);
+
+            // Update prices for instruments + собираем новые точки истории одним словарём за сообщение
             setInstruments(prevInstruments => {
+              console.log('[setInstruments] prev length:', prevInstruments.length);
+              const historyAdds = new Map<string, number>();
+              const prevPhForChart = priceHistoryRef.current;
               let updated = false;
               const updatedInstruments = prevInstruments.map(inst => {
+                console.log('[map] checking symbol:', inst.name);
                 // Пробуем найти цену по имени инструмента (может быть "ETH/USD", "ETHUSD", "0911", "0911.L" и т.д.)
                 let priceData = data.data[inst.name];
                 
@@ -3079,6 +3186,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 }
                 
                 if (priceData) {
+                  console.log('[priceData FOUND]', inst.name, priceData);
                   updated = true;
                   
                   // Используем модифицированную цену, если она есть для текущего пользователя
@@ -3152,22 +3260,25 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   const change = modifiedData?.change !== undefined ? modifiedData.change : priceData.change;
                   const changePercent = modifiedData?.change_percent !== undefined ? modifiedData.change_percent : priceData.change_percent;
                   
-                  // Обновляем историю цен для мини-графика
-                  let updatedHistory: number[] = [];
-                  setPriceHistory(prev => {
-                    const newHistory = new Map(prev);
-                    const currentHistory = newHistory.get(inst.name) || [];
-                    // Добавляем новую цену и ограничиваем до 30 точек
-                    updatedHistory = [...currentHistory, displayPrice].slice(-30);
-                    newHistory.set(inst.name, updatedHistory);
-                    return newHistory;
-                  });
+                  console.log('[history ADD]', inst.name, displayPrice);
+                  historyAdds.set(inst.name, displayPrice);
+                  const histBase = prevPhForChart.get(inst.name) || [];
+                  let mergedHistory: number[];
+                  if (histBase.length === 0) {
+                    mergedHistory = [displayPrice];
+                  } else {
+                    const last = histBase[histBase.length - 1];
+                    if (Math.abs(last - displayPrice) < 1e-8) {
+                      mergedHistory = histBase;
+                    } else {
+                      mergedHistory = [...histBase, displayPrice].slice(-30);
+                    }
+                  }
+                  if (import.meta.env.DEV) {
+                    console.log('[history before chart]', inst.name, mergedHistory);
+                  }
                   
-                  // Используем обновленную историю, если она есть, иначе создаем новую
-                  const historyToUse = updatedHistory.length > 0 
-                    ? updatedHistory 
-                    : (priceHistory.get(inst.name) || [displayPrice]);
-                  const chartPath = generateChartPath(historyToUse);
+                  const chartPath = generateChartPath(mergedHistory);
                   
                   // Обновляем последнюю свечу на графике и запрашиваем моргание точки, если это выбранный инструмент (цена из /ws)
                   // Uses refs to avoid stale closure (this effect has [] deps)
@@ -3197,12 +3308,42 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 return inst;
               });
               
+              console.log('[historyAdds size]', historyAdds.size);
+
               if (updated) {
                 // Принудительно обновляем компонент, если выбранный инструмент был обновлен
               } else {
               }
               
+              pendingPriceAddsRef.current = historyAdds;
               return updatedInstruments;
+            });
+            console.log('[setPriceHistory] pending adds:', pendingPriceAddsRef.current);
+            setPriceHistory(prevPh => {
+              const adds = pendingPriceAddsRef.current;
+              console.log('[setPriceHistory prev]', prevPh);
+              console.log('[setPriceHistory adds]', adds);
+              if (!adds || adds.size === 0) return prevPh;
+              const next = new Map(prevPh);
+              for (const [sym, price] of adds) {
+                const cur = next.get(sym) || [];
+
+                if (cur.length === 0) {
+                  next.set(sym, [price]);
+                } else {
+                  const last = cur[cur.length - 1];
+
+                  // If price didn't change — keep array as-is (no duplicates)
+                  if (Math.abs(last - price) < 1e-8) {
+                    next.set(sym, cur);
+                  } else {
+                    // Append new value and keep max 30 points
+                    const updated = [...cur, price].slice(-30);
+                    next.set(sym, updated);
+                  }
+                }
+              }
+              return next;
             });
             if (priceUpdateBlinkRequestedRef.current) {
               priceUpdateBlinkRequestedRef.current = false;
@@ -3354,6 +3495,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if (instrumentsTotal != null) return filteredInstruments;
     return filteredInstruments.slice(0, watchlistDisplayedCount);
   }, [filteredInstruments, watchlistDisplayedCount, instrumentsTotal]);
+
+  useEffect(() => {
+    console.log('[WATCHLIST symbols]', watchlistInstruments.map(i => i.name));
+  }, [watchlistInstruments]);
 
   // Загрузка следующей порции: либо следующая страница с API, либо «показать еще» по текущему списку
   const loadMoreWatchlist = useCallback(() => {
@@ -5221,6 +5366,29 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
               const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
               const statusText = marketStatus.isOpen ? t.marketStatus.open : t.marketStatus.closed;
+              const histSeries = priceHistory.get(instrument.name);
+
+              const isFlat =
+                !!histSeries &&
+                histSeries.length > 1 &&
+                Math.abs(Math.max(...histSeries) - Math.min(...histSeries)) < 1e-8;
+
+              const sparkPath =
+                histSeries && histSeries.length > 1
+                  ? isFlat
+                    ? generateFlatWavePath()
+                    : generateChartPath(histSeries)
+                  : instrument.chartPath;
+
+              const pctForSpark = parseFloat(instrument.changePercent);
+              const isPositiveTrend = Number.isFinite(pctForSpark) ? pctForSpark >= 0 : true;
+              const sparkColorClass = isFlat
+                ? 'text-gray-400'
+                : isPositiveTrend
+                  ? 'text-green-400'
+                  : 'text-red-400';
+
+              const sparkGradientId = `spark-${instrument.name.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
               
               // Получаем название категории для отображения
               const getCategoryLabel = (cat?: string) => {
@@ -5292,6 +5460,38 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             </span>
                           );
                         })()}
+                        {(() => {
+                          console.log('[render]', instrument.name, priceHistory.get(instrument.name));
+                          return null;
+                        })()}
+                        {sparkPath ? (
+                          <svg
+                            className={`shrink-0 w-[70px] h-[32px] ${sparkColorClass}`}
+                            viewBox="0 0 100 50"
+                            preserveAspectRatio="none"
+                            aria-hidden
+                          >
+                            <defs>
+                              <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
+                                <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+                              </linearGradient>
+                            </defs>
+                            <path
+                              d={`${sparkPath} L 100,50 L 0,50 Z`}
+                              fill={`url(#${sparkGradientId})`}
+                            />
+                            <path
+                              d={sparkPath}
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              vectorEffect="non-scaling-stroke"
+                            />
+                          </svg>
+                        ) : null}
                       </div>
                       
                       {/* Третья строка: High/Low, объем и статус */}
@@ -5805,6 +6005,30 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
                     const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
                     const statusText = marketStatus.isOpen ? t.marketStatus.open : t.marketStatus.closed;
+                    const histSeries = priceHistory.get(instrument.name);
+
+                    const isFlat =
+                      !!histSeries &&
+                      histSeries.length > 1 &&
+                      Math.abs(Math.max(...histSeries) - Math.min(...histSeries)) < 1e-8;
+
+                    const sparkPath =
+                      histSeries && histSeries.length > 1
+                        ? isFlat
+                          ? generateFlatWavePath()
+                          : generateChartPath(histSeries)
+                        : instrument.chartPath;
+
+                    const pctForSpark = parseFloat(instrument.changePercent);
+                    const isPositiveTrend = Number.isFinite(pctForSpark) ? pctForSpark >= 0 : true;
+                    const sparkColorClass = isFlat
+                      ? 'text-gray-400'
+                      : isPositiveTrend
+                        ? 'text-green-400'
+                        : 'text-red-400';
+
+                    const sparkGradientId = `spark-${instrument.name.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
                     const getCategoryLabel = (cat?: string) => {
                       if (!cat) return '';
                       const categoryMap: { [key: string]: string } = {
@@ -5867,6 +6091,38 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   </span>
                                 );
                               })()}
+                              {(() => {
+                                console.log('[render]', instrument.name, priceHistory.get(instrument.name));
+                                return null;
+                              })()}
+                              {sparkPath ? (
+                                <svg
+                                  className={`shrink-0 w-[70px] h-[32px] ${sparkColorClass}`}
+                                  viewBox="0 0 100 50"
+                                  preserveAspectRatio="none"
+                                  aria-hidden
+                                >
+                                  <defs>
+                                    <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
+                                      <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
+                                      <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+                                    </linearGradient>
+                                  </defs>
+                                  <path
+                                    d={`${sparkPath} L 100,50 L 0,50 Z`}
+                                    fill={`url(#${sparkGradientId})`}
+                                  />
+                                  <path
+                                    d={sparkPath}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth={2}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    vectorEffect="non-scaling-stroke"
+                                  />
+                                </svg>
+                              ) : null}
                             </div>
                             <div className="tt-watchlist-item-meta">
                               {instrument.high24h && instrument.low24h && (
