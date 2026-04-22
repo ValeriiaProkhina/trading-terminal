@@ -5,7 +5,7 @@
 @layer components {
   /** Narrow left rail — menu / trade / portfolio / notifications (desktop only). */
   .tt-terminal-sidebar-rail {
-    @apply hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-6 bg-white dark:bg-dark-primary h-screen relative z-50 border-r border-gray-200 dark:border-white/5;
+    @apply hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-6 bg-white dark:bg-[#0B1117] h-screen relative z-50 border-r border-gray-200 dark:border-white/[0.06];
   }
 
   /** Top bar with hamburger + logo + quick actions (mobile only). */
@@ -14,7 +14,7 @@
   }
 
   .tt-categories-column {
-    @apply shrink-0 flex flex-col bg-white dark:bg-gray-800 w-[220px] border-r border-gray-200 dark:border-gray-700;
+    @apply shrink-0 flex flex-col bg-white dark:bg-[#1C2533] w-[180px] border-r border-gray-200 dark:border-white/[0.06];
   }
 
   .tt-categories-header {
@@ -24,14 +24,13 @@
   .tt-categories-header::after {
     content: "";
     @apply block mt-3 h-px
-    bg-gradient-to-r from-transparent via-black/5 to-transparent
-    dark:via-white/10;
+    bg-black/[0.06] dark:bg-white/[0.06];
   }
 
   /** Categories list title. */
   .tt-categories-title {
     @apply text-[11px] font-semibold
-    text-gray-400 dark:text-gray-500
+    text-gray-400 dark:text-gray-400
     tracking-wide uppercase;
   }
 
@@ -42,9 +41,11 @@
   .tt-category-btn {
     @apply w-full min-w-0 flex items-center space-x-3 px-4 py-3
     text-left text-sm
-    transition-all duration-200
-    rounded-md
-    text-gray-700 dark:text-gray-300
+    translate-y-0 scale-100
+    transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]
+    will-change-transform
+    overflow-hidden rounded-md
+    text-gray-700 dark:text-gray-100
     bg-transparent;
   }
 
@@ -53,15 +54,19 @@
   }
   
   .tt-category-btn:hover {
-    @apply bg-primary/[0.04] dark:bg-primary-outline/[0.08];
+    @apply bg-primary/[0.04] dark:bg-white/[0.06]
+    dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)];
   }
   
 
   .tt-category-btn--selected {
     @apply relative
-    bg-primary/[0.08] dark:bg-primary-outline/[0.12]
+    bg-primary/[0.12] dark:bg-[linear-gradient(135deg,rgba(16,185,129,0.18),rgba(16,185,129,0.08))]
     text-primary dark:text-primary-outline
-    font-medium;
+    font-medium
+    shadow-[0_0_12px_rgba(16,185,129,0.15)]
+    dark:shadow-[inset_0_0_0_1px_rgba(100,241,187,0.25)]
+    translate-y-0 scale-100;
   }
   
  
@@ -69,7 +74,7 @@
     content: "";
     @apply absolute left-0 top-0 h-full w-[2px]
     bg-primary dark:bg-primary-outline
-    opacity-80 rounded-l-md;
+    opacity-80 dark:opacity-50 rounded-l-md;
   }
   
   .tt-category-btn:focus-visible {
@@ -78,48 +83,89 @@
     ring-inset;
   }
   
-  .tt-category-icon {
-    @apply w-4 h-4 flex-shrink-0
-    transition-all duration-200
-    opacity-70;
-  }
-  
-  .tt-category-btn:hover .tt-category-icon {
-    @apply opacity-100 scale-105;
-  }
-  
-  .tt-category-btn--selected .tt-category-icon {
-    @apply opacity-100;
+  /** Icon shell — dark: framed tile; light: same footprint as w-4 icon (no visual chrome). */
+  .tt-category-icon-wrap {
+    @apply flex items-center justify-center shrink-0
+    w-4 h-4 rounded-lg
+    dark:h-8 dark:w-8
+    dark:bg-white/[0.02]
+    dark:border dark:border-white/[0.04]
+    transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)];
   }
 
-  /** Desktop watchlist column — right pane next to categories (md+). */
+  .tt-category-btn:hover .tt-category-icon-wrap {
+    @apply dark:bg-white/[0.04]
+    dark:border dark:border-white/[0.05]
+    dark:shadow-[0_0_6px_rgba(255,255,255,0.04)];
+  }
+
+  .tt-category-btn--selected .tt-category-icon-wrap {
+    @apply dark:border dark:border-white/[0.08]
+    dark:shadow-[0_0_18px_rgba(255,255,255,0.05)]
+    dark:bg-[linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))];
+  }
+
+  .tt-category-icon {
+    @apply w-4 h-4 shrink-0
+    transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]
+    opacity-70 dark:opacity-100
+    group-hover:opacity-100 group-hover:scale-105
+    dark:group-hover:scale-[1.08] dark:group-hover:-translate-y-px
+    dark:group-hover:drop-shadow-[0_0_4px_rgba(255,255,255,0.15)];
+  }
+
+  .tt-category-btn[data-category] .tt-category-icon {
+    @apply dark:text-slate-300/70;
+  }
+
+  .tt-category-btn--selected .tt-category-icon {
+    @apply opacity-100 dark:scale-105
+    dark:drop-shadow-[0_0_10px_currentColor];
+  }
+
+  .tt-category-btn--selected[data-category="favorites"] .tt-category-icon {
+    @apply dark:text-amber-400;
+  }
+  .tt-category-btn--selected[data-category="forex"] .tt-category-icon {
+    @apply dark:text-sky-400;
+  }
+  .tt-category-btn--selected[data-category="crypto"] .tt-category-icon {
+    @apply dark:text-emerald-400;
+  }
+  .tt-category-btn--selected[data-category="stock"] .tt-category-icon {
+    @apply dark:text-violet-400;
+  }
+  .tt-category-btn--selected[data-category="commodity"] .tt-category-icon {
+    @apply dark:text-orange-400;
+  }
+  .tt-category-btn--selected[data-category="etf"] .tt-category-icon {
+    @apply dark:text-indigo-400;
+  }
+  .tt-category-btn--selected[data-category="indices"] .tt-category-icon {
+    @apply dark:text-cyan-400;
+  }
+  .tt-category-btn--selected[data-category="ipo"] .tt-category-icon {
+    @apply dark:text-rose-400;
+  }
+  /** Desktop watchlist column — right pane next to categories (md+); bg matches .tt-categories-column */
   .tt-desktop-watchlist-column {
     @apply flex-1 min-w-0
-    bg-white dark:bg-dark-primary
+    bg-white dark:bg-[#1C2533]
     flex flex-col min-h-0;
   }
   
   .tt-desktop-watchlist-header-sheet {
     @apply px-4 py-3
     sticky top-0 z-10
-    bg-white/80 dark:bg-dark-primary/80 backdrop-blur-sm
-    border-b border-black/[0.04] dark:border-white/[0.06]
+    bg-white dark:bg-[#1C2533]
+    border-b border-gray-200 dark:border-white/[0.06]
     flex-shrink-0;
-  }
-  
-  .tt-desktop-watchlist-toolbar {
-    @apply flex items-center justify-between mb-2;
-  }
-  
-  .tt-desktop-watchlist-title {
-    @apply text-sm font-semibold
-    text-gray-700 dark:text-gray-200;
   }
   
   .tt-desktop-watchlist-refresh-btn {
     @apply p-2 rounded-md
     text-gray-500 dark:text-gray-400
-    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
+    hover:bg-primary/[0.06] dark:hover:bg-white/[0.05]
     transition-all duration-200
     disabled:opacity-40
     focus-visible:outline-none
@@ -132,6 +178,32 @@
     @apply w-4 h-4;
   }
 
+  /** Shared emerald Buy CTA (watchlist row + chart header); size via modifiers */
+  .tt-buy-btn {
+    @apply inline-flex items-center justify-center rounded-md
+    font-semibold text-white
+    transition-all duration-200
+    select-none;
+  }
+
+  .tt-buy-btn--watchlist {
+    @apply h-[28px] w-[72px] text-[13px] leading-[1]
+    bg-gradient-to-br from-emerald-500 to-emerald-400
+    hover:from-emerald-400 hover:to-emerald-300
+    shadow-[0_4px_20px_rgba(16,185,129,0.25)]
+    hover:shadow-[0_6px_24px_rgba(16,185,129,0.35)]
+    active:scale-[0.96];
+  }
+
+  .tt-buy-btn--toolbar {
+    @apply w-[140px] h-[52px] text-[14px] leading-[1.2]
+    bg-gradient-to-br from-emerald-600 to-emerald-500
+    hover:from-emerald-500 hover:to-emerald-400
+    shadow-[0_4px_20px_rgba(16,185,129,0.25)]
+    hover:shadow-[0_6px_24px_rgba(16,185,129,0.35)]
+    active:scale-[0.98];
+  }
+
   /** Horizontal category pills — mobile watchlist overlay only (matches inline Tailwind). */
   .tt-mobile-category-tabs {
     @apply relative flex gap-2 px-3 pt-2 pb-3 overflow-x-auto
@@ -141,7 +213,7 @@
   .tt-mobile-category-tabs::after {
     content: "";
     @apply absolute left-3 right-3 bottom-0 h-[2px]
-    bg-black/[0.06] dark:bg-white/[0.08]
+    bg-black/[0.06] dark:bg-white/[0.06]
     rounded-full;
   }
   
@@ -154,15 +226,16 @@
   /* Default (inactive) */
   .tt-mobile-category-tab:not(.tt-mobile-category-tab--active) {
     @apply text-gray-500 dark:text-gray-400
-    bg-gray-100 dark:bg-white/5
-    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08];
+    bg-gray-100 dark:bg-white/[0.04]
+    hover:bg-primary/[0.05] dark:hover:bg-white/[0.05];
   }
   
   /* Active */
   .tt-mobile-category-tab--active {
     @apply bg-primary/[0.12] text-primary
-    dark:bg-primary-outline/[0.22] dark:text-primary-outline
-    font-medium;
+    dark:bg-primary-outline/[0.15] dark:text-primary-outline
+    font-medium
+    shadow-[0_0_12px_rgba(16,185,129,0.15)];
   }
 
   /** Mobile watchlist overlay — backdrop, panel, header (matches inline Tailwind). */
@@ -173,7 +246,7 @@
   .tt-mobile-watchlist-panel {
     @apply absolute right-0 top-0 bottom-0 w-[88%] max-w-sm
     min-h-0 h-full max-h-[100dvh]
-    bg-white dark:bg-dark-primary
+    bg-white dark:bg-[#1C2533]
     shadow-2xl
     overflow-y-auto
     flex flex-col
@@ -208,7 +281,7 @@
   
   .tt-mobile-watchlist-title {
     @apply text-sm font-semibold
-    text-gray-700 dark:text-gray-200;
+    text-gray-700 dark:text-gray-100;
   }
 
   .tt-mobile-watchlist-header-actions {
@@ -218,7 +291,7 @@
   .tt-mobile-watchlist-icon-btn {
     @apply p-2 rounded-md
     text-gray-500 dark:text-gray-400
-    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
+    hover:bg-primary/[0.06] dark:hover:bg-white/[0.05]
     transition-all duration-200
     disabled:opacity-40;
   }
@@ -231,7 +304,7 @@
     @apply p-2 rounded-md
     text-gray-400 hover:text-gray-600
     dark:text-gray-500 dark:hover:text-gray-300
-    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
+    hover:bg-primary/[0.06] dark:hover:bg-white/[0.05];
   }
 
   /** Filters + search block under category tabs. */
@@ -252,21 +325,22 @@
   }
   
   .tt-mobile-watchlist-exchange-btn:not(.tt-mobile-watchlist-exchange-btn--active) {
-    @apply bg-gray-100 dark:bg-white/5
+    @apply bg-gray-100 dark:bg-white/[0.04]
     text-gray-600 dark:text-gray-400
-    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08];
+    hover:bg-primary/[0.05] dark:hover:bg-white/[0.05];
   }
   
   .tt-mobile-watchlist-exchange-btn--active {
     @apply bg-primary/[0.12] text-primary
-    dark:bg-primary-outline/[0.22] dark:text-primary-outline;
+    dark:bg-primary-outline/[0.15] dark:text-primary-outline
+    shadow-[0_0_12px_rgba(16,185,129,0.15)];
   }
 
   .tt-mobile-watchlist-exchange-select {
     @apply w-full py-2 pl-3 pr-10 text-sm rounded-md
-    bg-gray-100 dark:bg-white/5
+    bg-gray-100 dark:bg-white/[0.04]
     border border-transparent
-    text-gray-800 dark:text-gray-200
+    text-gray-800 dark:text-gray-100
     appearance-none
     focus:outline-none
     focus:ring-2 focus:ring-primary/30
@@ -290,16 +364,16 @@
 
   .tt-mobile-watchlist-search-input {
     @apply w-full pl-9 pr-3 py-2.5
-    bg-gray-100 dark:bg-white/5
+    bg-gray-100 dark:bg-white/[0.04]
     rounded-md
     text-sm
-    text-gray-800 dark:text-gray-200
+    text-gray-800 dark:text-gray-100
     placeholder:text-gray-400
     border border-transparent
     outline-none ring-0
     transition-[background-color,box-shadow] duration-200 ease-out
     focus:outline-none focus:ring-offset-0
-    focus:bg-white dark:focus:bg-white/10
+    focus:bg-white dark:focus:bg-white/[0.05]
     focus:ring-2 focus:ring-primary/30
     dark:focus:ring-primary-outline/70;
   }
@@ -309,15 +383,28 @@
     w-4 h-4 text-gray-400;
   }
 
+  /** Watchlist — change % (markets-style: figures + color, minimal chrome) */
   .tt-watchlist-item-change-badge {
-    @apply text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap;
+    @apply inline-flex items-center text-[11px] font-semibold tabular-nums whitespace-nowrap leading-none;
+  }
+
+  .tt-watchlist-item-change--flat {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-watchlist-item-change--up {
+    @apply text-emerald-600 dark:text-emerald-400;
+  }
+
+  .tt-watchlist-item-change--down {
+    @apply text-red-600 dark:text-red-400;
   }
 
   /** Desktop watchlist — instruments list scroller */
 
   /* scrollbar: globals.css (glass) */
   .tt-desktop-watchlist-instruments-scroll {
-    @apply flex-1 overflow-y-auto min-h-0 px-2;
+    @apply flex-1 overflow-y-auto min-h-0 pr-2;
   }
 
   /** Loading / empty states */
@@ -337,85 +424,94 @@
     @apply text-sm text-gray-500 dark:text-gray-400;
   }
 
-  /** Watchlist item */
+  /** Watchlist item (markets-style row rhythm) */
   .tt-watchlist-item {
     @apply relative
-    px-3 py-2.5 rounded-md
+    px-3 py-3 sm:px-3.5 rounded-md
+    overflow-hidden
     cursor-pointer
-    transition-all duration-200
-    text-gray-700 dark:text-gray-300;
+    translate-y-0 scale-100
+    transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]
+    will-change-transform
+    text-gray-700 dark:text-gray-100;
   }
 
   .tt-watchlist-item--idle:hover {
-    @apply bg-primary/[0.04] dark:bg-primary-outline/[0.08];
+    @apply bg-primary/[0.04] dark:bg-white/[0.06]
+  dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)];
   }
 
   .tt-watchlist-item--active {
-    @apply bg-primary/[0.08] dark:bg-primary-outline/[0.08]
-    text-primary dark:text-primary-outline;
+    @apply bg-primary/[0.12] dark:bg-primary-outline/[0.13]
+    text-primary dark:text-primary-outline
+    shadow-[0_0_12px_rgba(16,185,129,0.15)]
+    dark:shadow-[inset_0_0_0_1px_rgba(100,241,187,0.2)]
+    translate-y-0 scale-100;
   }
 
   .tt-watchlist-item--active::before {
     content: "";
     @apply absolute left-0 top-0 h-full w-[2px]
     bg-primary dark:bg-primary-outline
-    rounded-l-md opacity-80;
+    rounded-l-md opacity-80 dark:opacity-50;
   }
 
-  /** Layout */
+  /** Layout — align logo + text block + actions on one baseline */
   .tt-watchlist-item-row {
-    @apply flex items-start justify-between gap-2;
+    @apply flex items-center justify-between gap-2 sm:gap-3;
   }
 
   .tt-watchlist-item-main {
-    @apply flex items-start gap-2 flex-1 min-w-0;
+    @apply flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0;
   }
 
   .tt-watchlist-item-body {
-    @apply flex-1 min-w-0;
+    @apply flex-1 min-w-0 flex flex-col gap-0;
   }
 
   /** Header */
   .tt-watchlist-item-header {
-    @apply flex items-center gap-2 mb-1 flex-wrap;
+    @apply flex items-baseline gap-x-2 gap-y-0.5 mb-1 flex-wrap;
   }
 
   .tt-watchlist-item-title {
-    @apply font-semibold text-xs
+    @apply font-semibold text-[13px] leading-snug tracking-tight
     text-gray-900 dark:text-gray-100
     truncate;
   }
 
   .tt-watchlist-item-exchange {
-    @apply text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap;
+    @apply text-[11px] leading-none text-gray-400 dark:text-gray-500 whitespace-nowrap;
   }
 
-  /** Price row */
+  /** Price block: right-aligned figures + spark (markets-style) */
   .tt-watchlist-item-price-row {
-    @apply flex items-center gap-2 flex-wrap mb-1.5;
+    @apply flex items-center justify-end gap-3 sm:gap-4 w-full min-h-[34px] mb-1;
+  }
+
+  .tt-watchlist-item-price-stack {
+    @apply flex flex-col items-end justify-center gap-1 shrink-0 text-right min-w-[4.25rem];
   }
 
   .tt-watchlist-item-price {
-    @apply text-base font-semibold
+    @apply text-[15px] sm:text-base font-semibold tabular-nums tracking-tight leading-none
     text-gray-900 dark:text-gray-100;
   }
 
-  .tt-watchlist-item-change-badge {
-    @apply text-[11px] font-semibold
-    px-2 py-0.5 rounded
-    whitespace-nowrap;
+  .tt-watchlist-item-spark {
+    @apply shrink-0 flex items-center justify-center;
   }
 
-  /** Meta */
+  /** Meta (clearance below sparkline — status / H-L row) */
   .tt-watchlist-item-meta {
-    @apply flex items-center gap-3
-    text-[11px]
+    @apply flex items-center gap-x-3 gap-y-1
+    text-[11px] leading-tight
     text-gray-500 dark:text-gray-400
-    flex-wrap;
+    flex-wrap mt-1.5;
   }
 
   .tt-watchlist-item-meta-h {
-    @apply text-green-600 dark:text-green-400;
+    @apply text-green-600 dark:text-emerald-400;
   }
 
   .tt-watchlist-item-meta-l {
@@ -427,11 +523,11 @@
   }
 
   .tt-watchlist-item-meta-status--open {
-    @apply text-green-600 dark:text-green-400;
+    @apply text-[11px] text-green-600 dark:text-emerald-400;
   }
 
   .tt-watchlist-item-meta-status--closed {
-    @apply text-red-600 dark:text-red-400;
+    @apply text-[11px] text-red-600 dark:text-red-400;
   }
 
   /** Actions */
@@ -443,7 +539,7 @@
   .tt-watchlist-info-btn {
     @apply p-1.5 rounded-md
     text-gray-500 dark:text-gray-400
-    hover:bg-primary/5 dark:hover:bg-primary/10
+    hover:bg-primary/5 dark:hover:bg-white/[0.05]
     hover:text-gray-700 dark:hover:text-gray-200
     transition-all duration-200;
   }
@@ -456,7 +552,7 @@
   .tt-watchlist-star-btn {
     @apply p-1.5 rounded-md
     transition-all duration-200
-    hover:bg-primary/5 dark:hover:bg-primary/10;
+    hover:bg-primary/5 dark:hover:bg-white/[0.05];
   }
 
   .tt-watchlist-star-icon {
@@ -479,8 +575,8 @@
     @apply w-full px-3 py-2 text-xs rounded-md
     transition-all duration-200
     text-gray-600 dark:text-gray-400
-    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08]
-    hover:text-gray-900 dark:hover:text-gray-200
+    hover:bg-primary/[0.05] dark:hover:bg-white/[0.05]
+    hover:text-gray-900 dark:hover:text-gray-100
     disabled:opacity-50;
   }
 
@@ -494,10 +590,10 @@
     h-[72px]
     transition-all duration-200
     border
-    bg-white dark:bg-gray-800
-    border-black/[0.06] dark:border-white/[0.08]
+    bg-white dark:bg-[#111827]
+    border-black/[0.06] dark:border-white/[0.06]
     shadow-sm
-    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.10];
+    hover:bg-primary/[0.05] dark:hover:bg-[#1F2937];
 
   }
 
@@ -543,7 +639,7 @@
 
     min-h-[400px] md:min-h-0
 
-    bg-white dark:bg-dark-primary
+    bg-white dark:bg-[#0B1117]
 
     border-l border-black/[0.04]
     dark:border-white/[0.06];
@@ -558,7 +654,7 @@
     @apply absolute inset-0 z-10
     flex items-center justify-center
 
-    bg-white/70 dark:bg-dark-primary/70
+    bg-white/70 dark:bg-[#0B1117]/80
     backdrop-blur-sm;
   }
 
@@ -566,9 +662,9 @@
     @apply flex-1 flex items-center justify-center
     min-h-[300px] md:min-h-0
 
-    bg-white dark:bg-dark-primary
+    bg-white dark:bg-[#0B1117]
 
-    text-gray-700 dark:text-gray-300;
+    text-gray-700 dark:text-gray-100;
   }
 
   .tt-chart-error-btn {
@@ -594,9 +690,9 @@
 
   .tt-sub-card {
     @apply rounded-lg
-    bg-white/80 dark:bg-white/[0.04]
+    bg-white/80 dark:bg-white/[0.03]
     border border-black/[0.04] dark:border-white/[0.06]
-    backdrop-blur-sm;
+    backdrop-blur-sm dark:backdrop-blur-none;
   }
 
   /* Dim layer behind mobile order/sell sheets (same idea as watchlist overlay). */
@@ -610,7 +706,7 @@
       Desktop: in-flow right drawer. ── */
   .tt-order-panel {
     @apply flex flex-col overflow-y-auto
-    bg-white dark:bg-dark-primary
+    bg-white dark:bg-[#111827]
     border-l border-black/[0.04] dark:border-white/[0.06]
     max-md:fixed max-md:right-0 max-md:top-0 max-md:bottom-0 max-md:left-auto
     max-md:z-[60] max-md:w-full max-md:max-w-sm
@@ -651,9 +747,9 @@
     @apply px-4 py-3 flex items-center justify-between shrink-0
     border-b border-black/[0.04] dark:border-white/[0.06]
     /* Mobile: opaque bar — no blur / translucent layer over chart */
-    max-md:bg-white max-md:dark:bg-dark-primary max-md:backdrop-blur-none
-    /* Desktop: glass strip to match watchlist header */
-    md:bg-white/80 md:dark:bg-dark-primary/80 md:backdrop-blur-sm;
+    max-md:bg-white max-md:dark:bg-[#111827] max-md:backdrop-blur-none
+    /* Desktop: solid strip (dark = layered panel, no milky blur) */
+    md:bg-white/80 md:dark:bg-[#111827] md:backdrop-blur-none;
   }
 
   .tt-order-panel-head-left {
@@ -686,7 +782,7 @@
 
   .tt-order-panel-buy-box {
     @apply w-full py-3 px-4 rounded-lg font-semibold text-center
-    bg-primary/[0.08] dark:bg-primary-outline/[0.12]
+    bg-primary/[0.12] dark:bg-primary-outline/[0.12]
     text-primary dark:text-primary-outline
     border border-primary/[0.2] dark:border-primary-outline/[0.3];
   }
@@ -735,19 +831,24 @@
 
   .tt-order-panel-sell-submit {
     @apply w-full py-3 rounded-lg font-semibold text-white
-    bg-red-600 hover:bg-red-600/90
-    dark:bg-red-600 dark:hover:bg-red-500
+    bg-gradient-to-br from-red-600 to-red-500
+    hover:from-red-500 hover:to-red-400
+  
+    shadow-[0_4px_14px_rgba(239,68,68,0.35)]
+    hover:shadow-[0_6px_20px_rgba(239,68,68,0.45)]
+  
     transition-all duration-200
     active:scale-[0.98]
+  
     disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .tt-order-panel-section {
-    @apply px-4 py-3 border-t border-gray-200 dark:border-gray-700;
+    @apply px-4 py-3 border-t border-gray-200 dark:border-white/[0.06];
   }
 
   .tt-order-panel-section-space {
-    @apply px-4 py-3 border-t border-gray-200 dark:border-gray-700 space-y-3;
+    @apply px-4 py-3 border-t border-gray-200 dark:border-white/[0.06] space-y-3;
   }
 
   .tt-order-panel-qty-head {
@@ -771,23 +872,23 @@
   }
 
   .tt-order-panel-section-fade {
-    @apply px-4 py-3 border-t border-gray-200 dark:border-gray-700 space-y-3 transition-[opacity] duration-75 ease-out;
+    @apply px-4 py-3 border-t border-gray-200 dark:border-white/[0.06] space-y-3 transition-[opacity] duration-75 ease-out;
   }
 
   .tt-order-panel-section-compact {
-    @apply px-4 py-2 border-t border-gray-200 dark:border-gray-700;
+    @apply px-4 py-2 border-t border-gray-200 dark:border-white/[0.06];
   }
 
   .tt-order-panel-section-mt {
-    @apply px-4 py-4 border-t border-gray-200 dark:border-gray-700 mt-auto;
+    @apply px-4 py-4 border-t border-gray-200 dark:border-white/[0.06] mt-auto;
   }
 
   .tt-order-panel-label {
-    @apply block text-sm font-medium text-gray-700 dark:text-gray-300;
+    @apply block text-sm font-medium text-gray-700 dark:text-gray-100;
   }
 
   .tt-order-panel-label-inline {
-    @apply text-sm font-medium text-gray-700 dark:text-gray-300 mb-2;
+    @apply text-sm font-medium text-gray-700 dark:text-gray-100 mb-2;
   }
 
   .tt-order-panel-hint {
@@ -796,10 +897,10 @@
 
   .tt-order-panel-step-btn {
     @apply w-8 h-8 flex items-center justify-center
-    border border-black/[0.06] dark:border-white/[0.08]
+    border border-black/[0.06] dark:border-white/[0.06]
     rounded-md
     text-gray-600 dark:text-gray-300
-    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08]
+    hover:bg-primary/[0.05] dark:hover:bg-white/[0.05]
     transition-all duration-200;
   }
 
@@ -810,9 +911,9 @@
 
   .tt-order-panel-qty-quick {
     @apply flex-1 py-1 text-xs font-medium rounded-md
-    bg-gray-100 dark:bg-white/5
+    bg-gray-100 dark:bg-white/[0.04]
     text-gray-600 dark:text-gray-400
-    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08]
+    hover:bg-primary/[0.05] dark:hover:bg-white/[0.05]
     transition-all duration-200;
   }
 
@@ -848,7 +949,7 @@
   }
 
   .tt-order-panel-adv-toggle {
-    @apply w-full flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100;
+    @apply w-full flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100;
   }
 
   .tt-order-panel-adv-stack {
@@ -902,7 +1003,7 @@
   }
 
   .tt-order-panel-est-block {
-    @apply px-4 py-2 border-t border-gray-200 dark:border-gray-700 space-y-1;
+    @apply px-4 py-2 border-t border-gray-200 dark:border-white/[0.06] space-y-1;
   }
 
   .tt-order-panel-est-row {
@@ -914,7 +1015,7 @@
   }
 
   .tt-order-panel-est-profit {
-    @apply font-semibold text-green-600 dark:text-green-400 tabular-nums;
+    @apply font-semibold text-green-600 dark:text-emerald-400 tabular-nums;
   }
 
   .tt-order-panel-est-loss {
@@ -922,18 +1023,23 @@
   }
 
   .tt-order-panel-est-rr {
-    @apply font-semibold text-gray-700 dark:text-gray-300 tabular-nums;
+    @apply font-semibold text-gray-700 dark:text-gray-100 tabular-nums;
   }
 
   .tt-order-panel-submit {
     @apply w-full py-3 rounded-lg font-semibold text-white
-    bg-primary hover:bg-primary/90
-    dark:bg-primary-outline dark:hover:bg-primary-outline/90
+  
+    bg-gradient-to-br from-emerald-600 to-emerald-500
+    hover:from-emerald-500 hover:to-emerald-400
+  
+    shadow-[0_4px_20px_rgba(16,185,129,0.25)]
+    hover:shadow-[0_6px_24px_rgba(16,185,129,0.35)]
+  
     transition-all duration-200
     active:scale-[0.98]
+  
     disabled:opacity-50 disabled:cursor-not-allowed;
   }
-
   .tt-order-panel-foot-msg {
     @apply text-xs text-red-500 dark:text-red-400 mt-2 text-center;
   }
@@ -955,10 +1061,10 @@
 
   .tt-modal-panel {
     @apply relative isolate
-    bg-white dark:bg-[#0b1117]/80
+    bg-white dark:bg-[#0B1117]/90
     dark:backdrop-blur-xl
     rounded-2xl
-    border border-black/[0.06] dark:border-white/[0.08]
+    border border-black/[0.06] dark:border-white/[0.06]
     shadow-[0_20px_60px_rgba(0,0,0,0.25)]
     p-5 w-full max-w-sm mx-auto
     transition-all duration-200 ease-out;
@@ -1093,7 +1199,14 @@
   /** Flush modal card (e.g. ConfirmDialog): footer full-bleed under padded body, no extra top gap */
   .tt-order-dialog-actions--flush {
     @apply flex gap-2 mt-0 px-5 py-3
-    border-t border-black/[0.06] dark:border-white/[0.08];
+    border-t border-black/[0.06] dark:border-white/[0.06];
   }
 
+  .dark .tt-watchlist-star-icon.text-yellow-300 {
+    filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.25));
+    
+  }
+  .tt-category-icon {
+    @apply dark:scale-[1.05];
+  }
 }

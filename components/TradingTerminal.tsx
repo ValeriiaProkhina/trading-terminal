@@ -1484,6 +1484,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   /** Общее число инструментов по текущему фильтру (с бэкенда). null = пагинация не поддерживается или ещё не загружено */
   const [instrumentsTotal, setInstrumentsTotal] = useState<number | null>(null);
   const [watchlistDisplayedCount, setWatchlistDisplayedCount] = useState(4);
+  /** Watchlist list: how many rows to render (infinite scroll); data source unchanged */
+  const [visibleCount, setVisibleCount] = useState(20);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const loadMoreMobileRef = useRef<HTMLDivElement | null>(null);
   const WATCHLIST_PAGE_SIZE = 4;
   /** Размер страницы при запросе к API (если бэкенд поддерживает limit/offset) */
   const INSTRUMENTS_API_PAGE_SIZE = 4;
@@ -1531,7 +1535,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     const range = max - min || 1;
 
     if (import.meta.env.DEV) {
-      console.log('[chart debug]', {
         points: prices.length,
         min,
         max,
@@ -2010,12 +2013,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     setInstruments(prev => {
       let found = false;
       const updated = prev.map(inst => {
-        console.log('WS symbol:', symbol);
-console.log('INST:', inst.name);
         if (inst.name === symbol || symNorm(inst.name) === symbolNorm) {
           found = true;
           const priceStr = formatPrice(price, inst.category);
-          console.log('history', inst.name, priceHistoryRef.current.get(inst.name));
           return { ...inst, sellPrice: priceStr, buyPrice: priceStr };
         }
         
@@ -2310,7 +2310,6 @@ console.log('INST:', inst.name);
               if (closes.length > 0) {
                 const min = Math.min(...closes);
                 const max = Math.max(...closes);
-                console.log('[bars loaded]', symbol, {
                   points: closes.length,
                   min,
                   max,
@@ -2318,7 +2317,6 @@ console.log('INST:', inst.name);
                   sample: closes.slice(0, 5),
                 });
               } else {
-                console.log('[bars loaded]', symbol, {
                   points: 0,
                   min: undefined,
                   max: undefined,
@@ -2568,7 +2566,6 @@ console.log('INST:', inst.name);
       }
 
       const data = await response.json();
-      if (import.meta.env.DEV) console.log('📬 Notifications loaded:', data.notifications?.length || 0, 'unread:', data.unread_count || 0);
       setNotifications(data.notifications || []);
       setUnreadCount(data.unread_count || 0);
     } catch (error: any) {
@@ -2584,7 +2581,6 @@ console.log('INST:', inst.name);
   useEffect(() => {
     loadNotifications();
     const handleReloadNotifications = () => {
-      if (import.meta.env.DEV) console.log('🔔 reloadNotifications event received');
       setTimeout(() => loadNotifications(), 500);
     };
     window.addEventListener('reloadNotifications', handleReloadNotifications);
@@ -2980,7 +2976,6 @@ console.log('INST:', inst.name);
     const ws = wsRef.current;
     if (!selectedInstrument || !ws || ws.readyState !== WebSocket.OPEN) return;
     try {
-      console.log('[WS subscribe]', selectedInstrument);
       ws.send(JSON.stringify({ type: 'watch_symbol', symbol: selectedInstrument }));
     } catch (_) {}
   }, [selectedInstrument]);
@@ -3088,7 +3083,6 @@ console.log('INST:', inst.name);
           const sym = selectedInstrumentRef.current;
           if (sym && ws.readyState === WebSocket.OPEN) {
             try {
-              console.log('[WS subscribe]', sym);
               ws.send(JSON.stringify({ type: 'watch_symbol', symbol: sym }));
             } catch (_) {}
           }
@@ -3127,7 +3121,6 @@ console.log('INST:', inst.name);
           // Handle session_init: store the HMAC session key
           if (raw.type === 'session_init' && raw.session_key) {
             await setSessionKey(raw.session_key);
-            if (import.meta.env.DEV) console.log('[WS] Session key received');
             return;
           }
 
@@ -3154,16 +3147,13 @@ console.log('INST:', inst.name);
               data.data = { [raw.symbol]: { price: raw.price, change: raw.change, change_percent: raw.change_percent } };
             }
 
-            console.log('[WS] price_update received', data.data);
 
             // Update prices for instruments + собираем новые точки истории одним словарём за сообщение
             setInstruments(prevInstruments => {
-              console.log('[setInstruments] prev length:', prevInstruments.length);
               const historyAdds = new Map<string, number>();
               const prevPhForChart = priceHistoryRef.current;
               let updated = false;
               const updatedInstruments = prevInstruments.map(inst => {
-                console.log('[map] checking symbol:', inst.name);
                 // Пробуем найти цену по имени инструмента (может быть "ETH/USD", "ETHUSD", "0911", "0911.L" и т.д.)
                 let priceData = data.data[inst.name];
                 
@@ -3186,7 +3176,6 @@ console.log('INST:', inst.name);
                 }
                 
                 if (priceData) {
-                  console.log('[priceData FOUND]', inst.name, priceData);
                   updated = true;
                   
                   // Используем модифицированную цену, если она есть для текущего пользователя
@@ -3260,7 +3249,6 @@ console.log('INST:', inst.name);
                   const change = modifiedData?.change !== undefined ? modifiedData.change : priceData.change;
                   const changePercent = modifiedData?.change_percent !== undefined ? modifiedData.change_percent : priceData.change_percent;
                   
-                  console.log('[history ADD]', inst.name, displayPrice);
                   historyAdds.set(inst.name, displayPrice);
                   const histBase = prevPhForChart.get(inst.name) || [];
                   let mergedHistory: number[];
@@ -3275,7 +3263,6 @@ console.log('INST:', inst.name);
                     }
                   }
                   if (import.meta.env.DEV) {
-                    console.log('[history before chart]', inst.name, mergedHistory);
                   }
                   
                   const chartPath = generateChartPath(mergedHistory);
@@ -3308,7 +3295,6 @@ console.log('INST:', inst.name);
                 return inst;
               });
               
-              console.log('[historyAdds size]', historyAdds.size);
 
               if (updated) {
                 // Принудительно обновляем компонент, если выбранный инструмент был обновлен
@@ -3318,11 +3304,8 @@ console.log('INST:', inst.name);
               pendingPriceAddsRef.current = historyAdds;
               return updatedInstruments;
             });
-            console.log('[setPriceHistory] pending adds:', pendingPriceAddsRef.current);
             setPriceHistory(prevPh => {
               const adds = pendingPriceAddsRef.current;
-              console.log('[setPriceHistory prev]', prevPh);
-              console.log('[setPriceHistory adds]', adds);
               if (!adds || adds.size === 0) return prevPh;
               const next = new Map(prevPh);
               for (const [sym, price] of adds) {
@@ -3496,8 +3479,12 @@ console.log('INST:', inst.name);
     return filteredInstruments.slice(0, watchlistDisplayedCount);
   }, [filteredInstruments, watchlistDisplayedCount, instrumentsTotal]);
 
+  const visibleInstruments = useMemo(
+    () => watchlistInstruments.slice(0, Math.min(visibleCount, watchlistInstruments.length)),
+    [watchlistInstruments, visibleCount]
+  );
+
   useEffect(() => {
-    console.log('[WATCHLIST symbols]', watchlistInstruments.map(i => i.name));
   }, [watchlistInstruments]);
 
   // Загрузка следующей порции: либо следующая страница с API, либо «показать еще» по текущему списку
@@ -3509,9 +3496,64 @@ console.log('INST:', inst.name);
     }
   }, [instrumentsTotal, instruments.length, filteredInstruments.length, watchlistDisplayedCount, loadMoreInstrumentsFromApi]);
 
+  const watchlistLenRef = useRef(0);
+  const visibleCountRef = useRef(visibleCount);
+  const loadingMoreInstrumentsRef = useRef(loadingMoreInstruments);
+  const loadMoreWatchlistRef = useRef(loadMoreWatchlist);
+  const canLoadMoreDataRef = useRef(false);
+
+  watchlistLenRef.current = watchlistInstruments.length;
+  visibleCountRef.current = visibleCount;
+  loadingMoreInstrumentsRef.current = loadingMoreInstruments;
+  loadMoreWatchlistRef.current = loadMoreWatchlist;
+  canLoadMoreDataRef.current =
+    (instrumentsTotal != null && instruments.length < instrumentsTotal) ||
+    (instrumentsTotal === null && watchlistDisplayedCount < filteredInstruments.length);
+
+  // Infinite scroll: reveal more rows + invoke existing loadMore when user reaches end of loaded data
+  useEffect(() => {
+    if (loadingInstruments) return;
+    const targets = [loadMoreRef.current, loadMoreMobileRef.current].filter(
+      (n): n is HTMLDivElement => n != null
+    );
+    if (targets.length === 0) return;
+
+    let debounceId: ReturnType<typeof setTimeout> | null = null;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.some((e) => e.isIntersecting);
+        if (!hit) return;
+
+        setVisibleCount((prev) => {
+          const max = watchlistLenRef.current;
+          if (prev >= max) return prev;
+          return Math.min(prev + 20, max);
+        });
+
+        if (debounceId) clearTimeout(debounceId);
+        debounceId = setTimeout(() => {
+          debounceId = null;
+          if (!canLoadMoreDataRef.current || loadingMoreInstrumentsRef.current) return;
+          if (visibleCountRef.current < watchlistLenRef.current - 5) return;
+          loadMoreWatchlistRef.current();
+        }, 200);
+      },
+      { root: null, rootMargin: '300px', threshold: 0 }
+    );
+
+    targets.forEach((t) => observer.observe(t));
+    return () => {
+      if (debounceId) clearTimeout(debounceId);
+      targets.forEach((t) => observer.unobserve(t));
+      observer.disconnect();
+    };
+  }, [loadingInstruments, showMobileWatchlist]);
+
   // Сбрасываем счетчик отображаемых инструментов при изменении категории, поиска или биржи
   useEffect(() => {
     setWatchlistDisplayedCount(WATCHLIST_PAGE_SIZE);
+    setVisibleCount(20);
   }, [selectedCategory, watchlistSearch, watchlistExchangeFilter]);
 
   const sidebarItems = useMemo(() => {
@@ -5249,7 +5291,7 @@ console.log('INST:', inst.name);
               {/* Categories */}
               <div className="tt-categories-column">
                 <div className="tt-categories-header">
-                  <h2 className="tt-categories-title">{t.categoriesLabel || 'CATEGORIES'}</h2>
+                  <h2 className="tt-categories-title">{t.watchlist}</h2>
                 </div>
                 <div className="tt-categories-scroll">
                   {categories.map((category) => {
@@ -5257,6 +5299,7 @@ console.log('INST:', inst.name);
                     return (
                   <button
                     key={category.id}
+                    data-category={category.id}
                     onClick={() => {
                       const newCat = selectedCategory === category.id ? null : category.id;
                       if (newCat !== 'stock' && selectedCategory === 'stock') {
@@ -5266,13 +5309,15 @@ console.log('INST:', inst.name);
                       setWatchlistSearch('');
                       setSelectedCategory(newCat);
                     }}
-                    className={`tt-category-btn ${
+                    className={`group tt-category-btn ${
                       selectedCategory === category.id
                         ? 'tt-category-btn--selected'
                         : 'tt-category-btn--inactive'
                     }`}
                   >
-                    <CategoryIcon className="tt-category-icon" />
+                    <span className="tt-category-icon-wrap">
+                      <CategoryIcon className="tt-category-icon" />
+                    </span>
                     <span>{category.label}</span>
                   </button>
                     );
@@ -5283,12 +5328,22 @@ console.log('INST:', inst.name);
               {/* Watchlist */}
               <div className="tt-desktop-watchlist-column">
         <div className="tt-desktop-watchlist-header-sheet">
-              <div className="tt-desktop-watchlist-toolbar">
-                <h2 className="tt-desktop-watchlist-title">WATCHLIST</h2>
+              <div className="mt-2 flex min-w-0 items-center justify-between gap-2 md:gap-3">
+                <div className="tt-mobile-watchlist-search-wrap min-w-0 flex-1">
+                  <Search className="tt-mobile-watchlist-search-icon" />
+                  <input
+                    type="text"
+                    placeholder="Search"
+                    value={watchlistSearch}
+                    onChange={(e) => setWatchlistSearch(e.target.value)}
+                    className="tt-mobile-watchlist-search-input"
+                  />
+                </div>
                 <button
-                  onClick={() => setRefreshInstrumentsTrigger(k => k + 1)}
+                  type="button"
+                  onClick={() => setRefreshInstrumentsTrigger((k) => k + 1)}
                   disabled={loadingInstruments}
-                  className="tt-desktop-watchlist-refresh-btn"
+                  className="tt-desktop-watchlist-refresh-btn shrink-0"
                   title={t.refreshList || 'Refresh list'}
                 >
                   <RefreshCw className={`tt-desktop-watchlist-refresh-icon ${loadingInstruments ? 'animate-spin' : ''}`} />
@@ -5297,7 +5352,7 @@ console.log('INST:', inst.name);
               {selectedCategory === 'stock' && (
                 <>
                   {!watchlistExchangeFilter && (
-                    <div className="tt-mobile-watchlist-exchange-row mb-2">
+                    <div className="tt-mobile-watchlist-exchange-row my-2">
                       <button
                         onClick={() => setExchangeFilter('open')}
                         className={`tt-mobile-watchlist-exchange-btn ${exchangeFilter === 'open' ? 'tt-mobile-watchlist-exchange-btn--active' : ''}`}
@@ -5337,16 +5392,6 @@ console.log('INST:', inst.name);
                   </div>
                 </>
               )}
-              <div className="tt-mobile-watchlist-search-wrap">
-                <Search className="tt-mobile-watchlist-search-icon" />
-                <input
-                  type="text"
-                  placeholder="Search"
-                  value={watchlistSearch}
-                  onChange={(e) => setWatchlistSearch(e.target.value)}
-                  className="tt-mobile-watchlist-search-input"
-                />
-              </div>
         </div>
 
         {/* Instruments List - Компактный дизайн */}
@@ -5360,7 +5405,7 @@ console.log('INST:', inst.name);
             </div>
           ) : (
             <>
-            {watchlistInstruments.map((instrument) => {
+            {visibleInstruments.map((instrument) => {
 
               // Цена уже отформатирована в instrument.sellPrice (с учётом крипто/малых значений)
               const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
@@ -5404,6 +5449,16 @@ console.log('INST:', inst.name);
                 return categoryMap[cat] || cat;
               };
 
+              const pctNumChange = parseFloat(instrument.changePercent);
+              const isZeroChange = pctNumChange === 0 || instrument.changePercent === '0.00%';
+              const isPositiveChange = pctNumChange > 0;
+              const changePillClass = isZeroChange
+                ? 'text-gray-400 bg-gray-500/10 transition-all duration-200'
+                : isPositiveChange
+                  ? 'text-green-400 bg-green-500/10 shadow-[0_0_8px_rgba(34,197,94,0.25)] transition-all duration-200'
+                  : 'text-red-400 bg-red-500/10 shadow-[0_0_8px_rgba(239,68,68,0.25)] transition-all duration-200';
+              const changeArrow = isZeroChange ? '' : isPositiveChange ? '▲ ' : '▼ ';
+
               return (
               <div
                 key={instrument.name}
@@ -5414,158 +5469,156 @@ console.log('INST:', inst.name);
                   }
                   setSelectedInstrument(instrument.name);
                 }}
-                className={`tt-watchlist-item ${
+                className={`tt-watchlist-item !p-0 ${
                   selectedInstrument === instrument.name 
                     ? 'tt-watchlist-item--active'
                     : 'tt-watchlist-item--idle'
                 }`}
               >
-                <div className="tt-watchlist-item-row">
-                  {/* Левая часть: логотип (или иконка), название, цена, метрики */}
-                  <div className="tt-watchlist-item-main">
-                    <InstrumentLogo symbol={instrument.name} fallbackIcon={instrument.icon} />
-                    <div className="tt-watchlist-item-body">
-                      {/* Первая строка: Тикер (Полное название...) — как в PORTFOLIO на референсе */}
-                      <div className="tt-watchlist-item-header">
-                        <h3 className="tt-watchlist-item-title">
-                          {instrument.companyName
-                            ? `${instrument.name} (${instrument.companyName.length > 18 ? instrument.companyName.slice(0, 18) + '...' : instrument.companyName})`
-                            : instrument.name}
-                        </h3>
+                <div className="grid grid-cols-[24px_1fr_auto_auto] items-start gap-x-2.5 gap-y-0 pl-3 pr-5 py-5">
+                  <div className="mt-3 h-6 w-6 shrink-0 self-start overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                    <InstrumentLogo
+                      symbol={instrument.name}
+                      fallbackIcon={instrument.icon}
+                      className="w-full h-full object-cover rounded-full"
+                    />
+                  </div>
+
+                  <div className="flex min-w-0 flex-col justify-center gap-0">
+                    <div className="flex min-w-0 flex-col gap-0.5 mb-1">
+                      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <div className="truncate text-[14px] font-bold leading-[14px] text-gray-900 dark:text-gray-100">
+                          {instrument.name}
+                        </div>
                         {(instrument.exchange || instrument.category) && (
                           <span className="tt-watchlist-item-exchange">
                             {instrument.exchange || getCategoryLabel(instrument.category)}
                           </span>
                         )}
                       </div>
-                      
-                      {/* Вторая строка: цена и изменение в бейдже (как на референсе) */}
-                      <div className="tt-watchlist-item-price-row">
-                        <span className="tt-watchlist-item-price">
-                          {currentPriceStr}
+                      {instrument.companyName ? (
+                        <div className="truncate text-[11px] leading-tight text-gray-500 dark:text-gray-400">
+                          {instrument.companyName.length > 18 ? instrument.companyName.slice(0, 18) + '...' : instrument.companyName}
+                        </div>
+                      ) : null}
+                    </div>
+                    <div className="mt-1.5 h-[28px] w-[107px] shrink-0">
+                      {sparkPath ? (
+                        <svg
+                          className={`h-[28px] w-[107px] shrink-0 ${sparkColorClass}`}
+                          viewBox="0 0 100 50"
+                          preserveAspectRatio="none"
+                          aria-hidden
+                        >
+                          <defs>
+                            <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
+                              <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <path
+                            d={`${sparkPath} L 100,50 L 0,50 Z`}
+                            fill={`url(#${sparkGradientId})`}
+                          />
+                          <path
+                            d={sparkPath}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </svg>
+                      ) : null}
+                    </div>
+                    <div className="tt-watchlist-item-meta">
+                      {instrument.high24h && instrument.low24h && (
+                        <>
+                          <span className="tt-watchlist-item-meta-h">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
+                          <span className="tt-watchlist-item-meta-l">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
+                        </>
+                      )}
+                      {instrument.volume24h && instrument.volume24h > 0 && (
+                        <span className="tt-watchlist-item-meta-vol">
+                          Vol: {instrument.volume24h >= 1000000
+                            ? `${(instrument.volume24h / 1000000).toFixed(1)}M`
+                            : instrument.volume24h >= 1000
+                            ? `${(instrument.volume24h / 1000).toFixed(1)}K`
+                            : instrument.volume24h.toFixed(0)}
                         </span>
-                        {(() => {
-                          const pctNum = parseFloat(instrument.changePercent);
-                          const isZero = pctNum === 0 || instrument.changePercent === '0.00%';
-                          const isPositive = pctNum > 0;
-                          const colorClass = isZero
-                            ? 'bg-gray-500/20 text-gray-600 dark:text-gray-400'
-                            : isPositive
-                              ? 'bg-green-500/20 text-green-700 dark:text-green-300'
-                              : 'bg-red-500/20 text-red-700 dark:text-red-300';
-                          const arrow = isZero ? '' : isPositive ? '▲ ' : '▼ ';
-                          return (
-                            <span className={`tt-watchlist-item-change-badge ${colorClass}`}>
-                              {arrow}{instrument.changePercent}
-                            </span>
-                          );
-                        })()}
-                        {(() => {
-                          console.log('[render]', instrument.name, priceHistory.get(instrument.name));
-                          return null;
-                        })()}
-                        {sparkPath ? (
-                          <svg
-                            className={`shrink-0 w-[70px] h-[32px] ${sparkColorClass}`}
-                            viewBox="0 0 100 50"
-                            preserveAspectRatio="none"
-                            aria-hidden
-                          >
-                            <defs>
-                              <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
-                                <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
-                              </linearGradient>
-                            </defs>
-                            <path
-                              d={`${sparkPath} L 100,50 L 0,50 Z`}
-                              fill={`url(#${sparkGradientId})`}
-                            />
-                            <path
-                              d={sparkPath}
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              vectorEffect="non-scaling-stroke"
-                            />
-                          </svg>
-                        ) : null}
-                      </div>
+                      )}
                       
-                      {/* Третья строка: High/Low, объем и статус */}
-                      <div className="tt-watchlist-item-meta">
-                        {instrument.high24h && instrument.low24h && (
-                          <>
-                            <span className="tt-watchlist-item-meta-h">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
-                            <span className="tt-watchlist-item-meta-l">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
-                          </>
-                        )}
-                        {instrument.volume24h && instrument.volume24h > 0 && (
-                          <span className="tt-watchlist-item-meta-vol">
-                            Vol: {instrument.volume24h >= 1000000
-                              ? `${(instrument.volume24h / 1000000).toFixed(1)}M`
-                              : instrument.volume24h >= 1000
-                              ? `${(instrument.volume24h / 1000).toFixed(1)}K`
-                              : instrument.volume24h.toFixed(0)}
-                          </span>
-                        )}
-                        <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
-                          ● {statusText}
-                        </span>
-                      </div>
                     </div>
                   </div>
-                  
-                  {/* Правая часть: кнопка «Инфо» (только для акций) и звездочка */}
-                  <div className="tt-watchlist-item-actions">
-                    {!['crypto', 'forex'].includes((instrument.category || '').toLowerCase()) && (
-                      <button
-                        type="button"
-                        className="tt-watchlist-info-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          setWatchlistProfileSymbol(instrument.name);
-                        }}
-                        onMouseDown={(e) => { e.stopPropagation(); e.preventDefault(); }}
-                        title={t.instrumentInfo || 'Instrument info'}
-                        style={{ pointerEvents: 'auto' }}
-                      >
-                        <Info className="tt-watchlist-info-icon" />
-                      </button>
-                    )}
-                    <FavoriteStarButton
-                      symbol={instrument.name}
-                      isFavorite={favoriteInstruments.has(instrument.name)}
-                      disabled={isUpdatingFavorite}
-                      setFavoriteInstruments={setFavoriteInstruments}
-                      setIsUpdatingFavorite={setIsUpdatingFavorite}
-                      t={t}
-                      extraButtonClass="star-button star-wrapper"
-                      withStarIconClass
-                      withMouseDownGuard
-                      withPointerEventsAuto
-                    />
+
+                  <div className="flex flex-col gap-2 items-center self-center justify-self-center">
+                    <span
+                      className={`inline-flex h-4 items-center whitespace-nowrap rounded-md px-2 text-[11px] font-medium leading-[16px] tabular-nums ${changePillClass}`}
+                    >
+                      {changeArrow}{instrument.changePercent}
+                    </span>
+                    <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
+                        ● {statusText}
+                      </span>
+                  </div>
+
+                  <div className="mt-0.5 flex shrink-0 flex-col items-end gap-1">
+                    <div className="text-center self-center text-[14px] font-semibold tabular-nums text-gray-900 dark:text-gray-100">
+                      {currentPriceStr}
+                    </div>
+                    <button
+                      type="button"
+                      className="tt-buy-btn tt-buy-btn--watchlist"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        closeFloatingPanels();
+                        setSelectedInstrument(instrument.name);
+                        setOrderType('buy');
+                        closeSellPanel(true);
+                        setShowOrderPanel(true);
+                        setShowTradesPanel(false);
+                        setShowPortfolioPanel(false);
+                      }}
+                    >
+                      {t.buy}
+                    </button>
+                    <div className="flex items-center gap-2 justify-between">
+                      {!['crypto', 'forex'].includes((instrument.category || '').toLowerCase()) && (
+                        <button
+                          type="button"
+                          className="tt-watchlist-info-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            setWatchlistProfileSymbol(instrument.name);
+                          }}
+                          onMouseDown={(e) => { e.stopPropagation(); e.preventDefault(); }}
+                          title={t.instrumentInfo || 'Instrument info'}
+                          style={{ pointerEvents: 'auto' }}
+                        >
+                          <Info className="tt-watchlist-info-icon" />
+                        </button>
+                      )}
+                      <FavoriteStarButton
+                        symbol={instrument.name}
+                        isFavorite={favoriteInstruments.has(instrument.name)}
+                        disabled={isUpdatingFavorite}
+                        setFavoriteInstruments={setFavoriteInstruments}
+                        setIsUpdatingFavorite={setIsUpdatingFavorite}
+                        t={t}
+                        extraButtonClass="star-button star-wrapper"
+                        withStarIconClass
+                        withMouseDownGuard
+                        withPointerEventsAuto
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
               );
             })}
-            
-            {/* Кнопка "Загрузить еще" — следующая страница с API или показать еще из уже загруженного */}
-            {((instrumentsTotal != null && instruments.length < instrumentsTotal) || (instrumentsTotal === null && watchlistDisplayedCount < filteredInstruments.length)) && (
-              <div className="tt-watchlist-load-more-wrap">
-                <button
-                  onClick={loadMoreWatchlist}
-                  disabled={loadingMoreInstruments}
-                  className="tt-watchlist-load-more-btn"
-                >
-                  {loadingMoreInstruments ? (t.loading || 'Loading...') : `${t.loadMore || 'Load more'} (${instrumentsTotal != null ? instrumentsTotal - instruments.length : filteredInstruments.length - watchlistDisplayedCount} ${t.remaining || 'remaining'})`}
-                </button>
-              </div>
-            )}
+            <div ref={loadMoreRef} className="h-4 shrink-0" aria-hidden />
             </>
           )}
         </div>
@@ -5848,6 +5901,7 @@ console.log('INST:', inst.name);
               {/* BUY BUTTON */}
               {selectedData ? (
                 <button
+                  type="button"
                   onClick={() => {
                     closeFloatingPanels();
                     setOrderType('buy');
@@ -5856,22 +5910,15 @@ console.log('INST:', inst.name);
                     setShowTradesPanel(false);
                     setShowPortfolioPanel(false);
                   }}
-                  className="
-                  w-full sm:w-auto
-                  max-w-[260px] sm:max-w-none
-                  mx-auto sm:mx-0
-                  px-4 py-2
-                  bg-emerald-600 hover:bg-emerald-700
-                  text-white rounded-lg
-                  font-medium text-sm
-                  transition-colors
-                "
+                  className="tt-buy-btn tt-buy-btn--toolbar"
                 >
-                  {t.buy}
-                  <div className="text-base md:text-lg leading-tight">
+                <div className="flex flex-col items-center justify-center">
+                  <span className="text-sm">Купить</span>
+                  <span className="text-base leading-tight">
                     {selectedPriceStr}
-                  </div>
-                </button>
+                  </span>
+                </div>
+              </button>
               ) : (
                 <button
                   disabled
@@ -6001,7 +6048,7 @@ console.log('INST:', inst.name);
                   </div>
                 ) : (
                   <>
-                  {watchlistInstruments.map((instrument) => {
+                  {visibleInstruments.map((instrument) => {
                     const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
                     const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
                     const statusText = marketStatus.isOpen ? t.marketStatus.open : t.marketStatus.closed;
@@ -6041,6 +6088,16 @@ console.log('INST:', inst.name);
                       };
                       return categoryMap[cat] || cat;
                     };
+
+                    const pctNumChangeMobile = parseFloat(instrument.changePercent);
+                    const isZeroChangeMobile = pctNumChangeMobile === 0 || instrument.changePercent === '0.00%';
+                    const isPositiveChangeMobile = pctNumChangeMobile > 0;
+                    const changePillClassMobile = isZeroChangeMobile
+                      ? 'text-gray-400 bg-gray-500/10 transition-all duration-200'
+                      : isPositiveChangeMobile
+                        ? 'text-green-400 bg-green-500/10 shadow-[0_0_8px_rgba(34,197,94,0.25)] transition-all duration-200'
+                        : 'text-red-400 bg-red-500/10 shadow-[0_0_8px_rgba(239,68,68,0.25)] transition-all duration-200';
+                    const changeArrowMobile = isZeroChangeMobile ? '' : isPositiveChangeMobile ? '▲ ' : '▼ ';
                     
                     return (
                     <div
@@ -6049,144 +6106,146 @@ console.log('INST:', inst.name);
                         setSelectedInstrument(instrument.name);
                         closeWatchlist();
                       }}
-                      className={`tt-watchlist-item ${
+                      className={`tt-watchlist-item !p-0 ${
                         selectedInstrument === instrument.name
                           ? 'tt-watchlist-item--active'
                           : 'tt-watchlist-item--idle'
                       }`}
                     >
-                      <div className="tt-watchlist-item-row">
-                        <div className="tt-watchlist-item-main">
-                          <span className="text-base flex-shrink-0 mt-0.5">{instrument.icon}</span>
-                          <div className="tt-watchlist-item-body">
-                            <div className="tt-watchlist-item-header">
-                              <h3 className="tt-watchlist-item-title">
-                                {instrument.companyName
-                                  ? `${instrument.name} (${instrument.companyName.length > 18 ? instrument.companyName.slice(0, 18) + '...' : instrument.companyName})`
-                                  : instrument.name}
-                              </h3>
+                      <div className="grid grid-cols-[24px_1fr_auto_auto] items-start gap-x-2.5 gap-y-0 pl-3 pr-5 py-5">
+                        <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center self-start rounded-full bg-gray-100 text-base leading-none dark:bg-gray-700">
+                          {instrument.icon}
+                        </div>
+
+                        <div className="flex min-w-0 flex-col justify-center gap-0">
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                              <div className="truncate text-[14px] font-bold leading-[14px] text-gray-900 dark:text-gray-100">
+                                {instrument.name}
+                              </div>
                               {(instrument.exchange || instrument.category) && (
                                 <span className="tt-watchlist-item-exchange">
                                   {instrument.exchange || getCategoryLabel(instrument.category)}
                                 </span>
                               )}
                             </div>
-                            <div className="tt-watchlist-item-price-row">
-                              <span className="tt-watchlist-item-price">
-                                {currentPriceStr}
+                            {instrument.companyName ? (
+                              <div className="truncate text-[11px] leading-tight text-gray-500 dark:text-gray-400">
+                                {instrument.companyName.length > 18 ? instrument.companyName.slice(0, 18) + '...' : instrument.companyName}
+                              </div>
+                            ) : null}
+                          </div>
+                          <div className="mt-1.5 h-[28px] w-[107px] shrink-0">
+                            {sparkPath ? (
+                              <svg
+                                className={`h-[28px] w-[107px] shrink-0 ${sparkColorClass}`}
+                                viewBox="0 0 100 50"
+                                preserveAspectRatio="none"
+                                aria-hidden
+                              >
+                                <defs>
+                                  <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
+                                    <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+                                  </linearGradient>
+                                </defs>
+                                <path
+                                  d={`${sparkPath} L 100,50 L 0,50 Z`}
+                                  fill={`url(#${sparkGradientId})`}
+                                />
+                                <path
+                                  d={sparkPath}
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth={2}
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  vectorEffect="non-scaling-stroke"
+                                />
+                              </svg>
+                            ) : null}
+                          </div>
+                          <div className="tt-watchlist-item-meta">
+                            {instrument.high24h && instrument.low24h && (
+                              <>
+                                <span className="tt-watchlist-item-meta-h">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
+                                <span className="tt-watchlist-item-meta-l">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
+                              </>
+                            )}
+                            {instrument.volume24h && instrument.volume24h > 0 && (
+                              <span className="tt-watchlist-item-meta-vol">
+                                Vol: {instrument.volume24h >= 1000000
+                                  ? `${(instrument.volume24h / 1000000).toFixed(1)}M`
+                                  : instrument.volume24h >= 1000
+                                  ? `${(instrument.volume24h / 1000).toFixed(1)}K`
+                                  : instrument.volume24h.toFixed(0)}
                               </span>
-                              {(() => {
-                                const pctNum = parseFloat(instrument.changePercent);
-                                const isZero = pctNum === 0 || instrument.changePercent === '0.00%';
-                                const isPositive = pctNum > 0;
-                                const colorClass = isZero
-                                  ? 'bg-gray-500/20 text-gray-600 dark:text-gray-400'
-                                  : isPositive
-                                    ? 'bg-green-500/20 text-green-700 dark:text-green-300'
-                                    : 'bg-red-500/20 text-red-700 dark:text-red-300';
-                                const arrow = isZero ? '' : isPositive ? '▲ ' : '▼ ';
-                                return (
-                                  <span className={`tt-watchlist-item-change-badge ${colorClass}`}>
-                                    {arrow}{instrument.changePercent}
-                                  </span>
-                                );
-                              })()}
-                              {(() => {
-                                console.log('[render]', instrument.name, priceHistory.get(instrument.name));
-                                return null;
-                              })()}
-                              {sparkPath ? (
-                                <svg
-                                  className={`shrink-0 w-[70px] h-[32px] ${sparkColorClass}`}
-                                  viewBox="0 0 100 50"
-                                  preserveAspectRatio="none"
-                                  aria-hidden
-                                >
-                                  <defs>
-                                    <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
-                                      <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
-                                      <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
-                                    </linearGradient>
-                                  </defs>
-                                  <path
-                                    d={`${sparkPath} L 100,50 L 0,50 Z`}
-                                    fill={`url(#${sparkGradientId})`}
-                                  />
-                                  <path
-                                    d={sparkPath}
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth={2}
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    vectorEffect="non-scaling-stroke"
-                                  />
-                                </svg>
-                              ) : null}
-                            </div>
-                            <div className="tt-watchlist-item-meta">
-                              {instrument.high24h && instrument.low24h && (
-                                <>
-                                  <span className="tt-watchlist-item-meta-h">H: ${formatPrice(instrument.high24h, instrument.category)}</span>
-                                  <span className="tt-watchlist-item-meta-l">L: ${formatPrice(instrument.low24h, instrument.category)}</span>
-                                </>
-                              )}
-                              {instrument.volume24h && instrument.volume24h > 0 && (
-                                <span className="tt-watchlist-item-meta-vol">
-                                  Vol: {instrument.volume24h >= 1000000
-                                    ? `${(instrument.volume24h / 1000000).toFixed(1)}M`
-                                    : instrument.volume24h >= 1000
-                                    ? `${(instrument.volume24h / 1000).toFixed(1)}K`
-                                    : instrument.volume24h.toFixed(0)}
-                                </span>
-                              )}
-                              <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
-                                ● {statusText}
-                              </span>
-                            </div>
+                            )}
+                            <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
+                              ● {statusText}
+                            </span>
                           </div>
                         </div>
-                        <div className="tt-watchlist-item-actions">
-                          {!['crypto', 'forex'].includes((instrument.category || '').toLowerCase()) && (
-                            <button
-                              type="button"
-                              className="tt-watchlist-info-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setWatchlistProfileSymbol(instrument.name);
-                              }}
-                              title={t.instrumentInfo || 'Instrument info'}
-                            >
-                              <Info className="tt-watchlist-info-icon" />
-                            </button>
-                          )}
-                          <FavoriteStarButton
-                            symbol={instrument.name}
-                            isFavorite={favoriteInstruments.has(instrument.name)}
-                            disabled={isUpdatingFavorite}
-                            setFavoriteInstruments={setFavoriteInstruments}
-                            setIsUpdatingFavorite={setIsUpdatingFavorite}
-                            t={t}
-                            extraButtonClass="star-button"
-                          />
+
+                        <div className="flex items-center self-center justify-self-center">
+                          <span
+                            className={`inline-flex h-4 items-center whitespace-nowrap rounded-md px-2 text-[11px] font-medium leading-[16px] tabular-nums ${changePillClassMobile}`}
+                          >
+                            {changeArrowMobile}{instrument.changePercent}
+                          </span>
+                        </div>
+
+                        <div className="mt-0.5 flex shrink-0 flex-col items-end gap-1">
+                          <div className="text-center self-center text-[14px] font-semibold tabular-nums text-gray-900 dark:text-gray-100">
+                            {currentPriceStr}
+                          </div>
+                          <button
+                            type="button"
+                            className="h-[28px] w-[72px] rounded-md text-[13px] font-medium bg-primary/[0.08] dark:bg-primary-outline/[0.12] text-primary dark:text-primary-outline border border-primary/[0.2] dark:border-primary-outline/[0.3];"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              closeFloatingPanels();
+                              setSelectedInstrument(instrument.name);
+                              setOrderType('buy');
+                              closeSellPanel(true);
+                              setShowOrderPanel(true);
+                              setShowTradesPanel(false);
+                              setShowPortfolioPanel(false);
+                              closeWatchlist();
+                            }}
+                          >
+                            {t.buy}
+                          </button>
+                          <div className="flex items-center gap-2">
+                            {!['crypto', 'forex'].includes((instrument.category || '').toLowerCase()) && (
+                              <button
+                                type="button"
+                                className="tt-watchlist-info-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setWatchlistProfileSymbol(instrument.name);
+                                }}
+                                title={t.instrumentInfo || 'Instrument info'}
+                              >
+                                <Info className="tt-watchlist-info-icon" />
+                              </button>
+                            )}
+                            <FavoriteStarButton
+                              symbol={instrument.name}
+                              isFavorite={favoriteInstruments.has(instrument.name)}
+                              disabled={isUpdatingFavorite}
+                              setFavoriteInstruments={setFavoriteInstruments}
+                              setIsUpdatingFavorite={setIsUpdatingFavorite}
+                              t={t}
+                              extraButtonClass="star-button"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
                     );
                   })}
-
-                  {/* Load more button for mobile */}
-                  {((instrumentsTotal != null && instruments.length < instrumentsTotal) || (instrumentsTotal === null && watchlistDisplayedCount < filteredInstruments.length)) && (
-                    <div className="tt-watchlist-load-more-wrap">
-                      <button
-                        onClick={loadMoreWatchlist}
-                        disabled={loadingMoreInstruments}
-                        className="tt-watchlist-load-more-btn"
-                      >
-                        {loadingMoreInstruments ? (t.loading || 'Loading...') : `${t.loadMore || 'Load more'} (${instrumentsTotal != null ? instrumentsTotal - instruments.length : filteredInstruments.length - watchlistDisplayedCount} ${t.remaining || 'remaining'})`}
-                      </button>
-                    </div>
-                  )}
+                  <div ref={loadMoreMobileRef} className="h-4 shrink-0" aria-hidden />
                   </>
                 )}
               </div>

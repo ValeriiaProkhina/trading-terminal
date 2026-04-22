@@ -141,14 +141,16 @@ export function FavoriteStarButton({
       style={withPointerEventsAuto ? { pointerEvents: 'auto' } : undefined}
     >
       <Star
-        className={[
-          'tt-watchlist-star-icon',
-          withStarIconClass ? 'star-icon' : '',
-          isFavorite ? 'text-yellow-500 fill-yellow-500' : 'text-gray-400 dark:text-gray-500',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      />
+  className={[
+    'tt-watchlist-star-icon',
+    withStarIconClass ? 'star-icon' : '',
+    isFavorite
+  ? 'text-amber-300 fill-amber-300 dark:text-amber-300/90'
+    : 'text-gray-400 dark:text-gray-400 dark:opacity-50',
+  ]
+    .filter(Boolean)
+    .join(' ')}
+/>
     </button>
   );
 }
