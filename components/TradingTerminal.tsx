@@ -1534,15 +1534,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     const max = Math.max(...prices);
     const range = max - min || 1;
 
-    if (import.meta.env.DEV) {
-        points: prices.length,
-        min,
-        max,
-        range,
-        sample: prices.slice(0, 5),
-      });
-    }
-
     const width = 100;
 
     const points = prices.map((price, index) => {
@@ -2306,25 +2297,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             const symbol = String(inst.symbol ?? '');
             if (!symbol) return { symbol: '', closes: [] as number[] };
             const closes = await fetchBarsInitialHistory(symbol);
-            if (import.meta.env.DEV) {
-              if (closes.length > 0) {
-                const min = Math.min(...closes);
-                const max = Math.max(...closes);
-                  points: closes.length,
-                  min,
-                  max,
-                  range: max - min,
-                  sample: closes.slice(0, 5),
-                });
-              } else {
-                  points: 0,
-                  min: undefined,
-                  max: undefined,
-                  range: undefined,
-                  sample: [],
-                });
-              }
-            }
             return { symbol, closes };
           })
         );
