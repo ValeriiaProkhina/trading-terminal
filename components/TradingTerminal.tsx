@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ArrowLeft, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, MessageCircle, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Camera, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, Palette, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
 import { Language } from '../App';
 import { translations, TradingTranslations } from '../translations';
 import { getServerUrl } from '../config';
+import { cn } from './ui/utils';
 import { useTradingViewWidget } from './trading/useTradingViewWidget';
 import { ErrorBoundary } from './ErrorBoundary';
 import { toast } from 'sonner';
@@ -391,7 +392,16 @@ interface TradingTerminalProps {
 }
 
 // Deposit Section Component
-function WithdrawalSection({ language, balance }: { language: Language; user: any; balance: number }) {
+function WithdrawalSection({
+  language,
+  balance,
+  withdrawalProfileSection,
+}: {
+  language: Language;
+  user: any;
+  balance: number;
+  withdrawalProfileSection?: 'withdrawal' | 'withdrawal-history';
+}) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const [wdConfirmDialog, setWdConfirmDialog] = useState<{ title: string; message: string; danger?: boolean; onConfirm: () => void } | null>(null);
   const [amount, setAmount] = useState('');
@@ -411,6 +421,22 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
   const [pendingConfirmRequestId, setPendingConfirmRequestId] = useState<number | null>(null);
   const [emailConfirmCode, setEmailConfirmCode] = useState('');
   const [confirmingCode, setConfirmingCode] = useState(false);
+
+  const withdrawalViewFromProfile =
+    withdrawalProfileSection === 'withdrawal-history' ? 'history' : 'withdrawal';
+
+  const showWithdrawalForm =
+    withdrawalProfileSection === undefined
+      ? showForm
+      : withdrawalViewFromProfile === 'withdrawal' && showForm;
+  const showWithdrawalConfirm =
+    withdrawalProfileSection === undefined
+      ? pendingConfirmRequestId != null
+      : withdrawalViewFromProfile === 'withdrawal' && pendingConfirmRequestId != null;
+  const showWithdrawalHistory =
+    withdrawalProfileSection === undefined
+      ? true
+      : withdrawalViewFromProfile === 'history';
 
   useEffect(() => {
     loadRequests();
@@ -694,7 +720,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
   return (
     <div className="tt-wd-root">
       {/* Form */}
-      {showForm && (
+      {showWithdrawalForm && (
         <div className="tt-wd-form-card">
           <div className="tt-wd-form-header">
             <TrendingUp className="tt-wd-form-icon" />
@@ -857,7 +883,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
       )}
 
       {/* Підтвердження виводу по коду з email */}
-      {pendingConfirmRequestId != null && (
+      {showWithdrawalConfirm && (
         <div className="tt-wd-confirm-card">
           <h3 className="tt-wd-confirm-title">{t.wdConfirmTitle || 'Withdrawal confirmation'}</h3>
           <p className="tt-wd-confirm-hint">
@@ -893,10 +919,11 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
       )}
 
       {/* Requests List */}
+      {showWithdrawalHistory && (
       <div className="tt-wd-history-card">
         <div className="tt-wd-history-header">
           <h3 className="tt-wd-history-title">{t.wdHistory || 'Request history'}</h3>
-          {!showForm && (
+          {!showForm && withdrawalProfileSection !== 'withdrawal-history' && (
             <button
               type="button"
               onClick={() => setShowForm(true)}
@@ -992,6 +1019,7 @@ function WithdrawalSection({ language, balance }: { language: Language; user: an
           </div>
         )}
       </div>
+      )}
       {createPortal(
         <ConfirmDialog
           open={!!wdConfirmDialog}
@@ -1116,77 +1144,70 @@ function ReferralCard({
   );
 }
 
-function LogoutButton({
-  onClick,
-  label,
-  className,
-}: {
-  onClick: () => void;
-  label: string;
-  className?: string;
-}) {
-  const defaultBtnClass =
-    'w-full group flex items-center justify-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-red-500 via-rose-500 to-pink-600 text-white rounded-lg text-xs font-semibold hover:from-red-600 hover:via-rose-600 hover:to-pink-700 transition-all shadow-md shadow-red-500/30';
-  return (
-    <button
-      onClick={onClick}
-      className={className ?? defaultBtnClass}
-    >
-      <LogOut className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-      <span>{label}</span>
-    </button>
-  );
-}
-
+/** Theme: full card (Settings) or compact rail switch (`sidebarRail`, matches former tt-theme-switch block). */
 function ThemeToggleCard({
   isDarkMode,
   onToggle,
   t,
+  sidebarRail,
 }: {
   isDarkMode: boolean;
   onToggle: () => void;
   t: TradingTranslations;
+  sidebarRail?: boolean;
 }) {
+  if (sidebarRail) {
+    return (
+      <>
+        <div className="w-8 border-t border-gray-200 dark:border-white/10" aria-hidden />
+        <button
+          type="button"
+          onClick={onToggle}
+          className={`tt-theme-switch ${isDarkMode ? 'tt-theme-switch--active' : ''}`}
+          aria-pressed={isDarkMode}
+          aria-label={t.themeLabel || 'Theme'}
+          title={
+            (isDarkMode ? t.themeDark || 'Dark' : t.themeLight || 'Light') +
+            ' — ' +
+            (t.themeLabel || 'Theme')
+          }
+        >
+          <span className="tt-theme-switch-thumb" />
+        </button>
+      </>
+    );
+  }
+
   return (
     <div className="tt-profile-card">
-  <div className="flex items-center justify-between">
-    
-    {/* LEFT */}
-    <div className="flex items-center gap-3">
-      <div className="tt-profile-icon-box">
-        {isDarkMode ? (
-          <Moon className="tt-profile-icon" />
-        ) : (
-          <Sun className="tt-profile-icon" />
-        )}
-      </div>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="tt-profile-icon-box">
+            {isDarkMode ? (
+              <Moon className="tt-profile-icon" />
+            ) : (
+              <Sun className="tt-profile-icon" />
+            )}
+          </div>
 
-      <div className="leading-tight">
-        <h3 className="tt-profile-label">
-          {t.themeLabel || 'Theme'}
-        </h3>
-        <p className="tt-profile-sub">
-          {isDarkMode
-            ? (t.themeDark || 'Dark')
-            : (t.themeLight || 'Light')}
-        </p>
+          <div className="leading-tight">
+            <h3 className="tt-profile-label">{t.themeLabel || 'Theme'}</h3>
+            <p className="tt-profile-sub">
+              {isDarkMode ? (t.themeDark || 'Dark') : (t.themeLight || 'Light')}
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={onToggle}
+          className={`tt-theme-switch ${isDarkMode ? 'tt-theme-switch--active' : ''}`}
+          aria-pressed={isDarkMode}
+          type="button"
+        >
+          <span className="tt-theme-switch-thumb" />
+        </button>
       </div>
     </div>
-
-    {/* SWITCH */}
-    <button
-      onClick={onToggle}
-      className={`tt-theme-switch ${
-        isDarkMode ? 'tt-theme-switch--active' : ''
-      }`}
-      aria-pressed={isDarkMode}
-      type="button"
-    >
-      <span className="tt-theme-switch-thumb" />
-    </button>
-
-  </div>
-</div>
   );
 }
 
@@ -1212,50 +1233,43 @@ function LanguageSelectorCard({
 }) {
   return (
     <div className="tt-profile-language-card">
-  <div className="tt-profile-language-header">
-    
-    <div className="tt-profile-language-icon-box">
-      <Globe className="tt-profile-language-icon" />
-    </div>
+      <div className="tt-profile-language-header">
+        <div className="tt-profile-language-icon-box">
+          <Globe className="tt-profile-language-icon" />
+        </div>
 
-    <div>
-      <h3 className="tt-profile-language-title">
+        <div>
+          <h3 className="tt-profile-language-title">
+            {t.languageLabel || 'Language'}
+          </h3>
+          <p className="tt-profile-language-sub">
+            {t.languageOf || 'Interface'}
+          </p>
+        </div>
+      </div>
+
+      <label htmlFor="profile-language-select" className="sr-only">
         {t.languageLabel || 'Language'}
-      </h3>
-      <p className="tt-profile-language-sub">
-        {t.languageOf || 'Interface'}
-      </p>
-    </div>
-
-  </div>
-
-    <div className="tt-profile-language-grid">
-      {PROFILE_LANGUAGE_OPTIONS.map((lang) => (
-        <button
-          key={lang.code}
-          type="button"
-          onClick={() => onSelect(lang.code)}
-          className={`tt-profile-language-item ${
-            language === lang.code ? 'is-active' : ''
-          }`}
+      </label>
+      <select
+        id="profile-language-select"
+        value={language}
+        onChange={(e) => onSelect(e.target.value as Language)}
+        className="h-12 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white/[0.04] px-3 pr-10 text-sm text-gray-900 shadow-sm backdrop-blur-xl transition-[box-shadow,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-gray-100 dark:focus-visible:ring-primary-outline/50"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'right 0.65rem center',
+          backgroundSize: '1.15rem',
+        }}
       >
-        <span className="tt-profile-language-flag">
-          {lang.flag}
-        </span>
-
-        <span className="tt-profile-language-name">
-          {lang.name}
-        </span>
-
-        {language === lang.code && (
-          <span className="tt-profile-language-check">
-            <Check className="w-2.5 h-2.5" />
-          </span>
-        )}
-      </button>
-    ))}
-  </div>
-</div>
+        {PROFILE_LANGUAGE_OPTIONS.map((lang) => (
+          <option key={lang.code} value={lang.code}>
+            {`${lang.flag}\u2003${lang.name}`}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
@@ -1278,27 +1292,304 @@ function ChartLoadingOverlay({ t }: { t: TradingTranslations }) {
   );
 }
 
+/** Profile avatar photo only: local fade-in on each mount / src change (avoids flash when parent avatarLoaded is still true). */
+function ProfileAvatarImage({
+  src,
+  onDecoded,
+  onClick,
+}: {
+  src: string;
+  onDecoded: () => void;
+  onClick: () => void;
+}) {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setIsLoaded(false);
+  }, [src]);
+
+  const handleDone = () => {
+    setIsLoaded(true);
+    onDecoded();
+  };
+
+  return (
+    <img
+      src={src}
+      alt=""
+      className={cn(
+        'tt-avatar transition-opacity duration-200',
+        isLoaded ? 'opacity-100' : 'opacity-0',
+      )}
+      onLoad={handleDone}
+      onError={handleDone}
+      onClick={onClick}
+    />
+  );
+}
+
+/** Menu → profile panel tab (sidebar list above icon tabs). */
+const PROFILE_MENU_GROUPS: Array<{
+  id: string;
+  label: string;
+  items: Array<{
+    id: string;
+    label: string;
+    tab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support';
+    icon?: LucideIcon;
+  }>;
+}> = [
+  {
+    id: 'account',
+    label: 'Account',
+    items: [
+      { id: 'my-account', label: 'My Account', tab: 'profile', icon: User },
+      { id: 'verification', label: 'Verification Center', tab: 'profile', icon: ShieldCheck },
+      { id: 'settings', label: 'Settings', tab: 'settings', icon: Globe },
+    ],
+  },
+  {
+    id: 'finance',
+    label: 'Finance',
+    items: [
+      { id: 'deposit-new', label: 'Deposit', tab: 'deposit', icon: ArrowDownLeft },
+      { id: 'deposit-history', label: 'Deposit History', tab: 'deposit', icon: History },
+      { id: 'withdrawal', label: 'Withdrawal', tab: 'withdrawal', icon: ArrowUpRight },
+      { id: 'withdrawal-history', label: 'Withdrawal History', tab: 'withdrawal', icon: History },
+    ],
+  },
+  {
+    id: 'referral',
+    label: 'Referral',
+    items: [{ id: 'referral', label: 'Referral', tab: 'profile', icon: Users }],
+  },
+  {
+    id: 'support',
+    label: 'Support',
+    items: [{ id: 'support', label: 'Support', tab: 'support', icon: Headphones }],
+  },
+];
+
+/** Whether this profile menu row matches the current tab + section (for `tt-profile-menu-item--active`). */
+function isProfileMenuItemActive(
+  item: (typeof PROFILE_MENU_GROUPS)[number]['items'][number],
+  profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support',
+  profileSection:
+    | 'account'
+    | 'verification'
+    | 'referral'
+    | 'rewards'
+    | 'withdrawal'
+    | 'withdrawal-history'
+    | 'withdrawal-management'
+    | 'deposit'
+    | 'deposit-history'
+    | 'language'
+    | 'theme'
+    | null,
+): boolean {
+  if (item.tab !== profileTab) return false;
+  if (item.tab === 'settings' && item.id === 'settings') return profileSection === 'language';
+  if (item.tab === 'profile') {
+    if (item.id === 'my-account') return profileSection === 'account';
+    if (item.id === 'verification') return profileSection === 'verification';
+    if (item.id === 'referral') return profileSection === 'referral';
+    if (item.id === 'rewards') return profileSection === 'rewards';
+    return false;
+  }
+  if (item.tab === 'deposit') {
+    if (item.id === 'deposit-new') return profileSection === 'deposit';
+    if (item.id === 'deposit-history') return profileSection === 'deposit-history';
+    return false;
+  }
+  if (item.tab === 'withdrawal') {
+    if (item.id === 'withdrawal') return profileSection === 'withdrawal';
+    if (item.id === 'withdrawal-history') return profileSection === 'withdrawal-history';
+    return false;
+  }
+  if (item.tab === 'support' && item.id === 'support') return true;
+  return false;
+}
+
+/** Mobile profile inner header — titles by section (fallback «Настройки профиля»). */
+const PROFILE_SECTION_TITLES: Record<string, string> = {
+  main: 'Настройки профиля',
+  account: 'My Account',
+  verification: 'Verification Center',
+  settings: 'Settings',
+  language: 'Settings',
+  theme: 'Theme',
+  deposit: 'Deposit',
+  'deposit-history': 'Deposit History',
+  withdrawal: 'Withdrawal',
+  'withdrawal-history': 'Withdrawal History',
+  'withdrawal-management': 'Withdrawal',
+  leverage: 'Leverage',
+  rewards: 'Rewards Hub',
+  referral: 'Referral',
+  support: 'Support',
+};
+
 function ProfilePanelTabs({
   profileTab,
+  profileSection,
   setProfileTab,
+  setProfileSection,
+  setIsMenuView,
   t,
   unreadChatCount = 0,
+  onLogoutClick,
 }: {
   profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support';
+  profileSection:
+    | 'account'
+    | 'verification'
+    | 'referral'
+    | 'rewards'
+    | 'withdrawal'
+    | 'withdrawal-history'
+    | 'withdrawal-management'
+    | 'deposit'
+    | 'deposit-history'
+    | 'language'
+    | 'theme'
+    | null;
   setProfileTab: (tab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support') => void;
+  setProfileSection: React.Dispatch<
+    React.SetStateAction<
+      | 'account'
+      | 'verification'
+      | 'referral'
+      | 'rewards'
+      | 'withdrawal'
+      | 'withdrawal-history'
+      | 'withdrawal-management'
+      | 'deposit'
+      | 'deposit-history'
+      | 'language'
+      | 'theme'
+      | null
+    >
+  >;
+  setIsMenuView: React.Dispatch<React.SetStateAction<boolean>>;
   t: TradingTranslations;
   unreadChatCount?: number;
+  onLogoutClick?: () => void;
 }) {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
   return (
     <div className="tt-profile-tabs">
-      <div className="tt-profile-tabs-inner">
+      <div className="tt-profile-menu border-b border-gray-200 dark:border-gray-700 py-1">
+        {PROFILE_MENU_GROUPS.map((menuGroup) => {
+          const visibleItems = menuGroup.items.filter((item) => !(isDesktop && item.id === 'support'));
+          if (visibleItems.length === 0) return null;
+          return (
+          <div key={menuGroup.id} className="mt-1 first:mt-0">
+            <div className="tt-profile-menu-group px-4 pt-3 pb-1 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+              {menuGroup.label}
+            </div>
+            <div className="flex flex-col">
+              {visibleItems.map((item) => {
+                const ItemIcon = item.icon;
+                const menuItemActive = isProfileMenuItemActive(item, profileTab, profileSection);
+                return (
+                  <div key={item.id} className="tt-profile-menu-item-row">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileSection(
+                          item.tab === 'settings'
+                            ? 'language'
+                            : item.tab === 'profile'
+                              ? item.id === 'my-account'
+                                ? 'account'
+                                : item.id === 'verification'
+                                  ? 'verification'
+                                  : item.id === 'referral'
+                                    ? 'referral'
+                                    : item.id === 'rewards'
+                                      ? 'rewards'
+                                      : null
+                              : item.tab === 'withdrawal'
+                                ? item.id === 'withdrawal-history'
+                                  ? 'withdrawal-history'
+                                  : 'withdrawal'
+                                : item.tab === 'deposit'
+                                  ? item.id === 'deposit-history'
+                                    ? 'deposit-history'
+                                    : 'deposit'
+                                  : null,
+                        );
+
+                        setProfileTab(item.tab);
+                        setIsMenuView(false);
+                      }}
+                      className={`tt-profile-menu-item${menuItemActive ? ' tt-profile-menu-item--active' : ''}`}
+                    >
+                      {ItemIcon ? <ItemIcon className="tt-profile-menu-icon" aria-hidden /> : null}
+                      <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          );
+        })}
+
+        <div className="tt-profile-menu-extras mt-1 border-t border-gray-200 pt-1 dark:border-white/10">
+          <div className="flex flex-col">
+            <div className="tt-profile-menu-item-row">
+              <button
+                type="button"
+                className={`tt-profile-menu-item${profileSection === 'theme' && profileTab === 'settings' ? ' tt-profile-menu-item--active' : ''}`}
+                onClick={() => {
+                  setProfileSection('theme');
+                  setProfileTab('settings');
+                  setIsMenuView(false);
+                }}
+              >
+                <Palette className="tt-profile-menu-icon" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-left">Theme</span>
+              </button>
+            </div>
+            {onLogoutClick ? (
+              <div className="tt-profile-menu-item-row tt-profile-menu-logout-row">
+                <button
+                  type="button"
+                  className="tt-profile-menu-item tt-profile-menu-item--logout"
+                  onClick={onLogoutClick}
+                >
+                  <LogOut className="tt-profile-menu-icon" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate text-left">
+                    {t.profile?.logout || 'Log out'}
+                  </span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom icon tabs temporarily hidden — navigation via PROFILE_MENU_GROUPS sidebar only; restore after migration */}
+      <div className="tt-profile-tabs-inner hidden md:hidden">
 
         {[
           { key: 'profile', icon: User, title: 'Profile', mobileOnly: false },
           { key: 'deposit', icon: Wallet, title: 'Deposit', mobileOnly: false },
           { key: 'withdrawal', icon: TrendingUp, rotate: true, title: 'Withdrawal', mobileOnly: false },
           { key: 'settings', icon: Globe, title: 'Settings', mobileOnly: false },
-          { key: 'support', icon: MessageCircle, label: t.supportChatShort || 'Chat', title: t.supportChat || 'Support Chat', mobileOnly: true, badge: unreadChatCount },
+          { key: 'support', icon: Headphones, label: t.supportChatShort || 'Chat', title: t.supportChat || 'Support Chat', mobileOnly: true, badge: unreadChatCount },
         ].map(({ key, icon: Icon, rotate, label, title, mobileOnly, badge }) => {
           const active = profileTab === key;
 
@@ -1378,6 +1669,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Загружаем user из localStorage, если не передан через props
   const [displayUser, setDisplayUser] = useState<any>(user);
   const [profileTab, setProfileTab] = useState<'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support'>('profile');
+  const [profileSection, setProfileSection] = useState<
+    | 'account'
+    | 'verification'
+    | 'referral'
+    | 'rewards'
+    | 'withdrawal'
+    | 'withdrawal-history'
+    | 'withdrawal-management'
+    | 'deposit'
+    | 'deposit-history'
+    | 'language'
+    | 'theme'
+    | null
+  >(null);
+  const [isMenuView, setIsMenuView] = useState(true);
   // Форма редактирования профиля (логин, email, пароль)
   const [editUsername, setEditUsername] = useState('');
   const [editEmail, setEditEmail] = useState('');
@@ -1780,7 +2086,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [generalConfirm, setGeneralConfirm] = useState<{ title: string; message: string; danger?: boolean; confirmLabel?: string; onConfirm: () => void } | null>(null);
   const [avatarTs, setAvatarTs] = useState(() => Date.now());
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarLoaded, setAvatarLoaded] = useState(() => !effectiveUser?.avatar_url);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setAvatarLoaded(!effectiveUser?.avatar_url);
+  }, [effectiveUser?.avatar_url]);
+
+  const isAvatarLoading = avatarUploading || !avatarLoaded;
   const [showFloatingSupportButton, setShowFloatingSupportButton] = useState(() => {
     try { return localStorage.getItem('floating_support_chat') !== 'hidden'; } catch { return true; }
   });
@@ -2382,6 +2695,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [mapApiInstrumentsToState]);
 
+  const syncFavoriteSymbolsListRefAfterToggle = useCallback(
+    (action: 'add' | 'remove', symbol: string) => {
+      if (action === 'add') {
+        favoriteSymbolsListRef.current = [...favoriteSymbolsListRef.current, symbol];
+      } else {
+        favoriteSymbolsListRef.current = favoriteSymbolsListRef.current.filter(
+          (s) => s !== symbol && s !== symbol.replace('/', ''),
+        );
+      }
+      if (selectedCategory === 'favorites') {
+        setRefreshInstrumentsTrigger((prev) => prev + 1);
+      }
+    },
+    [selectedCategory],
+  );
+
   // Первая загрузка и при смене категории. Для «Избранное» — загрузка по каждому символу (GET /api/instruments/{symbol}), иначе по category/search.
   useEffect(() => {
     if (watchlistSearch.trim()) return;
@@ -2774,6 +3103,26 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     setShowFloatingSupportButton(true);
     try { localStorage.setItem('floating_support_chat', 'visible'); } catch {}
   };
+
+  const toggleFloatingSupportChat = useCallback(() => {
+    if (showFloatingChatPanel) {
+      setShowFloatingChatPanel(false);
+    } else {
+      setShowNotificationsPanel(false);
+      requestCloseDesktopProfilePanel();
+      showFloatingSupport();
+      setShowFloatingChatPanel(true);
+    }
+  }, [showFloatingChatPanel, requestCloseDesktopProfilePanel]);
+
+  /** Mobile profile header — open in-panel support tab (block md:hidden), not the desktop floating chat. */
+  const openMobileProfileSupportChat = useCallback(() => {
+    setShowNotificationsPanel(false);
+    setShowFloatingChatPanel(false);
+    setProfileTab('support');
+    setProfileSection(null);
+    setIsMenuView(false);
+  }, []);
 
   useEffect(() => {
     if (supportMessages.length && supportChatListRef.current) {
@@ -3890,57 +4239,248 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [showPortfolioPanel, selectedInstrument, widgetReady, updateChartSymbol, tvWidget, instruments, savedSelectedInstrument]);
 
-  const profileContent = (
-    <>
+  const handleBackToMenu = () => {
+    setIsMenuView(true);
+  };
 
+  const onToggleTheme = () => {
+    const newDark = !isDarkMode;
+    setIsDarkMode(newDark);
+    savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
+  };
+
+  const currentTitle =
+    profileSection != null
+      ? PROFILE_SECTION_TITLES[profileSection] ?? 'Настройки профиля'
+      : profileTab === 'settings'
+        ? PROFILE_SECTION_TITLES.settings
+        : profileTab === 'support'
+          ? PROFILE_SECTION_TITLES.support
+          : profileTab === 'deposit'
+            ? PROFILE_SECTION_TITLES.deposit
+            : profileTab === 'withdrawal'
+              ? PROFILE_SECTION_TITLES.withdrawal
+              : PROFILE_SECTION_TITLES.main;
+
+  const profileContent = (
+    <div className="tt-profile-panel">
           {/* Header with modern gradient */}
           <div className="tt-profile-header">
-            <div className="tt-profile-header-inner">
-
-              {/* avatar */}
-              <div className="tt-profile-avatar">
-                {effectiveUser?.avatar_url ? (
-                  <img
-                    src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span>
-                    {(effectiveUser?.username || '?')[0].toUpperCase()}
-                  </span>
-                )}
-              </div>
-
-              {/* text */}
-              <div className="tt-profile-header-text">
-                <h2>
-                  {t.profile?.profileSettings || 'Profile Settings'}
-                </h2>
-                <p>
-                  {t.accountManagement || 'Account management'}
-                </p>
-              </div>
-
+            {/* Mobile (≤768px): menu = spacer | identity | close; inner = back | chat + close */}
+            <div className="relative z-10 flex w-full items-center justify-between gap-2 md:hidden">
+              {isMenuView ? (
+                <div className="flex min-h-[44px] w-full items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 text-center">
+                    <div className="tt-profile-avatar">
+                      {effectiveUser?.avatar_url ? (
+                        <img
+                          src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span>
+                          {(effectiveUser?.username || '?')[0].toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div className="tt-profile-header-text min-w-0 text-center">
+                      <h2>{effectiveUser?.username ?? '?'}</h2>
+                      <p>
+                        {effectiveUser?.email?.trim()
+                          ? effectiveUser.email
+                          : (t.accountManagement || 'Account management')}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex h-10 shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={openMobileProfileSupportChat}
+                      className="tt-profile-chat-btn"
+                      title={t.supportChat || 'Support Chat'}
+                      aria-label={t.supportChat || 'Support Chat'}
+                    >
+                      <Headphones className="h-5 w-5 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => requestCloseDesktopProfilePanel()}
+                      className="tt-profile-header-close"
+                    >
+                      <X className="h-5 w-5 shrink-0" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleBackToMenu}
+                    className="tt-profile-back-btn shrink-0"
+                    aria-label={t.backButton || 'Back'}
+                  >
+                    <ChevronLeft className="h-5 w-5 shrink-0" />
+                  </button>
+                  <div className="min-w-0 flex-1 flex flex-col items-center justify-center px-2 text-center">
+                    <h2 className="tt-profile-header-title">{currentTitle}</h2>
+                    {currentTitle === PROFILE_SECTION_TITLES.main && (
+                      <p className="tt-profile-header-subtitle">
+                        {t.accountManagement || 'Управление аккаунтом'}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex h-10 w-[5.25rem] shrink-0 items-center justify-end gap-1">
+                    <button
+                      type="button"
+                      onClick={openMobileProfileSupportChat}
+                      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline"
+                      title={t.supportChat || 'Support Chat'}
+                      aria-label={t.supportChat || 'Support Chat'}
+                    >
+                      <Headphones className="h-5 w-5 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => requestCloseDesktopProfilePanel()}
+                      className="tt-profile-header-close"
+                    >
+                      <X className="h-5 w-5 shrink-0" />
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* close */}
-            <button
-              type="button"
-              onClick={() => requestCloseDesktopProfilePanel()}
-              className="tt-profile-header-close"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {/* Desktop (≥768px): identity + actions (menu) or back + dynamic title (inner) + actions */}
+            <div className="relative z-10 hidden w-full items-center justify-between gap-2 md:flex">
+              {isMenuView ? (
+                <>
+                  <div className="tt-profile-header-inner min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <div className="tt-profile-avatar">
+                        {effectiveUser?.avatar_url ? (
+                          <img
+                            src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span>
+                            {(effectiveUser?.username || '?')[0].toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="tt-profile-header-text min-w-0">
+                        <h2>{effectiveUser?.username ?? '?'}</h2>
+                        <p>
+                          {effectiveUser?.email?.trim()
+                            ? effectiveUser.email
+                            : (t.accountManagement || 'Account management')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex h-10 w-[5.25rem] shrink-0 items-center justify-end gap-1 md:w-10">
+                    <button
+                      type="button"
+                      onClick={openMobileProfileSupportChat}
+                      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline md:hidden"
+                      title={t.supportChat || 'Support Chat'}
+                      aria-label={t.supportChat || 'Support Chat'}
+                    >
+                      <Headphones className="h-5 w-5 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => requestCloseDesktopProfilePanel()}
+                      className="tt-profile-header-close"
+                    >
+                      <X className="h-5 w-5 shrink-0" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-start">
+                    <button
+                      type="button"
+                      onClick={handleBackToMenu}
+                      className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-700/50"
+                      aria-label={t.backButton || 'Back'}
+                    >
+                      <ChevronLeft className="h-5 w-5 shrink-0" />
+                    </button>
+                  </div>
+
+                  <div className="tt-profile-header-text min-w-0 flex-1 px-2 text-center">
+                    <h2 className="tt-profile-header-title">{currentTitle}</h2>
+                    {currentTitle === PROFILE_SECTION_TITLES.main && (
+                      <p className="tt-profile-header-subtitle">
+                        {t.accountManagement || 'Управление аккаунтом'}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex h-10 w-[5.25rem] shrink-0 items-center justify-end gap-1 md:w-10">
+                    <button
+                      type="button"
+                      onClick={openMobileProfileSupportChat}
+                      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline md:hidden"
+                      title={t.supportChat || 'Support Chat'}
+                      aria-label={t.supportChat || 'Support Chat'}
+                    >
+                      <Headphones className="h-5 w-5 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => requestCloseDesktopProfilePanel()}
+                      className="tt-profile-header-close"
+                    >
+                      <X className="h-5 w-5 shrink-0" />
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Tabs - Compact Design */}
-          <ProfilePanelTabs profileTab={profileTab} setProfileTab={setProfileTab} t={t} unreadChatCount={unreadChatCount} />
-
+          {/* Menu stack: sidebar menu OR detail content + Back */}
+          {isMenuView ? (
+          <div className="tt-profile-panel-content tt-scrollbar-glass">
+          <ProfilePanelTabs
+            profileTab={profileTab}
+            profileSection={profileSection}
+            setProfileTab={setProfileTab}
+            setProfileSection={setProfileSection}
+            setIsMenuView={setIsMenuView}
+            t={t}
+            unreadChatCount={unreadChatCount}
+            onLogoutClick={
+              onLogout
+                ? () => {
+                    setGeneralConfirm({
+                      title: t.profile?.logout || 'Logout',
+                      message: t.profile?.logoutConfirm || 'Are you sure you want to logout?',
+                      danger: true,
+                      confirmLabel: t.profile?.logout || 'Logout',
+                      onConfirm: () => {
+                        setGeneralConfirm(null);
+                        onLogout();
+                      },
+                    });
+                  }
+                : undefined
+            }
+          />
+          </div>
+          ) : (
           <div className="tt-panel-content">
             {/* Profile Tab */}
             {profileTab === 'profile' && !effectiveUser && (
-              <div className="tt-panel-scroll">
+              <div className="min-w-0">
                 {/* Loading */}
                 <div className="tt-empty-state">
                   <p className="tt-empty-text">
@@ -3972,35 +4512,122 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             )}
             {profileTab === 'profile' && effectiveUser && (
               <div className="tt-panel-stack">
-                {/* User Avatar Card */}
+                {/* User Avatar Card — always mounted on Profile tab to avoid img remount when switching profileSection */}
                 <div className="tt-profile-card">
                   <div className="tt-profile-card-inner">
 
                     <div className="flex items-center gap-3">
 
                       {/* Avatar */}
-                      <div className="tt-profile-avatar-wrap group">
-                        <div className="tt-profile-avatar">
-                          {effectiveUser.avatar_url ? (
-                            <img
+                      <div
+                        className={cn(
+                          'tt-avatar-wrapper group',
+                          avatarUploading && 'loading',
+                          avatarUploading && 'pointer-events-none',
+                        )}
+                        aria-busy={isAvatarLoading}
+                      >
+                        {effectiveUser.avatar_url ? (
+                          <div className="tt-avatar-inner">
+                            <ProfileAvatarImage
                               src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
-                              alt=""
-                              className="tt-profile-avatar-img"
+                              onDecoded={() => setAvatarLoaded(true)}
+                              onClick={() => avatarInputRef.current?.click()}
                             />
-                          ) : (
-                            <span className="tt-profile-avatar-fallback">
+                          </div>
+                        ) : (
+                          <div className="tt-avatar-inner">
+                            <button
+                              type="button"
+                              className="tt-avatar tt-avatar--placeholder"
+                              onClick={() => avatarInputRef.current?.click()}
+                              disabled={avatarUploading}
+                            >
                               {(effectiveUser.username || '?')[0].toUpperCase()}
-                            </span>
-                          )}
-                        </div>
-
+                            </button>
+                          </div>
+                        )}
                         <button
-                          onClick={() => avatarInputRef.current?.click()}
+                          type="button"
+                          className="tt-avatar-edit"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            avatarInputRef.current?.click();
+                          }}
                           disabled={avatarUploading}
-                          className="tt-profile-avatar-overlay"
+                          title={t.profile?.changeAvatar || 'Change avatar'}
+                          aria-label={t.profile?.changeAvatar || 'Change avatar'}
                         >
-                          <Camera className="tt-profile-avatar-icon" />
+                          <Pencil className="h-4 w-4" />
                         </button>
+                        {effectiveUser.avatar_url ? (
+                          <button
+                            type="button"
+                            className="tt-avatar-remove"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setGeneralConfirm({
+                                title: 'Delete avatar',
+                                message:
+                                  'Are you sure you want to remove your profile picture?',
+                                danger: true,
+                                confirmLabel: 'Delete',
+                                onConfirm: () => {
+                                  setGeneralConfirm(null);
+                                  void (async () => {
+                                    const tk = localStorage.getItem('auth_token');
+                                    if (!tk) return;
+                                    setAvatarUploading(true);
+                                    try {
+                                      const res = await fetch(
+                                        `${getServerUrl()}/api/user/avatar`,
+                                        {
+                                          method: 'DELETE',
+                                          headers: { Authorization: `Bearer ${tk}` },
+                                        },
+                                      );
+                                      if (res.ok) {
+                                        setAvatarTs(Date.now());
+                                        const meRes = await fetch(
+                                          `${getServerUrl()}/api/auth/me`,
+                                          {
+                                            headers: {
+                                              Authorization: `Bearer ${tk}`,
+                                              Accept: 'application/json',
+                                            },
+                                          },
+                                        );
+                                        if (meRes.ok) {
+                                          const d = await meRes.json();
+                                          setDisplayUser(d);
+                                          onUserUpdate?.(d);
+                                          try {
+                                            localStorage.setItem(
+                                              'user',
+                                              JSON.stringify(d),
+                                            );
+                                          } catch {}
+                                        }
+                                      }
+                                    } catch (_) {}
+                                    finally {
+                                      setAvatarUploading(false);
+                                    }
+                                  })();
+                                },
+                              });
+                            }}
+                            title={t.profile?.removeAvatar || 'Remove avatar'}
+                            aria-label={t.profile?.removeAvatar || 'Remove avatar'}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        ) : null}
+                        {isAvatarLoading ? (
+                          <div className="tt-avatar-loading" aria-hidden>
+                            <div className="tt-avatar-spinner" />
+                          </div>
+                        ) : null}
                       </div>
 
                       {/* Info */}
@@ -4015,47 +4642,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             <span className="truncate">{effectiveUser.email}</span>
                           </p>
                         )}
-
-                        <div className="tt-profile-actions">
-                          <button
-                            onClick={() => avatarInputRef.current?.click()}
-                            disabled={avatarUploading}
-                            className="tt-profile-link"
-                          >
-                            {avatarUploading ? '...' : (t.profile?.changeAvatar || 'Change avatar')}
-                          </button>
-
-                          {effectiveUser.avatar_url && (
-                            <button
-                              onClick={async () => {
-                                const tk = localStorage.getItem('auth_token');
-                                if (!tk) return;
-                                try {
-                                  const res = await fetch(`${getServerUrl()}/api/user/avatar`, {
-                                    method: 'DELETE',
-                                    headers: { Authorization: `Bearer ${tk}` }
-                                  });
-                                  if (res.ok) {
-                                    setAvatarTs(Date.now());
-                                    const meRes = await fetch(`${getServerUrl()}/api/auth/me`, {
-                                      headers: { Authorization: `Bearer ${tk}` }
-                                    });
-                                    if (meRes.ok) {
-                                      const d = await meRes.json();
-                                      setDisplayUser(d);
-                                      onUserUpdate?.(d);
-                                      try { localStorage.setItem('user', JSON.stringify(d)); } catch {}
-                                    }
-                                  }
-                                } catch {}
-                              }}
-                              className="tt-profile-link-danger"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              {t.profile?.removeAvatar || 'Remove'}
-                            </button>
-                          )}
-                        </div>
                       </div>
 
                     </div>
@@ -4115,13 +4701,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   }}
                 />
 
+                {(profileSection === 'account' || profileSection === null) && (
+                  <>
                 {/* Account Info Cards */}
                 <div className="space-y-2">
                   <ProfileInfoCards username={effectiveUser.username} email={effectiveUser.email} t={t} />
-
-                  {/* Реферальный код и ссылка — только если программа включена в админке */}
-                  <ReferralCard referralCode={effectiveUser.referral_code} referralProgramEnabled={effectiveUser.referral_program_enabled} t={t} />
-
                 </div>
 
                 {/* Edit profile: open form by button click */}
@@ -4242,6 +4826,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   )}
                 </div>
 
+                  </>
+                )}
+
+                {profileSection === 'verification' && (
+                  <>
                 {/* ID Verification Section */}
                 <div className="tt-profile-id-card">
                   <div className="tt-profile-id-header">
@@ -4507,7 +5096,35 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                   )}
                 </div>
+                  </>
+                )}
 
+                {(profileSection === 'referral' || profileSection === 'rewards') && (
+                  <div className="space-y-2">
+                    {effectiveUser?.referral_program_enabled &&
+                    effectiveUser.referral_code != null &&
+                    effectiveUser.referral_code !== '' ? (
+                      <ReferralCard
+                        referralCode={effectiveUser.referral_code}
+                        referralProgramEnabled={effectiveUser.referral_program_enabled}
+                        t={t}
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-10 text-center">
+                        <Users className="mb-3 h-10 w-10 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden />
+                        <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
+                          Referral program is not available yet
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Invite friends and earn rewards once the program is enabled
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {(profileSection === 'account' || profileSection === null) && (
+                  <>
                 {/* Personal Information */}
                 <div className="tt-profile-personal-card">
                   <div className="tt-profile-personal-header">
@@ -4577,7 +5194,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                   </div>
 
-                  {/* 🔽 кнопка окремо */}
+  
                   <div className="tt-profile-personal-actions">
                     <button
                       type="button"
@@ -4624,61 +5241,116 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
                 </div>
 
-                {/* Logout Button */}
-                {onLogout && (
-                  <LogoutButton
-                  className="tt-profile-logout-btn"
-                    label={t.profile?.logout || 'Logout'}
-                    onClick={() => {
-                      setGeneralConfirm({
-                        title: t.profile?.logout || 'Logout',
-                        message: t.profile?.logoutConfirm || 'Are you sure you want to logout?',
-                        danger: true,
-                        confirmLabel: t.profile?.logout || 'Logout',
-                        onConfirm: () => { setGeneralConfirm(null); onLogout(); },
-                      });
-                    }}
-                  />
+                  </>
                 )}
               </div>
             )}
 
             {/* Deposit Tab */}
             {profileTab === 'deposit' && (
-              <DepositPanel 
-                language={language} 
-                token={localStorage.getItem('auth_token') || ''} 
+              <DepositPanel
+                language={language}
+                token={localStorage.getItem('auth_token') || ''}
+                depositProfileSection={
+                  profileSection === 'deposit-history' ? 'deposit-history' : 'deposit'
+                }
               />
             )}
 
             {/* Withdrawal Tab */}
             {profileTab === 'withdrawal' && (
-              <WithdrawalSection language={language} user={user} balance={balance || 0} />
+              <WithdrawalSection
+                language={language}
+                user={user}
+                balance={balance || 0}
+                withdrawalProfileSection={
+                  profileSection === 'withdrawal-history' ? 'withdrawal-history' : 'withdrawal'
+                }
+              />
             )}
 
-            {/* Settings Tab */}
-            {profileTab === 'settings' && (
+            {/* Settings Tab — language only */}
+            {profileTab === 'settings' &&
+              (profileSection === 'language' || profileSection === null) && (
+                <div className="flex flex-col gap-5">
+                  <section aria-labelledby="settings-language-heading">
+                    <h2
+                      id="settings-language-heading"
+                      className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500"
+                    >
+                      Language
+                    </h2>
+                    <LanguageSelectorCard
+                      language={language}
+                      onSelect={(code) => {
+                        if (setLanguage) {
+                          setLanguage(code);
+                          localStorage.setItem('preferred_language', code);
+                        }
+                      }}
+                      t={t}
+                    />
+                  </section>
+                  <section
+                    className="border-t border-gray-200 pt-5 dark:border-white/[0.06]"
+                    aria-label="Additional settings"
+                  >
+                    <div className="flex flex-col gap-5">
+                      <div>
+                        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                          Notifications
+                        </h2>
+                        <div
+                          className="tt-profile-language-card pointer-events-none select-none opacity-60"
+                          aria-disabled="true"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <div className="tt-profile-language-icon-box">
+                                <Bell className="tt-profile-language-icon" aria-hidden />
+                              </div>
+                              <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
+                                Alerts & messages
+                              </span>
+                            </div>
+                            <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                              Coming soon
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                          Time zone
+                        </h2>
+                        <div className="tt-profile-language-card cursor-default">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <div className="tt-profile-language-icon-box">
+                                <Clock className="tt-profile-language-icon" aria-hidden />
+                              </div>
+                              <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
+                                Display time zone
+                              </span>
+                            </div>
+                            <span className="shrink-0 text-sm font-medium tabular-nums text-gray-700 dark:text-gray-200">
+                              GMT
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              )}
+
+            {/* Theme (same tab, separate section) */}
+            {profileTab === 'settings' && profileSection === 'theme' && (
               <div className="space-y-4">
-                {/* Theme Toggle - Compact Card */}
                 <ThemeToggleCard
                   isDarkMode={isDarkMode}
-                  onToggle={() => {
-                    const newDark = !isDarkMode;
-                    setIsDarkMode(newDark);
-                    savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
-                  }}
-                  t={t}
-                />
-
-                {/* Language Selection - Compact Grid */}
-                <LanguageSelectorCard
-                  language={language}
-                  onSelect={(code) => {
-                    if (setLanguage) {
-                      setLanguage(code);
-                      localStorage.setItem('preferred_language', code);
-                    }
-                  }}
+                  onToggle={onToggleTheme}
                   t={t}
                 />
               </div>
@@ -4758,8 +5430,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             )}
           </div>
-        
-    </>
+          )}
+    </div>
   );
 
   const shouldApplyRightInset =
@@ -4783,6 +5455,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           setShowNotificationsPanel(false);
           setShowFloatingChatPanel(false);
           setDesktopProfilePanelClosing(false);
+          setIsMenuView(true);
           setShowDesktopPanel(true);
           return;
         }
@@ -4896,6 +5569,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         setShowNotificationsPanel(false);
         setShowFloatingChatPanel(false);
         setDesktopProfilePanelClosing(false);
+        setIsMenuView(true);
         setShowDesktopPanel(true);
         return;
       }
@@ -4984,16 +5658,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   {/* Support Chat Button */}
   <button
     type="button"
-    onClick={() => {
-      if (showFloatingChatPanel) {
-        setShowFloatingChatPanel(false);
-      } else {
-        setShowNotificationsPanel(false);
-        requestCloseDesktopProfilePanel();
-        showFloatingSupport();
-        setShowFloatingChatPanel(true);
-      }
-    }}
+    onClick={toggleFloatingSupportChat}
     className={`relative group p-2.5 rounded-lg transition-all duration-200 ${
       showFloatingChatPanel
         ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
@@ -5001,19 +5666,29 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }`}
     title={t.supportChat || 'Support Chat'}
   >
-    <MessageCircle className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+    <Headphones className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
     {unreadChatCount > 0 && (
       <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none">
         {unreadChatCount}
       </span>
     )}
   </button>
+
+  <div className="mt-auto flex w-full flex-col items-center gap-2 pt-2">
+    <ThemeToggleCard
+      sidebarRail
+      isDarkMode={isDarkMode}
+      onToggle={onToggleTheme}
+      t={t}
+    />
+  </div>
+
 </div>
 
       {/* Desktop profile panel — slide open/close (duration-300, sync with closing timeout) */}
       {showDesktopPanel && (
         <div
-          className={`hidden md:flex absolute top-0 h-full w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`hidden md:flex absolute top-0 h-full min-h-0 w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
           style={{ left: '64px' }}
@@ -5377,8 +6052,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
           ) : (
             <>
-            {visibleInstruments.map((instrument) => {
-
+            {visibleInstruments.map((instrument, index) => {
               // Цена уже отформатирована в instrument.sellPrice (с учётом крипто/малых значений)
               const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
               const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
@@ -5433,7 +6107,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
               return (
               <div
-                key={instrument.name}
+                key={`${instrument.name}-${index}`}
                 onClick={(e) => {
                   const target = e.target as HTMLElement;
                   if (target.closest('button.star-button') || target.closest('.star-icon') || target.closest('.star-wrapper')) {
@@ -5574,10 +6248,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       )}
                       <FavoriteStarButton
                         symbol={instrument.name}
-                        isFavorite={favoriteInstruments.has(instrument.name)}
+                        isFavorite={
+                          favoriteInstruments.has(instrument.name) ||
+                          favoriteInstruments.has(instrument.name.replace('/', ''))
+                        }
                         disabled={isUpdatingFavorite}
                         setFavoriteInstruments={setFavoriteInstruments}
                         setIsUpdatingFavorite={setIsUpdatingFavorite}
+                        onFavoriteSymbolsListSynced={syncFavoriteSymbolsListRefAfterToggle}
                         t={t}
                         extraButtonClass="star-button star-wrapper"
                         withStarIconClass
@@ -5680,6 +6358,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         setDesktopProfilePanelClosing(false);
         setShowDesktopPanel(true);
         setProfileTab('deposit');
+        setIsMenuView(false);
       }}
       className="
         px-3 py-1.5 text-xs font-medium rounded-md
@@ -5824,6 +6503,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   disabled={isUpdatingFavorite}
                   setFavoriteInstruments={setFavoriteInstruments}
                   setIsUpdatingFavorite={setIsUpdatingFavorite}
+                  onFavoriteSymbolsListSynced={syncFavoriteSymbolsListRefAfterToggle}
                   t={t}
                 />
               )}
@@ -6020,7 +6700,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
                 ) : (
                   <>
-                  {visibleInstruments.map((instrument) => {
+                  {visibleInstruments.map((instrument, index) => {
                     const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
                     const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
                     const statusText = marketStatus.isOpen ? t.marketStatus.open : t.marketStatus.closed;
@@ -6073,7 +6753,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     
                     return (
                     <div
-                      key={instrument.name}
+                      key={`${instrument.name}-${index}`}
                       onClick={() => {
                         setSelectedInstrument(instrument.name);
                         closeWatchlist();
@@ -6204,10 +6884,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             )}
                             <FavoriteStarButton
                               symbol={instrument.name}
-                              isFavorite={favoriteInstruments.has(instrument.name)}
+                              isFavorite={
+                                favoriteInstruments.has(instrument.name) ||
+                                favoriteInstruments.has(instrument.name.replace('/', ''))
+                              }
                               disabled={isUpdatingFavorite}
                               setFavoriteInstruments={setFavoriteInstruments}
                               setIsUpdatingFavorite={setIsUpdatingFavorite}
+                              onFavoriteSymbolsListSynced={syncFavoriteSymbolsListRefAfterToggle}
                               t={t}
                               extraButtonClass="star-button"
                             />
@@ -6928,7 +7612,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
                 title={t.backButton || 'Back'}
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
               <h2 className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 {t.creditTerms || 'Credit terms'}
@@ -7001,7 +7685,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
                 title={t.backButton || 'Back'}
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
               <h2 className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 {t.termsAndReferral || 'Terms & Referral'}
@@ -7991,7 +8675,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 onClick={() => setShowTradesPanel(false)}
                 className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 mr-2"
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
               <h2 className="font-bold text-lg text-gray-900 dark:text-gray-100">{t.sidebar.trades}</h2>
             </div>
@@ -8583,7 +9267,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       >
         <div className="absolute inset-0 bg-black/50" role="presentation" onClick={() => requestCloseDesktopProfilePanel()} />
         <div
-          className={`absolute top-0 left-0 h-full w-full max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

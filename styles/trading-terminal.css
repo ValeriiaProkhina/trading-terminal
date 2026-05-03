@@ -37,7 +37,111 @@
   .tt-categories-scroll {
     @apply flex-1 overflow-y-auto min-h-0 px-2;
   }
-  
+
+  /**
+   * Profile menu list:
+   * - Row: px-4 — роздільник і кнопка на однаковій ширині смуги (не до країв панелі).
+   * - Ховер/фокус на всю цю ширину (без додаткового mx на кнопці).
+   */
+  .tt-profile-menu-item-row {
+    @apply flex w-full shrink-0 flex-col px-4;
+  }
+
+  .tt-profile-menu-item-row:not(:last-child)::after {
+    content: "";
+    @apply h-px w-full shrink-0 bg-gray-200 dark:bg-white/[0.06];
+  }
+
+  .tt-profile-menu-item {
+    @apply min-w-0 w-full flex items-center gap-3
+    px-4 py-4
+    text-left text-[14px]
+    text-gray-700 dark:text-gray-200
+    rounded-md
+    overflow-hidden
+    transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]
+    cursor-pointer
+    border-0 bg-transparent;
+  }
+
+  .tt-profile-menu-item:hover {
+    @apply bg-primary/[0.04] dark:bg-white/[0.06]
+    dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)];
+  }
+
+  .tt-profile-menu-item:focus-visible {
+    @apply outline-none
+    ring-2 ring-primary/40 dark:ring-primary-outline/50
+    ring-inset;
+  }
+
+  /** Icon chrome: opacity / transform / glow only — colors stay on the icon via existing text-* utilities. */
+  .tt-profile-menu-icon {
+    @apply w-5 h-5 shrink-0 transition-all duration-200
+    text-gray-700 dark:text-primary-outline;
+
+    opacity: 0.95;
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.06));
+  }
+
+  .dark .tt-profile-menu-icon {
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.08));
+  }
+
+  .tt-profile-menu-item:hover .tt-profile-menu-icon {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.12));
+  }
+
+  .tt-profile-menu-item--active .tt-profile-menu-icon {
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.16));
+  }
+
+  .tt-profile-menu-item--active:hover .tt-profile-menu-icon {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.18));
+  }
+
+  /* Theme + logout block at end of profile menu list */
+  .tt-profile-menu-logout-row {
+    @apply mt-1.5;
+  }
+
+  .tt-profile-menu-item--logout {
+    @apply text-red-600 dark:text-red-400
+    hover:bg-red-500/[0.08] dark:hover:bg-red-500/15
+    hover:text-red-700 dark:hover:text-red-300;
+  }
+
+  .tt-profile-menu-item--logout .tt-profile-menu-icon {
+    @apply text-red-600 dark:text-red-400;
+
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.25));
+  }
+
+  .tt-profile-menu-item--logout:hover .tt-profile-menu-icon {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.35));
+  }
+
+  .tt-profile-menu-item--logout:hover {
+    @apply dark:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.12)];
+  }
+
+  .tt-profile-menu-item--logout:focus-visible {
+    @apply ring-red-400/45 dark:ring-red-400/35;
+  }
+
+  @media (max-width: 768px) {
+    .tt-profile-menu-item {
+      @apply text-[15px] py-4;
+    }
+  }
+
   .tt-category-btn {
     @apply w-full min-w-0 flex items-center space-x-3 px-4 py-3
     text-left text-sm

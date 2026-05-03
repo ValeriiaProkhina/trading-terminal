@@ -49,9 +49,11 @@ interface DepositRequest {
 interface DepositPanelProps {
   language: Language;
   token: string;
+  /** When set, sidebar controls create vs history (hides internal tabs). */
+  depositProfileSection?: 'deposit' | 'deposit-history';
 }
 
-export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) => {
+export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, depositProfileSection }) => {
   const t = translations[language]?.trading?.deposit || translations['en']?.trading?.deposit || {};
 
   const [activeView, setActiveView] = useState<'create' | 'history'>('create');
@@ -254,6 +256,15 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
     }
   };
 
+  const depositViewFromProfile =
+    depositProfileSection === 'deposit-history' ? 'history' : 'create';
+
+  const showDepositCreate =
+    depositProfileSection === undefined ? activeView === 'create' : depositViewFromProfile === 'create';
+  const showDepositHistory =
+    depositProfileSection === undefined ? activeView === 'history' : depositViewFromProfile === 'history';
+  const showDepositTabs = depositProfileSection === undefined;
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending':
@@ -299,27 +310,29 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
   return (
     <div className="tt-deposit-root">
       {/* View Tabs */}
-      <div className="tt-deposit-view-tabs">
-        <button
-          onClick={() => setActiveView('create')}
-          type="button"
-          className={`tt-deposit-tab ${activeView === 'create' ? 'tt-deposit-tab--active-create' : 'tt-deposit-tab--inactive'}`}
-        >
-          <DollarSign className="w-4 h-4" />
-          <span>{t.createDeposit || 'New Deposit'}</span>
-        </button>
-        <button
-          onClick={() => setActiveView('history')}
-          type="button"
-          className={`tt-deposit-tab ${activeView === 'history' ? 'tt-deposit-tab--active-history' : 'tt-deposit-tab--inactive'}`}
-        >
-          <History className="w-4 h-4" />
-          <span>{t.depositHistory || 'History'}</span>
-        </button>
-      </div>
+      {showDepositTabs && (
+        <div className="tt-deposit-view-tabs">
+          <button
+            onClick={() => setActiveView('create')}
+            type="button"
+            className={`tt-deposit-tab ${activeView === 'create' ? 'tt-deposit-tab--active-create' : 'tt-deposit-tab--inactive'}`}
+          >
+            <DollarSign className="w-4 h-4" />
+            <span>{t.createDeposit || 'New Deposit'}</span>
+          </button>
+          <button
+            onClick={() => setActiveView('history')}
+            type="button"
+            className={`tt-deposit-tab ${activeView === 'history' ? 'tt-deposit-tab--active-history' : 'tt-deposit-tab--inactive'}`}
+          >
+            <History className="w-4 h-4" />
+            <span>{t.depositHistory || 'History'}</span>
+          </button>
+        </div>
+      )}
 
       {/* Create Deposit View */}
-      {activeView === 'create' && (
+      {showDepositCreate && (
         <div className="tt-deposit-stack">
           {redirectingToCardPayment ? (
             <div className="tt-deposit-card-redirect">
@@ -570,7 +583,7 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token }) =
       )}
 
       {/* History View */}
-      {activeView === 'history' && (
+      {showDepositHistory && (
         <div className="tt-deposit-stack-sm">
           {loadingDeposits ? (
             <div className="tt-deposit-history-loading">

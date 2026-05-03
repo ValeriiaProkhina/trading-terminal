@@ -39,6 +39,9 @@ interface FavoriteStarButtonProps {
    * Потрібен для desktop watchlist де батько може мати overflow-hidden.
    */
   withPointerEventsAuto?: boolean;
+
+  /** Синхронізація favoriteSymbolsListRef у батька після успішного toggle (без зміни API). */
+  onFavoriteSymbolsListSynced?: (action: 'add' | 'remove', symbol: string) => void;
 }
 
 export function FavoriteStarButton({
@@ -52,6 +55,7 @@ export function FavoriteStarButton({
   withStarIconClass = false,
   withMouseDownGuard = false,
   withPointerEventsAuto = false,
+  onFavoriteSymbolsListSynced,
 }: FavoriteStarButtonProps) {
   const handleClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -85,10 +89,13 @@ export function FavoriteStarButton({
 
         if (response.ok) {
           setFavoriteInstruments(prev => {
+            const normalized = symbol.replace('/', '');
             const next = new Set(prev);
             next.delete(symbol);
+            next.delete(normalized);
             return next;
           });
+          onFavoriteSymbolsListSynced?.('remove', symbol);
           toast.success(t.removedFromFavorites || 'Removed from favorites');
         } else {
           const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
@@ -107,7 +114,8 @@ export function FavoriteStarButton({
         });
 
         if (response.ok) {
-          setFavoriteInstruments(prev => new Set(prev).add(symbol));
+          setFavoriteInstruments((prev) => new Set(prev).add(symbol));
+          onFavoriteSymbolsListSynced?.('add', symbol);
           toast.success(t.addedToFavorites || 'Added to favorites');
         } else {
           const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
