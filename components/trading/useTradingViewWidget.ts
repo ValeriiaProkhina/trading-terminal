@@ -172,6 +172,7 @@ export function useTradingViewWidget({
         'delete_button_in_legend',
         'format_button_in_legend',
         'legend_context_menu',
+        'trading_view_branding_logo_visible',
       ],
       enabled_features: ['right_bar_stays_on_scroll'],
       fullscreen: false,

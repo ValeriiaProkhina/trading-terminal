@@ -171,6 +171,8 @@ export class Datafeed {
               const lastForSub = this.lastBarTimeBySub.get(subKey) ?? 0;
               lastForSubLogged = lastForSub;
               if (barTime != null) {
+                // Always skip bars that are strictly older than the last pushed bar
+                // (covers race conditions where a replay batch arrives out of order)
                 if (barTime < lastForSub) {
                   skipReason = 'barTime < lastForSub (прошлый бар)';
                   log.debug('bar skipped (past bar)', { symbol: data.symbol, resolution: resNorm });
@@ -181,9 +183,10 @@ export class Datafeed {
                   log.debug('bar skipped (history not loaded yet)', { symbol: data.symbol, resolution: resNorm });
                   return;
                 }
-                if (barTime < Date.now() - 2 * 60 * 60 * 1000) {
-                  skipReason = 'бар старше 2ч (реплей)';
-                  log.debug('bar skipped (replay, >15 min old)', { symbol: data.symbol, resolution: resNorm });
+                // Skip replay bars: older than 2 candle-periods from now
+                if (barTime < Date.now() - 2 * periodMs) {
+                  skipReason = 'бар старше 2 periods (реплей)';
+                  log.debug('bar skipped (replay, older than 2 periods)', { symbol: data.symbol, resolution: resNorm });
                   return;
                 }
               }

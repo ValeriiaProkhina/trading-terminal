@@ -1832,22 +1832,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const generateChartPath = (prices: number[]): string => {
     if (prices.length === 0) return 'M 0,25 L 100,25';
     if (prices.length === 1) {
-      const y = 25; // Центр по вертикали
-      return `M 0,${y} L 100,${y}`;
+      return `M 0,25 L 100,25`;
     }
-    
+
     const min = Math.min(...prices);
     const max = Math.max(...prices);
     const range = max - min || 1;
 
     const width = 100;
+    // Leave 4px padding top & bottom so strokeWidth=2 is never clipped
+    const Y_TOP = 4;
+    const Y_BOT = 46;
 
     const points = prices.map((price, index) => {
       const x = (index / (prices.length - 1)) * width;
-      const y = 50 - ((price - min) / range) * 50;
+      const y = Y_BOT - ((price - min) / range) * (Y_BOT - Y_TOP);
       return `${x},${y}`;
     });
-    
+
     return `M ${points.join(' L ')}`;
   };
   
@@ -2605,14 +2607,35 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       void (async () => {
         const authTok = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null;
         if (!authTok || !list.length) return;
-        const results = await Promise.all(
-          list.map(async (inst: any) => {
-            const symbol = String(inst.symbol ?? '');
-            if (!symbol) return { symbol: '', closes: [] as number[] };
-            const closes = await fetchBarsInitialHistory(symbol);
-            return { symbol, closes };
-          })
-        );
+
+        // Run at most CONCURRENCY bars-requests at a time to avoid flooding the server
+        const CONCURRENCY = 6;
+        const eligible = list.filter((inst: any) => {
+          const cat = (inst.category || '').toLowerCase();
+          return !['commodity', 'indices', 'etf'].includes(cat) && String(inst.symbol ?? '');
+        });
+
+        const results: { symbol: string; closes: number[] }[] = [];
+        for (let i = 0; i < eligible.length; i += CONCURRENCY) {
+          const batch = eligible.slice(i, i + CONCURRENCY);
+          const batchResults = await Promise.all(
+            batch.map(async (inst: any) => {
+              const symbol = String(inst.symbol ?? '');
+              const closes = await fetchBarsInitialHistory(symbol);
+              return { symbol, closes };
+            })
+          );
+          results.push(...batchResults);
+          // Flush each batch to the chart immediately so early symbols appear fast
+          setPriceHistory(prev => {
+            const next = new Map(prev);
+            for (const { symbol, closes } of batchResults) {
+              if (symbol && closes.length > 0) next.set(symbol, closes);
+            }
+            return next;
+          });
+        }
+        // Final pass: fill any remaining gaps (e.g. skipped categories keep base_price placeholder)
         setPriceHistory(prev => {
           const next = new Map(prev);
           for (const { symbol, closes } of results) {
@@ -2686,6 +2709,34 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setInstruments(instrumentsData);
       setInstrumentsTotal(instrumentsData.length);
       setWatchlistDisplayedCount(WATCHLIST_PAGE_SIZE);
+
+      // Fetch real sparkline bars for favorites (same batched logic as loadInstrumentsPage)
+      void (async () => {
+        const authTok = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null;
+        if (!authTok || !list.length) return;
+        const CONCURRENCY = 6;
+        const eligible = list.filter((inst: any) => {
+          const cat = (inst.category || '').toLowerCase();
+          return !['commodity', 'indices', 'etf'].includes(cat) && String(inst.symbol ?? '');
+        });
+        for (let i = 0; i < eligible.length; i += CONCURRENCY) {
+          const batch = eligible.slice(i, i + CONCURRENCY);
+          const batchResults = await Promise.all(
+            batch.map(async (inst: any) => {
+              const symbol = String(inst.symbol ?? '');
+              const closes = await fetchBarsInitialHistory(symbol);
+              return { symbol, closes };
+            })
+          );
+          setPriceHistory(prev => {
+            const next = new Map(prev);
+            for (const { symbol, closes } of batchResults) {
+              if (symbol && closes.length > 0) next.set(symbol, closes);
+            }
+            return next;
+          });
+        }
+      })();
     } catch (e: any) {
       if (import.meta.env.DEV) console.error('❌ Error loading favorites instruments:', e?.message ?? e);
       setInstruments([]);
@@ -2704,7 +2755,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           (s) => s !== symbol && s !== symbol.replace('/', ''),
         );
       }
-      if (selectedCategory === 'favorites') {
+      // On remove — the local favoriteInstruments Set already triggers filteredInstruments
+      // to re-filter, so no API reload is needed; the item disappears immediately.
+      // On add — we need to reload to fetch the new instrument's full data from the API.
+      if (action === 'add' && selectedCategory === 'favorites') {
         setRefreshInstrumentsTrigger((prev) => prev + 1);
       }
     },
@@ -3791,6 +3845,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         return name.includes(searchTrim) || desc.includes(searchTrim);
       });
     }
+    // Deduplicate by normalised name (guards against API returning both "BTC/USD" and "BTCUSD")
+    const seen = new Set<string>();
+    filtered = filtered.filter(item => {
+      const key = (item.name || '').replace(/\//g, '').toUpperCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
     return filtered;
   }, [selectedCategory, instruments, favoriteInstruments, watchlistSearch]);
 
@@ -5903,7 +5966,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Sidebar Panels Container - Categories and Watchlist (row + single collapse) */}
       {!showPortfolioPanel && !showCreditConditionsPanel && !showReferralPanel && (
         <div
-          className={`relative hidden md:flex h-full min-h-0 shrink-0 border-r border-gray-200 dark:border-gray-700 transition-[width] duration-300 ease-out motion-reduce:transition-none ${
+          className={`relative hidden md:flex h-full min-h-0 shrink-0 border-r border-gray-200 dark:border-gray-700 ${
             isSidebarCollapsed ? 'w-0' : 'w-[min(560px,42vw)]'
           }`}
         >
@@ -6064,12 +6127,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 histSeries.length > 1 &&
                 Math.abs(Math.max(...histSeries) - Math.min(...histSeries)) < 1e-8;
 
+              // isFlat = no real bar variation (placeholder or unsupported category)
+              // Show flat gray wave as fallback for all categories when real bars are unavailable
               const sparkPath =
-                histSeries && histSeries.length > 1
-                  ? isFlat
-                    ? generateFlatWavePath()
-                    : generateChartPath(histSeries)
-                  : instrument.chartPath;
+                histSeries && histSeries.length > 1 && !isFlat
+                  ? generateChartPath(histSeries)
+                  : generateFlatWavePath();
 
               const pctForSpark = parseFloat(instrument.changePercent);
               const isPositiveTrend = Number.isFinite(pctForSpark) ? pctForSpark >= 0 : true;
@@ -6225,6 +6288,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         setShowOrderPanel(true);
                         setShowTradesPanel(false);
                         setShowPortfolioPanel(false);
+                        setIsSidebarCollapsed(true);
                       }}
                     >
                       {t.buy}
@@ -6561,6 +6625,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     setShowOrderPanel(true);
                     setShowTradesPanel(false);
                     setShowPortfolioPanel(false);
+                    setIsSidebarCollapsed(true);
                   }}
                   className="tt-buy-btn tt-buy-btn--toolbar"
                 >
@@ -6711,12 +6776,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       histSeries.length > 1 &&
                       Math.abs(Math.max(...histSeries) - Math.min(...histSeries)) < 1e-8;
 
+                    // isFlat = no real bar variation; flat wave as universal fallback
+                    const noBarsCategory = ['commodity', 'indices', 'etf'].includes((instrument.category || '').toLowerCase());
                     const sparkPath =
-                      histSeries && histSeries.length > 1
-                        ? isFlat
-                          ? generateFlatWavePath()
-                          : generateChartPath(histSeries)
-                        : instrument.chartPath;
+                      histSeries && histSeries.length > 1 && !isFlat
+                        ? generateChartPath(histSeries)
+                        : generateFlatWavePath();
 
                     const pctForSpark = parseFloat(instrument.changePercent);
                     const isPositiveTrend = Number.isFinite(pctForSpark) ? pctForSpark >= 0 : true;
@@ -6754,7 +6819,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     return (
                     <div
                       key={`${instrument.name}-${index}`}
-                      onClick={() => {
+                      onClick={(e) => {
+                        const target = e.target as HTMLElement;
+                        if (target.closest('button.star-button') || target.closest('.star-icon') || target.closest('.star-wrapper')) {
+                          return;
+                        }
                         setSelectedInstrument(instrument.name);
                         closeWatchlist();
                       }}
@@ -6765,8 +6834,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       }`}
                     >
                       <div className="grid grid-cols-[24px_1fr_auto_auto] items-start gap-x-2.5 gap-y-0 pl-3 pr-5 py-5">
-                        <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center self-start rounded-full bg-gray-100 text-base leading-none dark:bg-gray-700">
-                          {instrument.icon}
+                        <div className="mt-3 h-6 w-6 shrink-0 self-start overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                          <InstrumentLogo
+                            symbol={instrument.name}
+                            fallbackIcon={instrument.icon}
+                            className="w-full h-full object-cover rounded-full"
+                          />
                         </div>
 
                         <div className="flex min-w-0 flex-col justify-center gap-0">
@@ -6833,17 +6906,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   : instrument.volume24h.toFixed(0)}
                               </span>
                             )}
-                            <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
-                              ● {statusText}
-                            </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center self-center justify-self-center">
+                        <div className="flex flex-col gap-2 items-center self-center justify-self-center">
                           <span
                             className={`inline-flex h-4 items-center whitespace-nowrap rounded-md px-2 text-[11px] font-medium leading-[16px] tabular-nums ${changePillClassMobile}`}
                           >
                             {changeArrowMobile}{instrument.changePercent}
+                          </span>
+                          <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
+                            ● {statusText}
                           </span>
                         </div>
 
@@ -6853,7 +6926,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           </div>
                           <button
                             type="button"
-                            className="h-[28px] w-[72px] rounded-md text-[13px] font-medium bg-primary/[0.08] dark:bg-primary-outline/[0.12] text-primary dark:text-primary-outline border border-primary/[0.2] dark:border-primary-outline/[0.3];"
+                            className="tt-buy-btn tt-buy-btn--watchlist"
                             onClick={(e) => {
                               e.stopPropagation();
                               closeFloatingPanels();
@@ -6864,6 +6937,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               setShowTradesPanel(false);
                               setShowPortfolioPanel(false);
                               closeWatchlist();
+                              setIsSidebarCollapsed(true);
                             }}
                           >
                             {t.buy}
@@ -6875,9 +6949,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 className="tt-watchlist-info-btn"
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  e.preventDefault();
                                   setWatchlistProfileSymbol(instrument.name);
                                 }}
+                                onMouseDown={(e) => { e.stopPropagation(); e.preventDefault(); }}
                                 title={t.instrumentInfo || 'Instrument info'}
+                                style={{ pointerEvents: 'auto' }}
                               >
                                 <Info className="tt-watchlist-info-icon" />
                               </button>
@@ -6893,7 +6970,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               setIsUpdatingFavorite={setIsUpdatingFavorite}
                               onFavoriteSymbolsListSynced={syncFavoriteSymbolsListRefAfterToggle}
                               t={t}
-                              extraButtonClass="star-button"
+                              extraButtonClass="star-button star-wrapper"
+                              withStarIconClass
+                              withMouseDownGuard
+                              withPointerEventsAuto
                             />
                           </div>
                         </div>
@@ -7149,6 +7229,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 closeSellPanel(true);
                                 setShowOrderPanel(true);
                                 setShowPortfolioPanel(false);
+                                setIsSidebarCollapsed(true);
                               }}
                               className="tt-portfolio-new-trade-btn"
                             >
