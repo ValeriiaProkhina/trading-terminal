@@ -1120,3 +1120,9 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .dark .tt-scrollbar-glass:hover::-webkit-scrollbar-thumb {
   background: rgba(100, 241, 187, 0.28);
 }
+
+/* TradingView Economic Calendar embed — fill host container */
+.tradingview-widget-container iframe {
+  height: 100% !important;
+  width: 100% !important;
+}
