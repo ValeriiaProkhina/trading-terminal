@@ -22,7 +22,7 @@ export function TradeSectionLayout({
   onStartTradingClick?: () => void;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-light-section">
+    <div className="flex min-h-[100dvh] flex-col bg-light-section">
       <Toaster />
       <Header {...headerProps} />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">

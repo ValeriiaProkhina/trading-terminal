@@ -23,6 +23,7 @@ import { NewsPage } from './components/news/NewsPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Footer } from './components/Footer';
 import { TradingTerminal } from './components/TradingTerminal';
+import { MobileHomePage } from './components/MobileHomePage';
 import { Register } from './components/Register';
 import { Toaster } from './components/ui/sonner';
 import { ContactUsSheet } from './components/ContactUsSheet';
@@ -56,7 +57,11 @@ function App() {
     savePreferencesToServer({ preferred_language: lang });
   };
 
-  const [currentPage, setCurrentPage] = useState<'home' | 'terminal'>(() => {
+  const [profileOpenTrigger, setProfileOpenTrigger] = useState(0);
+  const [notificationsOpenTrigger, setNotificationsOpenTrigger] = useState(0);
+  const [mobileTabTrigger, setMobileTabTrigger] = useState<{ tab: 'trade' | 'portfolio' | 'asset'; seq: number } | undefined>(undefined);
+
+  const [currentPage, setCurrentPage] = useState<'home' | 'terminal' | 'mobile-home'>(() => {
     // Initialize from URL hash or default to 'home'
     // Но проверяем наличие токена перед переходом на terminal
     const hash = window.location.hash;
@@ -67,7 +72,7 @@ function App() {
         window.location.hash = '';
         return 'home';
       }
-      return 'terminal';
+      return window.innerWidth < 768 ? 'mobile-home' : 'terminal';
     }
     return 'home';
   });
@@ -133,9 +138,9 @@ function App() {
   }, []);
 
   // Update URL hash when currentPage changes
-  const updateCurrentPage = (page: 'home' | 'terminal') => {
+  const updateCurrentPage = (page: 'home' | 'terminal' | 'mobile-home') => {
     setCurrentPage(page);
-    if (page === 'terminal') {
+    if (page === 'terminal' || page === 'mobile-home') {
       window.location.hash = '#terminal';
     } else {
       window.location.hash = '';
@@ -180,7 +185,7 @@ function App() {
       setLanguage(serverLang as Language);
       localStorage.setItem('preferred_language', serverLang);
     }
-    updateCurrentPage('terminal'); // Переход на торговую платформу
+    updateCurrentPage(window.innerWidth < 768 ? 'mobile-home' : 'terminal'); // Переход на торговую платформу
   };
 
   const handleRegisterSuccess = (token: string, userData: any) => {
@@ -196,7 +201,7 @@ function App() {
       setLanguage(serverLang as Language);
       localStorage.setItem('preferred_language', serverLang);
     }
-    updateCurrentPage('terminal'); // Переход на торговую платформу
+    updateCurrentPage(window.innerWidth < 768 ? 'mobile-home' : 'terminal'); // Переход на торговую платформу
   };
 
   /** Регистрация из сайдбара Open Account: та же сессия + закрыть панель */
@@ -234,14 +239,48 @@ function App() {
     onLogout: handleLogout,
   };
 
-  const isTerminal = currentPage === 'terminal' && !!localStorage.getItem('auth_token');
+  const isTerminal = (currentPage === 'terminal' || currentPage === 'mobile-home') && !!localStorage.getItem('auth_token');
 
   return (
     <BrowserRouter>
       <Toaster />
       {isTerminal ? (
         <TradingProvider>
-          <TradingTerminal user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} language={language} setLanguage={handleSetLanguage} />
+          <TradingTerminal
+            user={user}
+            onLogout={handleLogout}
+            onUserUpdate={handleUserUpdate}
+            language={language}
+            setLanguage={handleSetLanguage}
+            profileOpenTrigger={profileOpenTrigger}
+            notificationsOpenTrigger={notificationsOpenTrigger}
+            mobileTabTrigger={mobileTabTrigger}
+            onGoHome={() => updateCurrentPage('mobile-home')}
+          />
+          {currentPage === 'mobile-home' && (
+            <div className="fixed inset-0 z-[200] md:hidden flex flex-col">
+              <MobileHomePage
+                user={user}
+                onLogout={handleLogout}
+                language={language}
+                setLanguage={handleSetLanguage}
+                onGoToTerminal={(panel) => {
+                  if (panel === 'profile' as any) {
+                    setProfileOpenTrigger((n) => n + 1);
+                  } else if (panel === 'notifications') {
+                    setNotificationsOpenTrigger((n) => n + 1);
+                  } else if (panel === 'portfolio') {
+                    setMobileTabTrigger({ tab: 'portfolio', seq: Date.now() });
+                  } else if (panel === 'asset') {
+                    setMobileTabTrigger({ tab: 'asset', seq: Date.now() });
+                  } else {
+                    setMobileTabTrigger({ tab: 'trade', seq: Date.now() });
+                  }
+                  updateCurrentPage('terminal');
+                }}
+              />
+            </div>
+          )}
         </TradingProvider>
       ) : (
         <>

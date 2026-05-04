@@ -177,7 +177,7 @@ export function TradingPlatformPage({
   const showBlock5Heading = Boolean(t.block5Heading?.trim());
 
   return (
-    <main className="min-h-screen bg-white text-foreground">
+    <main className="min-h-[100dvh] bg-white text-foreground">
       <ContentBanner
         language={language}
         visualTheme="platform"

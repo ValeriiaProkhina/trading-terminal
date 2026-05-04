@@ -191,7 +191,7 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
   };
 
   return (
-    <div className="flex h-screen bg-gray-50 text-gray-900 overflow-hidden">
+    <div className="flex h-dvh bg-gray-50 text-gray-900 overflow-hidden">
       {/* Left Sidebar - Dark Navigation */}
       <div className="w-20 bg-gray-900 flex flex-col items-center py-4 space-y-2 relative z-50">
         <button 

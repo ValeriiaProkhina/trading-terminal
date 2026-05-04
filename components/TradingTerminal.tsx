@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, Palette, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, MessageSquare, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, Palette, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
@@ -27,6 +27,9 @@ import {
 } from './TradingTerminal/mobileNavButtonClasses';
 import { TT_SMALL_ICON_BTN } from './TradingTerminal/smallIconButtonClasses';
 import { FavoriteStarButton } from './TradingTerminal/FavoriteStarButton';
+import { MobileBottomNav } from './trading/MobileBottomNav';
+import { MobileTopBar } from './trading/MobileTopBar';
+import { MobileAssetPage } from './trading/MobileAssetPage';
 import {
   getPortfolioStyleMockAlerts,
   getPortfolioStyleMockClosedOrders,
@@ -389,6 +392,13 @@ interface TradingTerminalProps {
   onUserUpdate?: (updatedUser: any) => void;
   language?: Language;
   setLanguage?: (lang: Language) => void;
+  onGoHome?: () => void;
+  /** Increment to open profile panel from outside (e.g. MobileHomePage burger) */
+  profileOpenTrigger?: number;
+  /** Increment to open notifications panel from outside */
+  notificationsOpenTrigger?: number;
+  /** Change seq to switch mobile tab from outside */
+  mobileTabTrigger?: { tab: 'trade' | 'portfolio' | 'asset'; seq: number };
 }
 
 // Deposit Section Component
@@ -1329,50 +1339,51 @@ function ProfileAvatarImage({
 }
 
 /** Menu → profile panel tab (sidebar list above icon tabs). */
-const PROFILE_MENU_GROUPS: Array<{
+type ProfileMenuItem = {
   id: string;
   label: string;
-  items: Array<{
-    id: string;
-    label: string;
-    tab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support';
-    icon?: LucideIcon;
-  }>;
-}> = [
-  {
-    id: 'account',
-    label: 'Account',
-    items: [
-      { id: 'my-account', label: 'My Account', tab: 'profile', icon: User },
-      { id: 'verification', label: 'Verification Center', tab: 'profile', icon: ShieldCheck },
-      { id: 'settings', label: 'Settings', tab: 'settings', icon: Globe },
-    ],
-  },
-  {
-    id: 'finance',
-    label: 'Finance',
-    items: [
-      { id: 'deposit-new', label: 'Deposit', tab: 'deposit', icon: ArrowDownLeft },
-      { id: 'deposit-history', label: 'Deposit History', tab: 'deposit', icon: History },
-      { id: 'withdrawal', label: 'Withdrawal', tab: 'withdrawal', icon: ArrowUpRight },
-      { id: 'withdrawal-history', label: 'Withdrawal History', tab: 'withdrawal', icon: History },
-    ],
-  },
-  {
-    id: 'referral',
-    label: 'Referral',
-    items: [{ id: 'referral', label: 'Referral', tab: 'profile', icon: Users }],
-  },
-  {
-    id: 'support',
-    label: 'Support',
-    items: [{ id: 'support', label: 'Support', tab: 'support', icon: Headphones }],
-  },
-];
+  tab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support';
+  icon?: LucideIcon;
+};
+type ProfileMenuGroup = { id: string; label: string; items: ProfileMenuItem[] };
+
+function getProfileMenuGroups(t: Record<string, any>): ProfileMenuGroup[] {
+  return [
+    {
+      id: 'account',
+      label: t?.menuGroupAccount || 'Account',
+      items: [
+        { id: 'my-account', label: t?.menuMyAccount || 'My Account', tab: 'profile', icon: User },
+        { id: 'verification', label: t?.menuVerification || 'Verification Center', tab: 'profile', icon: ShieldCheck },
+        { id: 'settings', label: t?.profile?.profileSettings || 'Settings', tab: 'settings', icon: Globe },
+      ],
+    },
+    {
+      id: 'finance',
+      label: t?.menuGroupFinance || 'Finance',
+      items: [
+        { id: 'deposit-new', label: t?.deposit?.depositTitle || 'Deposit', tab: 'deposit', icon: ArrowDownLeft },
+        { id: 'deposit-history', label: t?.deposit?.depositHistory || 'Deposit History', tab: 'deposit', icon: History },
+        { id: 'withdrawal', label: t?.wdTitle || 'Withdrawal', tab: 'withdrawal', icon: ArrowUpRight },
+        { id: 'withdrawal-history', label: t?.wdHistory || 'Withdrawal History', tab: 'withdrawal', icon: History },
+      ],
+    },
+    {
+      id: 'referral',
+      label: t?.profile?.referralTab || 'Referral',
+      items: [{ id: 'referral', label: t?.profile?.referralTab || 'Referral', tab: 'profile', icon: Users }],
+    },
+    {
+      id: 'support',
+      label: t?.profile?.supportChat || 'Support',
+      items: [{ id: 'support', label: t?.profile?.supportChat || 'Support', tab: 'support', icon: Headphones }],
+    },
+  ];
+}
 
 /** Whether this profile menu row matches the current tab + section (for `tt-profile-menu-item--active`). */
 function isProfileMenuItemActive(
-  item: (typeof PROFILE_MENU_GROUPS)[number]['items'][number],
+  item: ProfileMenuItem,
   profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support',
   profileSection:
     | 'account'
@@ -1490,7 +1501,7 @@ function ProfilePanelTabs({
   return (
     <div className="tt-profile-tabs">
       <div className="tt-profile-menu border-b border-gray-200 dark:border-gray-700 py-1">
-        {PROFILE_MENU_GROUPS.map((menuGroup) => {
+        {getProfileMenuGroups(t as Record<string, any>).map((menuGroup) => {
           const visibleItems = menuGroup.items.filter((item) => !(isDesktop && item.id === 'support'));
           if (visibleItems.length === 0) return null;
           return (
@@ -1662,7 +1673,7 @@ function generateFlatWavePath(): string {
   return 'M 0,30 Q 25,28 50,30 T 100,30';
 }
 
-export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage }: TradingTerminalProps = {}) {
+export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger }: TradingTerminalProps = {}) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
@@ -1781,6 +1792,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Дедлайн и статус ID задаются одним вызовом /api/auth/me при монтировании (см. loadMeOnce ниже)
   
   const [showMobileWatchlist, setShowMobileWatchlist] = useState(false);
+  const [showMobileAssetPage, setShowMobileAssetPage] = useState(false);
   const [watchlistExiting, setWatchlistExiting] = useState(false);
   const watchlistExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -3133,20 +3145,86 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => clearTimeout(tid);
   }, [showDesktopPanel, desktopProfilePanelClosing]);
 
+  /** Refs to know if a panel was opened from the Home overlay (so closing returns there) */
+  const profileFromHomeRef = useRef(false);
+  const notifFromHomeRef = useRef(false);
+
   /** Finish close after slide-out (duration-300). Cleanup cancels if user cancels close. */
   useEffect(() => {
     if (!desktopProfilePanelClosing) return;
     const tid = window.setTimeout(() => {
       setShowDesktopPanel(false);
       setDesktopProfilePanelClosing(false);
+      if (profileFromHomeRef.current) {
+        profileFromHomeRef.current = false;
+        onGoHome?.();
+      }
     }, 300);
     return () => clearTimeout(tid);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktopProfilePanelClosing]);
+
+  /** Return to home when notifications panel closes (only when opened from Home overlay) */
+  const notifWasOpenRef = useRef(false);
+  useEffect(() => {
+    if (showNotificationsPanel) {
+      notifWasOpenRef.current = true;
+      return;
+    }
+    if (notifWasOpenRef.current && notifFromHomeRef.current) {
+      notifWasOpenRef.current = false;
+      notifFromHomeRef.current = false;
+      onGoHome?.();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showNotificationsPanel]);
 
   const requestCloseDesktopProfilePanel = useCallback(() => {
     if (!showDesktopPanel) return;
     setDesktopProfilePanelClosing(true);
   }, [showDesktopPanel]);
+
+  /** Open profile panel when triggered from outside (e.g. MobileHomePage burger) */
+  useEffect(() => {
+    if (!profileOpenTrigger) return;
+    setShowNotificationsPanel(false);
+    setShowFloatingChatPanel(false);
+    setDesktopProfilePanelClosing(false);
+    setIsMenuView(true);
+    setShowDesktopPanel(true);
+    profileFromHomeRef.current = true;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileOpenTrigger]);
+
+  /** Open notifications panel when triggered from outside */
+  useEffect(() => {
+    if (!notificationsOpenTrigger) return;
+    setShowNotificationsPanel(true);
+    loadNotifications();
+    setShowFloatingChatPanel(false);
+    notifFromHomeRef.current = true;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notificationsOpenTrigger]);
+
+  /** Switch mobile tab when triggered from outside */
+  useEffect(() => {
+    if (!mobileTabTrigger) return;
+    const { tab } = mobileTabTrigger;
+    if (tab === 'asset') {
+      setShowMobileAssetPage(true);
+      setShowPortfolioPanel(false);
+    } else if (tab === 'portfolio') {
+      setShowPortfolioPanel(true);
+      setShowMobileAssetPage(false);
+      setShowTradesPanel(false);
+      loadOrders(true);
+      loadClosedOrders();
+    } else {
+      setShowPortfolioPanel(false);
+      setShowMobileAssetPage(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mobileTabTrigger?.seq]);
 
   const hideFloatingSupport = () => {
     setShowFloatingSupportButton(false);
@@ -4332,9 +4410,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             {/* Mobile (≤768px): menu = spacer | identity | close; inner = back | chat + close */}
             <div className="relative z-10 flex w-full items-center justify-between gap-2 md:hidden">
               {isMenuView ? (
-                <div className="flex min-h-[44px] w-full items-center justify-between gap-2">
-                  <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 text-center">
-                    <div className="tt-profile-avatar">
+                <div className="flex min-h-[44px] w-full items-center gap-2">
+                  {/* LEFT: avatar + identity */}
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <div className="tt-profile-avatar shrink-0">
                       {effectiveUser?.avatar_url ? (
                         <img
                           src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
@@ -4347,7 +4426,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         </span>
                       )}
                     </div>
-                    <div className="tt-profile-header-text min-w-0 text-center">
+                    <div className="tt-profile-header-text min-w-0">
                       <h2>{effectiveUser?.username ?? '?'}</h2>
                       <p>
                         {effectiveUser?.email?.trim()
@@ -4356,11 +4435,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </p>
                     </div>
                   </div>
-                  <div className="flex h-10 shrink-0 items-center gap-1">
+                  {/* RIGHT: chat + close */}
+                  <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      onClick={openMobileProfileSupportChat}
-                      className="tt-profile-chat-btn"
+                      onClick={profileTab === 'support' ? undefined : openMobileProfileSupportChat}
+                      className={`tt-profile-chat-btn${profileTab === 'support' ? ' text-primary dark:text-primary-outline pointer-events-none' : ''}`}
                       title={t.supportChat || 'Support Chat'}
                       aria-label={t.supportChat || 'Support Chat'}
                     >
@@ -4377,15 +4457,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    onClick={handleBackToMenu}
-                    className="tt-profile-back-btn shrink-0"
-                    aria-label={t.backButton || 'Back'}
-                  >
-                    <ChevronLeft className="h-5 w-5 shrink-0" />
-                  </button>
-                  <div className="min-w-0 flex-1 flex flex-col items-center justify-center px-2 text-center">
+                  {/* LEFT: back button — same width as right group for true title centering */}
+                  <div className="flex w-[5.25rem] shrink-0 items-center justify-start">
+                    <button
+                      type="button"
+                      onClick={handleBackToMenu}
+                      className="tt-profile-back-btn"
+                      aria-label={t.backButton || 'Back'}
+                    >
+                      <ChevronLeft className="h-5 w-5 shrink-0" />
+                    </button>
+                  </div>
+                  {/* CENTER: title — truly centered because both sides are equal width */}
+                  <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center">
                     <h2 className="tt-profile-header-title">{currentTitle}</h2>
                     {currentTitle === PROFILE_SECTION_TITLES.main && (
                       <p className="tt-profile-header-subtitle">
@@ -4393,11 +4477,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </p>
                     )}
                   </div>
-                  <div className="flex h-10 w-[5.25rem] shrink-0 items-center justify-end gap-1">
+                  {/* RIGHT: chat + close */}
+                  <div className="flex w-[5.25rem] shrink-0 items-center justify-end gap-1">
                     <button
                       type="button"
-                      onClick={openMobileProfileSupportChat}
-                      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline"
+                      onClick={profileTab === 'support' ? undefined : openMobileProfileSupportChat}
+                      className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors ${
+                        profileTab === 'support'
+                          ? 'text-primary dark:text-primary-outline pointer-events-none'
+                          : 'text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary-outline'
+                      }`}
                       title={t.supportChat || 'Support Chat'}
                       aria-label={t.supportChat || 'Support Chat'}
                     >
@@ -5504,122 +5593,36 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   return (
     <>
-    <div className="flex flex-col md:flex-row h-screen w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative">
+    <div className="flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative pb-[60px] md:pb-0">
       {/* Mobile Header */}
-      <div className="tt-terminal-mobile-topbar md:hidden flex items-center justify-between px-3 py-2
-  bg-white dark:bg-[#0f172a] border-b border-gray-200 dark:border-gray-800">
-
-  {/* LEFT */}
-  <div className="flex items-center gap-2">
-    <button
-      type="button"
-      onClick={() => {
-        if (!showDesktopPanel) {
-          setShowNotificationsPanel(false);
-          setShowFloatingChatPanel(false);
-          setDesktopProfilePanelClosing(false);
-          setIsMenuView(true);
-          setShowDesktopPanel(true);
-          return;
-        }
-        if (desktopProfilePanelClosing) {
-          setDesktopProfilePanelClosing(false);
-          return;
-        }
-        requestCloseDesktopProfilePanel();
-      }}
-      className="p-1.5 rounded-lg transition-colors
-        text-gray-600 hover:text-gray-900 hover:bg-gray-100
-        dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/10"
-      title={showDesktopPanel ? 'Close' : 'Menu'}
-    >
-      {showDesktopPanel ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-    </button>
-
-    {/* LOGO */}
-    <div className="flex md:hidden items-center min-w-[90px]">
-      <a href="/" className="flex items-center">
-        <img 
-          src="icons/logo-light-theme.svg"
-          alt="Logo"
-          className="h-6 w-auto object-contain dark:hidden opacity-90"
-        />
-        <img 
-          src="icons/logo-dark-theme.svg"
-          alt="Logo"
-          className="h-6 w-auto object-contain hidden dark:block opacity-90"
-        />
-      </a>
-    </div>
-  </div>
-
-  {/* RIGHT */}
-  <div className="flex items-center gap-2">
-
-    {/* TRADE */}
-    <button
-      type="button"
-      onClick={() => { 
-        setShowNotificationsPanel(false); 
-        setShowPortfolioPanel(false); 
-        requestCloseDesktopProfilePanel(); 
-      }}
-      className={`
-        ${baseBtn}
-        ${!showPortfolioPanel ? activeBtn : idleBtn}
-      `}
-      title="Trade"
-    >
-      <TrendingUp className="w-5 h-5 transition-transform group-hover:scale-105" />
-    </button>
-
-    {/* PORTFOLIO */}
-    <button
-        type="button"
-        onClick={() => { 
-          setShowNotificationsPanel(false); 
-          setShowPortfolioPanel(true); 
-          setShowTradesPanel(false); 
-          requestCloseDesktopProfilePanel(); 
-        }}
-        className={`
-          ${baseBtn}
-          ${showPortfolioPanel ? activeBtn : idleBtn}
-        `}
-        title="Portfolio"
-      >
-        <Briefcase className="w-5 h-5 transition-transform group-hover:scale-105" />
-    </button>
-
-        {/* NOTIFICATIONS */}
-        <button
-      type="button"
-      onClick={() => {
-        setShowNotificationsPanel(!showNotificationsPanel);
-        if (!showNotificationsPanel) {
-          loadNotifications();
+      <MobileTopBar
+        menuOpen={showDesktopPanel}
+        notificationsOpen={showNotificationsPanel}
+        unreadCount={unreadCount}
+        onMenuClick={() => {
+          if (!showDesktopPanel) {
+            setShowNotificationsPanel(false);
+            setShowFloatingChatPanel(false);
+            setDesktopProfilePanelClosing(false);
+            setIsMenuView(true);
+            setShowDesktopPanel(true);
+            return;
+          }
+          if (desktopProfilePanelClosing) {
+            setDesktopProfilePanelClosing(false);
+            return;
+          }
           requestCloseDesktopProfilePanel();
-          setShowFloatingChatPanel(false);
-        }
-      }}
-      className={`
-        relative
-        ${baseBtn}
-        ${showNotificationsPanel ? activeBtn : idleBtn}
-      `}
-      title="Notifications"
-    >
-      <Bell className="w-5 h-5 transition-transform group-hover:scale-105" />
-
-      {unreadCount > 0 && (
-        <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full
-          bg-primary dark:bg-primary-outline
-          shadow-[0_0_4px_rgba(3,89,74,0.5)] dark:shadow-[0_0_8px_rgba(100,241,187,0.8)]" />
-      )}
-    </button>
-
-  </div>
-</div>
+        }}
+        onNotificationsClick={() => {
+          setShowNotificationsPanel(!showNotificationsPanel);
+          if (!showNotificationsPanel) {
+            loadNotifications();
+            requestCloseDesktopProfilePanel();
+            setShowFloatingChatPanel(false);
+          }
+        }}
+      />
 
       {/* terminal-sidebar-left */}
       <div className="tt-terminal-sidebar-rail">
@@ -5708,7 +5711,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }`}
     title="Notifications"
   >
-    <Bell className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+    <MessageSquare className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
     {unreadCount > 0 && (
       <span className="absolute top-2 right-2 w-2 h-2 
         bg-primary dark:bg-primary-outline 
@@ -8748,7 +8751,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Trades Panel - Right Side */}
       {showTradesPanel && (
-        <div className="w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-screen overflow-y-auto tt-scrollbar-glass">
+        <div className="w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto tt-scrollbar-glass">
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -8998,7 +9001,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       <div
         className={`
         fixed right-0 top-0
-        w-full max-w-80 h-full
+        w-full md:max-w-80 h-full
         z-[70]
         border-l border-black/[0.06] dark:border-white/10
         bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl
@@ -9014,7 +9017,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <div className="tt-notifications-header">
                 <div className="tt-notifications-header-left">
                   <div className="tt-notifications-icon-wrap">
-                    <Bell className="w-4 h-4" />
+                    <MessageSquare className="w-4 h-4" />
                   </div>
 
                   <div className="tt-notifications-heading">
@@ -9340,7 +9343,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Mobile panel — outside overflow-hidden */}
       <div
-        className={`md:hidden fixed inset-0 z-50 ${
+        className={`md:hidden fixed inset-0 z-[70] ${
           profilePanelSlideOpen || desktopProfilePanelClosing
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
@@ -9348,13 +9351,69 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       >
         <div className="absolute inset-0 bg-black/50" role="presentation" onClick={() => requestCloseDesktopProfilePanel()} />
         <div
-          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-gray-800 z-50 flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-gray-800 z-[71] flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           {profileContent}
         </div>
       </div>
+
+      {/* Mobile Asset Page */}
+      {showMobileAssetPage && (
+        <MobileAssetPage
+          language={language ?? 'en'}
+          onClose={() => setShowMobileAssetPage(false)}
+          onTrade={() => {
+            setShowMobileAssetPage(false);
+            setShowPortfolioPanel(true);
+          }}
+        />
+      )}
+
+      {/* Mobile bottom navigation bar */}
+      <MobileBottomNav
+        language={language}
+        activeTab={
+          showMobileAssetPage ? 'asset'
+          : showPortfolioPanel ? 'portfolio'
+          : 'trade'
+        }
+        onNavigate={(tab) => {
+          if (tab === 'home') {
+            setShowMobileAssetPage(false);
+            setShowPortfolioPanel(false);
+            setShowNotificationsPanel(false);
+            setShowFloatingChatPanel(false);
+            setShowMobileWatchlist(false);
+            onGoHome?.();
+            return;
+          }
+          if (tab === 'trade') {
+            setShowPortfolioPanel(false);
+            setShowNotificationsPanel(false);
+            setShowFloatingChatPanel(false);
+            setShowMobileWatchlist(false);
+            setShowMobileAssetPage(false);
+            requestCloseDesktopProfilePanel();
+          } else if (tab === 'portfolio') {
+            setShowPortfolioPanel(true);
+            setShowNotificationsPanel(false);
+            setShowFloatingChatPanel(false);
+            setShowTradesPanel(false);
+            setShowMobileWatchlist(false);
+            setShowMobileAssetPage(false);
+            requestCloseDesktopProfilePanel();
+          } else if (tab === 'asset') {
+            setShowMobileAssetPage(true);
+            setShowMobileWatchlist(false);
+            setShowPortfolioPanel(false);
+            setShowNotificationsPanel(false);
+            setShowFloatingChatPanel(false);
+            requestCloseDesktopProfilePanel();
+          }
+        }}
+      />
     </>
   );
 }
