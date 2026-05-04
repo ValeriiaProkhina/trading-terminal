@@ -4,8 +4,10 @@ import {
   TrendingDown,
   ClipboardList,
   ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useTradingContext } from '../../contexts/TradingContext';
+import { useMobileAccountSummary } from '../../hooks/useMobileAccountSummary';
 import { DepositPanel } from './DepositPanel';
 import { Language } from '../../App';
 import { translations } from '../../translations';
@@ -17,8 +19,9 @@ interface MobileAssetPageProps {
   onTrade?: () => void;
 }
 
-export function MobileAssetPage({ language, onClose, onTrade }: MobileAssetPageProps) {
+export function MobileAssetPage({ language, onClose: _onClose, onTrade }: MobileAssetPageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
+  const { creditAmount, creditEnabled } = useTradingContext();
   const {
     balance,
     loadingBalance,
@@ -26,34 +29,18 @@ export function MobileAssetPage({ language, onClose, onTrade }: MobileAssetPageP
     margin,
     netPL,
     netPLPct,
-    orders,
-    creditAmount,
-    creditEnabled,
-  } = useTradingContext();
+    equity,
+    marginLevel,
+    openCount,
+    hasOpenPositions,
+    plPositive,
+    fmt,
+    fmtPct,
+  } = useMobileAccountSummary();
 
   const [showDeposit, setShowDeposit] = useState(false);
 
   const token = localStorage.getItem('auth_token') ?? '';
-
-  // Equity = balance + unrealised P/L (industry standard)
-  const equity = balance != null ? balance + (netPL ?? 0) : null;
-
-  // Margin level % = (equity / used_margin) * 100
-  const marginLevel =
-    equity != null && margin != null && margin > 0
-      ? (equity / margin) * 100
-      : null;
-
-  const openCount = orders?.length ?? 0;
-  const hasOpenPositions = openCount > 0;
-
-  const fmt = (v: number | null | undefined, decimals = 2) =>
-    v == null ? '—' : `$${v.toFixed(decimals)}`;
-
-  const fmtPct = (v: number | null | undefined) =>
-    v == null ? null : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
-
-  const plPositive = (netPL ?? 0) >= 0;
 
   return (
     <div className="fixed inset-x-0 top-0 z-[75] flex flex-col bg-gray-50 dark:bg-gray-950 md:hidden" style={{ bottom: 'calc(60px + env(safe-area-inset-bottom))' }}>

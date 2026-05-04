@@ -41,7 +41,13 @@ import { ContactsPage } from './components/ContactsPage';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
+import { goToTradingApp } from './utils/goToTradingApp';
 export type Language = 'en' | 'ru' | 'es' | 'pl';
+
+/** `#terminal` + auth: full terminal on desktop, mobile Home overlay on narrow viewports. */
+function tradingPageFromViewport(): 'terminal' | 'mobile-home' {
+  return window.innerWidth < 768 ? 'mobile-home' : 'terminal';
+}
 
 function App() {
   const [language, setLanguage] = useState<Language>(() => {
@@ -60,6 +66,9 @@ function App() {
   const [profileOpenTrigger, setProfileOpenTrigger] = useState(0);
   const [notificationsOpenTrigger, setNotificationsOpenTrigger] = useState(0);
   const [mobileTabTrigger, setMobileTabTrigger] = useState<{ tab: 'trade' | 'portfolio' | 'asset'; seq: number } | undefined>(undefined);
+  const [instrumentSelectTrigger, setInstrumentSelectTrigger] = useState<
+    { symbol: string; seq: number } | undefined
+  >(undefined);
 
   const [currentPage, setCurrentPage] = useState<'home' | 'terminal' | 'mobile-home'>(() => {
     // Initialize from URL hash or default to 'home'
@@ -72,7 +81,7 @@ function App() {
         window.location.hash = '';
         return 'home';
       }
-      return window.innerWidth < 768 ? 'mobile-home' : 'terminal';
+      return tradingPageFromViewport();
     }
     return 'home';
   });
@@ -110,7 +119,7 @@ function App() {
       if (hash === '#terminal') {
         const token = localStorage.getItem('auth_token');
         if (token) {
-          setCurrentPage('terminal');
+          setCurrentPage(tradingPageFromViewport());
         } else {
           setCurrentPage('home');
           window.location.hash = '';
@@ -148,9 +157,9 @@ function App() {
   };
 
   const openLogin = () => {
-    // Logged-in users → go straight to terminal
+    // Logged-in users → trading app (hash handler resolves mobile vs desktop)
     if (localStorage.getItem('auth_token')) {
-      updateCurrentPage('terminal');
+      goToTradingApp();
       return;
     }
     // If already on the /login page — just close the sidebar
@@ -161,9 +170,9 @@ function App() {
     window.location.hash = '#login';
   };
   const openRegister = () => {
-    // Logged-in users already have an account → go to terminal
+    // Logged-in users already have an account → trading app
     if (localStorage.getItem('auth_token')) {
-      updateCurrentPage('terminal');
+      goToTradingApp();
       return;
     }
     window.location.hash = '#register';
@@ -185,7 +194,7 @@ function App() {
       setLanguage(serverLang as Language);
       localStorage.setItem('preferred_language', serverLang);
     }
-    updateCurrentPage(window.innerWidth < 768 ? 'mobile-home' : 'terminal'); // Переход на торговую платформу
+    goToTradingApp(); // hash handler resolves mobile vs desktop
   };
 
   const handleRegisterSuccess = (token: string, userData: any) => {
@@ -201,7 +210,7 @@ function App() {
       setLanguage(serverLang as Language);
       localStorage.setItem('preferred_language', serverLang);
     }
-    updateCurrentPage(window.innerWidth < 768 ? 'mobile-home' : 'terminal'); // Переход на торговую платформу
+    goToTradingApp(); // hash handler resolves mobile vs desktop
   };
 
   /** Регистрация из сайдбара Open Account: та же сессия + закрыть панель */
@@ -234,7 +243,7 @@ function App() {
     onGetStartedClick: openRegister,
     onLoginSuccess: handleLoginSuccess,
     onOpenAccountRegisterSuccess: handleOpenAccountRegisterSuccess,
-    onStartTrading: () => updateCurrentPage('terminal'),
+    onStartTrading: goToTradingApp,
     user,
     onLogout: handleLogout,
   };
@@ -255,6 +264,7 @@ function App() {
             profileOpenTrigger={profileOpenTrigger}
             notificationsOpenTrigger={notificationsOpenTrigger}
             mobileTabTrigger={mobileTabTrigger}
+            instrumentSelectTrigger={instrumentSelectTrigger}
             onGoHome={() => updateCurrentPage('mobile-home')}
           />
           {currentPage === 'mobile-home' && (
@@ -264,12 +274,21 @@ function App() {
                 onLogout={handleLogout}
                 language={language}
                 setLanguage={handleSetLanguage}
+                onOpenTradeForSymbol={(symbol) => {
+                  setInstrumentSelectTrigger({ symbol, seq: Date.now() });
+                  setMobileTabTrigger({ tab: 'trade', seq: Date.now() });
+                  updateCurrentPage('terminal');
+                }}
                 onGoToTerminal={(panel) => {
-                  if (panel === 'profile' as any) {
+                  if (panel === 'profile') {
                     setProfileOpenTrigger((n) => n + 1);
-                  } else if (panel === 'notifications') {
+                    return;
+                  }
+                  if (panel === 'notifications') {
                     setNotificationsOpenTrigger((n) => n + 1);
-                  } else if (panel === 'portfolio') {
+                    return;
+                  }
+                  if (panel === 'portfolio') {
                     setMobileTabTrigger({ tab: 'portfolio', seq: Date.now() });
                   } else if (panel === 'asset') {
                     setMobileTabTrigger({ tab: 'asset', seq: Date.now() });

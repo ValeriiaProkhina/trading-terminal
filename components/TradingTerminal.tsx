@@ -399,6 +399,8 @@ interface TradingTerminalProps {
   notificationsOpenTrigger?: number;
   /** Change seq to switch mobile tab from outside */
   mobileTabTrigger?: { tab: 'trade' | 'portfolio' | 'asset'; seq: number };
+  /** Open trade tab with this symbol (e.g. Mobile Home market list). */
+  instrumentSelectTrigger?: { symbol: string; seq: number };
 }
 
 // Deposit Section Component
@@ -1673,7 +1675,7 @@ function generateFlatWavePath(): string {
   return 'M 0,30 Q 25,28 50,30 T 100,30';
 }
 
-export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger }: TradingTerminalProps = {}) {
+export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger }: TradingTerminalProps = {}) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
@@ -3225,6 +3227,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mobileTabTrigger?.seq]);
+
+  /** Select instrument from Mobile Home (or similar) before showing chart */
+  useEffect(() => {
+    if (!instrumentSelectTrigger?.symbol?.trim()) return;
+    const sym = instrumentSelectTrigger.symbol.trim();
+    hasSetDefaultInstrument.current = true;
+    setSelectedInstrument(sym);
+    try {
+      sessionStorage.setItem('trading_instrument', sym);
+    } catch (_) {}
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instrumentSelectTrigger?.seq]);
 
   const hideFloatingSupport = () => {
     setShowFloatingSupportButton(false);
@@ -8989,7 +9003,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         <button
           type="button"
           aria-label={t.cancel || 'Close'}
-          className="md:hidden fixed inset-0 z-[69] bg-black/40 backdrop-blur-[2px] m-0 appearance-none border-0 p-0 cursor-pointer"
+          className="md:hidden fixed inset-0 z-[250] bg-black/40 backdrop-blur-[2px] m-0 appearance-none border-0 p-0 cursor-pointer"
           onClick={() => {
             setShowNotificationsPanel(false);
             setShowFloatingChatPanel(false);
@@ -9002,7 +9016,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         className={`
         fixed right-0 top-0
         w-full md:max-w-80 h-full
-        z-[70]
+        z-[251] md:z-[70]
         border-l border-black/[0.06] dark:border-white/10
         bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl
         flex flex-col
@@ -9343,7 +9357,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Mobile panel — outside overflow-hidden */}
       <div
-        className={`md:hidden fixed inset-0 z-[70] ${
+        className={`md:hidden fixed inset-0 z-[250] ${
           profilePanelSlideOpen || desktopProfilePanelClosing
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
@@ -9351,7 +9365,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       >
         <div className="absolute inset-0 bg-black/50" role="presentation" onClick={() => requestCloseDesktopProfilePanel()} />
         <div
-          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-gray-800 z-[71] flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-gray-800 z-[251] flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

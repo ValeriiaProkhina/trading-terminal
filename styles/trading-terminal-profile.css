@@ -84,8 +84,7 @@
 
     /* close btn — hover: brand accent on label + X (currentColor) */
     .tt-profile-header-close {
-        @apply md:hidden
-        p-2 rounded-md
+        @apply p-2 rounded-md
         text-gray-400 hover:text-primary
         dark:text-gray-500 dark:hover:text-primary-outline
         hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
@@ -227,7 +226,7 @@
         /* flex-1 + min-h-0: займає решту колонки й дозволяє overflow-y (інакше flex дитина не стискається) */
         /* w-full на мобільних; max-width 420 лише з md (батько на десктопі часто вже вужчий — max тоді майже не спрацьовує, але лишаємо як верхню межу для широких контейнерів) */
         .tt-panel-content {
-          @apply flex flex-col flex-1 min-h-0 w-full md:max-w-[420px] mx-auto px-3 md:px-4 py-3 overflow-y-auto;
+          @apply flex flex-col flex-1 min-h-0 w-full md:max-w-[420px] mx-auto px-3 md:px-4 py-3 overflow-y-auto overflow-x-hidden;
         }
       
         .tt-panel-scroll {
@@ -594,6 +593,10 @@
     disabled:opacity-60 disabled:cursor-not-allowed
 
     transition-all duration-200;
+
+    /* Prevent iOS zoom & layout shift on focus */
+    max-width: 100%;
+    touch-action: manipulation;
   }
 
   /* ── Input ── */

@@ -8,6 +8,7 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 export type LiquidityPageProps = {
   language: Language;
   onContactClick?: () => void;
+  onStartTradingClick?: () => void;
   onOpenAccountClick?: () => void;
 };
 
@@ -37,7 +38,7 @@ const LOGO_TILE_CORNER: Record<number, string> = {
   5: 'rounded-br-[6px]',
 };
 
-export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPageProps) {
+export function LiquidityPage({ language, onOpenAccountClick, onStartTradingClick }: LiquidityPageProps) {
   const t = translations[language]?.liquidityPage ?? translations.en.liquidityPage;
   const menuHome = translations[language]?.nav?.menu?.home ?? 'Home';
 
@@ -100,10 +101,10 @@ export function LiquidityPage({ language, onOpenAccountClick }: LiquidityPagePro
               <p className="text-[16px] leading-relaxed text-black/60">{t.heroLine2}</p>
               <p className="text-[16px] leading-relaxed text-black/60">{t.heroLine3}</p>
             </div>
-            {onOpenAccountClick && (
+            {(onStartTradingClick ?? onOpenAccountClick) && (
               <button
                 type="button"
-                onClick={onOpenAccountClick}
+                onClick={onStartTradingClick ?? onOpenAccountClick!}
                 className="mt-8 w-max rounded-md bg-primary px-5 py-2.5 text-[14px] font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 {translations[language].nav.getStarted}
