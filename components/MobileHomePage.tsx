@@ -229,7 +229,10 @@ export function MobileHomePage({
           className="fixed inset-x-0 top-0 z-[210] flex flex-col bg-white dark:bg-elevated md:hidden"
           style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
         >
-          <div className="flex items-center border-b border-gray-200 dark:border-gray-800 h-[60px] px-2 shrink-0 gap-2">
+          <div
+            className="flex items-center border-b border-gray-200 dark:border-gray-800 px-2 shrink-0 gap-2"
+            style={{ height: 'calc(60px + env(safe-area-inset-top))', paddingTop: 'env(safe-area-inset-top)' }}
+          >
             <button
               type="button"
               onClick={() => setShowDeposit(false)}

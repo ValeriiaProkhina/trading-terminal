@@ -11,6 +11,9 @@
   /** Top bar with hamburger + logo + quick actions (mobile only). */
   .tt-terminal-mobile-topbar {
     @apply flex md:hidden items-center justify-between h-14 bg-white shrink-0 z-50;
+    /* In standalone PWA mode viewport-fit=cover extends behind the status bar/notch;
+       push content below the safe zone so nothing hides behind Dynamic Island. */
+    padding-top: env(safe-area-inset-top);
   }
 
   .dark .tt-terminal-mobile-topbar {

@@ -48,7 +48,10 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
       style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
     >
       {/* ── Header ── */}
-      <div className="relative z-10 flex items-center justify-end border-b border-gray-200/70 dark:border-white/5 bg-white/80 dark:bg-base backdrop-blur-sm px-4 shrink-0 h-[60px] shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none">
+      <div
+        className="relative z-10 flex items-center justify-end border-b border-gray-200/70 dark:border-white/5 bg-white/80 dark:bg-base backdrop-blur-sm px-4 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
+        style={{ height: 'calc(60px + env(safe-area-inset-top))', paddingTop: 'env(safe-area-inset-top)' }}
+      >
         <ClipboardList className="w-[22px] h-[22px] text-primary dark:drop-shadow-[0_0_6px_rgba(16,185,129,0.4)]" strokeWidth={2.2} />
       </div>
 
@@ -233,7 +236,10 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
           className="fixed inset-x-0 top-0 z-[76] flex flex-col bg-white dark:bg-elevated"
           style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
         >
-          <div className="relative z-10 flex items-center border-b border-gray-200 dark:border-gray-800 h-[60px] px-2 shrink-0 gap-2 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none">
+          <div
+            className="relative z-10 flex items-center border-b border-gray-200 dark:border-gray-800 px-2 shrink-0 gap-2 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
+            style={{ height: 'calc(60px + env(safe-area-inset-top))', paddingTop: 'env(safe-area-inset-top)' }}
+          >
             <button
               type="button"
               onClick={() => setShowDeposit(false)}
