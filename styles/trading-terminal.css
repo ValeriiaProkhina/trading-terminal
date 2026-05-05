@@ -732,10 +732,10 @@
     h-[72px]
     transition-all duration-200
     border
-    bg-white dark:bg-[#111827]
+    bg-white dark:bg-elevated
     border-black/[0.06] dark:border-white/[0.06]
     shadow-sm
-    hover:bg-primary/[0.05] dark:hover:bg-[#1F2937];
+    hover:bg-primary/[0.05] dark:hover:bg-[var(--bg-hover)];
 
   }
 
@@ -796,15 +796,19 @@
     @apply absolute inset-0 z-10
     flex items-center justify-center
 
-    bg-white/70 dark:bg-[#0B1117]/80
+    bg-white/70
     backdrop-blur-sm;
+  }
+
+  .dark .tt-chart-loading {
+    background-color: color-mix(in srgb, var(--bg-base) 80%, transparent);
   }
 
   .tt-chart-error {
     @apply flex-1 flex items-center justify-center
     min-h-[300px] md:min-h-0
 
-    bg-white dark:bg-[#0B1117]
+    bg-white dark:bg-base
 
     text-gray-700 dark:text-gray-100;
   }
@@ -837,44 +841,38 @@
     backdrop-blur-sm dark:backdrop-blur-none;
   }
 
-  /* Dim layer behind mobile order/sell sheets (same idea as watchlist overlay). */
+  /* Dim layer behind order/sell sheets — mobile only (desktop shows chart behind panel). */
   .tt-order-panel-backdrop {
-    @apply md:hidden fixed inset-0 z-[59] bg-black/40 backdrop-blur-[2px]
+    @apply md:hidden fixed inset-0 z-[34] bg-black/40 backdrop-blur-[2px]
     m-0 appearance-none border-0 p-0 cursor-pointer;
   }
 
-  /* ── Order placement panel (right drawer) — use with .tt-scrollbar-glass on root.
-      Mobile: fixed right sheet, width up to max-w-sm (24rem = ex. w-96), full dynamic viewport height.
-      Desktop: in-flow right drawer. ── */
+  /* ── Order placement panel (right drawer) — fixed overlay on all breakpoints.
+      Covers full viewport height including the desktop header. ── */
   .tt-order-panel {
     @apply flex flex-col overflow-y-auto
-    bg-white dark:bg-[#111827]
+    bg-white dark:bg-base
     border-l border-black/[0.04] dark:border-white/[0.06]
-    max-md:fixed max-md:right-0 max-md:top-0 max-md:bottom-0 max-md:left-auto
-    max-md:z-[60] max-md:w-full max-md:max-w-sm
-    max-md:h-[100dvh] max-md:max-h-[100dvh] max-md:min-h-0
-    max-md:border-l-0 max-md:shadow-2xl
-    max-md:translate-x-0
-    md:relative md:inset-auto md:z-auto md:h-screen md:w-96 md:max-w-[24rem] md:shrink-0;
+    fixed right-0 top-0 bottom-0 left-auto
+    z-[35] w-full max-w-sm md:max-w-80
+    h-[100dvh] max-h-[100dvh] min-h-0
+    shadow-2xl translate-x-0;
   }
 
-  /* Transition only on mobile; desktop is in-flow, no sliding */
-  @media (max-width: 767px) {
+  /* Slide-in from right on mount; slide-out via --exiting class. */
+  .tt-order-panel {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @starting-style {
     .tt-order-panel {
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Entry: define "before-shown" state so transition fires on mount (no @keyframes needed) */
-    @starting-style {
-      .tt-order-panel {
-        transform: translateX(100%);
-      }
+      transform: translateX(100%);
     }
   }
 
-  /* Exit: slide back off-screen; transition above handles the motion */
+  /* Exit: slide back off-screen. */
   .tt-order-panel--exiting {
-    @apply max-md:translate-x-full max-md:pointer-events-none;
+    @apply translate-x-full pointer-events-none;
   }
 
   /* Respect OS-level "reduce motion" preference — suppress slide transitions */
@@ -887,11 +885,9 @@
 
   .tt-order-panel-header {
     @apply px-4 py-3 flex items-center justify-between shrink-0
-    border-b border-black/[0.04] dark:border-white/[0.06]
-    /* Mobile: opaque bar — no blur / translucent layer over chart */
-    max-md:bg-white max-md:dark:bg-[#111827] max-md:backdrop-blur-none
-    /* Desktop: solid strip (dark = layered panel, no milky blur) */
-    md:bg-white/80 md:dark:bg-[#111827] md:backdrop-blur-none;
+    border-b border-black/[0.04] dark:border-white/[0.08]
+    bg-white dark:bg-glass
+    dark:backdrop-blur-xl;
   }
 
   .tt-order-panel-head-left {
@@ -1203,7 +1199,7 @@
 
   .tt-modal-panel {
     @apply relative isolate
-    bg-white dark:bg-[#0B1117]/90
+    bg-white dark:bg-base
     dark:backdrop-blur-xl
     rounded-2xl
     border border-black/[0.06] dark:border-white/[0.06]

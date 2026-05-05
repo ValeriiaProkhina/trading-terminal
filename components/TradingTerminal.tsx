@@ -5704,9 +5704,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   );
 
   const shouldApplyRightInset =
-    (showFloatingChatPanel || showNotificationsPanel) &&
-    !showOrderPanel &&
-    !showSellPanel;
+    showFloatingChatPanel || showNotificationsPanel ||
+    showOrderPanel || showSellPanel || showTradesPanel;
 
   /**
    * Shared ID-verification banner chip.
@@ -8874,7 +8873,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Trades Panel - Right Side */}
       {showTradesPanel && (
-        <div className="w-96 bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto tt-scrollbar-glass">
+        <div className="fixed right-0 top-0 h-[100dvh] w-80 z-[35] bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-y-auto tt-scrollbar-glass">
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <div className="flex items-center space-x-2">

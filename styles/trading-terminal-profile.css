@@ -1029,10 +1029,12 @@
   background:
     linear-gradient(
       180deg,
-      rgba(255,255,255,0.02),
-      rgba(255,255,255,0)
+      rgba(255,255,255,0.04),
+      rgba(255,255,255,0.02)
     ),
-    var(--tt-hover-bg);
+    rgba(0,0,0,0.04); 
+
+  border-color: rgba(0,0,0,0.09);
 }
 
 .dark .tt-theme-switch:hover {
@@ -1058,14 +1060,13 @@
   background:
     linear-gradient(
       180deg,
-      rgba(100,241,187,0.12),
-      rgba(100,241,187,0.06)
+      rgba(100,241,187,0.06),
+      rgba(100,241,187,0.03)
     ),
     var(--tt-active-bg-strong);
 
-  border-color: rgba(100,241,187,0.22);
+  border-color: rgba(100,241,187,0.16);
 }
-
 
 /* ================= FOCUS ================= */
 
