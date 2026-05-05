@@ -11,7 +11,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@custom-variant dark (&:is(.dark *));
 
 :root {
   --header-height: 61px;
@@ -65,6 +64,24 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: rgba(100, 241, 187, 0.5);
+
+  /* Light trading UI surfaces — Tailwind bg-base / bg-surface / bg-elevated / bg-glass (theme.extend.colors) */
+  --bg-base: #f4f7fb;
+  --bg-surface: #eef2f7;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e6edf5;
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --border-subtle: rgba(0, 0, 0, 0.05);
+  --border-strong: rgba(0, 0, 0, 0.12);
+
+  /* Interaction tokens — INTERACTIONS V1 (test: blue tint to verify overrides apply) */
+  --interactive-hover: rgba(59, 130, 246, 0.1);
+  --interactive-hover-strong: rgba(59, 130, 246, 0.16);
+  --interactive-active: rgba(59, 130, 246, 0.22);
+  --interactive-press-scale: 0.97;
+  --interactive-focus-ring: rgba(59, 130, 246, 0.5);
+  --interactive-shadow-hover: 0 4px 14px rgba(59, 130, 246, 0.18);
+  --interactive-shadow-active: 0 2px 8px rgba(59, 130, 246, 0.22);
 }
 
 .dark {
@@ -102,7 +119,114 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: rgba(100, 241, 187, 0.38);
+
+  /* Dark trading UI surfaces (semantic layer; use via var() in components) */
+  --bg-base: #1c2532;
+  --bg-surface: #222c3a;
+  --bg-elevated: #283445;
+  --bg-hover: #314156;
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.14);
 }
+
+/* Dark theme palette variants (test): use <html class="dark theme-soft"> (etc.) */
+.dark.theme-soft {
+  --bg-base: #121a2b;
+  --bg-surface: #162133;
+  --bg-elevated: #1b2940;
+  --bg-glass: rgba(255,255,255,0.04);
+}
+
+.dark.theme-balanced {
+  --bg-base: #0f172a;
+  --bg-surface: #111c2e;
+  --bg-elevated: #162235;
+  --bg-glass: rgba(255,255,255,0.03);
+}
+
+.dark.theme-contrast {
+  --bg-base: #0b1220;
+  --bg-surface: #0f1a2d;
+  --bg-elevated: #14203a;
+  --bg-glass: rgba(255,255,255,0.02);
+}
+
+.dark.theme-trading {
+  --bg-base: #0d141c;
+  --bg-surface: #121b27;
+  --bg-elevated: #182232;
+
+  --bg-hover: #1f2c3f;
+  --bg-glass: rgba(255,255,255,0.03);
+
+  --border-subtle: rgba(255,255,255,0.05);
+  --border-strong: rgba(255,255,255,0.12);
+}
+.dark.theme-lightest {
+  /* 🧊 БАЗА — вже майже light, але з холодним відтінком */
+  --bg-base: #1c2532;
+
+  /* 🧱 Панелі (sidebar, списки) */
+  --bg-surface: #222c3a;
+
+  /* 📦 Карточки / айтеми */
+  --bg-elevated: #283445;
+
+  /* ✨ Hover — акуратно світліше */
+  --bg-hover: #314156;
+
+  /* 🪟 Glass */
+  --bg-glass: rgba(255,255,255,0.05);
+
+  /* 🔲 Бордери */
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-strong: rgba(255,255,255,0.14);
+}
+.dark.theme-neutral {
+  --bg-base: #141618;
+  --bg-surface: #1a1d21;
+  --bg-elevated: #20242a;
+
+  --bg-hover: #262b31;
+  --bg-glass: rgba(255,255,255,0.035);
+
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-strong: rgba(255,255,255,0.14);
+}
+.dark.theme-soft-light {
+  --bg-base: #161c24;
+  --bg-surface: #1c2430;
+  --bg-elevated: #232d3a;
+
+  --bg-hover: #2a3645;
+  --bg-glass: rgba(255,255,255,0.04);
+
+  --border-subtle: rgba(255,255,255,0.07);
+  --border-strong: rgba(255,255,255,0.16);
+}
+
+.dark.theme-blue {
+  --bg-base: #0d1623;
+  --bg-surface: #111c2b;
+  --bg-elevated: #162235;
+
+  --bg-hover: #1c2a3f;
+  --bg-glass: rgba(255,255,255,0.03);
+
+  --border-subtle: rgba(255,255,255,0.05);
+  --border-strong: rgba(255,255,255,0.12);
+}
+/*
+ * Explicit dark-surface overrides — placed OUTSIDE any @layer so they beat
+ * every layered rule (@layer utilities, components, base) in the cascade.
+ * This guarantees dark:bg-base / dark:bg-surface / etc. always win over
+ * any concurrent bg-* utility regardless of Tailwind @layer ordering in dev vs prod.
+ */
+.dark .dark\:bg-base     { background-color: var(--bg-base)    !important; }
+.dark .dark\:bg-surface  { background-color: var(--bg-surface) !important; }
+.dark .dark\:bg-elevated { background-color: var(--bg-elevated)!important; }
+.dark .dark\:bg-glass    { background-color: var(--bg-glass)   !important; }
 
 @theme inline {
   --color-dark-primary: var(--color-dark-primary);
@@ -151,6 +275,12 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-footer-text: oklch(0.6867 0.0217 216.27);
+  /* Semantic surfaces — mirrors tailwind.config.js (base, surface, elevated, glass, borderSubtle) */
+  --color-base: var(--bg-base);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-glass: var(--bg-glass);
+  --color-border-subtle: var(--border-subtle);
 }
 
 @layer base {
@@ -1165,6 +1295,18 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .dark .tt-mobile-watchlist-panel:hover::-webkit-scrollbar-thumb,
 .dark .tt-scrollbar-glass:hover::-webkit-scrollbar-thumb {
   background: rgba(100, 241, 187, 0.28);
+}
+
+/* Hide scrollbar while keeping overflow scroll (tabs, horizontal card rows) */
+.scrollbar-hide {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE / legacy Edge */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* TradingView Economic Calendar embed — fill host container */

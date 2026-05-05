@@ -53,7 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
       const t = getErrorTexts();
 
       return (
-        <div className="flex items-center justify-center h-full bg-gray-50 dark:bg-gray-900">
+        <div className="flex items-center justify-center h-full bg-gray-50 dark:bg-base">
           <div className="text-center p-8">
             <div className="text-red-500 text-4xl mb-4">&#x26A0;&#xFE0F;</div>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">

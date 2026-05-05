@@ -64,7 +64,7 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
 
   return (
     <>
-      <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-6 py-3 flex items-center justify-between">
+      <div className="bg-white dark:bg-base border-b border-gray-200 dark:border-gray-700 px-6 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-2">
         </div>
 
@@ -212,7 +212,7 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
         </div>
       </div>
 
-      <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-6 py-3 flex items-center justify-between">
+      <div className="bg-white dark:bg-base border-b border-gray-200 dark:border-gray-700 px-6 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-4">
           <button
             onClick={onProfileClick}
@@ -239,7 +239,7 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
           {selectedData ? (
             <button
               onClick={onBuyClick}
-              className="px-6 py-2.5 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors font-semibold"
+              className="tt-trading-header-buy px-6 py-2.5 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors font-semibold"
             >
               {t.buy}<br />
               <span className="text-lg">
@@ -250,7 +250,7 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
               </span>
             </button>
           ) : (
-            <button disabled className="px-6 py-2.5 bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-md cursor-not-allowed font-semibold">
+            <button disabled className="tt-trading-header-buy px-6 py-2.5 bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 rounded-md cursor-not-allowed font-semibold">
               {t.buy}<br />
               <span className="text-lg">-</span>
             </button>

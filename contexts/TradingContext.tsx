@@ -11,6 +11,8 @@ interface Instrument {
   chartColor: string;
   category?: string;
   exchange?: string;
+  /** TradingView-style session from API (e.g. "24x7") — for 24/7 badge / deriveIs247. */
+  session?: string;
 }
 
 interface TradingContextType {

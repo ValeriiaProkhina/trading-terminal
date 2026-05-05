@@ -87,7 +87,7 @@ export const TradesPanel: React.FC<TradesPanelProps> = ({ language, onClose }) =
   };
 
   return (
-    <div className="w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto">
+    <div className="w-96 bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto">
       <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <button

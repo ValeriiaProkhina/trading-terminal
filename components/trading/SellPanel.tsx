@@ -33,6 +33,7 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
   
   const orderToSell = orders.find((o: any) => o.id === sellOrderId);
   if (!orderToSell) return null;
+  const sellCategory = instruments.find((i) => i.name === orderToSell.instrument_symbol)?.category;
   
   const instrumentData = instruments.find(i => i.name === orderToSell.instrument_symbol);
   const priceFromInstrument = instrumentData ? parseFloat(instrumentData.sellPrice) : NaN;
@@ -111,10 +112,15 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
   };
   
   return (
-    <div className="w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto">
+    <div className="w-96 bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto">
       <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <div className="flex items-center space-x-2">
-          <InstrumentLogo symbol={orderToSell.instrument_symbol} fallbackIcon="🔴" />
+          <InstrumentLogo
+            symbol={orderToSell.instrument_symbol}
+            category={sellCategory}
+            className="h-8 w-8"
+            imgClassName="h-8 w-8 object-cover rounded-full"
+          />
           <div>
             <div className="font-semibold text-gray-900 dark:text-white">{orderToSell.instrument_symbol}</div>
             <div className="text-sm text-gray-600 dark:text-gray-400">{t.sell}</div>

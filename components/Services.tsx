@@ -34,7 +34,7 @@ export function Services({ language }: ServicesProps) {
   ];
 
   return (
-    <section className="hidden py-20 bg-white dark:bg-gray-900">
+    <section className="hidden py-20 bg-white dark:bg-base">
       <div className={CONTAINER_CLASS}>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {services.map((service, index) => {

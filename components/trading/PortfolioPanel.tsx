@@ -224,7 +224,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
       : closedOrders.filter((o: any) => matchesCategory(o.instrument_symbol));
 
   return (
-    <div className="flex-1 min-h-0 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden">
+    <div className="flex-1 min-h-0 bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden">
       <div className="flex border-b border-gray-200 dark:border-gray-700">
         {([
           { id: 'trades' as const, label: t.portfolioTabs.trades, count: orders.length },
@@ -251,7 +251,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
         ))}
       </div>
 
-      <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800">
+      <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-elevated">
         <div className="flex items-center space-x-2">
           <label className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
             <input
@@ -366,11 +366,16 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                     </div>
                     <div className="space-y-2">
                       {pendingOrders.map((order: any) => (
-                        <div key={order.id} className="text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-800 p-2 rounded border border-yellow-200 dark:border-yellow-700 flex justify-between items-center gap-2">
+                        <div key={order.id} className="text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-surface p-2 rounded border border-yellow-200 dark:border-yellow-700 flex justify-between items-center gap-2">
                           <div className="min-w-0">
                             <div className="flex justify-between items-center">
                               <span className="font-semibold flex items-center gap-1">
-                                <InstrumentLogo symbol={order.instrument_symbol} fallbackIcon="📊" className="w-4 h-4" />
+                                <InstrumentLogo
+                                  symbol={order.instrument_symbol}
+                                  category={instruments.find((i) => i.name === order.instrument_symbol)?.category}
+                                  className="h-4 w-4"
+                                  imgClassName="h-4 w-4 object-cover rounded-full"
+                                />
                                 {order.instrument_symbol}
                               </span>
                               <span className="text-yellow-600 dark:text-yellow-500">{t.pendingStatus}</span>
@@ -419,7 +424,12 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                       >
                         <div className="flex items-center space-x-2">
                           <ChevronRight className={`w-4 h-4 text-gray-400 dark:text-gray-500 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
-                          <InstrumentLogo symbol={instrument} fallbackIcon="📊" className="w-5 h-5" />
+                          <InstrumentLogo
+                            symbol={instrument}
+                            category={instrumentData?.category}
+                            className="h-5 w-5"
+                            imgClassName="h-5 w-5 object-cover rounded-full"
+                          />
                           <span className="font-semibold text-gray-900 dark:text-white">{instrument}</span>
                         </div>
                         <button
@@ -434,7 +444,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                         </button>
                       </div>
 
-                      <div className="px-4 py-2 bg-gray-50 dark:bg-gray-800 border-t border-gray-100 dark:border-gray-800 text-sm">
+                      <div className="px-4 py-2 bg-gray-50 dark:bg-elevated border-t border-gray-100 dark:border-gray-800 text-sm">
                         <div className="flex items-center space-x-6">
                           <div>
                             <span className="text-gray-600 dark:text-gray-400">{t.netAmount} </span>
@@ -599,11 +609,16 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                   const pl = order.pl != null ? Number(order.pl) : 0;
                   const closePrice = order.close_price != null ? Number(order.close_price) : (order.price != null ? Number(order.price) : (qty ? entryPrice + pl / qty : entryPrice));
                   return (
-                    <div key={order.id} className="py-3 px-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50/50 dark:bg-gray-800/50">
+                    <div key={order.id} className="py-3 px-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50/50 dark:bg-elevated/50">
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <div className="font-semibold text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
-                            <InstrumentLogo symbol={order.instrument_symbol} fallbackIcon="📊" className="w-5 h-5" />
+                            <InstrumentLogo
+                              symbol={order.instrument_symbol}
+                              category={instruments.find((i) => i.name === order.instrument_symbol)?.category}
+                              className="h-5 w-5"
+                              imgClassName="h-5 w-5 object-cover rounded-full"
+                            />
                             {order.instrument_symbol}
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -684,7 +699,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                   <div
                     key={alert.id}
                     className={`rounded-lg border p-3 text-sm ${
-                      alert.active ? 'border-amber-400 bg-amber-50 dark:border-amber-600 dark:bg-amber-900/20' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800'
+                      alert.active ? 'border-amber-400 bg-amber-50 dark:border-amber-600 dark:bg-amber-900/20' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-elevated'
                     }`}
                   >
                     <div className={`font-medium ${alert.active ? 'text-amber-800 dark:text-amber-400' : 'text-gray-600 dark:text-gray-400'}`}>

@@ -5,16 +5,20 @@
 @layer components {
   /** Narrow left rail — menu / trade / portfolio / notifications (desktop only). */
   .tt-terminal-sidebar-rail {
-    @apply hidden md:flex w-16 shrink-0 flex-col items-center gap-4 py-6 bg-white dark:bg-[#0B1117] h-screen relative z-50 border-r border-gray-200 dark:border-white/[0.06];
+    @apply hidden md:flex w-[4.5rem] shrink-0 flex-col items-center gap-4 py-6 bg-white dark:bg-base h-screen relative z-50 border-r border-gray-200 dark:border-white/[0.06];
   }
 
   /** Top bar with hamburger + logo + quick actions (mobile only). */
   .tt-terminal-mobile-topbar {
-    @apply flex md:hidden items-center justify-between h-14 px-4 bg-gray-900 shrink-0 z-50;
+    @apply flex md:hidden items-center justify-between h-14 bg-white shrink-0 z-50;
+  }
+
+  .dark .tt-terminal-mobile-topbar {
+    background-color: var(--bg-base);
   }
 
   .tt-categories-column {
-    @apply shrink-0 flex flex-col bg-white dark:bg-[#1C2533] w-[180px] border-r border-gray-200 dark:border-white/[0.06];
+    @apply shrink-0 flex flex-col bg-white dark:bg-surface w-[200px] border-r border-gray-200 dark:border-white/[0.06];
   }
 
   .tt-categories-header {
@@ -158,7 +162,7 @@
   }
   
   .tt-category-btn:hover {
-    @apply bg-primary/[0.04] dark:bg-white/[0.06]
+    @apply bg-primary/[0.04] dark:bg-elevated
     dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)];
   }
   
@@ -254,14 +258,14 @@
   /** Desktop watchlist column — right pane next to categories (md+); bg matches .tt-categories-column */
   .tt-desktop-watchlist-column {
     @apply flex-1 min-w-0
-    bg-white dark:bg-[#1C2533]
+    bg-white dark:bg-surface
     flex flex-col min-h-0;
   }
   
   .tt-desktop-watchlist-header-sheet {
     @apply px-4 py-3
     sticky top-0 z-10
-    bg-white dark:bg-[#1C2533]
+    bg-white dark:bg-surface
     border-b border-gray-200 dark:border-white/[0.06]
     flex-shrink-0;
   }
@@ -300,7 +304,7 @@
   }
 
   .tt-buy-btn--toolbar {
-    @apply w-[140px] h-[52px] text-[14px] leading-[1.2]
+    @apply w-full md:w-[140px] h-[52px] text-[14px] leading-[1.2]
     bg-gradient-to-br from-emerald-600 to-emerald-500
     hover:from-emerald-500 hover:to-emerald-400
     shadow-[0_4px_20px_rgba(16,185,129,0.25)]
@@ -359,37 +363,26 @@
   .tt-mobile-watchlist-panel {
     @apply absolute right-0 top-0 bottom-0 w-full md:w-[88%] md:max-w-sm
     min-h-0 h-full max-h-[100dvh]
-    bg-white dark:bg-[#1C2533]
+    bg-white
     shadow-2xl
     overflow-y-auto
-    flex flex-col
-    translate-x-0;
+    flex flex-col;
   }
 
-  /* Transition scoped to the breakpoint where the overlay is visible (lg:hidden = max 1023px).
-     Desktop never renders this panel, so no desktop transition leaks. */
-  @media (max-width: 1023px) {
-    .tt-mobile-watchlist-panel {
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Entry: "before-shown" state so transition fires on mount */
-    @starting-style {
-      .tt-mobile-watchlist-panel {
-        transform: translateX(100%);
-      }
-    }
+  .dark .tt-mobile-watchlist-panel {
+    background-color: var(--bg-elevated);
   }
 
-  /* Exit: mirrors tt-order-panel--exiting; add this class via JS to animate out before unmount */
+  /* No slide animation — appears/disappears instantly like Portfolio and Asset tabs. */
   .tt-mobile-watchlist-panel--exiting {
-    transform: translateX(100%);
     pointer-events: none;
   }
 
   .tt-mobile-watchlist-header {
-    @apply px-4 py-3 flex items-center justify-between
-    border-b border-black/[0.04] dark:border-white/[0.06];
+    @apply flex min-h-0 w-full shrink-0 h-14 items-center justify-between px-3 py-2
+    bg-white/80 dark:bg-base
+    backdrop-blur-xl
+    border-b border-gray-200/60 dark:border-white/[0.06];
   }
   
   .tt-mobile-watchlist-title {
@@ -471,6 +464,33 @@
     pointer-events-none;
   }
 
+  /* Animated search bar toggled by header icon */
+  .tt-mobile-watchlist-search-bar {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    @apply border-b border-gray-200/60 dark:border-white/[0.06];
+  }
+
+  .tt-mobile-watchlist-search-bar--open {
+    grid-template-rows: 1fr;
+  }
+
+  .tt-mobile-watchlist-search-bar-inner {
+    overflow: hidden;
+    @apply px-3 py-0;
+    transition: padding 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .tt-mobile-watchlist-search-bar--open .tt-mobile-watchlist-search-bar-inner {
+    @apply py-2.5;
+  }
+
+  /* Active state for search icon button */
+  .tt-mobile-watchlist-icon-btn--active {
+    @apply text-primary dark:text-primary-outline bg-primary/[0.08] dark:bg-primary-outline/[0.1];
+  }
+
   .tt-mobile-watchlist-search-wrap {
     @apply relative;
   }
@@ -546,12 +566,12 @@
     translate-y-0 scale-100
     transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]
     will-change-transform
-    text-gray-700 dark:text-gray-100;
+    text-gray-700 dark:text-gray-100 dark:bg-[var(--bg-elevated)];
   }
 
   .tt-watchlist-item--idle:hover {
-    @apply bg-primary/[0.04] dark:bg-white/[0.06]
-  dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)];
+    @apply bg-primary/[0.04] dark:bg-elevated
+    dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)];
   }
 
   .tt-watchlist-item--active {
@@ -752,7 +772,7 @@
 
     min-h-[400px] md:min-h-0
 
-    bg-white dark:bg-[#0B1117]
+    bg-white dark:bg-base
 
     border-l border-black/[0.04]
     dark:border-white/[0.06];
@@ -1322,4 +1342,643 @@
   .tt-category-icon {
     @apply dark:scale-[1.05];
   }
+}
+
+/* ── Desktop-only sidebar rail sizing (≥1024px) ───────────────────────── */
+@media (min-width: 1024px) {
+  /* Icon rail buttons only — exclude theme pill (tt-theme-switch) */
+  .tt-terminal-sidebar-rail > button:not(.tt-theme-switch),
+  .tt-terminal-sidebar-rail > div > button:not(.tt-theme-switch) {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  /* Icons: 22px */
+  .tt-terminal-sidebar-rail svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  /* Slightly tighter gap so items breathe without cramping */
+  .tt-terminal-sidebar-rail {
+    gap: 6px;
+  }
+}
+
+/* ── Desktop-only watchlist row typography & rhythm (≥1024px, fixed column only) ─ */
+@media (min-width: 1024px) {
+  .tt-desktop-watchlist-column .tt-watchlist-item > .grid {
+    min-height: 64px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    align-items: center;
+    column-gap: 0.875rem; /* ~14px: icon | copy+spark | change | price (was gap-x-2.5) */
+    /* Middle column uses remaining space; last two tracks size to content (wider title + spark) */
+    grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  }
+
+  /* Price + Buy: align to end of row; width follows content */
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(4) {
+    justify-self: end;
+  }
+
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(4) .tt-buy-btn--watchlist {
+    box-sizing: border-box;
+  }
+
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(3) {
+    justify-self: center;
+  }
+
+  /* Extra air between title block and sparkline (inside text column) */
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(2) > div:nth-child(2) {
+    margin-top: 0.625rem;
+  }
+
+  /* Text column (name, exchange, company, spark): hard cap + clip */
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(2) {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(2) > div:first-child {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* Title + exchange row: full width of middle column; ellipsis on name */
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(2) > div:first-child > div:first-child {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .tt-desktop-watchlist-column
+    .tt-watchlist-item
+    .grid
+    > div:nth-child(2)
+    > div:first-child
+    > div:first-child
+    > div.truncate {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: min(100%, 70%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .tt-desktop-watchlist-column .tt-watchlist-item .tt-watchlist-item-exchange {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:first-child {
+    margin-top: 0 !important;
+    align-self: center;
+  }
+
+  /* Change % pill */
+  .tt-desktop-watchlist-column
+    .tt-watchlist-item
+    .grid
+    > div:nth-child(3)
+    > span:first-of-type {
+    font-size: 13px;
+    height: auto !important;
+    min-height: 22px;
+    line-height: 1.2;
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+  }
+
+  /* Primary price — subordinate to title; still readable */
+  .tt-desktop-watchlist-column .tt-watchlist-item .grid > div:nth-child(4) > div:first-child {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  /* Vertical spacing between list cards — gap keeps backgrounds separate */
+  .tt-desktop-watchlist-column .tt-desktop-watchlist-instruments-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .tt-desktop-watchlist-column .tt-desktop-watchlist-instruments-scroll > .tt-watchlist-item {
+    flex-shrink: 0;
+    border-radius: 8px;
+  }
+
+  .tt-desktop-watchlist-column .tt-desktop-watchlist-instruments-scroll > .tt-watchlist-loading-wrap,
+  .tt-desktop-watchlist-column .tt-desktop-watchlist-instruments-scroll > .tt-watchlist-empty-wrap {
+    flex-shrink: 0;
+  }
+
+  .tt-desktop-watchlist-column .tt-watchlist-item--active::before {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+  }
+}
+
+/* ── Desktop-only header sizing (≥1024px) ─────────────────────────────── */
+@media (min-width: 1024px) {
+  .tt-main-header {
+    min-height: 64px;
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* Add Funds button */
+  .tt-main-header button[class*="px-3"][class*="py-1"] {
+    height: 40px;
+    padding-left: 16px;
+    padding-right: 16px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Metrics row — slightly larger */
+  .tt-main-header [class*="text-xs"] {
+    font-size: 13px;
+  }
+
+  /* Username label */
+  .tt-main-header [class*="text-gray-500"],
+  .tt-main-header [class*="text-gray-400"] {
+    font-size: 13px;
+  }
+
+  /* User + actions: single-line control group */
+  .tt-main-header-actions-row {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .tt-main-header-user {
+    font-size: 0.875rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tt-main-header-action-buttons {
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .tt-main-header-action-buttons button {
+    min-height: 38px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ── Desktop instrument header (compact toolbar) (≥1024px) ───────── */
+/*
+ * All selectors use `body .tt-*` (specificity 0,1,1) to beat Tailwind
+ * utilities (specificity 0,1,0) emitted AFTER this file via
+ * @tailwind utilities in globals.css.
+ * Tailwind classes being overridden: flex-col, gap-2, mt-1,
+ * items-center / justify-center on inner Buy div.
+ */
+@media (min-width: 1024px) {
+  /* Outer shell — fixed toolbar height, horizontal, tight padding */
+  body .tt-instrument-header {
+    box-sizing: border-box;
+    height: 58px;
+    min-height: 56px;
+    max-height: 60px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    flex-direction: row;   /* beats Tailwind flex-col */
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    row-gap: 0;
+    line-height: 1.2;
+  }
+
+  /* Inner row — beats flex-col + gap-2 */
+  body .tt-instrument-header .tt-instrument-header-row {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row;   /* beats Tailwind flex-col */
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    row-gap: 0;
+  }
+
+  /* Left block: icon + name group + change% inline */
+  body .tt-instrument-header .tt-instrument-header-left {
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    align-self: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  /* Name + subtitle: stacked vertically, compact gap */
+  body .tt-instrument-header .tt-instrument-header-left .flex.flex-col.min-w-0 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  body .tt-instrument-header .tt-instrument-header-left .flex.flex-col.min-w-0 > span:first-child {
+    flex-shrink: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  body .tt-instrument-header .tt-instrument-header-left .flex.flex-col.min-w-0 > span:last-child:not(:only-child) {
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  /* Right block — beats mt-1 */
+  body .tt-instrument-header .tt-instrument-header-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    align-self: center;
+    margin-top: 0;         /* beats Tailwind mt-1 */
+  }
+
+  /* Buy button — 40px, fits toolbar row */
+  body .tt-instrument-header .tt-instrument-header-actions .tt-buy-btn--toolbar {
+    box-sizing: border-box;
+    height: 40px;
+    min-height: 40px;
+    max-height: 44px;
+    padding: 0 16px;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Inner div: Tailwind gives flex-col — flip to row for label + price */
+  body .tt-instrument-header .tt-instrument-header-actions .tt-buy-btn--toolbar > div {
+    flex-direction: row;   /* beats Tailwind flex-col */
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  body .tt-instrument-header .tt-instrument-header-actions .tt-buy-btn--toolbar > div > span:first-child {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  body .tt-instrument-header .tt-instrument-header-actions .tt-buy-btn--toolbar > div > span:last-child {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+/* ── Desktop-only Buy / Sell CTA sizing (≥1024px) ─────────────────────── */
+@media (min-width: 1024px) {
+  .tt-buy-btn--watchlist {
+    height: 40px;
+    width: auto;
+    min-width: 4.5rem;
+    padding-left: 18px;
+    padding-right: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 8px;
+  }
+
+  .tt-buy-btn--toolbar {
+    width: auto;
+    min-width: 9.25rem;
+    min-height: 44px;
+    height: auto;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 8px;
+  }
+
+  .tt-buy-btn--toolbar > div > span:first-child {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .tt-buy-btn--toolbar > div > span:last-child {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .tt-order-panel-submit,
+  .tt-order-panel-sell-submit {
+    min-height: 44px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 20px;
+    padding-right: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+
+  .tt-trading-header-buy {
+    min-height: 44px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px;
+    line-height: 1.2;
+  }
+
+  .tt-trading-header-buy span.text-lg {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+}
+
+/* =========================================================
+   CATEGORY + WATCHLIST — MATCH SCREEN (STRICT UI)
+   DARK THEME ONLY
+========================================================= */
+
+.dark {
+
+  /* ================= TOKENS ================= */
+
+  --tt-hover-bg:          rgba(255,255,255,0.035);
+  --tt-active-bg:         rgba(255,255,255,0.05);
+  --tt-active-bg-strong:  rgba(255,255,255,0.065);
+  --tt-active-border:     rgba(255,255,255,0.08);
+  --tt-press-scale:       0.985;
+
+
+  /* ================= RESET ================= */
+
+  .tt-category-btn,
+  .tt-category-btn--selected,
+  .tt-watchlist-item,
+  .tt-watchlist-item--active {
+    background-image: none !important;
+    box-shadow: none !important;
+
+    --tw-shadow: none !important;
+    --tw-shadow-colored: none !important;
+  }
+
+  .tt-category-btn::before,
+  .tt-category-btn::after,
+  .tt-watchlist-item::before,
+  .tt-watchlist-item::after {
+    content: none !important;
+    display: none !important;
+  }
+
+
+  /* ================= CATEGORY LIST ================= */
+
+  .tt-categories-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+
+  /* ================= CATEGORY BUTTON ================= */
+
+  .tt-category-btn {
+    position: relative;
+
+    border-radius: 10px !important;
+    padding: 12px 14px;
+
+    background: rgba(255,255,255,0.02) !important;
+
+    border: 1.5px solid rgba(255,255,255,0.06) !important;
+
+    box-shadow:
+      inset 0 1px 0 var(--tt-active-bg);
+
+    color: rgba(255,255,255,0.75);
+
+    transition:
+      background 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 120ms ease;
+  }
+
+  .tt-category-btn:hover {
+    background: var(--tt-hover-bg) !important;
+
+    border-color: rgba(255,255,255,0.1) !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.06),
+      0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .tt-category-btn:active {
+    transform: scale(var(--tt-press-scale));
+  }
+
+
+  /* ================= SELECTED CATEGORY ================= */
+
+  .tt-category-btn--selected {
+    position: relative;
+    border-radius: 10px !important;
+
+    background: linear-gradient(
+      180deg,
+      rgba(100,241,187,0.32),
+      rgba(100,241,187,0.18)
+    ) !important;
+
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(0,0,0,0) 0%,
+        rgba(0,0,0,0.12) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(100,241,187,0.32),
+        rgba(100,241,187,0.18)
+      );
+
+    border: 1.5px solid rgba(255,255,255,0.28) !important;
+
+    color: #ffffff;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      0 4px 14px rgba(0,0,0,0.25);
+  }
+
+  .tt-category-btn--selected::before {
+    content: "";
+    position: absolute;
+
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgba(100,241,187,0.9),
+      transparent
+    );
+
+    border-radius: 3px;
+
+    opacity: 0.8;
+  }
+
+  .tt-category-btn--selected:hover {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(0,0,0,0) 0%,
+        rgba(0,0,0,0.16) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(100,241,187,0.38),
+        rgba(100,241,187,0.22)
+      );
+
+    border-color: rgba(255,255,255,0.32) !important;
+  }
+
+
+  /* ================= ICON ================= */
+
+  .tt-category-icon {
+    opacity: 0.65;
+    transition: opacity 160ms ease;
+  }
+
+  .tt-category-btn:hover .tt-category-icon {
+    opacity: 0.85;
+  }
+
+  .tt-category-btn--selected .tt-category-icon {
+    opacity: 1;
+  }
+
+
+  /* ================= WATCHLIST ================= */
+
+  .tt-watchlist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+
+  /* ================= WATCHLIST ITEM ================= */
+
+  .tt-watchlist-item {
+    border-radius: 8px !important;
+
+    padding: 12px 14px;
+
+    background: transparent !important;
+    border: 1px solid transparent !important;
+
+    transition:
+      background 140ms ease,
+      transform 120ms ease;
+  }
+
+  .tt-watchlist-item--idle:hover {
+    background: var(--tt-hover-bg) !important;
+  }
+
+
+  /* ================= ACTIVE WATCHLIST ================= */
+
+  .tt-watchlist-item--active {
+    background: var(--tt-active-bg) !important;
+
+    border: 1px solid var(--tt-active-border) !important;
+
+    box-shadow:
+      inset 0 1px 0 var(--tt-active-bg);
+
+    transform: translateX(2px);
+  }
+
+  .tt-watchlist-item--active:hover {
+    background: var(--tt-active-bg-strong) !important;
+  }
+
+  .tt-watchlist-item:active {
+    transform: scale(var(--tt-press-scale));
+  }
+
+
+  /* ================= INNER BUTTONS ================= */
+
+  .tt-watchlist-info-btn,
+  .tt-watchlist-star-btn {
+    border-radius: 6px;
+  }
+
+  .tt-watchlist-info-btn:hover,
+  .tt-watchlist-star-btn:hover {
+    background: var(--tt-active-border);
+  }
+
+  .tt-watchlist-star-btn:active {
+    transform: scale(0.9);
+  }
+
 }

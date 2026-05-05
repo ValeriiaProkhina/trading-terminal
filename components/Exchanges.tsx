@@ -30,7 +30,7 @@ export function Exchanges({ language }: ExchangesProps) {
           </p>
         </div>
 
-        <div className="relative bg-white dark:bg-gray-900 rounded-lg shadow-lg p-8">
+        <div className="relative bg-white dark:bg-base rounded-lg shadow-lg p-8">
           {/* World Map Visualization */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
             {exchanges.map((exchange, index) => (

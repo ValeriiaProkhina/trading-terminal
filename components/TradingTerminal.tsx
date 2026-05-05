@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, MessageSquare, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, Palette, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, MessageSquare, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
@@ -16,6 +16,8 @@ import { DepositPanel } from './trading/DepositPanel';
 import { useTradingContext } from '../contexts/TradingContext';
 // useBalance removed — loadMeOnce effect handles /api/auth/me + loadingBalance
 import { formatPrice } from '../utils/formatPrice';
+import { deriveIs247 } from '../utils/priceMapUtils';
+import { getIconForSymbol } from '../utils/getIconForSymbol';
 import { savePreferencesToServer } from '../utils/savePreferences';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
@@ -69,6 +71,8 @@ interface Instrument {
   chartColor: string;
   category?: string;
   exchange?: string;
+  /** From /api/instruments — used with deriveIs247 for mobile watchlist badge. */
+  session?: string;
   high24h?: number;
   low24h?: number;
   volume24h?: number;
@@ -95,29 +99,6 @@ const formatPL = (pl: number): string => {
   const abs = Math.abs(pl);
   const formatted = abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return `${sign}$${formatted}`;
-};
-
-// Иконки для разных типов инструментов
-const getIconForSymbol = (symbol: string, category?: string): string => {
-  const upperSymbol = symbol.toUpperCase();
-  if (upperSymbol.includes('GOLD')) return '🟡';
-  if (upperSymbol.includes('SILVER') || upperSymbol.includes('PLATINUM') || upperSymbol.includes('PALLADIUM')) return '⚪';
-  if (upperSymbol.includes('OIL') || upperSymbol.includes('CRUDE') || upperSymbol.includes('GAS')) return '⚫';
-  if (upperSymbol.includes('GAS') || upperSymbol.includes('NATURAL')) return '🔵';
-  if (category === 'commodity') {
-    if (upperSymbol.includes('CORN') || upperSymbol.includes('WHEAT') || upperSymbol.includes('SOYBEAN') || upperSymbol.includes('OAT') || upperSymbol.includes('RICE')) return '🌾';
-    if (upperSymbol.includes('COTTON')) return '🧵';
-    if (upperSymbol.includes('SUGAR')) return '🍬';
-    if (upperSymbol.includes('COFFEE')) return '☕';
-    if (upperSymbol.includes('COCOA')) return '🍫';
-    if (upperSymbol.includes('ORANGE')) return '🍊';
-    if (upperSymbol.includes('CATTLE') || upperSymbol.includes('HOGS')) return '🐄';
-    if (upperSymbol.includes('LUMBER')) return '🪵';
-    if (upperSymbol.includes('MILK')) return '🥛';
-    if (upperSymbol.includes('COPPER') || upperSymbol.includes('ALI')) return '🟠';
-  }
-  if (category === 'indices' || category === 'bonds') return '📈';
-  return '📊';
 };
 
 // Logo URL cache lives in ./trading/InstrumentLogo (shared across all instances)
@@ -253,7 +234,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                   {ip.company}
                 </p>
   
-                <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-3 space-y-0">
+                <div className="rounded-xl bg-gray-50 dark:bg-elevated/60 p-3 space-y-0">
                   {profile.exchange != null && row(<Building2 className="w-4 h-4" />, ip.exchange, String(profile.exchange))}
                   {profile.sector != null && row(<Briefcase className="w-4 h-4" />, ip.sector, String(profile.sector))}
                   {profile.industry != null && row(<TrendingUp className="w-4 h-4" />, ip.industry, String(profile.industry))}
@@ -267,7 +248,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                     {ip.description}
                   </p>
   
-                  <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-4">
+                  <div className="rounded-xl bg-gray-50 dark:bg-elevated/60 p-4">
                     <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">
                       {String(profile.description)}
                     </p>
@@ -280,7 +261,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                   {ip.contact}
                 </p>
   
-                <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-3 border border-gray-200/60 dark:border-gray-700/60 divide-y divide-gray-200 dark:divide-white/10">
+                <div className="rounded-xl bg-gray-50 dark:bg-elevated/60 p-3 border border-gray-200/60 dark:border-gray-700/60 divide-y divide-gray-200 dark:divide-white/10">
 
                   {profile.website != null && row(
                     <div className="flex items-center justify-center w-8 h-8 rounded-lg 
@@ -1107,7 +1088,7 @@ function ReferralCard({
 }) {
   if (!referralProgramEnabled || referralCode == null || referralCode === '') return null;
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm space-y-2">
+    <div className="bg-transparent rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm space-y-2">
       <div className="flex items-center space-x-2 mb-2">
         <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
           <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1357,7 +1338,7 @@ function getProfileMenuGroups(t: Record<string, any>): ProfileMenuGroup[] {
       items: [
         { id: 'my-account', label: t?.menuMyAccount || 'My Account', tab: 'profile', icon: User },
         { id: 'verification', label: t?.menuVerification || 'Verification Center', tab: 'profile', icon: ShieldCheck },
-        { id: 'settings', label: t?.profile?.profileSettings || 'Settings', tab: 'settings', icon: Globe },
+        { id: 'settings', label: t?.profile?.profileSettings || 'Settings', tab: 'settings', icon: Settings },
       ],
     },
     {
@@ -1572,7 +1553,7 @@ function ProfilePanelTabs({
                   setIsMenuView(false);
                 }}
               >
-                <Palette className="tt-profile-menu-icon" aria-hidden />
+                <Sun className="tt-profile-menu-icon" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-left">Theme</span>
               </button>
             </div>
@@ -1824,6 +1805,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Фильтр по открытым/закрытым биржам в watchlist
   const [exchangeFilter, setExchangeFilter] = useState<'all' | 'open' | 'closed'>('open');
   const [watchlistSearch, setWatchlistSearch] = useState('');
+  const [showWatchlistSearch, setShowWatchlistSearch] = useState(false);
+  const watchlistSearchInputRef = useRef<HTMLInputElement>(null);
   const [watchlistExchangeFilter, setWatchlistExchangeFilter] = useState<string>('');
   const [refreshInstrumentsTrigger, setRefreshInstrumentsTrigger] = useState(0);
   const [exchangeStatusMap, setExchangeStatusMap] = useState<Record<string, boolean>>({});
@@ -2546,6 +2529,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         volume24h: undefined,
         marketStatus: { isOpen, statusText: isOpen ? t.marketStatus.open : t.marketStatus.closed },
         minQuantity: inst.min_quantity != null ? Number(inst.min_quantity) : 1,
+        session: typeof inst.session === 'string' && inst.session.trim() ? inst.session.trim() : undefined,
       } as Instrument;
     });
   }, [t.marketStatus]);
@@ -3208,8 +3192,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notificationsOpenTrigger]);
 
-  /** Switch mobile tab when triggered from outside */
-  useEffect(() => {
+  /**
+   * Switch mobile tab when triggered from outside.
+   * useLayoutEffect fires synchronously before the browser paints, so state is
+   * applied in the same frame the MobileHomePage overlay is removed — no flash.
+   */
+  useLayoutEffect(() => {
     if (!mobileTabTrigger) return;
     const { tab } = mobileTabTrigger;
     if (tab === 'asset') {
@@ -3224,6 +3212,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     } else {
       setShowPortfolioPanel(false);
       setShowMobileAssetPage(false);
+      setShowMobileWatchlist(true);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mobileTabTrigger?.seq]);
@@ -5278,7 +5267,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     ) : (
                       <div className="flex flex-col items-center justify-center py-10 text-center">
                         <Users className="mb-3 h-10 w-10 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden />
-                        <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
+                        <p className="text-[12px] font-medium text-gray-800 dark:text-white/80">
                           Referral program is not available yet
                         </p>
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -5605,6 +5594,60 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     !showOrderPanel &&
     !showSellPanel;
 
+  /**
+   * Shared ID-verification banner chip.
+   * Rendered in two DOM locations — desktop header and mobile instrument area —
+   * with the outer wrapper controlling breakpoint visibility.
+   * Design follows the desktop (priority) version: chip button that opens the
+   * verification panel. Mobile adds a close button via stopPropagation.
+   */
+  const VerificationBannerChip = () => (
+    <button
+      type="button"
+      onClick={() => {
+        setDesktopProfilePanelClosing(false);
+        setShowDesktopPanel(true);
+        setProfileTab('profile');
+        setProfileSection('verification');
+        setIsMenuView(false);
+      }}
+      className="flex items-center gap-2 pl-2.5 pr-2.5 py-1.5 rounded-xl relative w-full
+        bg-primary/10 dark:bg-primary-outline/10
+        border border-primary/20 dark:border-primary-outline/20
+        hover:bg-primary/15 dark:hover:bg-primary-outline/15
+        transition-colors duration-200 group"
+    >
+      {/* Icon */}
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg
+        bg-primary/15 dark:bg-primary-outline/15">
+        <ShieldCheck className="w-4 h-4 text-primary dark:text-primary-outline" />
+      </span>
+      {/* Text */}
+      <span className="flex flex-col items-start min-w-0 flex-1">
+        <span className="text-[11px] font-semibold text-primary dark:text-primary-outline whitespace-nowrap leading-tight">
+          {t.banner?.uploadId || 'Please upload your ID'}
+        </span>
+        <span className="text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap leading-tight">
+          {daysLeft} {t.banner?.daysLeft || 'days left'}
+        </span>
+      </span>
+      {/* Chevron — desktop */}
+      <ChevronRight className="hidden md:block w-3.5 h-3.5 text-primary/60 dark:text-primary-outline/60 shrink-0 group-hover:translate-x-0.5 transition-transform duration-150" />
+      {/* Close — mobile only, stops propagation so chip click doesn't also open panel */}
+      <span
+        role="button"
+        aria-label="Close"
+        tabIndex={0}
+        className="md:hidden p-1 rounded-md text-primary/50 dark:text-primary-outline/50
+          hover:text-primary dark:hover:text-primary-outline transition-colors"
+        onClick={(e) => { e.stopPropagation(); setShowBanner(false); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); setShowBanner(false); } }}
+      >
+        <X className="w-3.5 h-3.5" />
+      </span>
+    </button>
+  );
+
   return (
     <>
     <div className="flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative pb-[60px] md:pb-0">
@@ -5613,6 +5656,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         menuOpen={showDesktopPanel}
         notificationsOpen={showNotificationsPanel}
         unreadCount={unreadCount}
+        avatarUrl={
+          effectiveUser?.avatar_url
+            ? `${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`
+            : null
+        }
+        userInitials={(effectiveUser?.username || '?')[0].toUpperCase()}
         onMenuClick={() => {
           if (!showDesktopPanel) {
             setShowNotificationsPanel(false);
@@ -5659,16 +5708,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       }
       requestCloseDesktopProfilePanel();
     }}
-    className="group p-2.5 rounded-lg 
+    className="group p-2.5 rounded-lg
       text-gray-500 dark:text-gray-400
-
       hover:text-primary dark:hover:text-primary-outline
-      hover:bg-primary/8 dark:hover:bg-primary-outline/10
-      hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30
-
-      hover:shadow-[0_0_6px_rgba(3,89,74,0.18)] 
-      dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]
-
+      hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)]
+      hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]
+      dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)]
+      hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10
+      active:scale-[var(--tt-press-scale)]
       transition-all duration-200"
     title={showDesktopPanel ? 'Close' : 'Menu'}
   >
@@ -5683,10 +5730,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   <button
     type="button"
     onClick={() => { setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(false); requestCloseDesktopProfilePanel(); }}
-    className={`group p-2.5 rounded-lg transition-all duration-200 ${
+    className={`group p-2.5 rounded-lg transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
       !showPortfolioPanel
-        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
-        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
+        ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
     }`}
     title="Trade"
   >
@@ -5697,52 +5744,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   <button
     type="button"
     onClick={() => { setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); requestCloseDesktopProfilePanel(); }}
-    className={`group p-2.5 rounded-lg transition-all duration-200 ${
+    className={`group p-2.5 rounded-lg transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
       showPortfolioPanel
-        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
-        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
+        ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
     }`}
     title="Portfolio"
   >
-    <Briefcase className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
-  </button>
-
-  {/* Notifications Button */}
-  <button
-    type="button"
-    onClick={() => {
-      setShowNotificationsPanel(!showNotificationsPanel);
-      if (!showNotificationsPanel) {
-        loadNotifications();
-        requestCloseDesktopProfilePanel();
-        setShowFloatingChatPanel(false);
-      }
-    }}
-    className={`group relative p-2.5 rounded-lg transition-all duration-200 ${
-      showNotificationsPanel
-        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
-        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
-    }`}
-    title="Notifications"
-  >
-    <MessageSquare className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
-    {unreadCount > 0 && (
-      <span className="absolute top-2 right-2 w-2 h-2 
-        bg-primary dark:bg-primary-outline 
-        rounded-full 
-        shadow-[0_0_4px_rgba(3,89,74,0.5)] 
-        dark:shadow-[0_0_8px_rgba(100,241,187,0.8)]"></span>
-    )}
+    <Briefcase className="w-9 h-5 transition-transform duration-200 group-hover:scale-105" />
   </button>
 
   {/* Support Chat Button */}
   <button
     type="button"
     onClick={toggleFloatingSupportChat}
-    className={`relative group p-2.5 rounded-lg transition-all duration-200 ${
+    className={`relative group p-2.5 rounded-lg transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
       showFloatingChatPanel
-        ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
-        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-primary-outline/10 hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30 hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]'
+        ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
     }`}
     title={t.supportChat || 'Support Chat'}
   >
@@ -5754,7 +5773,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     )}
   </button>
 
-  <div className="mt-auto flex w-full flex-col items-center gap-2 pt-2">
+  <div className="flex w-full flex-col items-center gap-4 pt-2">
     <ThemeToggleCard
       sidebarRail
       isDarkMode={isDarkMode}
@@ -5768,7 +5787,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Desktop profile panel — slide open/close (duration-300, sync with closing timeout) */}
       {showDesktopPanel && (
         <div
-          className={`hidden md:flex absolute top-0 h-full min-h-0 w-[360px] z-40 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`hidden md:flex absolute top-0 h-full min-h-0 w-[360px] z-40 flex-col bg-white dark:bg-base border-r border-gray-200 dark:border-gray-700 shadow-xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
           style={{ left: '64px' }}
@@ -5790,195 +5809,211 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main content */}
-      <div className={`flex-1 min-h-0 min-w-0 flex flex-col md:flex-row bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden ${isDarkMode ? 'dark' : ''}${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
-      {/* OLD SIDEBAR — temporary disabled */}
-      {/*
-      <div className="hidden md:flex w-20 bg-gray-900 flex-col items-center py-4 space-y-2">
-        <button 
-          onClick={() => {
-            setShowProfilePanel(true);
-            setShowTradesPanel(false);
-            setShowPortfolioPanel(false);
-            setShowOrderPanel(false);
-            setShowSellPanel(false);
-          }}
-          className="text-white hover:text-blue-400 transition-colors p-2"
-          title={t.personalAccount || 'Personal account'}
-          type="button"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-        
-        {sidebarItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = selectedSidebar === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => {
-                setSelectedSidebar(item.id);
-                  if (item.id === 'trades') {
-                  // Левая кнопка Trades - открывает главный терминал (график + watchlist)
-                  setShowTradesPanel(false);
-                  setShowPortfolioPanel(false);
-                  setShowCreditConditionsPanel(false);
-                  setShowReferralPanel(false);
-                  setShowOrderPanel(false);
-                  setShowSellPanel(false);
-                  // Восстанавливаем выбранный инструмент при возврате из портфеля
-                  if (savedSelectedInstrument && !selectedInstrument) {
-                    setSelectedInstrument(savedSelectedInstrument);
-                  } else if (!selectedInstrument && instruments.length > 0) {
-                    // Если нет сохраненного, выбираем первый инструмент
-                    setSelectedInstrument(instruments[0].name);
-                  }
-                } else if (item.id === 'portfolio') {
-                  // Сохраняем выбранный инструмент перед переключением на портфель
-                  if (selectedInstrument) {
-                    setSavedSelectedInstrument(selectedInstrument);
-                  }
-                  setShowPortfolioPanel(true);
-                  setShowCreditConditionsPanel(false);
-                  setShowReferralPanel(false);
-                  setShowTradesPanel(false);
-                  setShowOrderPanel(false);
-                  loadOrders(true);
-                  loadClosedOrders();
-                } else if (item.id === 'credit') {
-                  setShowCreditConditionsPanel(true);
-                  setShowReferralPanel(false);
-                  setShowPortfolioPanel(false);
-                  setShowTradesPanel(false);
-                  setShowOrderPanel(false);
-                } else if (item.id === 'referral') {
-                  setShowReferralPanel(true);
-                  setShowCreditConditionsPanel(false);
-                  setShowPortfolioPanel(false);
-                  setShowTradesPanel(false);
-                  setShowOrderPanel(false);
-                } else {
-                  setShowCreditConditionsPanel(false);
-                  setShowReferralPanel(false);
-                  setShowTradesPanel(false);
-                  setShowPortfolioPanel(false);
-                }
-              }}
-              className={`relative flex flex-col items-center justify-center w-full px-3 py-3 rounded-lg transition-colors ${
-                isActive 
-                  ? 'bg-blue-500 text-white' 
-                  : 'text-gray-400 hover:text-white hover:bg-gray-800'
-              }`}
-              title={item.label}
-            >
-              <Icon className="w-5 h-5 mb-1.5" />
-              <span className={`text-xs font-medium ${isActive ? 'text-white' : 'text-gray-400'}`}>
-                {item.label}
-              </span>
-              {item.id === 'portfolio' && orders.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">
-                  {orders.length > 99 ? '99+' : orders.length}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      */}
+      <div className={`flex-1 min-h-0 min-w-0 flex flex-col bg-gray-50 dark:bg-base text-gray-900 dark:text-gray-100 overflow-hidden${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
 
-      {/* OLD SIDEBAR — DISABLED */}
-      {false && (<>
-      <div className="md:hidden bg-gray-900 text-white p-3 flex items-center justify-between">
-        <button
-          onClick={() => {
-            // Toggle mobile menu
-            const menuOpen = document.getElementById('mobile-menu')?.classList.contains('hidden');
-            const menuEl = document.getElementById('mobile-menu');
-            if (menuEl) {
-              if (menuOpen) {
-                menuEl.classList.remove('hidden');
-              } else {
-                menuEl.classList.add('hidden');
-              }
-            }
-          }}
-          className="text-white hover:text-blue-400 transition-colors"
-        >
-          <Menu className="w-6 h-6" />
-        </button>
-        <div className="text-sm font-semibold">Trading Terminal</div>
-        <div className="w-6"></div>
-      </div>
+      {/* Top Header Bar */}
+      <div className="w-full shrink-0 dark:bg-elevated">
+      <div className="tt-main-header hidden md:flex px-3 md:px-6 py-2 md:py-3 gap-2 md:items-center
+  bg-white/[0.04] dark:bg-glass
+  backdrop-blur-md
+  border-b border-borderSubtle">
+          <div className="flex items-center space-x-2 md:space-x-3 w-full md:w-auto min-w-0">
+          <div className="hidden md:flex items-center gap-3 min-w-[140px]">
+            <a href="/" className="flex items-center">
+              
+              {/* Light theme */}
+              <img
+                src="icons/logo-light-theme.svg"
+                alt="Logo"
+                className="h-7 md:h-8 2xl:h-12 w-auto object-contain dark:hidden opacity-90 brightness-95"
+              />
 
-      {/* Mobile Menu */}
-      <div id="mobile-menu" className="md:hidden hidden bg-gray-800 dark:bg-gray-900 text-white">
-        <div className="flex flex-col">
-          {sidebarItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = selectedSidebar === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setSelectedSidebar(item.id);
-                  if (item.id === 'trades') {
-                    setShowTradesPanel(false);
-                    setShowPortfolioPanel(false);
-                    setShowCreditConditionsPanel(false);
-                    setShowReferralPanel(false);
-                    setShowOrderPanel(false);
-                    setShowSellPanel(false);
-                    document.getElementById('mobile-menu')?.classList.add('hidden');
-                  } else if (item.id === 'portfolio') {
-                    setShowPortfolioPanel(true);
-                    setShowCreditConditionsPanel(false);
-                    setShowReferralPanel(false);
-                    setShowTradesPanel(false);
-                    setShowOrderPanel(false);
-                    loadOrders(true);
-                    loadClosedOrders();
-                    document.getElementById('mobile-menu')?.classList.add('hidden');
-                  } else if (item.id === 'credit') {
-                    setShowCreditConditionsPanel(true);
-                    setShowReferralPanel(false);
-                    setShowPortfolioPanel(false);
-                    setShowTradesPanel(false);
-                    setShowOrderPanel(false);
-                    document.getElementById('mobile-menu')?.classList.add('hidden');
-                  } else if (item.id === 'referral') {
-                    setShowReferralPanel(true);
-                    setShowCreditConditionsPanel(false);
-                    setShowPortfolioPanel(false);
-                    setShowTradesPanel(false);
-                    setShowOrderPanel(false);
-                    document.getElementById('mobile-menu')?.classList.add('hidden');
-                  } else {
-                    setShowCreditConditionsPanel(false);
-                    setShowReferralPanel(false);
-                    setShowTradesPanel(false);
-                    setShowPortfolioPanel(false);
-                    document.getElementById('mobile-menu')?.classList.add('hidden');
-                  }
-                }}
-                className={`flex items-center space-x-3 px-4 py-3 transition-colors ${
-                  isActive 
-                    ? 'bg-blue-500 text-white' 
-                    : 'text-gray-400 hover:text-white hover:bg-gray-700'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span>{item.label}</span>
-                {item.id === 'portfolio' && orders.length > 0 && (
-                  <span className="ml-auto w-5 h-5 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">
-                    {orders.length > 99 ? '99+' : orders.length}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+              {/* Dark theme */}
+              <img
+                src="icons/logo-dark-theme.svg"
+                alt="Logo"
+                className="h-8 w-auto object-contain hidden dark:block
+  opacity-100
+  brightness-125 contrast-110
+  drop-shadow-[0_0_10px_rgba(255,255,255,0.45)]
+  [filter:drop-shadow(0_0_18px_rgba(255,255,255,0.35))]"
+              />
+
+            </a>
+          </div>
+
+          {/* Banner — desktop only, near logo */}
+          {showBanner && idVerificationStatus !== 'approved' && (
+            <div className="hidden md:block">
+              <VerificationBannerChip />
+            </div>
+          )}
+
+            {/* Mobile: Show instrument name */}
+            {selectedInstrument && (
+              <div className="md:hidden">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{selectedInstrument}</h2>
+              </div>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:justify-end gap-2 md:gap-6 w-full">
+
+  {/* TOP ROW (user + actions) */}
+  <div className="tt-main-header-actions-row flex items-center justify-between md:justify-end gap-3 flex-wrap">
+
+    {/* USER */}
+    {(() => {
+      let username = displayUser?.username;
+      if (!username) {
+        try {
+          const savedUser = localStorage.getItem('user');
+          if (savedUser && savedUser !== 'undefined' && savedUser !== 'null') {
+            const parsed = JSON.parse(savedUser);
+            username = parsed?.username;
+          }
+        } catch (e) {
+          if (import.meta.env.DEV) console.error(e);
+          localStorage.removeItem('user');
+        }
+      }
+
+      return username ? (
+        <div className="tt-main-header-user text-xs text-gray-500 dark:text-gray-400">
+          {t.user || 'User'}:{' '}
+          <span className="font-semibold text-gray-900 dark:text-gray-100">
+            {username}
+          </span>
+        </div>
+      ) : null;
+    })()}
+
+    {/* ACTIONS */}
+    <div className="tt-main-header-action-buttons flex items-center gap-2">
+
+    <button
+      onClick={() => {
+        setDesktopProfilePanelClosing(false);
+        setShowDesktopPanel(true);
+        setProfileTab('deposit');
+        setIsMenuView(false);
+      }}
+      className="
+        px-3 py-1.5 text-xs font-medium rounded-md
+        backdrop-blur-md
+
+        bg-primary/10 text-primary border border-primary/20
+        hover:bg-primary/15
+
+        dark:bg-primary/[0.12] dark:text-primary-outline dark:border-primary-outline/30
+        dark:hover:bg-primary/[0.18]
+
+        transition-all duration-200
+      "
+    >
+      {t.addFunds}
+    </button>
+
+    <button
+      onClick={() => {
+        if (onLogout) onLogout();
+        else {
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('user');
+          window.location.href = '/';
+        }
+      }}
+      className="
+      p-2 rounded-lg transition-colors
+      text-gray-500 dark:text-gray-400
+
+      hover:text-primary hover:bg-primary/5
+      dark:hover:text-primary-outline dark:hover:bg-primary/10
+    "
+    >
+      <LogOut className="w-4 h-4" />
+    </button>
+    </div>
+  </div>
+
+  {/* BOTTOM ROW (metrics) */}
+  <div className="flex items-center gap-4 flex-wrap text-xs">
+
+    {/* BALANCE */}
+    <div>
+      <div className="text-gray-400">{t.balance}</div>
+      <div className="font-semibold text-gray-900 dark:text-gray-100">
+        {loadingBalance ? '...' : `$${balance?.toFixed(2) ?? '0.00'}`}
+      </div>
+    </div>
+
+    {/* MARGIN */}
+    {(creditEnabled || leverageEnabled) && (
+      <div>
+        <div className="text-gray-400">{t.marginLabel}</div>
+        <div className="font-semibold text-gray-900 dark:text-gray-100">
+          ${margin?.toFixed(2) ?? '0.00'}
         </div>
       </div>
-      </>)}
-      {/* END OLD SIDEBAR */}
+    )}
+
+    {/* FREE MARGIN */}
+    {(creditEnabled || leverageEnabled) && (
+      <div>
+        <div className="text-gray-400">{t.freeMargin}</div>
+        <div className="font-semibold text-green-600">
+          {freeMargin != null ? `$${freeMargin.toFixed(2)}` : '—'}
+        </div>
+      </div>
+    )}
+
+    {/* PNL */}
+    <div>
+      <div className="text-gray-400">PnL</div>
+      <div className={`font-semibold ${netPL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+        {netPL >= 0 ? '+' : ''}${netPL.toFixed(2)}
+        <span className="ml-1 opacity-70">
+          ({netPLPct != null ? `${netPLPct >= 0 ? '+' : ''}${netPLPct.toFixed(2)}%` : '—'})
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+      <div className="hidden md:flex shrink-0 items-center self-start md:self-center">
+        <button
+          type="button"
+          onClick={() => {
+            setShowNotificationsPanel(!showNotificationsPanel);
+            if (!showNotificationsPanel) {
+              loadNotifications();
+              requestCloseDesktopProfilePanel();
+              setShowFloatingChatPanel(false);
+            }
+          }}
+          className={`group relative rounded-lg p-2.5 transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
+            showNotificationsPanel
+              ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
+              : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
+          }`}
+          title="Notifications"
+        >
+          <Bell className="w-6 h-6 transition-transform duration-200 group-hover:scale-105" />
+          {unreadCount > 0 && (
+            <span
+              className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full
+                bg-emerald-400
+                shadow-[0_0_6px_rgba(16,185,129,0.8)]"
+            />
+          )}
+        </button>
+      </div>
+      </div>
+      </div>
+
+      {/* Inner row: sidebar + main trading area */}
+      <div className="flex-1 min-h-0 min-w-0 flex flex-col md:flex-row overflow-hidden">
 
       {/* Sidebar Panels Container - Categories and Watchlist (row + single collapse) */}
       {!showPortfolioPanel && !showCreditConditionsPanel && !showReferralPanel && (
@@ -6195,18 +6230,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   }
                   setSelectedInstrument(instrument.name);
                 }}
-                className={`tt-watchlist-item !p-0 ${
+                className={`tt-watchlist-item ${
                   selectedInstrument === instrument.name 
                     ? 'tt-watchlist-item--active'
                     : 'tt-watchlist-item--idle'
                 }`}
               >
-                <div className="grid grid-cols-[24px_1fr_auto_auto] items-start gap-x-2.5 gap-y-0 pl-3 pr-5 py-5">
-                  <div className="mt-3 h-6 w-6 shrink-0 self-start overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                <div className="grid grid-cols-[24px_1fr_auto_auto] items-start gap-x-2.5 gap-y-0">
+                  <div className="mt-3 h-6 w-6 shrink-0 self-start rounded-full overflow-hidden">
                     <InstrumentLogo
                       symbol={instrument.name}
-                      fallbackIcon={instrument.icon}
-                      className="w-full h-full object-cover rounded-full"
+                      category={instrument.category}
+                      letterBadgeVariant="marketList"
+                      className="h-full w-full flex items-center justify-center text-[10px] leading-none"
+                      imgClassName="h-full w-full object-cover rounded-full"
                     />
                   </div>
 
@@ -6370,200 +6407,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Main Trading Area */}
       <div className={`flex-1 flex flex-col min-h-0 min-w-0 duration-300 ease-out${shouldApplyRightInset ? ' md:pr-80' : ''}`}>
-        {/* Top Header Bar */}
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
-          <div className="flex items-center space-x-2 md:space-x-3 w-full md:w-auto min-w-0">
-          <div className="hidden md:flex items-center gap-3 min-w-[140px]">
-            <a href="/" className="flex items-center">
-              
-              {/* Light theme */}
-              <img 
-                src="icons/logo-light-theme.svg"
-                alt="Logo"
-                className="h-7 md:h-8 2xl:h-12 w-auto object-contain dark:hidden"
-              />
 
-              {/* Dark theme */}
-              <img 
-                src="icons/logo-dark-theme.svg"
-                alt="Logo"
-                className="h-7 md:h-8 2xl:h-12 w-auto object-contain hidden dark:block"
-              />
-
-            </a>
-          </div>
-            {/* Mobile: Show instrument name */}
-            {selectedInstrument && (
-              <div className="md:hidden">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{selectedInstrument}</h2>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col md:flex-row md:items-center md:justify-end gap-2 md:gap-6 w-full">
-
-  {/* TOP ROW (user + actions) */}
-  <div className="flex items-center justify-between md:justify-end gap-3 flex-wrap">
-
-    {/* USER */}
-    {(() => {
-      let username = displayUser?.username;
-      if (!username) {
-        try {
-          const savedUser = localStorage.getItem('user');
-          if (savedUser && savedUser !== 'undefined' && savedUser !== 'null') {
-            const parsed = JSON.parse(savedUser);
-            username = parsed?.username;
-          }
-        } catch (e) {
-          if (import.meta.env.DEV) console.error(e);
-          localStorage.removeItem('user');
-        }
-      }
-
-      return username ? (
-        <div className="text-xs text-gray-500 dark:text-gray-400">
-          {t.user || 'User'}:{' '}
-          <span className="font-semibold text-gray-900 dark:text-gray-100">
-            {username}
-          </span>
-        </div>
-      ) : null;
-    })()}
-
-    {/* ACTIONS */}
-    <div className="flex items-center gap-2">
-
-    <button
-      onClick={() => {
-        setDesktopProfilePanelClosing(false);
-        setShowDesktopPanel(true);
-        setProfileTab('deposit');
-        setIsMenuView(false);
-      }}
-      className="
-        px-3 py-1.5 text-xs font-medium rounded-md
-        backdrop-blur-md
-
-        bg-primary/10 text-primary border border-primary/20
-        hover:bg-primary/15
-
-        dark:bg-primary/[0.12] dark:text-primary-outline dark:border-primary-outline/30
-        dark:hover:bg-primary/[0.18]
-
-        transition-all duration-200
-      "
-    >
-      {t.addFunds}
-    </button>
-
-    <button
-      onClick={() => {
-        if (onLogout) onLogout();
-        else {
-          localStorage.removeItem('auth_token');
-          localStorage.removeItem('user');
-          window.location.href = '/';
-        }
-      }}
-      className="
-      p-2 rounded-lg transition-colors
-      text-gray-500 dark:text-gray-400
-
-      hover:text-primary hover:bg-primary/5
-      dark:hover:text-primary-outline dark:hover:bg-primary/10
-    "
-    >
-      <LogOut className="w-4 h-4" />
-    </button>
-    </div>
-  </div>
-
-  {/* BOTTOM ROW (metrics) */}
-  <div className="flex items-center gap-4 flex-wrap text-xs">
-
-    {/* BALANCE */}
-    <div>
-      <div className="text-gray-400">{t.balance}</div>
-      <div className="font-semibold text-gray-900 dark:text-gray-100">
-        {loadingBalance ? '...' : `$${balance?.toFixed(2) ?? '0.00'}`}
-      </div>
-    </div>
-
-    {/* MARGIN */}
-    {(creditEnabled || leverageEnabled) && (
-      <div>
-        <div className="text-gray-400">{t.marginLabel}</div>
-        <div className="font-semibold text-gray-900 dark:text-gray-100">
-          ${margin?.toFixed(2) ?? '0.00'}
-        </div>
-      </div>
-    )}
-
-    {/* FREE MARGIN */}
-    {(creditEnabled || leverageEnabled) && (
-      <div>
-        <div className="text-gray-400">{t.freeMargin}</div>
-        <div className="font-semibold text-green-600">
-          {freeMargin != null ? `$${freeMargin.toFixed(2)}` : '—'}
-        </div>
-      </div>
-    )}
-
-    {/* PNL */}
-    <div>
-      <div className="text-gray-400">PnL</div>
-      <div className={`font-semibold ${netPL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-        {netPL >= 0 ? '+' : ''}${netPL.toFixed(2)}
-        <span className="ml-1 opacity-70">
-          ({netPLPct != null ? `${netPLPct >= 0 ? '+' : ''}${netPLPct.toFixed(2)}%` : '—'})
-        </span>
-      </div>
-    </div>
-
-  </div>
-</div>
-        </div>
-
-        {/* Banner — не показываем, если верификация уже пройдена */}
+        {/* Banner — mobile only (desktop banner is in the header near logo) */}
         {showBanner && idVerificationStatus !== 'approved' && (
-          <div className="relative
-            flex flex-col md:flex-row items-start md:items-center justify-between
-            gap-2 md:gap-0
-            px-3 md:px-6 py-2.5
-            bg-primary/10 dark:bg-primary/20
-            border-b border-primary/20 dark:border-primary/30"
-          >
-            <button
-              type="button"
-              onClick={() => setShowBanner(false)}
-              className={`absolute top-1 right-2 z-10 ${TT_SMALL_ICON_BTN}`}
-            >
-              <X className="w-4 h-4 shrink-0" />
-            </button>
-
-            <div className="flex items-center gap-2 pr-6">
-              <Info className="w-5 h-5 text-primary" />
-
-              <span className="text-sm font-medium text-gray-800 dark:text-gray-100">
-                {t.banner?.uploadId || 'Please upload your ID'}
-              </span>
-
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                {daysLeft} {t.banner?.daysLeft || 'days left'}
-              </span>
-            </div>
+          <div className="md:hidden px-3 py-2 border-b border-primary/15 dark:border-primary-outline/15 bg-primary/5 dark:bg-primary-outline/5">
+            <VerificationBannerChip />
           </div>
         )}
 
         {/* Instrument Header */}
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col gap-2">
+        <div className="tt-instrument-header bg-transparent border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col gap-2">
 
           {/* TOP ROW */}
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div className="tt-instrument-header-row flex flex-col gap-2">
 
             {/* LEFT SIDE */}
-            <div className="flex items-center gap-2 md:gap-4 min-w-0">
+            <div className="tt-instrument-header-left flex items-center gap-2 min-w-0">
 
               {/* Mobile: Watchlist */}
               <button
@@ -6594,29 +6453,28 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <>
                   <InstrumentLogo
                     symbol={selectedData.name}
-                    fallbackIcon={selectedData.icon || '📊'}
-                    className="h-7 md:w-8 md:h-8 flex-shrink-0"
+                    category={selectedData.category}
+                    className="h-7 w-7 md:w-8 md:h-8 flex-shrink-0"
+                    imgClassName="h-7 w-7 md:w-8 md:h-8 object-cover rounded-full"
                   />
 
-                  <div className="flex flex-col leading-tight min-w-0">
-                    <span className="text-base md:text-lg font-semibold text-gray-900 dark:text-gray-100 truncate">
+                  <div className="flex flex-col min-w-0">
+                  <span className="text-[14px] font-semibold text-gray-900 dark:text-white truncate">
                       {selectedData.name}
                     </span>
 
                     {selectedData.companyName && (
-                      <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[160px] md:max-w-[240px]">
+                      <span className="text-[11px] text-gray-500 dark:text-white/50 truncate max-w-[180px]">
                         {selectedData.companyName}
                       </span>
                     )}
                   </div>
 
-                  <span
-                    className={`text-sm font-medium ml-auto md:ml-0 ${
-                      selectedData.changePercent.startsWith('-')
-                        ? 'text-red-600 dark:text-red-400'
-                        : 'text-emerald-600 dark:text-emerald-400'
-                    }`}
-                  >
+                  <span className={`ml-auto shrink-0 lg:ml-2 text-[12px] font-medium
+  ${selectedData.changePercent.startsWith('-')
+    ? 'text-red-500 dark:text-red-400'
+    : 'text-emerald-500 dark:text-emerald-400'
+  }`}>
                     {selectedData.changePercent.startsWith('-') ? '▼' : '▲'}{' '}
                     {selectedData.changePercent}
                   </span>
@@ -6629,7 +6487,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
 
             {/* RIGHT SIDE (BUY) */}
-            <div className="flex justify-end md:justify-start">
+            <div className="tt-instrument-header-actions flex justify-end mt-1 lg:mt-0">
 
               {/* BUY BUTTON */}
               {selectedData ? (
@@ -6678,21 +6536,87 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           <div className="tt-mobile-watchlist-overlay-backdrop" onClick={closeWatchlist}>
             <div className={`tt-mobile-watchlist-panel${watchlistExiting ? ' tt-mobile-watchlist-panel--exiting' : ''}`} onClick={(e) => e.stopPropagation()}>
               <div className="tt-mobile-watchlist-header">
-                <h2 className="tt-mobile-watchlist-title">WATCHLIST</h2>
-                <div className="tt-mobile-watchlist-header-actions">
-                  <button
-                    onClick={() => setRefreshInstrumentsTrigger(k => k + 1)}
-                    disabled={loadingInstruments}
-                    className="tt-mobile-watchlist-icon-btn"
-                    title={t.refreshList || 'Refresh list'}
-                  >
-                    <RefreshCw className={`tt-mobile-watchlist-refresh-icon ${loadingInstruments ? 'animate-spin' : ''}`} />
-                  </button>
-                  <button onClick={closeWatchlist} className="tt-mobile-watchlist-close-btn">
-                    <X className="w-5 h-5" />
-                  </button>
+                {/* LEFT: avatar button — opens user panel */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeWatchlist();
+                    setShowNotificationsPanel(false);
+                    setShowFloatingChatPanel(false);
+                    setDesktopProfilePanelClosing(false);
+                    setIsMenuView(true);
+                    setShowDesktopPanel(true);
+                  }}
+                  className="relative shrink-0 h-8 w-8 rounded-full overflow-hidden
+                    ring-2 ring-gray-200/70 dark:ring-white/[0.12]
+                    hover:ring-primary/40 dark:hover:ring-primary-outline/40
+                    transition-all duration-200 focus-visible:outline-none
+                    focus-visible:ring-2 focus-visible:ring-primary/50"
+                  title="Profile"
+                >
+                  {effectiveUser?.avatar_url ? (
+                    <img
+                      src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
+                      alt="avatar"
+                      className="h-full w-full object-cover"
+                      draggable={false}
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center
+                      bg-gradient-to-br from-primary/20 to-primary/10
+                      dark:from-primary-outline/25 dark:to-primary-outline/10
+                      text-[11px] font-bold text-primary dark:text-primary-outline
+                      uppercase tracking-tight select-none">
+                      {(effectiveUser?.username || '?')[0].toUpperCase()}
+                    </span>
+                  )}
+                </button>
+
+                {/* RIGHT: search icon — toggles search bar */}
+                <button
+                  type="button"
+                  className={`tt-mobile-watchlist-icon-btn${showWatchlistSearch ? ' tt-mobile-watchlist-icon-btn--active' : ''}`}
+                  title={t.search || 'Search'}
+                  onClick={() => {
+                    const next = !showWatchlistSearch;
+                    setShowWatchlistSearch(next);
+                    if (next) {
+                      setTimeout(() => watchlistSearchInputRef.current?.focus(), 50);
+                    } else {
+                      setWatchlistSearch('');
+                    }
+                  }}
+                >
+                  {showWatchlistSearch ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+                </button>
+              </div>
+
+              {/* Animated search bar — slides in below header */}
+              <div className={`tt-mobile-watchlist-search-bar${showWatchlistSearch ? ' tt-mobile-watchlist-search-bar--open' : ''}`}>
+                <div className="tt-mobile-watchlist-search-bar-inner">
+                  <div className="tt-mobile-watchlist-search-wrap">
+                    <Search className="tt-mobile-watchlist-search-icon" />
+                    <input
+                      ref={watchlistSearchInputRef}
+                      type="text"
+                      placeholder={t.search || 'Search'}
+                      value={watchlistSearch}
+                      onChange={(e) => setWatchlistSearch(e.target.value)}
+                      className="tt-mobile-watchlist-search-input"
+                    />
+                    {watchlistSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setWatchlistSearch('')}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
+
               {/* Mobile category tabs */}
               <div className="tt-mobile-category-tabs scrollbar-hide">
                 {categories.map((category) => (
@@ -6716,9 +6640,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 ))}
               </div>
 
+              {selectedCategory === 'stock' && (
               <div className="tt-mobile-watchlist-filters">
-                {selectedCategory === 'stock' && (
-                  <>
+                <>
                     {!watchlistExchangeFilter && (
                       <div className="tt-mobile-watchlist-exchange-row">
                         <button
@@ -6758,19 +6682,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </select>
                       <ChevronDown className="tt-mobile-watchlist-exchange-select-icon" aria-hidden />
                     </div>
-                  </>
-                )}
-                <div className="tt-mobile-watchlist-search-wrap">
-                  <Search className="tt-mobile-watchlist-search-icon" />
-                  <input
-                    type="text"
-                    placeholder="Search"
-                    value={watchlistSearch}
-                    onChange={(e) => setWatchlistSearch(e.target.value)}
-                    className="tt-mobile-watchlist-search-input"
-                  />
-                </div>
+                </>
               </div>
+              )}
               <div className="tt-desktop-watchlist-instruments-scroll">
                 {loadingInstruments ? (
                   <div className="tt-watchlist-loading-wrap">
@@ -6851,12 +6765,26 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       }`}
                     >
                       <div className="grid grid-cols-[24px_1fr_auto_auto] items-start gap-x-2.5 gap-y-0 pl-3 pr-5 py-5">
-                        <div className="mt-3 h-6 w-6 shrink-0 self-start overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
-                          <InstrumentLogo
-                            symbol={instrument.name}
-                            fallbackIcon={instrument.icon}
-                            className="w-full h-full object-cover rounded-full"
-                          />
+                        <div className="mt-3 shrink-0 self-start relative w-6 min-h-[24px]" aria-hidden>
+                          <div className="h-6 w-6 rounded-full overflow-hidden">
+                            <InstrumentLogo
+                              symbol={instrument.name}
+                              category={instrument.category}
+                              letterBadgeVariant="marketList"
+                              className="h-full w-full flex items-center justify-center text-[10px] leading-none"
+                              imgClassName="h-full w-full object-cover rounded-full"
+                            />
+                          </div>
+                          {deriveIs247(instrument.session, instrument.category) && (
+                            <span
+                              className="absolute -bottom-0.5 -right-0.5 z-10 flex items-center justify-center rounded-full px-0.5 py-px text-[6px] font-extrabold leading-none tracking-tight text-white shadow ring-[1px] ring-black/10 dark:ring-black/30"
+                              style={{
+                                background: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+                              }}
+                            >
+                              24/7
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex min-w-0 flex-col justify-center gap-0">
@@ -7224,7 +7152,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           >
                             <div className="flex items-center space-x-2">
                               <ChevronRight className={`tt-portfolio-chevron ${isExpanded ? 'rotate-90' : ''}`} />
-                              <InstrumentLogo symbol={instrument} fallbackIcon="📊" className="w-5 h-5" />
+                              <InstrumentLogo
+                                symbol={instrument}
+                                category={instCategory}
+                                className="h-5 w-5"
+                                imgClassName="h-5 w-5 object-cover rounded-full"
+                              />
                               <span className="tt-portfolio-instrument-title">{instrument}</span>
                             </div>
                             <div className="tt-portfolio-instrument-stats">
@@ -7446,7 +7379,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             <div className="tt-portfolio-closed-card-head">
                               <div>
                                 <div className="tt-portfolio-closed-symbol">
-                                  <InstrumentLogo symbol={order.instrument_symbol} fallbackIcon="📊" className="w-5 h-5" />
+                                  <InstrumentLogo
+                                    symbol={order.instrument_symbol}
+                                    category={getCat(order.instrument_symbol)}
+                                    className="h-5 w-5"
+                                    imgClassName="h-5 w-5 object-cover rounded-full"
+                                  />
                                   {order.instrument_symbol}
                                 </div>
                                 <div className="tt-portfolio-closed-meta">
@@ -7526,7 +7464,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           >
                             <div className="tt-portfolio-pending-body">
                               <div className="tt-portfolio-pending-symbol">
-                                <InstrumentLogo symbol={order.instrument_symbol} fallbackIcon="📊" className="w-4 h-4" />
+                                <InstrumentLogo
+                                  symbol={order.instrument_symbol}
+                                  category={instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category}
+                                  className="h-4 w-4"
+                                  imgClassName="h-4 w-4 object-cover rounded-full"
+                                />
                                 {order.instrument_symbol}
                               </div>
                               <div className="tt-portfolio-pending-detail">
@@ -7963,7 +7906,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           {/* Header */}
           <div className="tt-order-panel-header">
             <div className="tt-order-panel-head-left">
-              <InstrumentLogo symbol={selectedData.name} fallbackIcon="🟡" />
+              <InstrumentLogo
+                symbol={selectedData.name}
+                category={selectedData.category}
+                className="h-8 w-8 flex-shrink-0"
+                imgClassName="h-8 w-8 object-cover rounded-full"
+              />
               <div>
                 <div className="tt-order-panel-title">{selectedData.name}</div>
                 {selectedData.companyName && selectedData.companyName !== selectedData.name && (
@@ -8493,7 +8441,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             {/* Header — same shell as buy panel */}
             <div className="tt-order-panel-header">
               <div className="tt-order-panel-head-left">
-                <InstrumentLogo symbol={orderToSell.instrument_symbol} fallbackIcon="🔴" />
+                <InstrumentLogo
+                  symbol={orderToSell.instrument_symbol}
+                  category={instruments.find((i: Instrument) => i.name === orderToSell.instrument_symbol)?.category}
+                  className="h-8 w-8 flex-shrink-0"
+                  imgClassName="h-8 w-8 object-cover rounded-full"
+                />
                 <div>
                   <div className="tt-order-panel-title">{orderToSell.instrument_symbol}</div>
                   <div className="tt-order-panel-meta">{t.sellOrder || 'Sell Order'}</div>
@@ -8765,7 +8718,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Trades Panel - Right Side */}
       {showTradesPanel && (
-        <div className="w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto tt-scrollbar-glass">
+        <div className="w-96 bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto tt-scrollbar-glass">
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -8830,7 +8783,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         <div>
                           <div className="flex justify-between items-center">
                             <span className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1">
-                              <InstrumentLogo symbol={order.instrument_symbol} fallbackIcon="📊" className="w-4 h-4" />
+                              <InstrumentLogo
+                                symbol={order.instrument_symbol}
+                                category={instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category}
+                                className="h-4 w-4"
+                                imgClassName="h-4 w-4 object-cover rounded-full"
+                              />
                               {order.instrument_symbol}
                             </span>
                             <span className="text-yellow-600 dark:text-yellow-400 ml-2">{t.pendingLabel || 'Pending'}</span>
@@ -9018,7 +8976,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         w-full md:max-w-80 h-full
         z-[251] md:z-[70]
         border-l border-black/[0.06] dark:border-white/10
-        bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl
+        bg-white/80 dark:bg-elevated backdrop-blur-xl
         flex flex-col
         transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
         ${(showFloatingChatPanel || showNotificationsPanel) ? 'translate-x-0' : 'translate-x-full'}
@@ -9353,6 +9311,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
     </div>
+      </div>
     </div>
 
       {/* Mobile panel — outside overflow-hidden */}
@@ -9365,7 +9324,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       >
         <div className="absolute inset-0 bg-black/50" role="presentation" onClick={() => requestCloseDesktopProfilePanel()} />
         <div
-          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-gray-800 z-[251] flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-base z-[251] flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -9407,9 +9366,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             setShowPortfolioPanel(false);
             setShowNotificationsPanel(false);
             setShowFloatingChatPanel(false);
-            setShowMobileWatchlist(false);
             setShowMobileAssetPage(false);
             requestCloseDesktopProfilePanel();
+            if (showMobileWatchlist) {
+              closeWatchlist();
+            } else {
+              setShowMobileWatchlist(true);
+            }
           } else if (tab === 'portfolio') {
             setShowPortfolioPanel(true);
             setShowNotificationsPanel(false);

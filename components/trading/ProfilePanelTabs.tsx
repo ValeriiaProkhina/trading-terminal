@@ -11,7 +11,7 @@ export function ProfilePanelTabs({
   t: TradingTranslations;
 }) {
   return (
-    <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 backdrop-blur-sm flex-shrink-0">
+    <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-elevated/30 backdrop-blur-sm flex-shrink-0">
       <div className="flex space-x-0.5 px-2 py-1.5">
         <button
           onClick={() => setProfileTab('profile')}

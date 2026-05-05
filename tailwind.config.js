@@ -1,6 +1,12 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: 'class',
+  /**
+   * Use variant strategy so `dark:*` compiles to `.dark .dark\:utility` (two classes).
+   * Default `darkMode: 'class'` uses `&:is(.dark *)`, which can tie on specificity with
+   * always-on utilities like `bg-white/80`; whichever rule appears last in CSS wins,
+   * so dark backgrounds may never apply.
+   */
+  darkMode: ['variant', '.dark &'],
   content: [
     './index.html',
     './*.{js,ts,jsx,tsx}',
@@ -61,6 +67,15 @@ export default {
         destructive: '#d4183d',
         'bg-dark-soft': '#111827',
         'bg-light': '#f6f7f8',
+        /**
+         * Semantic app surfaces — MUST match CSS vars in globals.css (:root + .dark).
+         * Generates bg-base, bg-surface, dark:bg-base, from-base, ring-base/20, etc.
+         */
+        base: 'var(--bg-base)',
+        surface: 'var(--bg-surface)',
+        elevated: 'var(--bg-elevated)',
+        glass: 'var(--bg-glass)',
+        borderSubtle: 'var(--border-subtle)',
         primary: '#03594a',
         'primary-foreground': '#ffffff',
         primaryHover: '#024b3f',

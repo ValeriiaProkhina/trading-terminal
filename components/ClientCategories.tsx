@@ -42,7 +42,7 @@ export function ClientCategories({ language }: ClientCategoriesProps) {
       </div>
 
       {/* Categories */}
-      <div className="hidden relative bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
+      <div className="hidden relative bg-white dark:bg-base border-t border-gray-100 dark:border-gray-700">
         <div className={CONTAINER_CLASS}>
           <div className="flex flex-wrap justify-center items-center gap-4 py-8">
             {categories.map((category) => (

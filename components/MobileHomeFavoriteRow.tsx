@@ -12,29 +12,22 @@
  *  - favorites list is empty
  */
 import React, { useEffect, useState } from 'react';
-import { Star, ChevronRight } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { authFetch } from '../utils/authFetch';
 import { formatPrice } from '../utils/formatPrice';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+import { deriveIs247 } from '../utils/priceMapUtils';
+import { InstrumentLogo } from './trading/InstrumentLogo';
 
 interface FavoriteItem {
-  /** Original symbol as returned by /api/favorites (may include "/"). */
   symbol: string;
-  /** Display label — same as symbol but slashes kept for readability (e.g. "BTC/USD"). */
-  label: string;
+  /** Display name from /api/instruments when available. */
+  name: string;
   price: number | null;
   pct: number | null;
   category: string;
+  session: string;
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/** Extract canonical symbol string from a favorites entry (string or object). */
 function extractSymbol(entry: unknown): string | null {
   if (typeof entry === 'string') return entry.trim() || null;
   if (entry && typeof entry === 'object') {
@@ -45,10 +38,6 @@ function extractSymbol(entry: unknown): string | null {
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 interface MobileHomeFavoriteRowProps {
   onInstrumentClick: (symbol: string) => void;
 }
@@ -58,27 +47,24 @@ export function MobileHomeFavoriteRow({ onInstrumentClick }: MobileHomeFavoriteR
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // authFetch returns null when no token — skip entirely for guests.
-    if (!localStorage.getItem('auth_token')) { setLoading(false); return; }
+    if (!localStorage.getItem('auth_token')) {
+      setLoading(false);
+      return;
+    }
 
     const controller = new AbortController();
     const { signal } = controller;
 
     (async () => {
       try {
-        // Step 1: fetch favorites list.
         const favRes = await authFetch('/api/favorites', { signal });
         if (signal.aborted) return;
 
         const favData = favRes?.ok
-          ? (await favRes.json().catch(() => null) as Record<string, unknown> | null)
+          ? ((await favRes.json().catch(() => null)) as Record<string, unknown> | null)
           : null;
 
-        // Support { favorites: [...] } and { data: { favorites: [...] } } response shapes.
-        const rawList = (
-          favData?.favorites ??
-          (favData?.data as Record<string, unknown>)?.favorites
-        );
+        const rawList = favData?.favorites ?? (favData?.data as Record<string, unknown>)?.favorites;
         const favoriteSymbols: string[] = [];
         if (Array.isArray(rawList)) {
           for (const entry of rawList) {
@@ -92,8 +78,6 @@ export function MobileHomeFavoriteRow({ onInstrumentClick }: MobileHomeFavoriteR
           return;
         }
 
-        // Step 2: fetch /api/instruments/{symbol} in parallel for each favorite.
-        // Favorites are small lists (3-10), so N parallel ~400ms calls beats one 30s /api/prices call.
         const instResponses = await Promise.all(
           favoriteSymbols.map((sym) =>
             authFetch(`/api/instruments/${encodeURIComponent(sym)}`, { signal })
@@ -104,25 +88,36 @@ export function MobileHomeFavoriteRow({ onInstrumentClick }: MobileHomeFavoriteR
 
         if (signal.aborted) return;
 
-        // Step 3: merge — preserve favorites order, include even if instrument lookup failed.
         const merged: FavoriteItem[] = favoriteSymbols.map((sym, i) => {
           const data = instResponses[i] as { instrument?: Record<string, unknown> } | null;
           const inst = data?.instrument;
           const basePrice = inst ? Number(inst.base_price) : NaN;
           const pctRaw = inst ? (inst.change_percent ?? inst.changePercent) : null;
           const pct = pctRaw != null ? parseFloat(String(pctRaw)) : null;
+          const resolvedSym = inst ? String(inst.symbol ?? sym) : sym;
+          const name = inst ? String(inst.name ?? resolvedSym) : sym;
+          const session = inst ? String(inst.session ?? '') : '';
+          const category = inst ? String(inst.category ?? '') : '';
           return {
-            symbol: inst ? String(inst.symbol ?? sym) : sym,
-            label: sym,
+            symbol: resolvedSym,
+            name,
             price: Number.isFinite(basePrice) && basePrice > 0 ? basePrice : null,
             pct: pct != null && Number.isFinite(pct) ? pct : null,
-            category: inst ? String(inst.category ?? '') : '',
+            category:
+              category ||
+              (() => {
+                const symNorm = resolvedSym.replace(/\//g, '').toUpperCase();
+                if (/^(BTC|ETH|SOL|BNB|XRP|ADA|DOT|LINK|LTC|DOGE|MATIC|AVAX)/i.test(symNorm))
+                  return 'crypto';
+                if (/^(EUR|GBP|USD|JPY|AUD|CAD|CHF|NZD|SGD)/i.test(symNorm)) return 'forex';
+                return 'commodity';
+              })(),
+            session,
           };
         });
 
         if (!signal.aborted) setItems(merged);
       } catch (err) {
-        // AbortError = StrictMode cleanup — not a real failure.
         if ((err as Error)?.name !== 'AbortError' && !signal.aborted) {
           setLoading(false);
         }
@@ -134,23 +129,19 @@ export function MobileHomeFavoriteRow({ onInstrumentClick }: MobileHomeFavoriteR
     return () => controller.abort();
   }, []);
 
-  // Don't render skeleton for guests (no token) — loading resolves immediately.
   if (!loading && items.length === 0) return null;
 
   return (
     <div className="space-y-2">
-      {/* Section header */}
       <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500 px-0.5">
         Watchlist
       </p>
-
-      {/* Horizontal scroll */}
-      <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4">
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4">
         {loading
           ? Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="shrink-0 w-[140px] h-[108px] rounded-2xl bg-gray-100 dark:bg-gray-800 animate-pulse"
+                className="w-[160px] shrink-0 h-[120px] rounded-xl bg-gray-100 dark:bg-white/[0.06] animate-pulse"
               />
             ))
           : items.map((item) => (
@@ -165,62 +156,82 @@ export function MobileHomeFavoriteRow({ onInstrumentClick }: MobileHomeFavoriteR
   );
 }
 
-// ---------------------------------------------------------------------------
-// Card
-// ---------------------------------------------------------------------------
-
 function FavoriteCard({ item, onClick }: { item: FavoriteItem; onClick: () => void }) {
   const up = item.pct != null && item.pct >= 0;
-  const pctLabel = item.pct != null
-    ? `${item.pct >= 0 ? '+' : ''}${item.pct.toFixed(2)}%`
-    : null;
-
-  // Use real category from /api/instruments when available, fall back to symbol heuristic.
+  const pctLabel = item.pct != null ? `${item.pct >= 0 ? '+' : ''}${item.pct.toFixed(2)}%` : null;
   const symNorm = item.symbol.replace(/\//g, '').toUpperCase();
-  const category = item.category ||
+  const category =
+    item.category ||
     (/^(BTC|ETH|SOL|BNB|XRP|ADA|DOT|LINK|LTC|DOGE|MATIC|AVAX)/i.test(symNorm)
       ? 'crypto'
       : /^(EUR|GBP|USD|JPY|AUD|CAD|CHF|NZD|SGD)/i.test(symNorm)
         ? 'forex'
         : 'commodity');
+  const is247 = deriveIs247(item.session, category);
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 w-[140px] flex flex-col justify-between rounded-2xl p-4
-        bg-white dark:bg-gray-900
-        border border-gray-200/80 dark:border-gray-800
-        shadow-sm active:scale-[0.97] transition-transform duration-150"
+      className="min-w-[160px] shrink-0 rounded-xl p-3 text-left
+        bg-white/[0.06] dark:bg-white/[0.04]
+        border border-gray-200/50 dark:border-white/[0.06]
+        backdrop-blur-sm
+        outline-none transition-colors
+        hover:bg-gray-100/60 dark:hover:bg-white/[0.06]
+        focus-visible:ring-2 focus-visible:ring-gray-400/40 dark:focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base"
     >
-      {/* Top: symbol + star badge */}
-      <div className="flex items-start justify-between gap-1">
-        <span className="text-[13px] font-bold text-gray-900 dark:text-white truncate leading-tight">
-          {item.label}
-        </span>
-        <Star className="shrink-0 h-3.5 w-3.5 text-amber-400 fill-amber-400 dark:text-amber-300 dark:fill-amber-300" aria-hidden />
+      <div className="flex items-start gap-2">
+        <div
+          className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center bg-white/[0.08] dark:bg-white/[0.08]"
+          aria-hidden
+        >
+          <InstrumentLogo
+            symbol={item.symbol}
+            category={category}
+            letterBadgeVariant="featuredCard"
+            className="flex h-full w-full items-center justify-center text-[11px] leading-none"
+            imgClassName="h-full w-full rounded-full object-cover"
+          />
+        </div>
+
+        <div className="flex-1 min-w-0 pt-0.5 flex items-start justify-between gap-1">
+          <p
+            className="text-[13px] font-medium text-gray-900 dark:text-white leading-tight truncate pr-1"
+            title={item.name}
+          >
+            {item.name}
+          </p>
+          <Star
+            className="shrink-0 h-3.5 w-3.5 text-amber-400/80 fill-amber-400/80 opacity-80 dark:text-amber-300 dark:fill-amber-300 mt-0.5"
+            aria-hidden
+          />
+        </div>
       </div>
 
-      {/* Bottom: price + % change + chevron hint */}
-      <div className="mt-3 flex items-end justify-between gap-1">
-        <div className="min-w-0">
-          <p className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white leading-none truncate">
-            {item.price != null ? formatPrice(item.price, category) : '—'}
-          </p>
-          {pctLabel != null ? (
-            <p
-              className={`mt-1 text-[12px] font-semibold tabular-nums ${
-                up ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
-              }`}
-            >
-              {pctLabel}
-            </p>
-          ) : (
-            <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">—</p>
-          )}
-        </div>
-        <ChevronRight className="shrink-0 h-4 w-4 text-gray-300 dark:text-gray-600 mb-0.5" aria-hidden />
+      <div className="mt-2 flex items-center gap-2 flex-wrap">
+        <span className="text-[15px] font-semibold text-gray-900 dark:text-white tabular-nums">
+          {item.price != null ? formatPrice(item.price, category) : '—'}
+        </span>
+        {pctLabel != null ? (
+          <span
+            className={`text-[12px] font-medium tabular-nums ${
+              up ? 'text-emerald-500 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
+            }`}
+          >
+            {pctLabel}
+          </span>
+        ) : (
+          <span className="text-[12px] font-medium text-gray-400 dark:text-white/40">—</span>
+        )}
       </div>
+
+      {is247 ? (
+        <div className="mt-2 flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-violet-500 dark:bg-violet-400 shrink-0" aria-hidden />
+          <span className="text-[11px] text-gray-500 dark:text-white/50">24/7 Trading</span>
+        </div>
+      ) : null}
     </button>
   );
 }

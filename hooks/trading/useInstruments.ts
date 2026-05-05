@@ -2,28 +2,7 @@ import { useEffect, useRef } from 'react';
 import { getServerUrl } from '../../config';
 import { useTradingContext } from '../../contexts/TradingContext';
 import { formatPrice } from '../../utils/formatPrice';
-
-const getIconForSymbol = (symbol: string, category?: string): string => {
-  const upperSymbol = symbol.toUpperCase();
-  if (upperSymbol.includes('GOLD')) return '🟡';
-  if (upperSymbol.includes('SILVER') || upperSymbol.includes('PLATINUM') || upperSymbol.includes('PALLADIUM')) return '⚪';
-  if (upperSymbol.includes('OIL') || upperSymbol.includes('CRUDE') || upperSymbol.includes('GAS')) return '⚫';
-  if (upperSymbol.includes('GAS') || upperSymbol.includes('NATURAL')) return '🔵';
-  if (category === 'commodity') {
-    if (upperSymbol.includes('CORN') || upperSymbol.includes('WHEAT') || upperSymbol.includes('SOYBEAN') || upperSymbol.includes('OAT') || upperSymbol.includes('RICE')) return '🌾';
-    if (upperSymbol.includes('COTTON')) return '🧵';
-    if (upperSymbol.includes('SUGAR')) return '🍬';
-    if (upperSymbol.includes('COFFEE')) return '☕';
-    if (upperSymbol.includes('COCOA')) return '🍫';
-    if (upperSymbol.includes('ORANGE')) return '🍊';
-    if (upperSymbol.includes('CATTLE') || upperSymbol.includes('HOGS')) return '🐄';
-    if (upperSymbol.includes('LUMBER')) return '🪵';
-    if (upperSymbol.includes('MILK')) return '🥛';
-    if (upperSymbol.includes('COPPER') || upperSymbol.includes('ALI')) return '🟠';
-  }
-  if (category === 'indices' || category === 'bonds') return '📈';
-  return '📊';
-};
+import { getIconForSymbol } from '../../utils/getIconForSymbol';
 
 const generateChange = () => {
   const change = (Math.random() * 4 - 2).toFixed(2);

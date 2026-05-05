@@ -77,17 +77,21 @@ export function MobileHomePositionsBlock({ onInstrumentClick, onSeeAll }: Mobile
               key={pos.symbol}
               type="button"
               onClick={() => onInstrumentClick(pos.symbol)}
-              className="w-full flex items-center gap-3 rounded-xl border border-gray-200/80 dark:border-gray-800
-                bg-white dark:bg-gray-900 px-4 py-3 text-left shadow-sm
-                active:scale-[0.99] transition-transform duration-150
-                hover:bg-gray-50 dark:hover:bg-gray-800/80"
+              className="w-full flex items-center gap-3 rounded-xl bg-white dark:bg-surface/80
+border border-gray-200/80 dark:border-white/10
+shadow-sm dark:shadow-[0_6px_24px_rgba(0,0,0,0.45)]
+backdrop-blur
+active:scale-[0.99]
+transition-all duration-200
+hover:bg-gray-50 dark:hover:bg-elevated/80
+hover:shadow-md dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
             >
               {/* Icon bubble */}
               <span
                 className={`shrink-0 flex items-center justify-center h-9 w-9 rounded-full
                   ${up
-                    ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                    ? 'bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-300 dark:drop-shadow-[0_0_4px_rgba(16,185,129,0.5)]'
+                    : 'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 dark:drop-shadow-[0_0_4px_rgba(239,68,68,0.4)]'
                   }`}
               >
                 <Icon className="h-4 w-4" />
@@ -106,8 +110,8 @@ export function MobileHomePositionsBlock({ onInstrumentClick, onSeeAll }: Mobile
               {/* P/L + chevron */}
               <div className="shrink-0 flex items-center gap-1">
                 <p
-                  className={`text-[15px] font-bold tabular-nums ${
-                    up ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                  className={`text-[15px] font-semibold tabular-nums tracking-tight ${
+                    up ? 'text-emerald-600 dark:text-emerald-400 font-semibold dark:drop-shadow-[0_0_4px_rgba(16,185,129,0.5)]' : 'text-red-600 dark:text-red-400 font-semibold dark:drop-shadow-[0_0_4px_rgba(239,68,68,0.4)]'
                   }`}
                 >
                   {plLabel}

@@ -16,6 +16,7 @@ import {
   Briefcase,
   ChevronLeft,
   Search,
+  Flame,
 } from 'lucide-react';
 
 interface MobileHomePageProps {
@@ -43,52 +44,88 @@ export function MobileHomePage({
 
   const token = localStorage.getItem('auth_token') ?? '';
 
+  const typedUser = user as { avatar_url?: string | null; username?: string } | null | undefined;
+  const homeAvatarUrl = typedUser?.avatar_url
+    ? `${typedUser.avatar_url}?token=${token}`
+    : null;
+  const homeInitials = (typedUser?.username || '?')[0].toUpperCase();
+
   return (
-    <div className="flex flex-col h-dvh bg-gray-50 dark:bg-[#0f172a] overflow-hidden">
+    <div className="flex flex-col h-dvh bg-gray-50 dark:bg-base overflow-hidden">
       {/* 1 ── Header */}
       <MobileTopBar
+        avatarUrl={homeAvatarUrl}
+        userInitials={homeInitials}
         onMenuClick={() => onGoToTerminal('profile')}
         onNotificationsClick={() => onGoToTerminal('notifications')}
       />
 
       <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-[72px] space-y-4">
 
-        {/* 2 ── Search + filter */}
+        {/* 2 ── Segmented filter + search */}
         <div className="space-y-2">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search instruments"
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-700
-                bg-white dark:bg-gray-900 pl-9 pr-4 py-2.5
-                text-[14px] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500
-                outline-none focus:ring-2 focus:ring-primary/30 dark:focus:ring-primary-outline/30
-                transition"
-            />
-          </div>
-          <div className="flex gap-2">
-            {(['All', '24/7'] as const).map((label) => {
-              const active = label === '24/7' ? filter247 : !filter247;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setFilter247(label === '24/7')}
-                  className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
-                    active
-                      ? 'bg-primary text-white dark:bg-primary-outline dark:text-gray-900'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+  <div className="w-full max-w-[220px] rounded-full p-[2px] dark:bg-base">
+  <div
+    className="flex w-full rounded-full
+      bg-gray-100/70 dark:bg-glass
+      backdrop-blur
+      border border-gray-200/60 dark:border-white/[0.06]"
+    role="tablist"
+    aria-label="Market filter"
+  >
+    {(['All', '24/7'] as const).map((label) => {
+      const active = label === '24/7' ? filter247 : !filter247;
+
+      return (
+        <button
+          key={label}
+          role="tab"
+          type="button"
+          aria-selected={active}
+          onClick={() => setFilter247(label === '24/7')}
+          className={`relative flex-1 flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-medium
+            transition-all duration-200 whitespace-nowrap
+            ${
+              active
+                ? 'text-white bg-gradient-to-r from-emerald-400/80 to-teal-400/80 shadow-[0_4px_12px_rgba(16,185,129,0.25)] before:absolute before:inset-0 before:rounded-full before:bg-white/10 before:blur-[6px] before:opacity-40'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
+            }`}
+        >
+          {label === '24/7' ? (
+            <>
+              <Flame
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  active ? 'text-white opacity-100' : 'opacity-60'
+                }`}
+                aria-hidden
+              />
+              <span>{label}</span>
+            </>
+          ) : (
+            label
+          )}
+        </button>
+      );
+    })}
+  </div>
+  </div>
+
+  <div className="relative">
+    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400 pointer-events-none opacity-80" />
+    <input
+      type="search"
+      value={searchQuery}
+      onChange={(e) => setSearchQuery(e.target.value)}
+      placeholder="Search markets"
+      className="w-full rounded-xl border border-gray-900/[0.06] bg-gray-100/80 pl-9 pr-4 py-2.5
+        text-[14px] text-gray-900 placeholder:text-gray-500
+        outline-none transition
+        dark:border-white/[0.08] dark:bg-slate-900/80 dark:text-white dark:placeholder:text-gray-500
+        focus:border-emerald-400/30 focus:ring-2 focus:ring-emerald-400/10
+        dark:focus:border-emerald-400/30 dark:focus:ring-emerald-400/10"
+    />
+  </div>
+</div>
 
         {/* 3 ── Onboarding CTA (dynamic, hides when all steps complete) */}
         <MobileHomeOnboardingCard
@@ -96,52 +133,79 @@ export function MobileHomePage({
           onUploadId={() => onGoToTerminal('profile')}
         />
 
-        {/* 4 ── Featured instruments (horizontal scroll) */}
-        <MobileHomeFeaturedRow onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
-
-        {/* 4b ── Watchlist / Favorites (hidden for guests or empty watchlist) */}
-        <MobileHomeFavoriteRow onInstrumentClick={onOpenTradeForSymbol} />
-
-        {/* 5 ── Balance card */}
+        {/* 4 ── Balance card */}
         <MobileHomeBalanceCard language={language} />
 
-        {/* 6 ── Quick actions */}
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => setShowDeposit(true)}
-            className="tt-buy-btn flex flex-col items-center justify-center gap-1 py-3 px-2 min-h-[72px]"
-          >
-            <Wallet className="h-5 w-5 opacity-90" />
-            <span className="text-[12px] font-semibold leading-tight text-center">
-              {t?.deposit?.depositTitle ?? 'Deposit'}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onGoToTerminal('trade')}
-            className="tt-buy-btn flex flex-col items-center justify-center gap-1 py-3 px-2 min-h-[72px]"
-          >
-            <LineChart className="h-5 w-5 opacity-90" />
-            <span className="text-[12px] font-semibold leading-tight text-center">Trade</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onGoToTerminal('portfolio')}
-            className="tt-buy-btn flex flex-col items-center justify-center gap-1 py-3 px-2 min-h-[72px]"
-          >
-            <Briefcase className="h-5 w-5 opacity-90" />
-            <span className="text-[12px] font-semibold leading-tight text-center">Portfolio</span>
-          </button>
-        </div>
+        {/* 5 ── Featured instruments (horizontal scroll) */}
+        <MobileHomeFeaturedRow onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
 
-        {/* 7 ── Open Positions (renders nothing when no positions) */}
+        {/* 6 ── Watchlist / Favorites (hidden for guests or empty watchlist) */}
+        <MobileHomeFavoriteRow onInstrumentClick={onOpenTradeForSymbol} />
+
+        {/* 7 ── Quick actions */}
+        <div className="grid grid-cols-3 gap-3">
+  {/* Deposit */}
+  <button
+    type="button"
+    onClick={() => setShowDeposit(true)}
+    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px]
+      rounded-xl
+      bg-white/[0.06] dark:bg-white/[0.04]
+      border border-white/[0.06]
+      backdrop-blur-sm
+      transition-all duration-200
+      hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
+  >
+    <Wallet className="h-5 w-5 text-gray-700 dark:text-white/80" />
+    <span className="text-[12px] font-medium text-gray-700 dark:text-white/70 text-center">
+      {t?.deposit?.depositTitle ?? 'Deposit'}
+    </span>
+  </button>
+
+  {/* Trade */}
+  <button
+    type="button"
+    onClick={() => onGoToTerminal('trade')}
+    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px]
+      rounded-xl
+      bg-white/[0.06] dark:bg-white/[0.04]
+      border border-white/[0.06]
+      backdrop-blur-sm
+      transition-all duration-200
+      hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
+  >
+    <LineChart className="h-5 w-5 text-gray-700 dark:text-white/80" />
+    <span className="text-[12px] font-medium text-gray-700 dark:text-white/70 text-center">
+      Trade
+    </span>
+  </button>
+
+  {/* Portfolio */}
+  <button
+    type="button"
+    onClick={() => onGoToTerminal('portfolio')}
+    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px]
+      rounded-xl
+      bg-white/[0.06] dark:bg-white/[0.04]
+      border border-white/[0.06]
+      backdrop-blur-sm
+      transition-all duration-200
+      hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
+  >
+    <Briefcase className="h-5 w-5 text-gray-700 dark:text-white/80" />
+    <span className="text-[12px] font-medium text-gray-700 dark:text-white/70 text-center">
+      Portfolio
+    </span>
+  </button>
+</div>
+
+        {/* 8 ── Open Positions (renders nothing when no positions) */}
         <MobileHomePositionsBlock
           onInstrumentClick={onOpenTradeForSymbol}
           onSeeAll={() => onGoToTerminal('portfolio')}
         />
 
-        {/* 8 ── Market tabs (existing) */}
+        {/* 9 ── Market tabs (existing) */}
         <MobileHomeMarketTabs language={language} onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
       </main>
 
@@ -156,7 +220,7 @@ export function MobileHomePage({
       {/* Deposit slide-over */}
       {showDeposit && (
         <div
-          className="fixed inset-x-0 top-0 z-[210] flex flex-col bg-white dark:bg-gray-900 md:hidden"
+          className="fixed inset-x-0 top-0 z-[210] flex flex-col bg-white dark:bg-elevated md:hidden"
           style={{ bottom: 'calc(60px + env(safe-area-inset-bottom))' }}
         >
           <div className="flex items-center border-b border-gray-200 dark:border-gray-800 h-[60px] px-2 shrink-0 gap-2">

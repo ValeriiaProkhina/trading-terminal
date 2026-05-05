@@ -1,34 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Clock } from 'lucide-react';
 import { authFetch } from '../utils/authFetch';
 import { formatPrice } from '../utils/formatPrice';
 import { deriveIs247 } from '../utils/priceMapUtils';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+import { InstrumentLogo } from './trading/InstrumentLogo';
 
 interface FeaturedItem {
   symbol: string;
-  /** Real name from /api/instruments (e.g. "Bitcoin", "Gold Spot"). */
   name: string;
-  /** Category from /api/instruments (e.g. "crypto", "commodity", "forex"). */
   category: string;
-  /** Session string from /api/instruments (e.g. "24x7", "1-5:0000-2400"). */
   session: string;
   price: number | null;
   pct: number | null;
   is247: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Config
-// ---------------------------------------------------------------------------
-
-/**
- * Priority symbols — shown first when available.
- * No hardcoded names: every label is sourced from /api/instruments.
- */
 const PREFERRED_SYMBOLS: string[] = [
   'BTCUSD',
   'ETHUSD',
@@ -43,13 +28,8 @@ const PREFERRED_SYMBOLS: string[] = [
 const INST_FETCH_LIMIT = 48;
 const MAX_FEATURED = 5;
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 interface MobileHomeFeaturedRowProps {
   onInstrumentClick: (symbol: string) => void;
-  /** When true, show only instruments that trade 24/7. */
   filter247?: boolean;
 }
 
@@ -63,28 +43,24 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
 
     (async () => {
       try {
-        // /api/instruments already contains base_price, change_percent, name, category, session.
-        // No separate /api/prices call needed — that endpoint fetches 12k+ symbols and takes ~30s.
         const instRes = await authFetch(`/api/instruments?limit=${INST_FETCH_LIMIT}`, { signal });
 
         if (signal.aborted) return;
 
         const instData = instRes?.ok
-          ? (await instRes.json().catch(() => null) as { instruments?: Record<string, unknown>[] } | null)
+          ? ((await instRes.json().catch(() => null)) as { instruments?: Record<string, unknown>[] } | null)
           : null;
 
         if (signal.aborted) return;
 
         const normalise = (s: string) => s.replace(/\//g, '').toUpperCase();
 
-        // Build a lookup map: normalised symbol → instrument record.
         const instMap = new Map<string, Record<string, unknown>>();
         for (const inst of instData?.instruments ?? []) {
           const raw = String(inst.symbol ?? '');
           instMap.set(normalise(raw), inst);
         }
 
-        // Build a FeaturedItem from an instrument record, or null if no valid price.
         const buildItem = (inst: Record<string, unknown>): FeaturedItem | null => {
           const symbol = String(inst.symbol ?? '');
           const name = String(inst.name ?? symbol);
@@ -105,7 +81,6 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
           };
         };
 
-        // Phase 1: preferred symbols in priority order.
         const found: FeaturedItem[] = [];
         const seen = new Set<string>();
 
@@ -123,7 +98,6 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
           if (found.length >= MAX_FEATURED) break;
         }
 
-        // Phase 2: fill remaining slots from API-returned order (server-side popularity).
         if (found.length < MAX_FEATURED) {
           for (const inst of instData?.instruments ?? []) {
             const key = normalise(String(inst.symbol ?? ''));
@@ -139,9 +113,8 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
 
         if (!signal.aborted) setAllItems(found);
       } catch (err) {
-        // AbortError = StrictMode cleanup — not a real failure, stay silent.
         if ((err as Error)?.name !== 'AbortError' && !signal.aborted) {
-          setLoading(false); // ensure skeleton clears on real errors
+          setLoading(false);
         }
       } finally {
         if (!signal.aborted) setLoading(false);
@@ -160,12 +133,12 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
       <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500 px-0.5">
         Featured
       </p>
-      <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4">
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="shrink-0 w-[145px] h-[116px] rounded-2xl bg-gray-100 dark:bg-gray-800 animate-pulse"
+                className="w-[160px] shrink-0 h-[120px] rounded-xl bg-gray-100 dark:bg-white/[0.06] animate-pulse"
               />
             ))
           : items.map((item) => (
@@ -180,61 +153,69 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
   );
 }
 
-// ---------------------------------------------------------------------------
-// Card
-// ---------------------------------------------------------------------------
-
 function FeaturedCard({ item, onClick }: { item: FeaturedItem; onClick: () => void }) {
   const up = item.pct != null && item.pct >= 0;
-  const pctLabel = item.pct != null
-    ? `${item.pct >= 0 ? '+' : ''}${item.pct.toFixed(2)}%`
-    : null;
+  const pctLabel = item.pct != null ? `${item.pct >= 0 ? '+' : ''}${item.pct.toFixed(2)}%` : null;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 w-[145px] flex flex-col justify-between rounded-2xl p-4
-        bg-white dark:bg-gray-900
-        border border-gray-200/80 dark:border-gray-800
-        shadow-sm active:scale-[0.97] transition-transform duration-150"
+      className="w-[160px] shrink-0 rounded-xl p-3 text-left
+        bg-white/[0.06] dark:bg-white/[0.04]
+        border border-gray-200/50 dark:border-white/[0.06]
+        backdrop-blur-sm
+        outline-none transition-colors
+        hover:bg-gray-100/60 dark:hover:bg-white/[0.06]
+        focus-visible:ring-2 focus-visible:ring-gray-400/40 dark:focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base"
     >
-      {/* Top row: symbol + 24/7 badge */}
-      <div className="flex items-start justify-between gap-1">
-        <span className="text-[13px] font-bold text-gray-900 dark:text-white truncate leading-tight">
-          {item.symbol}
-        </span>
-        {item.is247 && (
-          <span className="shrink-0 flex items-center gap-0.5 rounded-full
-            bg-emerald-50 dark:bg-emerald-900/30
-            px-1.5 py-0.5 text-[9px] font-semibold
-            text-emerald-600 dark:text-emerald-400 leading-none">
-            <Clock className="h-2.5 w-2.5" />
-            24/7
-          </span>
-        )}
+      <div className="flex items-start gap-2 w-full min-w-0">
+        <div
+          className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center bg-white/[0.08] dark:bg-white/[0.08]"
+          aria-hidden
+        >
+          <InstrumentLogo
+            symbol={item.symbol}
+            category={item.category}
+            letterBadgeVariant="featuredCard"
+            className="flex h-full w-full items-center justify-center text-[11px] leading-none"
+            imgClassName="h-full w-full rounded-full object-cover"
+          />
+        </div>
+
+        <div className="flex-1 min-w-0 overflow-hidden">
+          <p
+            className="text-[13px] font-medium text-gray-900 dark:text-white leading-tight truncate break-all"
+            title={item.name}
+          >
+            {item.name}
+          </p>
+        </div>
       </div>
 
-      {/* Bottom: real instrument name, price, % change */}
-      <div className="mt-2">
-        <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-1 truncate" title={item.name}>
-          {item.name}
-        </p>
-        <p className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white leading-none">
+      <div className="mt-2 flex items-center gap-2 flex-wrap">
+        <span className="text-[15px] font-semibold text-gray-900 dark:text-white tabular-nums">
           {item.price != null ? formatPrice(item.price, item.category) : '—'}
-        </p>
+        </span>
         {pctLabel != null ? (
-          <p
-            className={`mt-1 text-[12px] font-semibold tabular-nums ${
-              up ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+          <span
+            className={`text-[12px] font-medium tabular-nums ${
+              up ? 'text-emerald-500 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
             }`}
           >
             {pctLabel}
-          </p>
+          </span>
         ) : (
-          <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">—</p>
+          <span className="text-[12px] font-medium text-gray-400 dark:text-white/40">—</span>
         )}
       </div>
+
+      {item.is247 ? (
+        <div className="mt-2 flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-violet-500 dark:bg-violet-400 shrink-0" aria-hidden />
+          <span className="text-[11px] text-gray-500 dark:text-white/50">24/7 Trading</span>
+        </div>
+      ) : null}
     </button>
   );
 }
