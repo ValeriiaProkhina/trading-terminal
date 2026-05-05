@@ -843,7 +843,7 @@
 
   /* Dim layer behind order/sell sheets — mobile only (desktop shows chart behind panel). */
   .tt-order-panel-backdrop {
-    @apply md:hidden fixed inset-0 z-[34] bg-black/40 backdrop-blur-[2px]
+    @apply md:hidden fixed inset-0 z-[64] md:z-[34] bg-black/40 backdrop-blur-[2px]
     m-0 appearance-none border-0 p-0 cursor-pointer;
   }
 
@@ -854,7 +854,7 @@
     bg-white dark:bg-base
     border-l border-black/[0.04] dark:border-white/[0.06]
     fixed right-0 top-0 bottom-0 left-auto
-    z-[35] w-full max-w-sm md:max-w-80
+    z-[65] md:z-[35] w-full md:max-w-80
     h-[100dvh] max-h-[100dvh] min-h-0
     shadow-2xl translate-x-0;
   }
