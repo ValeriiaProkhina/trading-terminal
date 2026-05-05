@@ -1,0 +1,19 @@
+{
+  "name": "Frontegra Trading Terminal",
+  "short_name": "Frontegra",
+  "description": "Professional trading terminal by Frontegra Strategies",
+  "start_url": "/terminal",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/logo-dark-theme.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
