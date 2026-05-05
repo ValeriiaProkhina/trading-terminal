@@ -129,7 +129,7 @@
     .tt-profile-tabs {
       @apply border-b border-gray-200/60 dark:border-white/10
       bg-white/[0.02] dark:bg-glass
-      backdrop-blur-md;
+      backdrop-blur-md h-full;
     }
   
     .tt-profile-tabs-inner {
