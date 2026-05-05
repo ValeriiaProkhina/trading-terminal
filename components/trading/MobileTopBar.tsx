@@ -74,13 +74,13 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
         <div className="flex items-center min-w-[100px]">
           <a href="/" className="flex items-center">
             <img
-              src="icons/logo-light-theme.svg"
+              src={`${import.meta.env.BASE_URL}icons/logo-light-theme.svg`}
               alt="Logo"
               loading="eager"
               className="h-7 w-auto object-contain dark:hidden opacity-90 brightness-95"
             />
             <img
-              src="icons/logo-dark-theme.svg"
+              src={`${import.meta.env.BASE_URL}icons/logo-dark-theme.svg`}
               alt="Logo"
               loading="eager"
               className="h-7 w-auto object-contain hidden dark:block

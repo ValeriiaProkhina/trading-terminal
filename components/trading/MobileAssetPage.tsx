@@ -43,13 +43,16 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
   const token = localStorage.getItem('auth_token') ?? '';
 
   return (
-    <div className="fixed inset-x-0 top-0 z-[75] flex flex-col bg-gray-50 dark:bg-base md:hidden" style={{ bottom: 'calc(60px + env(safe-area-inset-bottom))' }}>
+    <div
+      className="fixed inset-x-0 top-0 z-[58] flex flex-col bg-gray-50 dark:bg-base md:hidden"
+      style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
+    >
       {/* ── Header ── */}
-      <div className="flex items-center justify-end border-b border-gray-200/70 dark:border-white/5 bg-white/80 dark:bg-base backdrop-blur-sm px-4 shrink-0 h-[60px]">
+      <div className="relative z-10 flex items-center justify-end border-b border-gray-200/70 dark:border-white/5 bg-white/80 dark:bg-base backdrop-blur-sm px-4 shrink-0 h-[60px] shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none">
         <ClipboardList className="w-[22px] h-[22px] text-primary dark:drop-shadow-[0_0_6px_rgba(16,185,129,0.4)]" strokeWidth={2.2} />
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div className="relative z-0 flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4">
 
         {/* ── Section 1: Account Summary ── */}
         <div
@@ -226,8 +229,11 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
 
       {/* ── Deposit Slide-over ── */}
       {showDeposit && (
-        <div className="fixed inset-x-0 top-0 z-[76] flex flex-col bg-white dark:bg-elevated" style={{ bottom: 'calc(60px + env(safe-area-inset-bottom))' }}>
-          <div className="flex items-center border-b border-gray-200 dark:border-gray-800 h-[60px] px-2 shrink-0 gap-2">
+        <div
+          className="fixed inset-x-0 top-0 z-[76] flex flex-col bg-white dark:bg-elevated"
+          style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
+        >
+          <div className="relative z-10 flex items-center border-b border-gray-200 dark:border-gray-800 h-[60px] px-2 shrink-0 gap-2 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none">
             <button
               type="button"
               onClick={() => setShowDeposit(false)}
@@ -242,7 +248,7 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
             {/* spacer to balance back button */}
             <div className="w-10 shrink-0" />
           </div>
-          <div className="flex-1 overflow-y-auto px-4 py-2">
+          <div className="relative z-0 flex-1 min-h-0 overflow-y-auto px-4 py-2">
             <DepositPanel language={language} token={token} />
           </div>
         </div>

@@ -5936,14 +5936,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               
               {/* Light theme */}
               <img
-                src="icons/logo-light-theme.svg"
+                src={`${import.meta.env.BASE_URL}icons/logo-light-theme.svg`}
                 alt="Logo"
                 className="h-7 md:h-8 2xl:h-12 w-auto object-contain dark:hidden opacity-90 brightness-95"
               />
 
               {/* Dark theme */}
               <img
-                src="icons/logo-dark-theme.svg"
+                src={`${import.meta.env.BASE_URL}icons/logo-dark-theme.svg`}
                 alt="Logo"
                 className="h-8 w-auto object-contain hidden dark:block
   opacity-100
