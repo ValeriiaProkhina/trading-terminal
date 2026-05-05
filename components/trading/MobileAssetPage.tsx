@@ -52,29 +52,36 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
 
         {/* ── Section 1: Account Summary ── */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#0a1020] dark:from-base dark:via-surface dark:to-base border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-10 right-[-40px] w-[180px] h-[180px] bg-primary/20 blur-3xl rounded-full" />
-          </div>
+        <div
+          className="
+            relative overflow-hidden rounded-2xl
+            bg-white dark:bg-white/[0.04]
+            border border-gray-200/70 dark:border-white/[0.06]
+            shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none
+            transition-all duration-200
+            hover:bg-gray-50/80 dark:hover:bg-[var(--tt-hover-bg)]
+            active:scale-[var(--tt-press-scale,0.985)]
+          "
+        >
           <div className="relative z-10">
           {/* ── Equity hero ── */}
           <div className="px-5 pt-5 pb-5">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-white/40 mb-2">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-gray-500 dark:text-white/50 mb-2">
               Account Equity
             </p>
             {loadingBalance ? (
-              <div className="h-10 w-36 animate-pulse rounded-lg bg-white/10" />
+              <div className="h-10 w-36 animate-pulse rounded-lg bg-gray-200 dark:bg-white/[0.08]" />
             ) : (
               <div className="flex items-baseline gap-3">
-                <span className="text-[34px] font-semibold tracking-tight text-white leading-none">
+                <span className="text-[34px] font-semibold tracking-tight text-gray-900 dark:text-white leading-none">
                   {fmt(equity)}
                 </span>
                 {hasOpenPositions && netPL != null && (
                   <span
                     className={`flex items-center gap-1 text-[15px] font-semibold leading-none ${
                       plPositive
-                        ? 'text-emerald-400 drop-shadow-[0_0_6px_rgba(16,185,129,0.5)]'
-                        : 'text-red-400 drop-shadow-[0_0_6px_rgba(239,68,68,0.5)]'
+                        ? 'text-emerald-500 dark:text-emerald-400'
+                        : 'text-red-500 dark:text-red-400'
                     }`}
                   >
                     {plPositive ? (
@@ -93,39 +100,45 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
           </div>
 
           {/* ── Stats row ── */}
-          <div className="bg-white/[0.02] dark:bg-surface border-t border-white/5 grid grid-cols-2 px-5 py-4 gap-y-4">
+          <div
+            className="
+              grid grid-cols-2 px-5 py-4 gap-y-4
+              bg-gray-50 dark:bg-white/[0.03]
+              border-t border-gray-200/60 dark:border-white/[0.06]
+            "
+          >
             {/* Balance */}
             <div>
-              <p className="text-[11px] text-white/40 mb-1">
+              <p className="text-[11px] text-gray-500 dark:text-white/50 mb-1">
                 {t?.balance || 'Balance'}
               </p>
               {loadingBalance ? (
-                <div className="h-5 w-20 animate-pulse rounded bg-white/10" />
+                <div className="h-5 w-20 animate-pulse rounded bg-gray-200 dark:bg-white/[0.08]" />
               ) : (
-                <p className="text-[15px] font-semibold text-white">{fmt(balance)}</p>
+                <p className="text-[15px] font-semibold text-gray-900 dark:text-white">{fmt(balance)}</p>
               )}
             </div>
 
             {/* Free Margin */}
             <div>
-              <p className="text-[11px] text-white/40 mb-1">
+              <p className="text-[11px] text-gray-500 dark:text-white/50 mb-1">
                 {t?.freeMargin || 'Free Margin'}
               </p>
-              <p className="text-[15px] font-semibold text-white">{fmt(freeMargin)}</p>
+              <p className="text-[15px] font-semibold text-gray-900 dark:text-white">{fmt(freeMargin)}</p>
             </div>
 
             {/* Used Margin */}
             <div>
-              <p className="text-[11px] text-white/40 mb-1">
+              <p className="text-[11px] text-gray-500 dark:text-white/50 mb-1">
                 {t?.usedMargin || 'Used Margin'}
               </p>
-              <p className="text-[15px] font-semibold text-white">{fmt(margin)}</p>
+              <p className="text-[15px] font-semibold text-gray-900 dark:text-white">{fmt(margin)}</p>
             </div>
 
             {/* Margin Level */}
             <div>
-              <p className="text-[11px] text-white/40 mb-1">Margin Level</p>
-              <p className="text-[15px] font-semibold text-white">
+              <p className="text-[11px] text-gray-500 dark:text-white/50 mb-1">Margin Level</p>
+              <p className="text-[15px] font-semibold text-gray-900 dark:text-white">
                 {marginLevel != null ? `${marginLevel.toFixed(0)}%` : '—'}
               </p>
             </div>
@@ -133,9 +146,9 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
 
           {/* Credit row */}
           {creditEnabled && creditAmount != null && creditAmount > 0 && (
-            <div className="border-t border-white/5 px-5 py-3 flex items-center justify-between">
-              <p className="text-[11px] text-white/40">Credit</p>
-              <p className="text-[15px] font-semibold text-blue-400">{fmt(creditAmount)}</p>
+            <div className="border-t border-gray-200/60 dark:border-white/[0.06] px-5 py-3 flex items-center justify-between">
+              <p className="text-[11px] text-gray-500 dark:text-white/50">Credit</p>
+              <p className="text-[15px] font-semibold text-blue-600 dark:text-blue-400">{fmt(creditAmount)}</p>
             </div>
           )}
           </div>
@@ -145,36 +158,45 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
         <button
           type="button"
           onClick={() => setShowDeposit(true)}
-          className="w-full rounded-xl py-3 bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-semibold shadow-[0_6px_20px_rgba(16,185,129,0.35)] active:scale-[0.98] transition-all duration-200"
+          className="tt-buy-btn tt-buy-btn--toolbar w-full md:!w-full"
         >
-          <span className="font-bold">{t?.deposit?.depositTitle || 'Deposit Funds'}</span>
+          <div className="flex flex-col items-center justify-center">
+            <span className="text-sm">{t?.deposit?.depositTitle || 'Deposit Funds'}</span>
+          </div>
         </button>
 
         {/* ── Section 3: Open Positions Summary ── */}
         {hasOpenPositions && (
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#0a1020] dark:from-base dark:via-surface dark:to-base border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
-            <div className="pointer-events-none absolute inset-0">
-              <div className="absolute -top-10 right-[-40px] w-[180px] h-[180px] bg-primary/20 blur-3xl rounded-full" />
-            </div>
+          <div
+            className="
+              relative overflow-hidden rounded-2xl
+              bg-white dark:bg-white/[0.04]
+              border border-gray-200/70 dark:border-white/[0.06]
+              shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none
+              transition-all duration-200
+              hover:bg-gray-50/80 dark:hover:bg-[var(--tt-hover-bg)]
+              active:scale-[var(--tt-press-scale,0.985)]
+            "
+          >
             <div className="relative z-10 overflow-hidden">
-            <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-white/40">
+            <div className="px-4 py-3 border-b border-gray-200/60 dark:border-white/[0.06] flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-white/50">
                 Open Positions
               </span>
-              <span className="text-[11px] font-semibold text-white/40">
+              <span className="text-[11px] font-semibold text-gray-900 dark:text-white">
                 {openCount} {openCount === 1 ? 'position' : 'positions'}
               </span>
             </div>
 
             <div className="px-4 py-3 flex items-center justify-between">
-              <span className="text-sm text-white/40">
+              <span className="text-sm text-gray-500 dark:text-white/50">
                 Unrealised P/L
               </span>
               <span
                 className={`text-sm font-bold ${
                   plPositive
-                    ? 'text-emerald-400 drop-shadow-[0_0_6px_rgba(16,185,129,0.5)]'
-                    : 'text-red-400 drop-shadow-[0_0_6px_rgba(239,68,68,0.5)]'
+                    ? 'text-emerald-500 dark:text-emerald-400'
+                    : 'text-red-500 dark:text-red-400'
                 }`}
               >
                 {plPositive ? '+' : ''}
@@ -186,14 +208,14 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
             </div>
 
             {onTrade && (
-              <div className="border-t border-white/5 px-4 py-2.5">
+              <div className="border-t border-gray-200/60 dark:border-white/[0.06] px-4 py-2.5">
                 <button
                   type="button"
                   onClick={onTrade}
                   className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-primary hover:opacity-80 transition-opacity"
                 >
                   View positions
-                  <ChevronRight className="h-4 w-4 text-white/40" />
+                  <ChevronRight className="h-4 w-4 text-gray-500 dark:text-white/50" />
                 </button>
               </div>
             )}

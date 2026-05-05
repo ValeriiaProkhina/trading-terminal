@@ -19,6 +19,27 @@ import {
   Flame,
 } from 'lucide-react';
 
+/** Deposit / Trade / Portfolio tiles — matches watchlist card interaction tokens. */
+const MOBILE_HOME_QUICK_ACTION_BTN =
+  'group flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px] rounded-xl ' +
+  'bg-white/[0.7] dark:bg-white/[0.03] border border-gray-200/60 dark:border-white/[0.06] ' +
+  'shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 ' +
+  'hover:bg-gray-100/70 dark:hover:bg-[var(--tt-hover-accent-bg)] dark:hover:border-[var(--tt-hover-accent-border)] ' +
+  'active:scale-[var(--tt-press-scale,0.985)] ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)] ' +
+  'focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base ' +
+  'focus-visible:border-gray-300/60 dark:focus-visible:border-[var(--tt-hover-accent-border)]';
+
+const MOBILE_HOME_QUICK_ACTION_ICON_WRAP =
+  'flex items-center justify-center w-9 h-9 rounded-lg ' +
+  'bg-white/[0.12] dark:bg-white/[0.06] transition-colors duration-200 ' +
+  'group-hover:bg-white/[0.18] dark:group-hover:bg-[var(--tt-hover-accent-bg)]';
+
+const MOBILE_HOME_QUICK_ACTION_LABEL =
+  'text-[12px] font-medium text-gray-700 dark:text-white/65 text-center';
+
+const MOBILE_HOME_QUICK_ACTION_ICON = 'h-[18px] w-[18px] text-gray-700 dark:text-white/80';
+
 interface MobileHomePageProps {
   user?: unknown;
   onLogout?: () => void;
@@ -66,7 +87,7 @@ export function MobileHomePage({
         <div className="space-y-2">
   <div className="w-full max-w-[220px] rounded-full p-[2px] dark:bg-base">
   <div
-    className="flex w-full rounded-full
+    className="hidden flex w-full rounded-full
       bg-gray-100/70 dark:bg-glass
       backdrop-blur
       border border-gray-200/60 dark:border-white/[0.06]"
@@ -144,60 +165,29 @@ export function MobileHomePage({
 
         {/* 7 ── Quick actions */}
         <div className="grid grid-cols-3 gap-3">
-  {/* Deposit */}
-  <button
-    type="button"
-    onClick={() => setShowDeposit(true)}
-    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px]
-      rounded-xl
-      bg-white/[0.06] dark:bg-white/[0.04]
-      border border-white/[0.06]
-      backdrop-blur-sm
-      transition-all duration-200
-      hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
-  >
-    <Wallet className="h-5 w-5 text-gray-700 dark:text-white/80" />
-    <span className="text-[12px] font-medium text-gray-700 dark:text-white/70 text-center">
-      {t?.deposit?.depositTitle ?? 'Deposit'}
-    </span>
-  </button>
+          <button type="button" onClick={() => setShowDeposit(true)} className={MOBILE_HOME_QUICK_ACTION_BTN}>
+            <div className={MOBILE_HOME_QUICK_ACTION_ICON_WRAP}>
+              <Wallet className={MOBILE_HOME_QUICK_ACTION_ICON} />
+            </div>
+            <span className={MOBILE_HOME_QUICK_ACTION_LABEL}>
+              {t?.deposit?.depositTitle ?? 'Deposit'}
+            </span>
+          </button>
 
-  {/* Trade */}
-  <button
-    type="button"
-    onClick={() => onGoToTerminal('trade')}
-    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px]
-      rounded-xl
-      bg-white/[0.06] dark:bg-white/[0.04]
-      border border-white/[0.06]
-      backdrop-blur-sm
-      transition-all duration-200
-      hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
-  >
-    <LineChart className="h-5 w-5 text-gray-700 dark:text-white/80" />
-    <span className="text-[12px] font-medium text-gray-700 dark:text-white/70 text-center">
-      Trade
-    </span>
-  </button>
+          <button type="button" onClick={() => onGoToTerminal('trade')} className={MOBILE_HOME_QUICK_ACTION_BTN}>
+            <div className={MOBILE_HOME_QUICK_ACTION_ICON_WRAP}>
+              <LineChart className={MOBILE_HOME_QUICK_ACTION_ICON} />
+            </div>
+            <span className={MOBILE_HOME_QUICK_ACTION_LABEL}>Trade</span>
+          </button>
 
-  {/* Portfolio */}
-  <button
-    type="button"
-    onClick={() => onGoToTerminal('portfolio')}
-    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px]
-      rounded-xl
-      bg-white/[0.06] dark:bg-white/[0.04]
-      border border-white/[0.06]
-      backdrop-blur-sm
-      transition-all duration-200
-      hover:bg-white/[0.08] dark:hover:bg-white/[0.06]"
-  >
-    <Briefcase className="h-5 w-5 text-gray-700 dark:text-white/80" />
-    <span className="text-[12px] font-medium text-gray-700 dark:text-white/70 text-center">
-      Portfolio
-    </span>
-  </button>
-</div>
+          <button type="button" onClick={() => onGoToTerminal('portfolio')} className={MOBILE_HOME_QUICK_ACTION_BTN}>
+            <div className={MOBILE_HOME_QUICK_ACTION_ICON_WRAP}>
+              <Briefcase className={MOBILE_HOME_QUICK_ACTION_ICON} />
+            </div>
+            <span className={MOBILE_HOME_QUICK_ACTION_LABEL}>Portfolio</span>
+          </button>
+        </div>
 
         {/* 8 ── Open Positions (renders nothing when no positions) */}
         <MobileHomePositionsBlock

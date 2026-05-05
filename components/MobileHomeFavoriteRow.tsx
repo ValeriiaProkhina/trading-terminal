@@ -174,16 +174,21 @@ function FavoriteCard({ item, onClick }: { item: FavoriteItem; onClick: () => vo
       type="button"
       onClick={onClick}
       className="min-w-[160px] shrink-0 rounded-xl p-3 text-left
-        bg-white/[0.06] dark:bg-white/[0.04]
-        border border-gray-200/50 dark:border-white/[0.06]
-        backdrop-blur-sm
-        outline-none transition-colors
-        hover:bg-gray-100/60 dark:hover:bg-white/[0.06]
-        focus-visible:ring-2 focus-visible:ring-gray-400/40 dark:focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base"
+        bg-white/[0.7] dark:bg-white/[0.03]
+        border border-gray-200/60 dark:border-white/[0.06]
+        shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]
+        outline-none transition-all duration-200
+        hover:bg-gray-100/70
+        dark:hover:bg-[var(--tt-hover-accent-bg)]
+        dark:hover:border-[var(--tt-hover-accent-border)]
+        active:scale-[var(--tt-press-scale,0.985)]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)]
+        focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base
+        focus-visible:border-gray-300/60 dark:focus-visible:border-[var(--tt-hover-accent-border)]"
     >
       <div className="flex items-start gap-2">
         <div
-          className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center bg-white/[0.08] dark:bg-white/[0.08]"
+          className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center bg-white/[0.12] dark:bg-white/[0.08]"
           aria-hidden
         >
           <InstrumentLogo

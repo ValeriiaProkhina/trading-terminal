@@ -14,37 +14,46 @@
     border-l border-gray-200/80 dark:border-white/[0.08];
   }
   .tt-portfolio-tabs {
-    @apply flex relative
+    @apply relative flex
   
     border-b border-gray-200/80 dark:border-white/[0.08]
   
-    bg-white/[0.03] dark:bg-white/[0.02];
+    bg-white/[0.03] dark:bg-white/[0.02]
+
+    /* Mobile: outer scroll + hairline like tt-mobile-category-tabs; row is .tt-portfolio-tabs-inner */
+    max-md:block max-md:px-3 max-md:pt-2 max-md:pb-3 max-md:overflow-x-auto
+    max-md:min-w-0
+    max-md:border-b-0 max-md:bg-transparent max-md:dark:bg-transparent
+    max-md:after:pointer-events-none max-md:after:absolute max-md:after:left-3 max-md:after:right-3
+    max-md:after:bottom-0 max-md:after:h-px
+    max-md:after:bg-black/[0.06] max-md:dark:after:bg-white/[0.08]
+    max-md:after:content-[''];
+  }
+
+  /** One row: desktop splits width; mobile min-w-max + gap like tt-mobile-category-tabs-inner */
+  .tt-portfolio-tabs-inner {
+    @apply relative flex min-h-0 min-w-0 w-full flex-1 flex-row
+    max-md:inline-flex max-md:w-max max-md:min-w-max max-md:flex-nowrap max-md:gap-4 max-md:items-center;
   }
 
   .tt-portfolio-tab {
-    @apply relative flex-1 px-4 py-3 text-sm font-medium
+    @apply relative flex-1 px-4 py-3 text-sm
   
-    text-gray-600 dark:text-gray-400
-    transition-all duration-200;
+    text-gray-500 dark:text-gray-400
+    transition-all duration-200
+
+    max-md:inline-flex max-md:flex-none max-md:shrink-0 max-md:items-center max-md:justify-center
+    max-md:gap-1.5 max-md:px-1 max-md:py-2 max-md:font-normal
+    max-md:text-sm max-md:text-gray-500 max-md:dark:text-gray-400
+    max-md:transition-colors max-md:duration-200;
   }
 
   .tt-portfolio-tab--active {
-    @apply text-gray-900 dark:text-white;
-  }
-  
-  .tt-portfolio-tab--active::after {
-    content: "";
-    @apply absolute left-3 right-3 bottom-0 h-[2px] rounded-full;
-  
-    background: rgba(3, 89, 74, 0.8);
-  }
-  
-  .dark .tt-portfolio-tab--active::after {
-    background: rgb(100 241 187 / 0.8);
+    @apply text-black dark:text-white font-medium;
   }
 
   .tt-portfolio-tab--inactive {
-    @apply hover:text-gray-900 dark:hover:text-gray-200;
+    @apply font-normal hover:text-black dark:hover:text-white;
   }
 
   .tt-portfolio-tab-badge {
@@ -53,7 +62,9 @@
     bg-primary/15
     text-primary
   
-    dark:text-primary-outline;
+    dark:text-primary-outline
+
+    max-md:ml-0;
   }
 
   .tt-portfolio-toolbar {

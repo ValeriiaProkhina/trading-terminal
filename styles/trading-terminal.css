@@ -321,38 +321,44 @@
     active:scale-[0.98];
   }
 
-  /** Horizontal category pills — mobile watchlist overlay only (matches inline Tailwind). */
+  /** Mobile watchlist — underline tabs + animated indicator (Markets.com style). */
   .tt-mobile-category-tabs {
-    @apply relative flex gap-2 px-3 pt-2 pb-3 overflow-x-auto
-    bg-gradient-to-b from-transparent to-black/[0.02] dark:to-white/[0.03];
+    @apply relative px-3 pt-2 pb-3 overflow-x-auto;
+  }
+
+  .tt-mobile-category-tabs-inner {
+    @apply relative flex gap-4 min-w-max items-center;
   }
 
   .tt-mobile-category-tabs::after {
     content: "";
-    @apply absolute left-3 right-3 bottom-0 h-[2px]
-    bg-black/[0.06] dark:bg-white/[0.06]
-    rounded-full;
+    @apply pointer-events-none absolute left-3 right-3 bottom-0 h-px
+    bg-black/[0.06] dark:bg-white/[0.08];
   }
-  
+
+  /**
+   * Shared sliding underline for mobile tab rows (home Markets + watchlist).
+   * Width / translateX set inline.
+   */
+  .tt-mobile-tab-indicator {
+    @apply pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full
+      bg-gray-900/90 dark:bg-white/90 opacity-80
+      shadow-[0_0_6px_rgba(0,0,0,0.22)] dark:shadow-[0_0_8px_rgba(255,255,255,0.55)]
+      transition-[transform,width] duration-300 ease-out;
+  }
+
   .tt-mobile-category-tab {
-    @apply px-3 py-1.5 text-xs rounded-full whitespace-nowrap
-    transition-all duration-200
-    flex items-center gap-1.5;
+    @apply relative shrink-0 inline-flex items-center justify-center px-1 py-2 text-sm whitespace-nowrap
+    text-gray-500 dark:text-gray-400
+    transition-colors duration-200;
   }
-  
-  /* Default (inactive) */
-  .tt-mobile-category-tab:not(.tt-mobile-category-tab--active) {
-    @apply text-gray-500 dark:text-gray-400
-    bg-gray-100 dark:bg-white/[0.04]
-    hover:bg-primary/[0.05] dark:hover:bg-white/[0.05];
+
+  .tt-mobile-category-tab:hover {
+    @apply text-black dark:text-white;
   }
-  
-  /* Active */
+
   .tt-mobile-category-tab--active {
-    @apply bg-primary/[0.12] text-primary
-    dark:bg-primary-outline/[0.15] dark:text-primary-outline
-    font-medium
-    shadow-[0_0_12px_rgba(16,185,129,0.15)];
+    @apply text-black dark:text-white font-medium;
   }
 
   /** Mobile watchlist overlay — backdrop, panel, header (matches inline Tailwind). */
@@ -360,17 +366,29 @@
     @apply lg:hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50;
   }
   
+  /**
+   * Mobile-only (overlay is lg:hidden). Match home mobile card shell: gradient,
+   * border, shadow. Left corners rounded — panel docks to the right edge.
+   */
   .tt-mobile-watchlist-panel {
     @apply absolute right-0 top-0 bottom-0 w-full md:w-[88%] md:max-w-sm
     min-h-0 h-full max-h-[100dvh]
-    bg-white
-    shadow-2xl
-    overflow-y-auto
-    flex flex-col;
+    overflow-x-hidden overflow-y-auto
+    flex flex-col
+    rounded-l-2xl
+    border border-white/[0.06]
+    shadow-[0_10px_30px_rgba(2,6,23,0.6)]
+    bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#020617];
   }
 
+  /* dark: gradient stops — cannot use dark:from-base in @apply (PostCSS/Tailwind). */
   .dark .tt-mobile-watchlist-panel {
-    background-color: var(--bg-elevated);
+    background-image: linear-gradient(
+      to bottom right,
+      var(--bg-base),
+      var(--bg-surface),
+      var(--bg-base)
+    );
   }
 
   /* No slide animation — appears/disappears instantly like Portfolio and Asset tabs. */
@@ -1755,6 +1773,8 @@
   --tt-active-bg-strong:  rgba(255,255,255,0.065);
   --tt-active-border:     rgba(255,255,255,0.08);
   --tt-press-scale:       0.985;
+  --tt-hover-accent-bg:     rgba(100, 241, 187, 0.06);
+  --tt-hover-accent-border: rgba(100, 241, 187, 0.18);
 
 
   /* ================= RESET ================= */

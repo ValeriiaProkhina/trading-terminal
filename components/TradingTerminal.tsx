@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, MessageSquare, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, MessageSquare, Star, Heart, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
@@ -1798,6 +1798,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [loadingMoreInstruments, setLoadingMoreInstruments] = useState(false);
   /** Категория, по которой сейчас загружены инструменты (для пагинации) */
   const loadedCategoryRef = useRef<string | null>(null);
+  /**
+   * Категория, отражённая в текущем массиве `instruments` (последний успешный reload).
+   * Нужна для stale-while-revalidate: при смене таба список не опустошается до ответа API.
+   */
+  const instrumentsDataCategoryRef = useRef<string | null>(null);
   /** Текущий поисковый запрос (если ввод в поле поиска — загрузка по API с параметром search) */
   const loadedSearchRef = useRef<string | null>(null);
   /** Список символов избранного как вернул API (для загрузки по GET /api/instruments/{symbol}) */
@@ -1807,6 +1812,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [watchlistSearch, setWatchlistSearch] = useState('');
   const [showWatchlistSearch, setShowWatchlistSearch] = useState(false);
   const watchlistSearchInputRef = useRef<HTMLInputElement>(null);
+  const mobileWatchlistCategoryTabsInnerRef = useRef<HTMLDivElement>(null);
+  const mobileWatchlistCategoryTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [mobileWatchlistCategoryIndicator, setMobileWatchlistCategoryIndicator] = useState({ left: 0, width: 0 });
   const [watchlistExchangeFilter, setWatchlistExchangeFilter] = useState<string>('');
   const [refreshInstrumentsTrigger, setRefreshInstrumentsTrigger] = useState(0);
   const [exchangeStatusMap, setExchangeStatusMap] = useState<Record<string, boolean>>({});
@@ -2115,6 +2123,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [closedOrders, setClosedOrders] = useState<any[]>([]);
   const [loadingClosedOrders, setLoadingClosedOrders] = useState(false);
   const [portfolioTab, setPortfolioTab] = useState<'trades' | 'orders' | 'alerts' | 'closed'>('trades');
+  const portfolioTabsInnerRef = useRef<HTMLDivElement>(null);
+  const portfolioTabButtonRefs = useRef<Partial<Record<'trades' | 'orders' | 'alerts' | 'closed', HTMLButtonElement | null>>>({});
+  const [portfolioTabIndicator, setPortfolioTabIndicator] = useState({ left: 0, width: 0 });
   const [expandedInstruments, setExpandedInstruments] = useState<Set<string>>(new Set());
   const [expandAll, setExpandAll] = useState(false);
   const [portfolioCategoryFilter, setPortfolioCategoryFilter] = useState<string | null>(null);
@@ -2648,6 +2659,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       if (append) {
         setInstruments(prev => [...prev, ...instrumentsData]);
       } else {
+        instrumentsDataCategoryRef.current = category;
         setInstruments(instrumentsData);
         setWatchlistDisplayedCount(WATCHLIST_PAGE_SIZE);
       }
@@ -2662,7 +2674,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       }
     } catch (error: any) {
       if (import.meta.env.DEV) console.error('❌ Error loading instruments:', error?.message ?? error);
-      if (!append) setInstruments([]);
+      if (!append) {
+        instrumentsDataCategoryRef.current = null;
+        setInstruments([]);
+      }
     } finally {
       setLoadingInstruments(false);
       setLoadingMoreInstruments(false);
@@ -2673,6 +2688,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const loadFavoritesInstruments = useCallback(async () => {
     const symbols = favoriteSymbolsListRef.current;
     if (!symbols.length) {
+      instrumentsDataCategoryRef.current = null;
       setInstruments([]);
       setInstrumentsTotal(0);
       setLoadingInstruments(false);
@@ -2704,6 +2720,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         return next;
       });
       const instrumentsData = mapApiInstrumentsToState(list, initialHistory);
+      instrumentsDataCategoryRef.current = 'favorites';
       setInstruments(instrumentsData);
       setInstrumentsTotal(instrumentsData.length);
       setWatchlistDisplayedCount(WATCHLIST_PAGE_SIZE);
@@ -2737,6 +2754,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       })();
     } catch (e: any) {
       if (import.meta.env.DEV) console.error('❌ Error loading favorites instruments:', e?.message ?? e);
+      instrumentsDataCategoryRef.current = null;
       setInstruments([]);
       setInstrumentsTotal(0);
     } finally {
@@ -3899,36 +3917,60 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   // Фильтруем инструменты по выбранной категории, по бирже, по открытым/закрытым биржам и по поиску
   const filteredInstruments = useMemo(() => {
-    let filtered: Instrument[];
-    if (!selectedCategory) {
-      filtered = instruments;
-    } else if (selectedCategory === 'favorites') {
-      filtered = instruments.filter(instrument => {
-        const name = instrument.name || '';
-        return favoriteInstruments.has(name) || favoriteInstruments.has((name).replace(/\//g, '').toUpperCase());
+    const filterByCategory = (cat: string | null): Instrument[] => {
+      if (!cat) return instruments;
+      if (cat === 'favorites') {
+        return instruments.filter((instrument) => {
+          const name = instrument.name || '';
+          return (
+            favoriteInstruments.has(name) ||
+            favoriteInstruments.has(name.replace(/\//g, '').toUpperCase())
+          );
+        });
+      }
+      return instruments.filter((instrument) => {
+        const c = (instrument.category || '').toLowerCase();
+        const sel = cat.toLowerCase();
+        if (sel === 'stock') return c === 'stock' || c === 'stocks';
+        if (sel === 'crypto') return c === 'crypto' || c === 'cryptocurrency';
+        return c === sel;
       });
-    } else {
-      filtered = instruments.filter(instrument => {
-        const cat = (instrument.category || '').toLowerCase();
-        const sel = selectedCategory!.toLowerCase();
-        if (sel === 'stock') return cat === 'stock' || cat === 'stocks';
-        if (sel === 'crypto') return cat === 'crypto' || cat === 'cryptocurrency';
-        return cat === sel;
-      });
-    }
-    // Exchange and open/closed filters are now applied server-side (exchange_status, exchange query params).
-    // Client-side search kept as safety net for favorites tab (loaded per-symbol).
+    };
+
+    let categoryForFilter: string | null = selectedCategory;
     const searchTrim = watchlistSearch.trim().toLowerCase();
+    const dataCat = instrumentsDataCategoryRef.current;
+
+    // Stale-while-revalidate: show previous category's instruments (dimmed) while next
+    // category loads to avoid layout shift. Intentionally excluded for 'favorites' —
+    // showing a different category's instruments on the favorites tab is misleading.
+    if (
+      !searchTrim &&
+      instruments.length > 0 &&
+      dataCat != null &&
+      selectedCategory !== dataCat &&
+      selectedCategory !== 'favorites' &&
+      dataCat !== 'favorites'
+    ) {
+      if (
+        filterByCategory(selectedCategory).length === 0 &&
+        filterByCategory(dataCat).length > 0
+      ) {
+        categoryForFilter = dataCat;
+      }
+    }
+
+    let filtered = filterByCategory(categoryForFilter);
+
     if (searchTrim) {
-      filtered = filtered.filter(instrument => {
+      filtered = filtered.filter((instrument) => {
         const name = (instrument.name || '').toLowerCase();
         const desc = (instrument.description || instrument.companyName || '').toLowerCase();
         return name.includes(searchTrim) || desc.includes(searchTrim);
       });
     }
-    // Deduplicate by normalised name (guards against API returning both "BTC/USD" and "BTCUSD")
     const seen = new Set<string>();
-    filtered = filtered.filter(item => {
+    filtered = filtered.filter((item) => {
       const key = (item.name || '').replace(/\//g, '').toUpperCase();
       if (seen.has(key)) return false;
       seen.add(key);
@@ -4082,6 +4124,78 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       cat.id === 'favorites' || (hasCategory(cat.id) && !disabledSet.has(cat.id))
     );
   }, [availableCategories, disabledMarkets, t.categories]);
+
+  const syncMobileWatchlistCategoryIndicator = useCallback(() => {
+    if (!selectedCategory) {
+      setMobileWatchlistCategoryIndicator({ left: 0, width: 0 });
+      return;
+    }
+    const row = mobileWatchlistCategoryTabsInnerRef.current;
+    const btn = mobileWatchlistCategoryTabRefs.current[selectedCategory];
+    if (!row || !btn) {
+      setMobileWatchlistCategoryIndicator({ left: 0, width: 0 });
+      return;
+    }
+    setMobileWatchlistCategoryIndicator({
+      left: btn.offsetLeft,
+      width: btn.offsetWidth,
+    });
+  }, [selectedCategory]);
+
+  useLayoutEffect(() => {
+    syncMobileWatchlistCategoryIndicator();
+  }, [syncMobileWatchlistCategoryIndicator, categories, showMobileWatchlist]);
+
+  useEffect(() => {
+    const row = mobileWatchlistCategoryTabsInnerRef.current;
+    if (!row || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => syncMobileWatchlistCategoryIndicator());
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [syncMobileWatchlistCategoryIndicator]);
+
+  useEffect(() => {
+    const onResize = () => syncMobileWatchlistCategoryIndicator();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [syncMobileWatchlistCategoryIndicator]);
+
+  /** Mobile portfolio tabs — sliding underline (same geometry / style as watchlist category tabs). */
+  const syncPortfolioTabIndicator = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (!showPortfolioPanel) {
+      setPortfolioTabIndicator({ left: 0, width: 0 });
+      return;
+    }
+    const row = portfolioTabsInnerRef.current;
+    const btn = portfolioTabButtonRefs.current[portfolioTab];
+    if (!row || !btn) {
+      setPortfolioTabIndicator({ left: 0, width: 0 });
+      return;
+    }
+    setPortfolioTabIndicator({
+      left: btn.offsetLeft,
+      width: btn.offsetWidth,
+    });
+  }, [portfolioTab, showPortfolioPanel]);
+
+  useLayoutEffect(() => {
+    syncPortfolioTabIndicator();
+  }, [syncPortfolioTabIndicator]);
+
+  useEffect(() => {
+    const row = portfolioTabsInnerRef.current;
+    if (!row || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => syncPortfolioTabIndicator());
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [syncPortfolioTabIndicator]);
+
+  useEffect(() => {
+    const onResize = () => syncPortfolioTabIndicator();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [syncPortfolioTabIndicator]);
 
   // Вычисляем selectedData с зависимостью от instruments для автоматического обновления.
   // Если выбранный инструмент не найден в списке (например, переключились с кнопки «Продать»),
@@ -6157,7 +6271,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         </div>
 
         {/* Instruments List - Компактный дизайн */}
-        <div className="tt-desktop-watchlist-instruments-scroll">{loadingInstruments ? (
+        <div className="tt-desktop-watchlist-instruments-scroll">
+          {loadingInstruments && instruments.length === 0 ? (
             <div className="tt-watchlist-loading-wrap">
               <div className="tt-watchlist-loading-text">{t.loadingInstruments}</div>
             </div>
@@ -6166,7 +6281,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <div className="tt-watchlist-empty-text">{t.noInstrumentsFound}</div>
             </div>
           ) : (
-            <>
+            <div
+              className={`transition-opacity duration-200 ${
+                loadingInstruments ? 'opacity-40 pointer-events-none' : 'opacity-100'
+              }`}
+            >
             {visibleInstruments.map((instrument, index) => {
               // Цена уже отформатирована в instrument.sellPrice (с учётом крипто/малых значений)
               const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
@@ -6387,7 +6506,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               );
             })}
             <div ref={loadMoreRef} className="h-4 shrink-0" aria-hidden />
-            </>
+            </div>
           )}
         </div>
               </div>
@@ -6617,27 +6736,46 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
               </div>
 
-              {/* Mobile category tabs */}
+              {/* Mobile category tabs — underline + sliding indicator */}
               <div className="tt-mobile-category-tabs scrollbar-hide">
-                {categories.map((category) => (
-                  <button
-                    key={category.id}
-                    onClick={() => {
-                      const newCat = selectedCategory === category.id ? null : category.id;
-                      if (newCat !== 'stock' && selectedCategory === 'stock') {
-                        setExchangeFilter('all');
-                        setWatchlistExchangeFilter('');
-                      }
-                      setWatchlistSearch('');
-                      setSelectedCategory(newCat);
+                <div ref={mobileWatchlistCategoryTabsInnerRef} className="tt-mobile-category-tabs-inner">
+                  <div
+                    className="tt-mobile-tab-indicator"
+                    style={{
+                      width: Math.max(0, mobileWatchlistCategoryIndicator.width),
+                      transform: `translateX(${mobileWatchlistCategoryIndicator.left}px)`,
                     }}
-                    className={`tt-mobile-category-tab ${
-                      selectedCategory === category.id ? 'tt-mobile-category-tab--active' : ''
-                    }`}
-                  >
-                    {category.label}
-                  </button>
-                ))}
+                    aria-hidden
+                  />
+                  {categories.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      ref={(el) => {
+                        mobileWatchlistCategoryTabRefs.current[category.id] = el;
+                      }}
+                      onClick={() => {
+                        const newCat = selectedCategory === category.id ? null : category.id;
+                        if (newCat !== 'stock' && selectedCategory === 'stock') {
+                          setExchangeFilter('all');
+                          setWatchlistExchangeFilter('');
+                        }
+                        setWatchlistSearch('');
+                        setSelectedCategory(newCat);
+                      }}
+                      className={`tt-mobile-category-tab ${
+                        selectedCategory === category.id ? 'tt-mobile-category-tab--active' : ''
+                      }`}
+                      aria-label={category.id === 'favorites' ? category.label : undefined}
+                    >
+                      {category.id === 'favorites' ? (
+                        <Heart className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} aria-hidden />
+                      ) : (
+                        category.label
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {selectedCategory === 'stock' && (
@@ -6686,7 +6824,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
               )}
               <div className="tt-desktop-watchlist-instruments-scroll">
-                {loadingInstruments ? (
+                {loadingInstruments && instruments.length === 0 ? (
                   <div className="tt-watchlist-loading-wrap">
                     <div className="tt-watchlist-loading-text">{t.loadingInstruments}</div>
                   </div>
@@ -6695,7 +6833,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     <div className="tt-watchlist-empty-text">{t.noInstrumentsFound}</div>
                   </div>
                 ) : (
-                  <>
+                  <div
+                    className={`transition-opacity duration-200 ${
+                      loadingInstruments ? 'opacity-40 pointer-events-none' : 'opacity-100'
+                    }`}
+                  >
                   {visibleInstruments.map((instrument, index) => {
                     const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
                     const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
@@ -6927,7 +7069,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     );
                   })}
                   <div ref={loadMoreMobileRef} className="h-4 shrink-0" aria-hidden />
-                  </>
+                  </div>
                 )}
               </div>
             </div>
@@ -6986,26 +7128,40 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         <div className={showPortfolioPanel ? 'tt-portfolio-root' : 'hidden'}>
           <div className="tt-portfolio-shell">
             {/* Tabs */}
-            <div className="tt-portfolio-tabs">
-              {([
-                { id: 'trades' as const, label: t.portfolioTabs.trades, count: orders.filter((o: any) => o.status === 'open').length },
-                { id: 'orders' as const, label: t.portfolioTabs.orders, count: orders.filter((o: any) => o.status === 'pending').length },
-                { id: 'alerts' as const, label: t.portfolioTabs.alerts, count: activeAlertsCount },
-                { id: 'closed' as const, label: t.portfolioTabs.closedTrades, count: closedOrders.length }
-              ]).map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setPortfolioTab(tab.id)}
-                  className={`tt-portfolio-tab ${portfolioTab === tab.id ? 'tt-portfolio-tab--active' : 'tt-portfolio-tab--inactive'}`}
-                >
-                  {tab.label}
-                  {tab.count > 0 && (
-                    <span className="tt-portfolio-tab-badge">
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              ))}
+            <div className="tt-portfolio-tabs scrollbar-hide">
+              <div ref={portfolioTabsInnerRef} className="tt-portfolio-tabs-inner">
+                <div
+                  className="tt-mobile-tab-indicator"
+                  style={{
+                    width: Math.max(0, portfolioTabIndicator.width),
+                    transform: `translateX(${portfolioTabIndicator.left}px)`,
+                  }}
+                  aria-hidden
+                />
+                {([
+                  { id: 'trades' as const, label: t.portfolioTabs.trades, count: orders.filter((o: any) => o.status === 'open').length },
+                  { id: 'orders' as const, label: t.portfolioTabs.orders, count: orders.filter((o: any) => o.status === 'pending').length },
+                  { id: 'alerts' as const, label: t.portfolioTabs.alerts, count: activeAlertsCount },
+                  { id: 'closed' as const, label: t.portfolioTabs.closedTrades, count: closedOrders.length }
+                ]).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    ref={(el) => {
+                      portfolioTabButtonRefs.current[tab.id] = el;
+                    }}
+                    onClick={() => setPortfolioTab(tab.id)}
+                    className={`tt-portfolio-tab ${portfolioTab === tab.id ? 'tt-portfolio-tab--active' : 'tt-portfolio-tab--inactive'}`}
+                  >
+                    {tab.label}
+                    {tab.count > 0 && (
+                      <span className="tt-portfolio-tab-badge">
+                        {tab.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Global Controls */}

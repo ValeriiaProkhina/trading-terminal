@@ -172,17 +172,26 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
     const controller = new AbortController();
 
     void (async () => {
+      if (controller.signal.aborted) return;
+
       const results = await Promise.all(
         symbols.map(async (sym) => {
-          const closes = await fetchBarsCloses(sym, 12, controller.signal);
-          return { sym, closes };
+          try {
+            const closes = await fetchBarsCloses(sym, 12, controller.signal);
+            return { sym, closes };
+          } catch (err) {
+            if ((err as Error)?.name === 'AbortError') return null;
+            return null;
+          }
         }),
       );
 
       if (controller.signal.aborted) return;
 
       const next: Record<string, number[]> = {};
-      for (const { sym, closes } of results) {
+      for (const item of results) {
+        if (!item) continue;
+        const { sym, closes } = item;
         if (closes != null && closes.length > 0) {
           next[sym] = closes;
         }
@@ -203,10 +212,7 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
       <div className="overflow-x-auto scrollbar-hide pb-1 -mx-1 px-1">
         <div ref={tabBarInnerRef} className="relative flex gap-5 min-w-max">
           <div
-            className="pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full
-              bg-gray-900/90 dark:bg-white/90 opacity-80
-              shadow-[0_0_6px_rgba(0,0,0,0.22)] dark:shadow-[0_0_8px_rgba(255,255,255,0.55)]
-              transition-[transform,width] duration-300 ease-out"
+            className="tt-mobile-tab-indicator"
             style={{
               width: Math.max(0, indicator.width),
               transform: `translateX(${indicator.left}px)`,
@@ -239,37 +245,47 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
       </div>
 
       <div className="flex flex-col gap-2 min-h-[120px]">
-        {loading &&
+        {/* Skeleton only on initial load when no rows exist yet */}
+        {loading && rows.length === 0 &&
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
               className="w-full h-14 rounded-xl bg-gray-100 dark:bg-white/[0.06] animate-pulse"
             />
           ))}
+
+        {/* Error state — only when not loading */}
         {!loading && error && (
           <p className="text-sm text-center text-gray-500 dark:text-gray-400 py-6">
             Could not load markets.
           </p>
         )}
+
+        {/* Empty state — only after load completes with no results */}
         {!loading && !error && visibleRows.length === 0 && (
           <p className="text-sm text-center text-gray-500 dark:text-gray-400 py-6">
             {filter247 ? 'No 24/7 instruments in this category.' : 'No instruments in this list.'}
           </p>
         )}
-        {!loading &&
-          !error &&
+
+        {/* Stale data visible while loading next tab — prevents layout shift */}
+        {!error &&
           visibleRows.map((row) => (
-            <MobileHomeInstrumentCard
+            <div
               key={row.symbol}
-              symbol={row.symbol}
-              displayName={row.displayName}
-              category={row.category}
-              priceLabel={row.price != null ? formatPrice(row.price, row.category) : '—'}
-              changePercent={row.changePercent}
-              is247={row.is247}
-              sparkline={sparklineBySymbol[row.symbol]}
-              onClick={() => onInstrumentClick(row.symbol)}
-            />
+              className={`transition-opacity duration-200 ${loading ? 'opacity-40 pointer-events-none' : 'opacity-100'}`}
+            >
+              <MobileHomeInstrumentCard
+                symbol={row.symbol}
+                displayName={row.displayName}
+                category={row.category}
+                priceLabel={row.price != null ? formatPrice(row.price, row.category) : '—'}
+                changePercent={row.changePercent}
+                is247={row.is247}
+                sparkline={sparklineBySymbol[row.symbol]}
+                onClick={() => onInstrumentClick(row.symbol)}
+              />
+            </div>
           ))}
       </div>
     </div>
