@@ -5763,7 +5763,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   return (
     <>
-    <div className="flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative pb-[60px] md:pb-0">
+    <div className="flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative pb-[calc(64px_+_env(safe-area-inset-bottom))] md:pb-0">
       {/* Mobile Header */}
       <MobileTopBar
         menuOpen={showDesktopPanel}

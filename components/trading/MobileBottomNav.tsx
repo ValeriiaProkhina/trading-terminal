@@ -26,7 +26,7 @@ export function MobileBottomNav({
 
   return (
     <div
-      className="md:hidden fixed bottom-0 left-0 right-0 z-[60] dark:bg-base"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white dark:bg-base"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <nav
