@@ -6721,7 +6721,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       placeholder={t.search || 'Search'}
                       value={watchlistSearch}
                       onChange={(e) => setWatchlistSearch(e.target.value)}
-                      className="tt-mobile-watchlist-search-input"
+                      className="tt-search-input-home"
                     />
                     {watchlistSearch && (
                       <button

@@ -115,22 +115,25 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
   })();
 
   return (
-    <div className="relative overflow-hidden rounded-2xl px-4 py-4 space-y-3
-  bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#020617] dark:from-base dark:via-surface dark:to-base
-  border border-white/[0.06]
-  shadow-[0_10px_30px_rgba(2,6,23,0.6)]"
->
-<div className="pointer-events-none absolute inset-0 opacity-40
-  bg-[radial-gradient(circle_at_80%_20%,rgba(16,185,129,0.15),transparent_40%)]"
-/>
-
+    <div
+      className="
+        relative overflow-hidden rounded-2xl px-4 py-4 space-y-3
+        bg-white/80 dark:bg-white/[0.04]
+        backdrop-blur-md
+        border border-gray-200/70 dark:border-white/[0.06]
+        shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:shadow-none
+        transition-all duration-200
+        hover:bg-white/90 dark:hover:bg-[var(--tt-hover-bg)]
+        active:scale-[var(--tt-press-scale,0.985)]
+      "
+    >
       {/* Header row: text + badge/action */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-white leading-snug">
+          <p className="text-[15px] font-semibold text-gray-900 dark:text-white leading-snug">
             {content.title}
           </p>
-          <p className="mt-0.5 text-[12px] text-gray-400 leading-snug">
+          <p className="mt-0.5 text-[12px] text-gray-500 dark:text-white/50 leading-snug">
             {content.subtitle}
           </p>
         </div>
@@ -139,11 +142,10 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
           {/* State badge */}
           {content.badge && (
             <span
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold
-              ${
+              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
                 content.badge.color === 'amber'
-                  ? 'bg-amber-500/10 text-amber-400 border border-amber-400/20'
-                  : 'bg-red-500/10 text-red-400 border border-red-400/20'
+                  ? 'bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20'
+                  : 'bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20'
               }`}
             >
               {content.badge.color === 'amber'
@@ -158,12 +160,17 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
             <button
               type="button"
               onClick={content.action.onClick}
-              className="flex items-center gap-1.5 rounded-lg
-  bg-gradient-to-r from-emerald-400 to-teal-500
-  text-[#0b1220]
-  px-3 py-2 text-[12px] font-semibold
-  shadow-[0_4px_14px_rgba(16,185,129,0.35)]
-  active:scale-95 transition-all"
+              className="
+                flex items-center gap-1.5 rounded-lg
+                px-3 py-2 text-[12px] font-semibold
+                bg-primary/10 dark:bg-primary/[0.15]
+                text-primary dark:text-primary-outline
+                border border-primary/20 dark:border-primary-outline/30
+                transition-all duration-200
+                active:scale-[var(--tt-press-scale,0.985)]
+                hover:bg-primary/[0.14]
+                dark:hover:bg-primary/[0.20]
+              "
             >
               <Upload className="h-3.5 w-3.5" />
               {content.action.label}
@@ -174,9 +181,9 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
 
       {/* Progress bar */}
       <div>
-        <div className="h-[3px] rounded-full bg-white/[0.06] overflow-hidden">
+        <div className="h-[3px] rounded-full bg-gray-200 dark:bg-white/[0.08] overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500"
+            className="h-full rounded-full bg-primary dark:bg-primary-outline transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -188,9 +195,9 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
               {step.done ? (
                 <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />
               ) : (
-                <div className="h-3.5 w-3.5 rounded-full border border-white/20" />
+                <div className="h-3.5 w-3.5 rounded-full border border-gray-300 dark:border-white/20" />
               )}
-              <span className="text-[9px] text-center leading-tight text-gray-400">
+              <span className="text-[9px] text-center leading-tight text-gray-500 dark:text-white/50">
                 {step.label}
               </span>
             </div>

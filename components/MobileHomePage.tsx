@@ -22,13 +22,34 @@ import {
 /** Deposit / Trade / Portfolio tiles — matches watchlist card interaction tokens. */
 const MOBILE_HOME_QUICK_ACTION_BTN =
   'group flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px] rounded-xl ' +
-  'bg-white/[0.7] dark:bg-white/[0.03] border border-gray-200/60 dark:border-white/[0.06] ' +
-  'shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 ' +
-  'hover:bg-gray-100/70 dark:hover:bg-[var(--tt-hover-accent-bg)] dark:hover:border-[var(--tt-hover-accent-border)] ' +
+
+  /* BASE */
+  'bg-white/90 dark:bg-white/[0.03] ' +
+  'border border-gray-200/70 dark:border-white/[0.06] ' +
+
+  /* LIGHT DEPTH */
+  'shadow-[0_2px_6px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.6)] ' +
+  'dark:shadow-none ' +
+
+  'transition-all duration-200 ' +
+
+  /* HOVER — як category/watchlist */
+  'hover:bg-gray-100/80 dark:hover:bg-[var(--tt-hover-bg)] ' +
+  'hover:border-gray-300/70 dark:hover:border-white/10 ' +
+  'hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] dark:hover:shadow-none ' +
+
+  /* OPTIONAL micro-lift */
+  'hover:-translate-y-[1px] active:translate-y-0 ' +
+
+  /* PRESS */
   'active:scale-[var(--tt-press-scale,0.985)] ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)] ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base ' +
-  'focus-visible:border-gray-300/60 dark:focus-visible:border-[var(--tt-hover-accent-border)]';
+
+  /* FOCUS */
+  'focus-visible:outline-none focus-visible:ring-2 ' +
+  'focus-visible:ring-[var(--interactive-focus-ring)] ' +
+  'focus-visible:ring-offset-2 focus-visible:ring-offset-white ' +
+  'dark:focus-visible:ring-offset-base ' +
+  'focus-visible:border-gray-300/60 dark:focus-visible:border-white/10';
 
 const MOBILE_HOME_QUICK_ACTION_ICON_WRAP =
   'flex items-center justify-center w-9 h-9 rounded-lg ' +
@@ -138,12 +159,7 @@ export function MobileHomePage({
       value={searchQuery}
       onChange={(e) => setSearchQuery(e.target.value)}
       placeholder="Search markets"
-      className="w-full rounded-xl border border-gray-900/[0.06] bg-gray-100/80 pl-9 pr-4 py-2.5
-        text-[14px] text-gray-900 placeholder:text-gray-500
-        outline-none transition
-        dark:border-white/[0.08] dark:bg-slate-900/80 dark:text-white dark:placeholder:text-gray-500
-        focus:border-emerald-400/30 focus:ring-2 focus:ring-emerald-400/10
-        dark:focus:border-emerald-400/30 dark:focus:ring-emerald-400/10"
+      className="tt-search-input-home"
     />
   </div>
 </div>

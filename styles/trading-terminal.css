@@ -376,19 +376,9 @@
     overflow-x-hidden overflow-y-auto
     flex flex-col
     rounded-l-2xl
-    border border-white/[0.06]
-    shadow-[0_10px_30px_rgba(2,6,23,0.6)]
-    bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#020617];
-  }
-
-  /* dark: gradient stops — cannot use dark:from-base in @apply (PostCSS/Tailwind). */
-  .dark .tt-mobile-watchlist-panel {
-    background-image: linear-gradient(
-      to bottom right,
-      var(--bg-base),
-      var(--bg-surface),
-      var(--bg-base)
-    );
+    bg-white dark:bg-base
+    border border-gray-200/70 dark:border-white/[0.06]
+    shadow-[0_10px_30px_rgba(0,0,0,0.10)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.6)];
   }
 
   /* No slide animation — appears/disappears instantly like Portfolio and Asset tabs. */
@@ -584,7 +574,8 @@
     translate-y-0 scale-100
     transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]
     will-change-transform
-    text-gray-700 dark:text-gray-100 dark:bg-[var(--bg-elevated)];
+    text-gray-700 dark:text-gray-100
+    bg-transparent dark:bg-[var(--bg-elevated)];
   }
 
   .tt-watchlist-item--idle:hover {
@@ -2001,4 +1992,33 @@
     transform: scale(0.9);
   }
 
+}
+
+.tt-search-input-home {
+  @apply w-full pl-9 pr-4 py-2.5
+  rounded-xl
+
+  text-[14px]
+  text-gray-900 dark:text-white
+  placeholder:text-gray-500
+
+  bg-gray-100/80 dark:bg-white/[0.04]
+
+  border border-gray-200/70 dark:border-white/[0.06]
+
+  outline-none ring-0
+
+  transition-all duration-200 ease-out;
+
+  /* HOVER */
+  @apply hover:bg-gray-100
+  dark:hover:bg-[var(--tt-hover-bg)];
+
+  /* FOCUS — ТВОЙ СИСТЕМНИЙ */
+  @apply focus:outline-none
+  focus:bg-white
+  dark:focus:bg-white/[0.05]
+
+  focus:ring-2 focus:ring-primary/30
+  dark:focus:ring-primary-outline/70;
 }

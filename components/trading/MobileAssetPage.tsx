@@ -43,10 +43,10 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
   const token = localStorage.getItem('auth_token') ?? '';
 
   return (
-    <div className="fixed inset-x-0 top-0 z-[75] flex flex-col bg-[#0b1220] dark:bg-base md:hidden" style={{ bottom: 'calc(60px + env(safe-area-inset-bottom))' }}>
+    <div className="fixed inset-x-0 top-0 z-[75] flex flex-col bg-gray-50 dark:bg-base md:hidden" style={{ bottom: 'calc(60px + env(safe-area-inset-bottom))' }}>
       {/* ── Header ── */}
-      <div className="flex items-center justify-end border-b border-white/5 bg-[#0b1220] dark:bg-base px-4 shrink-0 h-[60px]">
-        <ClipboardList className="w-[22px] h-[22px] text-primary drop-shadow-[0_0_6px_rgba(16,185,129,0.4)]" strokeWidth={2.2} />
+      <div className="flex items-center justify-end border-b border-gray-200/70 dark:border-white/5 bg-white/80 dark:bg-base backdrop-blur-sm px-4 shrink-0 h-[60px]">
+        <ClipboardList className="w-[22px] h-[22px] text-primary dark:drop-shadow-[0_0_6px_rgba(16,185,129,0.4)]" strokeWidth={2.2} />
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
