@@ -27,11 +27,10 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
   onNotificationsClick,
 }) => {
   return (
-    <div className="tt-terminal-mobile-topbar md:hidden w-full shrink-0 z-50 dark:bg-base">
+    <div className="tt-terminal-mobile-topbar md:hidden w-full shrink-0 z-50">
       <div
         className="flex min-h-0 w-full flex-1 items-center justify-between px-3 py-2
-          bg-white/80 dark:bg-base
-          backdrop-blur-xl
+          bg-base md:bg-white/[0.04] md:dark:bg-white/[0.02] md:backdrop-blur-xl
           border-b border-gray-200/60 dark:border-white/[0.06]"
       >
       {/* LEFT: avatar button + logo */}
@@ -94,23 +93,14 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
       </div>
 
       {/* RIGHT: notifications — match desktop header / sidebar rail (p-2.5, w-6 icon, hover ring+shadow) */}
-      <div className="flex items-center gap-2">
+      <div className="relative z-10 flex items-center gap-2">
         <button
           type="button"
           onClick={onNotificationsClick}
-          className={`group relative rounded-lg p-2.5 transition-all duration-200 active:scale-95 ${
+          className={`group relative touch-manipulation rounded-lg p-2.5 transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
             notificationsOpen
-              ? 'text-primary dark:text-primary-outline bg-primary/12 dark:bg-primary-outline/15 ring-1 ring-primary/30 dark:ring-primary-outline/40 shadow-[0_0_6px_rgba(3,89,74,0.2)] dark:shadow-[0_0_12px_rgba(100,241,187,0.35)]'
-              : `text-gray-500 dark:text-gray-400
-                  hover:text-primary dark:hover:text-primary-outline
-                  hover:bg-primary/8 dark:hover:bg-primary-outline/10
-                  hover:ring-1 hover:ring-primary/25 dark:hover:ring-primary-outline/30
-                  hover:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:hover:shadow-[0_0_10px_rgba(100,241,187,0.25)]
-                  focus-visible:outline-none
-                  focus-visible:text-primary dark:focus-visible:text-primary-outline
-                  focus-visible:bg-primary/8 dark:focus-visible:bg-primary-outline/10
-                  focus-visible:ring-1 focus-visible:ring-primary/25 dark:focus-visible:ring-primary-outline/30
-                  focus-visible:shadow-[0_0_5px_rgba(3,89,74,0.15)] dark:focus-visible:shadow-[0_0_10px_rgba(100,241,187,0.25)]`
+              ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
+              : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
           }`}
           title="Notifications"
         >

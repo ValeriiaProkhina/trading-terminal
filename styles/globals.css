@@ -301,6 +301,11 @@
      using the html background. Match it to the app shell so there's no color gap. */
   html {
     background-color: var(--bg-base);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 }
 
@@ -346,17 +351,14 @@
   }
 
   body {
-    background-color: var(--background);
+    background-color: var(--bg-base);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* In dark mode the body background shows in the iOS home indicator zone, overscroll
-     bounce area, and any gaps between page sections. Align it with --bg-base (#1c2532)
-     so these areas match the app shell instead of appearing near-black (#232326). */
-  .dark body,
-  .dark html {
+  /* iOS home indicator / overscroll: body follows shell when html is .dark */
+  html.dark body {
     background-color: var(--bg-base);
   }
 }
@@ -1324,4 +1326,40 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .tradingview-widget-container iframe {
   height: 100% !important;
   width: 100% !important;
+}
+
+/*
+ * Mobile (max-width: 767px): disable ALL backdrop-filter — iOS Safari compositing.
+ * Desktop (min-width: 768px): unchanged.
+ *
+ * Glass / frosted utilities fall back to solid --bg-base so UI stays readable without blur.
+ */
+@media (max-width: 767px) {
+  /* Disable ALL backdrop blur effects on mobile */
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .tt-bg-base-glass {
+    background: var(--bg-base) !important;
+    background-color: var(--bg-base) !important;
+  }
+
+  .bg-glass {
+    background-color: var(--bg-base) !important;
+  }
+
+  .dark .dark\:bg-glass {
+    background-color: var(--bg-base) !important;
+  }
+
+  .tt-mobile-watchlist-header {
+    background-color: var(--bg-base) !important;
+  }
+
+  .exchanges-overlay-soft {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }

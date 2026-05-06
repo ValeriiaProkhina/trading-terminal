@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { Datafeed, GetUserIdFn, OnBarPriceFn, OnNoIntradayDataFn } from './datafeed';
 
 type IChartingLibraryWidget = any;
@@ -45,6 +45,8 @@ export function useTradingViewWidget({
   const isInitializingRef = useRef<boolean>(false);
   const initializationStartedRef = useRef<boolean>(false);
   const widgetCheckIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** Incremented on each theme apply so stale async changeTheme().then callbacks do not overwrite. */
+  const themeApplyGenerationRef = useRef(0);
   /** Pending resolution change when intraday data is unavailable (set before widget is ready, applied after) */
   const pendingResolutionRef = useRef<string | null>(null);
   const onReadyRef = useRef(onReady);
@@ -146,6 +148,11 @@ export function useTradingViewWidget({
     });
     datafeedRef.current = datafeedInstance;
 
+    const paneBgInit =
+      (typeof document !== 'undefined' &&
+        getComputedStyle(document.documentElement).getPropertyValue('--bg-base').trim()) ||
+      (isDarkMode ? '#1c2532' : '#f4f7fb');
+
     const widgetOptions = {
       symbol: initialSymbol,
       datafeed: datafeedInstance,
@@ -184,6 +191,7 @@ export function useTradingViewWidget({
         'mainSeriesProperties.priceLineWidth': 1,
         'mainSeriesProperties.priceLineColor': isDarkMode ? '#5B9CF6' : '#2962FF',
         'scalesProperties.showSeriesLastValue': true, // ценник на шкале Y
+        'paneProperties.background': paneBgInit,
         'paneProperties.legendProperties.showSeriesOHLC': false,
         'paneProperties.legendProperties.showBarChange': false,
       },
@@ -654,22 +662,69 @@ export function useTradingViewWidget({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Запускаем только один раз при монтировании
 
-  // Переключение темы на живом виджете
-  useEffect(() => {
+  // TradingView: changeTheme() returns Promise<void>. applyOverrides() MUST run after it resolves,
+  // otherwise the library reapplies its default pane colors and our --bg-base sync is lost until the next resize/navigation.
+  useLayoutEffect(() => {
     const widget = widgetRef.current;
     if (!widget || !widgetReady) return;
+
+    const paneBg =
+      getComputedStyle(document.documentElement).getPropertyValue('--bg-base').trim() ||
+      (isDarkMode ? '#1c2532' : '#f4f7fb');
     const newTheme = isDarkMode ? 'dark' : 'light';
+
+    const gen = ++themeApplyGenerationRef.current;
+
+    const applyPaneAndPrice = () => {
+      if (themeApplyGenerationRef.current !== gen) return;
+      try {
+        if (typeof widget.applyOverrides === 'function') {
+          widget.applyOverrides({
+            'paneProperties.background': paneBg,
+            'mainSeriesProperties.priceLineColor': isDarkMode ? '#5B9CF6' : '#2962FF',
+          });
+        }
+        if (typeof widget.resize === 'function') {
+          widget.resize();
+        }
+      } catch (_) {
+        /* ignore */
+      }
+      if (import.meta.env.DEV) {
+        console.debug('[useTradingViewWidget] chart theme applied', {
+          isDarkMode,
+          paneBg,
+          gen,
+        });
+      }
+    };
+
+    if (import.meta.env.DEV) {
+      console.debug('[useTradingViewWidget] theme sync start', {
+        isDarkMode,
+        newTheme,
+        paneBg,
+        widgetReady,
+      });
+    }
+
     try {
       if (typeof widget.changeTheme === 'function') {
-        widget.changeTheme(newTheme);
-      } else if (typeof widget.applyOverrides === 'function') {
-        widget.applyOverrides({ 'paneProperties.background': isDarkMode ? '#1a1a2e' : '#ffffff' });
+        void Promise.resolve(widget.changeTheme(newTheme))
+          .then(() => {
+            applyPaneAndPrice();
+            requestAnimationFrame(applyPaneAndPrice);
+          })
+          .catch(() => {
+            applyPaneAndPrice();
+          });
+      } else {
+        applyPaneAndPrice();
+        requestAnimationFrame(applyPaneAndPrice);
       }
-      // Update price line color for the new theme
-      if (typeof widget.applyOverrides === 'function') {
-        widget.applyOverrides({ 'mainSeriesProperties.priceLineColor': isDarkMode ? '#5B9CF6' : '#2962FF' });
-      }
-    } catch (_) { /* ignore */ }
+    } catch (_) {
+      applyPaneAndPrice();
+    }
   }, [isDarkMode, widgetReady]);
 
   // КРИТИЧНО: Отслеживаем изменения defaultSymbol и обновляем виджет

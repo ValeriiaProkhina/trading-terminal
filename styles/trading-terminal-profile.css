@@ -16,6 +16,14 @@
         overflow-hidden;
     }
 
+    /**
+     * Mobile profile is portaled to document.body. `backdrop-filter` on the header
+     * composites poorly on iOS Safari (blur smears into the dimmer / system chrome).
+     */
+    .tt-mobile-profile-drawer .tt-profile-header {
+        @apply backdrop-blur-none bg-base;
+    }
+
     /* subtle glass highlight */
     .tt-profile-header::after {
         content: "";

@@ -26,13 +26,11 @@ export function MobileBottomNav({
 
   return (
     <div
-      className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white dark:bg-base"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-base"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <nav
-        className="flex h-14 w-full items-stretch
-          bg-white/80 dark:bg-base
-          backdrop-blur-md
+        className="flex h-14 w-full items-stretch bg-base
           border-t border-gray-200/60 dark:border-white/[0.06]
           shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
         aria-label="Mobile navigation"

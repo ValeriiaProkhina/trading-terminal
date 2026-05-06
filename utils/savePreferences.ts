@@ -1,14 +1,16 @@
 import { authFetch } from './authFetch';
 
 /**
- * Fire-and-forget: persist UI preferences (language / theme) to the server.
- * Skips silently when the user is not logged in.
+ * Persist UI preferences (language / theme) to the server.
+ * Resolves when the request finishes (ok or error); skips silently when not logged in.
  */
 export function savePreferencesToServer(
   prefs: { preferred_language?: string; preferred_theme?: string },
-): void {
-  authFetch('/api/auth/me', {
+): Promise<void> {
+  const req = authFetch('/api/auth/me', {
     method: 'POST',
     body: JSON.stringify(prefs),
-  }).catch(() => {});
+  });
+  if (!req) return Promise.resolve();
+  return req.then(() => undefined).catch(() => undefined);
 }

@@ -6,12 +6,32 @@
     @apply flex-1 flex flex-col min-h-0;
   }
   .tt-portfolio-shell {
-    @apply flex-1 min-h-0 flex flex-col overflow-hidden
-  
-    bg-white/[0.04] dark:bg-white/[0.02]
-    backdrop-blur-xl
-  
-    border-l border-gray-200/80 dark:border-white/[0.08];
+    @apply relative isolate flex-1 min-h-0 flex flex-col overflow-hidden
+    border-l border-gray-200/80 dark:border-white/[0.08]
+    max-md:bg-base max-md:dark:bg-base
+    md:bg-white/[0.04] md:dark:bg-white/[0.02];
+  }
+
+  .tt-portfolio-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  @media (min-width: 768px) {
+    .tt-portfolio-shell::before {
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+  }
+
+  .tt-portfolio-shell > * {
+    position: relative;
+    z-index: 1;
   }
   .tt-portfolio-tabs {
     @apply relative flex
@@ -74,7 +94,8 @@
   
     border-b border-black/[0.04] dark:border-white/[0.06]
   
-    bg-white/80 dark:bg-dark-primary/80 backdrop-blur-sm;
+    max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
+    md:bg-white/80 md:dark:bg-dark-primary/80 md:backdrop-blur-sm;
   }
 
   .tt-portfolio-toolbar > div:first-child {
@@ -192,8 +213,8 @@
 
     text-gray-700 dark:text-gray-300
 
-    bg-white/80 dark:bg-white/[0.04]
-    backdrop-blur-sm
+    max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
+    md:bg-white/80 md:dark:bg-white/[0.04] md:backdrop-blur-sm
 
     border border-black/[0.06] dark:border-white/[0.08]
 
@@ -237,7 +258,8 @@
   .tt-portfolio-instrument-header {
     @apply px-3 py-3 md:px-4 cursor-pointer flex items-center justify-between flex-wrap gap-2
   
-      bg-white/75 dark:bg-white/[0.03] backdrop-blur-sm
+      max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
+      md:bg-white/75 md:dark:bg-white/[0.03] md:backdrop-blur-sm
   
       border-b border-black/[0.04] dark:border-white/[0.06]
   
@@ -490,9 +512,8 @@
   .tt-portfolio-closed-card {
     @apply py-3 px-3 rounded-xl
   
-      bg-white/80 dark:bg-white/[0.04]
-  
-      backdrop-blur-sm
+      max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
+      md:bg-white/80 md:dark:bg-white/[0.04] md:backdrop-blur-sm
   
       border border-black/[0.06] dark:border-white/[0.08]
   
@@ -564,9 +585,8 @@
   .tt-portfolio-pending-card {
     @apply text-sm text-gray-700 dark:text-gray-300 p-3 rounded-xl flex justify-between items-center gap-3
   
-      bg-white/80 dark:bg-white/[0.04]
-  
-      backdrop-blur-sm
+      max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
+      md:bg-white/80 md:dark:bg-white/[0.04] md:backdrop-blur-sm
   
       border border-amber-300/40 dark:border-amber-700/40
   
@@ -618,7 +638,7 @@
   }
 
   .tt-portfolio-alert-card {
-    @apply rounded-xl border p-3 text-sm backdrop-blur-sm
+    @apply rounded-xl border p-3 text-sm max-md:backdrop-blur-none md:backdrop-blur-sm
   
       transition-colors duration-200;
   }
@@ -661,5 +681,46 @@
 
   .tt-portfolio-alert-resolved {
     @apply mt-1 text-xs text-gray-400 dark:text-gray-500;
+  }
+}
+
+/*
+ * iOS Safari: portfolio backdrop-filter layers can composite above an otherwise
+ * top-stacked profile drawer. Temporarily strip backdrop-filter from portfolio
+ * chrome while the drawer is open (.drawer-open on .trading-terminal-root).
+ * Background colors are unchanged — only backdrop-filter is suppressed.
+ */
+.drawer-open .tt-portfolio-shell::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.drawer-open .tt-portfolio-toolbar,
+.drawer-open .tt-portfolio-pdf-btn,
+.drawer-open .tt-portfolio-instrument-header,
+.drawer-open .tt-portfolio-closed-card,
+.drawer-open .tt-portfolio-pending-card,
+.drawer-open .tt-portfolio-alert-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/*
+ * Mobile + portfolio only: `.tt-portfolio-shell` uses `isolate` and a full-bleed `::before`.
+ * Under the chart tab the stacking path differs; with portfolio visible under a transparent
+ * `.tt-instrument-header`, iOS Safari can mis-composite against the portaled profile overlay.
+ */
+@media (max-width: 767px) {
+  .drawer-open .tt-portfolio-shell {
+    isolation: auto !important;
+  }
+
+  .drawer-open .tt-portfolio-shell::before {
+    display: none !important;
+  }
+
+  .drawer-open .tt-portfolio-tabs .tt-mobile-tab-indicator {
+    visibility: hidden !important;
+    transition: none !important;
   }
 }

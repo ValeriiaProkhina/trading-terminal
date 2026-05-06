@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--
+      Single app-controlled theme-color (no duplicate name= metas).
+      We do NOT add prefers-color-scheme media variants: user theme can differ
+      from system theme; those would tint the wrong chrome. Theme is client-side
+      after first paint; boot script + syncThemeColorMeta align meta and surfaces.
+    -->
+    <meta name="theme-color" content="#f4f7fb" id="meta-theme-color" />
     <title>Frontegra Trading Terminal</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- iOS PWA: full-screen mode when added to Home Screen -->
@@ -20,9 +27,15 @@
         try {
           var saved = localStorage.getItem('theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (saved !== 'light' && prefersDark)) {
+          var isDark = saved === 'dark' || (saved !== 'light' && prefersDark);
+          if (isDark) {
             document.documentElement.classList.add('dark');
           }
+          var bg = isDark ? '#1c2532' : '#f4f7fb';
+          var tc = document.getElementById('meta-theme-color');
+          if (tc) tc.setAttribute('content', bg);
+          document.documentElement.style.backgroundColor = bg;
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         } catch (e) {}
       })();
     </script>

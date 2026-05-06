@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Language } from '../App';
 import { MobileBottomNav } from './trading/MobileBottomNav';
 import { MobileTopBar } from './trading/MobileTopBar';
@@ -71,6 +71,7 @@ interface MobileHomePageProps {
   ) => void;
   /** Open terminal trade tab with chart focused on this symbol (session + chart). */
   onOpenTradeForSymbol: (symbol: string) => void;
+  isDarkMode: boolean;
 }
 
 export function MobileHomePage({
@@ -78,6 +79,7 @@ export function MobileHomePage({
   language = 'en',
   onGoToTerminal,
   onOpenTradeForSymbol,
+  isDarkMode,
 }: MobileHomePageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
   const [showDeposit, setShowDeposit] = useState(false);
@@ -92,8 +94,12 @@ export function MobileHomePage({
     : null;
   const homeInitials = (typedUser?.username || '?')[0].toUpperCase();
 
+  useEffect(() => {
+    console.log('MobileHomePage render theme:', isDarkMode);
+  }, [isDarkMode]);
+
   return (
-    <div className="flex flex-col h-dvh bg-gray-50 dark:bg-base overflow-hidden">
+    <div className="flex flex-col h-dvh bg-base overflow-hidden">
       {/* 1 ── Header */}
       <MobileTopBar
         avatarUrl={homeAvatarUrl}
@@ -102,15 +108,19 @@ export function MobileHomePage({
         onNotificationsClick={() => onGoToTerminal('notifications')}
       />
 
-      <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] space-y-4">
+      <main
+        data-home-root="true"
+        className="flex-1 min-h-0 overflow-y-auto bg-base"
+      >
+        <div className="px-4 pt-3 pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] space-y-4">
 
         {/* 2 ── Segmented filter + search */}
         <div className="space-y-2">
-  <div className="w-full max-w-[220px] rounded-full p-[2px] dark:bg-base">
+  <div className="w-full max-w-[220px] rounded-full p-[2px] bg-base">
   <div
     className="hidden flex w-full rounded-full
-      bg-gray-100/70 dark:bg-glass
-      backdrop-blur
+      bg-base md:bg-glass
+      md:backdrop-blur
       border border-gray-200/60 dark:border-white/[0.06]"
     role="tablist"
     aria-label="Market filter"
@@ -213,6 +223,7 @@ export function MobileHomePage({
 
         {/* 9 ── Market tabs (existing) */}
         <MobileHomeMarketTabs language={language} onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
+        </div>
       </main>
 
       <MobileBottomNav
@@ -226,7 +237,7 @@ export function MobileHomePage({
       {/* Deposit slide-over */}
       {showDeposit && (
         <div
-          className="fixed inset-x-0 top-0 z-[210] flex flex-col bg-white dark:bg-elevated md:hidden"
+          className="fixed inset-x-0 top-0 z-[210] flex flex-col bg-base md:hidden"
           style={{ bottom: 'calc(3.5rem + env(safe-area-inset-bottom))' }}
         >
           <div

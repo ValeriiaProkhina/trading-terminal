@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
 import { TrendingUp, Briefcase, Menu, Bell, MessageSquare, Star, Heart, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
@@ -19,6 +19,8 @@ import { formatPrice } from '../utils/formatPrice';
 import { deriveIs247 } from '../utils/priceMapUtils';
 import { getIconForSymbol } from '../utils/getIconForSymbol';
 import { savePreferencesToServer } from '../utils/savePreferences';
+import { syncThemeColorMeta } from '../utils/syncThemeColorMeta';
+import { forceRepaint } from '../utils/forceRepaint';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
 import { MarketStatus, getMarketStatus } from './TradingTerminal/utils/marketStatus';
@@ -373,6 +375,8 @@ interface TradingTerminalProps {
   onUserUpdate?: (updatedUser: any) => void;
   language?: Language;
   setLanguage?: (lang: Language) => void;
+  isDarkMode: boolean;
+  setIsDarkMode: Dispatch<SetStateAction<boolean>>;
   onGoHome?: () => void;
   /** Increment to open profile panel from outside (e.g. MobileHomePage burger) */
   profileOpenTrigger?: number;
@@ -1659,7 +1663,7 @@ function generateFlatWavePath(): string {
   return 'M 0,30 Q 25,28 50,30 T 100,30';
 }
 
-export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger }: TradingTerminalProps = {}) {
+export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger }: TradingTerminalProps) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
@@ -1712,23 +1716,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const supportChatInputRef = useRef<HTMLTextAreaElement>(null);
   const supportChatListRef = useRef<HTMLDivElement>(null);
   
-  // Состояние темы
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'dark') return true;
-    if (saved === 'light') return false;
-    // По умолчанию проверяем системную тему
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-  
-  // Применяем тему к документу
-  useEffect(() => {
+  // Theme on <html> before paint so Tailwind dark: variants and var(--bg-base) match React state.
+  useLayoutEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+    syncThemeColorMeta();
   }, [isDarkMode]);
   
   useEffect(() => {
@@ -2249,14 +2244,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         } else if (data.id_upload_days_left !== undefined) {
           setDaysLeft(Math.max(0, Number(data.id_upload_days_left)));
         }
-        // Apply server-saved theme preference
-        const serverTheme = data.preferred_theme as string | undefined;
-        if (serverTheme === 'dark' || serverTheme === 'light') {
-          setIsDarkMode(prev => {
-            const want = serverTheme === 'dark';
-            if (prev !== want) return want;
-            return prev;
-          });
+        // Theme: localStorage wins over server (avoids stale /me after user toggle).
+        const localTheme = localStorage.getItem('theme');
+        if (localTheme === 'dark' || localTheme === 'light') {
+          setIsDarkMode(localTheme === 'dark');
+        } else {
+          const serverTheme = data.preferred_theme as string | undefined;
+          if (serverTheme === 'dark' || serverTheme === 'light') {
+            setIsDarkMode(serverTheme === 'dark');
+            try {
+              localStorage.setItem('theme', serverTheme);
+            } catch (_) {}
+          }
         }
         // Apply server-saved language preference
         const serverLang = data.preferred_language as string | undefined;
@@ -3166,6 +3165,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         profileFromHomeRef.current = false;
         onGoHome?.();
       }
+      forceRepaint();
     }, 300);
     return () => clearTimeout(tid);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -3190,6 +3190,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if (!showDesktopPanel) return;
     setDesktopProfilePanelClosing(true);
   }, [showDesktopPanel]);
+
+  /** Matches Tailwind `md` (768px): mobile profile drawer portals to document.body for Safari compositing. */
+  const [isTerminalMobileViewport, setIsTerminalMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsTerminalMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   /** Open profile panel when triggered from outside (e.g. MobileHomePage burger) */
   useEffect(() => {
@@ -4504,10 +4518,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     setIsMenuView(true);
   };
 
-  const onToggleTheme = () => {
+  const onToggleTheme = (closeProfileDrawer?: boolean) => {
     const newDark = !isDarkMode;
+    if (import.meta.env.DEV) {
+      console.debug('[TradingTerminal] theme toggle →', newDark ? 'dark' : 'light');
+    }
+    localStorage.setItem('theme', newDark ? 'dark' : 'light');
     setIsDarkMode(newDark);
-    savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
+    void savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
+    if (closeProfileDrawer) {
+      requestCloseDesktopProfilePanel();
+    }
   };
 
   const currentTitle =
@@ -5622,7 +5643,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <div className="space-y-4">
                 <ThemeToggleCard
                   isDarkMode={isDarkMode}
-                  onToggle={onToggleTheme}
+                  onToggle={() => onToggleTheme(true)}
                   t={t}
                 />
               </div>
@@ -5726,6 +5747,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         setProfileTab('profile');
         setProfileSection('verification');
         setIsMenuView(false);
+        if (!isTerminalMobileViewport) forceRepaint();
       }}
       className="flex items-center gap-2 pl-2.5 pr-2.5 py-1.5 rounded-xl relative w-full
         bg-primary/10 dark:bg-primary-outline/10
@@ -5764,9 +5786,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     </button>
   );
 
+  const isDrawerOpen = showDesktopPanel || desktopProfilePanelClosing;
+
   return (
     <>
-    <div className="flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] md:pb-0">
+    <div
+      className={cn(
+        'trading-terminal-root flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative bg-base pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] md:pb-0',
+        isDrawerOpen && 'drawer-open',
+      )}
+    >
       {/* Mobile Header */}
       <MobileTopBar
         menuOpen={showDesktopPanel}
@@ -5794,12 +5823,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           requestCloseDesktopProfilePanel();
         }}
         onNotificationsClick={() => {
-          setShowNotificationsPanel(!showNotificationsPanel);
-          if (!showNotificationsPanel) {
-            loadNotifications();
-            requestCloseDesktopProfilePanel();
-            setShowFloatingChatPanel(false);
-          }
+          setShowNotificationsPanel((wasOpen) => {
+            if (!wasOpen) {
+              loadNotifications();
+              requestCloseDesktopProfilePanel();
+              setShowFloatingChatPanel(false);
+            }
+            return !wasOpen;
+          });
         }}
       />
 
@@ -5893,7 +5924,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     <ThemeToggleCard
       sidebarRail
       isDarkMode={isDarkMode}
-      onToggle={onToggleTheme}
+      onToggle={() => onToggleTheme()}
       t={t}
     />
   </div>
@@ -5925,7 +5956,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main content */}
-      <div className={`flex-1 min-h-0 min-w-0 flex flex-col bg-gray-50 dark:bg-base text-gray-900 dark:text-gray-100 overflow-hidden${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
+      <div className={`flex-1 min-h-0 min-w-0 flex flex-col bg-base text-gray-900 dark:text-gray-100 overflow-hidden${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
 
       {/* Top Header Bar */}
       <div className="w-full shrink-0 dark:bg-elevated">
@@ -6101,12 +6132,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         <button
           type="button"
           onClick={() => {
-            setShowNotificationsPanel(!showNotificationsPanel);
-            if (!showNotificationsPanel) {
-              loadNotifications();
-              requestCloseDesktopProfilePanel();
-              setShowFloatingChatPanel(false);
-            }
+            setShowNotificationsPanel((wasOpen) => {
+              if (!wasOpen) {
+                loadNotifications();
+                requestCloseDesktopProfilePanel();
+                setShowFloatingChatPanel(false);
+              }
+              return !wasOpen;
+            });
           }}
           className={`group relative rounded-lg p-2.5 transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
             showNotificationsPanel
@@ -6661,12 +6694,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <button
                   type="button"
                   onClick={() => {
-                    closeWatchlist();
-                    setShowNotificationsPanel(false);
-                    setShowFloatingChatPanel(false);
-                    setDesktopProfilePanelClosing(false);
-                    setIsMenuView(true);
-                    setShowDesktopPanel(true);
+                    if (!showDesktopPanel) {
+                      setShowNotificationsPanel(false);
+                      setShowFloatingChatPanel(false);
+                      setDesktopProfilePanelClosing(false);
+                      setIsMenuView(true);
+                      setShowDesktopPanel(true);
+                      return;
+                    }
+                    if (desktopProfilePanelClosing) {
+                      setDesktopProfilePanelClosing(false);
+                      return;
+                    }
+                    requestCloseDesktopProfilePanel();
                   }}
                   className="relative shrink-0 h-8 w-8 rounded-full overflow-hidden
                     ring-2 ring-gray-200/70 dark:ring-white/[0.12]
@@ -8058,6 +8098,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             type="button"
             aria-label={t.orderCancel || 'Close'}
             className="tt-order-panel-backdrop"
+            style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
             onClick={() => closeOrderPanel()}
           />
           <div className={`tt-order-panel tt-scrollbar-glass${orderPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
@@ -8594,6 +8635,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             type="button"
             aria-label={t.orderCancel || 'Close'}
             className="tt-order-panel-backdrop"
+            style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
             onClick={() => closeSellPanel()}
           />
           <div className={`tt-order-panel tt-scrollbar-glass${sellPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
@@ -9118,12 +9160,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Profile Panel backdrop — removed */}
 
-      {/* Mobile: dim layer behind floating notifications/chat (matches watchlist/order backdrop idea) */}
+      {/*
+        Notifications + support chat drawer — portal to document.body.
+        Without this, on iOS the fixed layer can sit under the chart / get clipped by the
+        mobile shell overflow-y-auto + flex stacking; panel state toggles but UI stays hidden
+        until a tab change forces a repaint/layout shift.
+      */}
+      {createPortal(
+        <>
       {(showFloatingChatPanel || showNotificationsPanel) && (
         <button
           type="button"
           aria-label={t.cancel || 'Close'}
-          className="md:hidden fixed inset-0 z-[250] bg-black/40 backdrop-blur-[2px] m-0 appearance-none border-0 p-0 cursor-pointer"
+          className="md:hidden fixed inset-0 z-[250] m-0 cursor-pointer appearance-none border-0 bg-transparent p-0"
+          style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
           onClick={() => {
             setShowNotificationsPanel(false);
             setShowFloatingChatPanel(false);
@@ -9131,18 +9181,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         />
       )}
 
-      {/* Profile Panel Inline Sidebar — content moved to profileContent const */}
       <div
-        className={`
-        fixed right-0 top-0
-        w-full md:max-w-80 h-full min-h-0
-        z-[251] md:z-[70]
-        border-l border-black/[0.06] dark:border-white/10
-        max-md:bg-base md:bg-white/80 md:dark:bg-elevated md:backdrop-blur-xl
-        flex flex-col
-        transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
-        ${(showFloatingChatPanel || showNotificationsPanel) ? 'translate-x-0' : 'translate-x-full'}
-      `}
+        className={cn(
+          'tt-mobile-notifications-drawer fixed top-0 z-[251] flex h-full min-h-0 w-full flex-col',
+          'border-l border-black/[0.06] dark:border-white/10',
+          'max-md:bg-base md:z-[70] md:max-w-80 md:bg-white/80 md:dark:bg-elevated md:backdrop-blur-xl',
+          // Mobile: slide via `right` (tokens in trading-terminal.css)
+          'max-md:left-auto',
+          (showFloatingChatPanel || showNotificationsPanel) ? 'max-md:right-0' : 'max-md:-right-full',
+          // Desktop: anchored right + translate (same duration/easing via CSS class)
+          'md:right-0 md:left-auto',
+          (showFloatingChatPanel || showNotificationsPanel) ? 'md:translate-x-0' : 'md:translate-x-full',
+        )}
       >
           {showNotificationsPanel ? (
             /* Нотифікації */
@@ -9314,6 +9364,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
           )}
         </div>
+        </>,
+        document.body
+      )}
 
       {/* General Confirm Dialog */}
       {createPortal(
@@ -9476,23 +9529,28 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       </div>
     </div>
 
-      {/* Mobile panel — outside overflow-hidden */}
-      <div
-        className={`md:hidden fixed inset-0 z-[250] ${
-          profilePanelSlideOpen || desktopProfilePanelClosing
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="absolute inset-0 bg-black/50" role="presentation" onClick={() => requestCloseDesktopProfilePanel()} />
-        <div
-          className={`absolute top-0 left-0 h-full min-h-0 w-full md:max-w-[420px] bg-white dark:bg-base z-[251] flex flex-col shadow-2xl overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-            profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
-        >
-          {profileContent}
-        </div>
-      </div>
+      {/* Mobile panel — unmount when closed (avoids WebKit stale compositor layers from opacity-hidden fixed subtree) */}
+      {(showDesktopPanel || desktopProfilePanelClosing) &&
+        (isTerminalMobileViewport
+          ? createPortal(
+              <div className="fixed inset-0 z-[9999]">
+                <div
+                  className="absolute inset-0 z-0 bg-transparent"
+                  role="presentation"
+                  onClick={() => requestCloseDesktopProfilePanel()}
+                />
+                <div
+                  className={cn(
+                    'tt-mobile-profile-drawer fixed top-0 left-0 z-[1] h-full min-h-0 w-full flex flex-col bg-base shadow-2xl overflow-hidden',
+                    profilePanelSlideOpen ? 'left-0' : '-left-full',
+                  )}
+                >
+                  {profileContent}
+                </div>
+              </div>,
+              document.body,
+            )
+          : null)}
 
       {/* Mobile Asset Page */}
       {showMobileAssetPage && (

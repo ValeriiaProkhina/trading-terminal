@@ -2,15 +2,27 @@
  * Trading terminal — layout chrome (mobile top bar, desktop icon rail) + category list.
  * Extracted from TradingTerminal.tsx for easier tuning without touching TSX.
  */
+
+/* Single source for sliding drawers: mobile uses position (left/right), desktop may use transform. */
+:root {
+  --tt-mobile-drawer-duration: 300ms;
+  --tt-mobile-drawer-easing: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tt-mobile-drawer-duration: 0.01ms;
+  }
+}
+
 @layer components {
   /** Narrow left rail — menu / trade / portfolio / notifications (desktop only). */
   .tt-terminal-sidebar-rail {
-    @apply hidden md:flex w-[4.5rem] shrink-0 flex-col items-center gap-4 py-6 bg-white dark:bg-base h-screen relative z-50 border-r border-gray-200 dark:border-white/[0.06];
+    @apply hidden md:flex w-[4.5rem] shrink-0 flex-col items-center gap-4 py-6 bg-base h-screen relative z-50 border-r border-gray-200 dark:border-white/[0.06];
   }
 
   /** Top bar with hamburger + logo + quick actions (mobile only). */
   .tt-terminal-mobile-topbar {
-    @apply flex md:hidden items-center justify-between h-14 bg-white shrink-0 z-50;
+    @apply flex md:hidden items-center justify-between h-14 bg-base shrink-0 z-50;
   }
 
   /* Only in standalone PWA mode does the viewport extend behind the status bar/notch.
@@ -22,8 +34,33 @@
     }
   }
 
-  .dark .tt-terminal-mobile-topbar {
-    background-color: var(--bg-base);
+  /**
+   * Profile drawer open: iOS Safari stacks mobile header (translateZ + portfolio isolate +
+   * ::before / tab-indicator transforms) in a way that can leave a stale blurred band above
+   * the portaled drawer only when Portfolio content is under the header. Strip promotion & blur.
+   */
+  .drawer-open .tt-terminal-mobile-topbar {
+    transform: none !important;
+    -webkit-transform: none !important;
+    will-change: auto !important;
+  }
+
+  .drawer-open .tt-terminal-mobile-topbar > div {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /*
+   * Portfolio tab: instrument toolbar stays visible above `.tt-portfolio-shell` but uses
+   * `bg-transparent`, so Safari composites it with the isolated portfolio subtree + dimmer.
+   * Solid fill while the profile drawer is open avoids the blurred / smeared top band.
+   */
+  @media (max-width: 767px) {
+    .drawer-open .tt-instrument-header {
+      background-color: var(--bg-base) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
   }
 
   .tt-categories-column {
@@ -383,9 +420,11 @@
     @apply text-black dark:text-white font-medium;
   }
 
-  /** Mobile watchlist overlay — backdrop, panel, header (matches inline Tailwind). */
+  /** Mobile watchlist overlay — phone: transparent scrim (iOS); tablet md–lg: dim + optional blur. */
   .tt-mobile-watchlist-overlay-backdrop {
-    @apply lg:hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50;
+    @apply lg:hidden fixed inset-0 z-50
+    max-md:bg-transparent md:bg-black/40
+    max-md:backdrop-blur-none md:backdrop-blur-[2px];
   }
   
   /**
@@ -398,7 +437,7 @@
     overflow-x-hidden overflow-y-auto
     flex flex-col
     max-md:rounded-none md:rounded-l-2xl
-    bg-white dark:bg-base
+    bg-base
     border border-gray-200/70 dark:border-white/[0.06]
     shadow-[0_10px_30px_rgba(0,0,0,0.10)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.6)];
   }
@@ -410,9 +449,17 @@
 
   .tt-mobile-watchlist-header {
     @apply flex min-h-0 w-full shrink-0 h-14 items-center justify-between px-3 py-2
-    bg-white/80 dark:bg-base
-    backdrop-blur-xl
+    max-md:backdrop-blur-none md:backdrop-blur-xl
     border-b border-gray-200/60 dark:border-white/[0.06];
+    background-color: color-mix(in srgb, var(--bg-base) 80%, transparent);
+  }
+
+  /**
+   * Frosted bar using --bg-base at 80% opacity.
+   * Use instead of Tailwind `bg-base/80`: @apply cannot reference that combo when `base` is a CSS variable.
+   */
+  .tt-bg-base-glass {
+    background-color: color-mix(in srgb, var(--bg-base) 80%, transparent);
   }
   
   .tt-mobile-watchlist-title {
@@ -804,7 +851,7 @@
 
     min-h-[400px] md:min-h-0
 
-    bg-white dark:bg-base
+    bg-base
 
     border-l border-black/[0.04]
     dark:border-white/[0.06];
@@ -818,19 +865,15 @@
   .tt-chart-loading {
     @apply absolute inset-0 z-10
     flex items-center justify-center
-    bg-white/70
     backdrop-blur-sm;
-  }
-
-  .dark .tt-chart-loading {
-    background-color: color-mix(in srgb, var(--bg-base) 80%, transparent);
+    background-color: color-mix(in srgb, var(--bg-base) 72%, transparent);
   }
 
   .tt-chart-error {
     @apply flex-1 flex items-center justify-center
     min-h-[300px] md:min-h-0
 
-    bg-white dark:bg-base
+    bg-base
 
     text-gray-700 dark:text-gray-100;
   }
@@ -863,9 +906,11 @@
     backdrop-blur-sm dark:backdrop-blur-none;
   }
 
-  /* Dim layer behind order/sell sheets — mobile only (desktop shows chart behind panel). */
+  /* Dim tap-catcher behind order/sell sheets — mobile only (md:hidden).
+   * Translucent black over chart/portfolio causes iOS Safari compositing / “blur band”;
+   * keep hit-target, no fill (same approach as notifications profile scrim). */
   .tt-order-panel-backdrop {
-    @apply md:hidden fixed inset-0 z-[99] md:z-[34] bg-black/40 backdrop-blur-[2px]
+    @apply md:hidden fixed inset-0 z-[99] md:z-[34] bg-transparent backdrop-blur-none
     m-0 appearance-none border-0 p-0 cursor-pointer;
   }
 
@@ -881,27 +926,66 @@
     shadow-2xl translate-x-0;
   }
 
-  /* Slide-in from right on mount; slide-out via --exiting class. */
-  .tt-order-panel {
-    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @starting-style {
+  /* Desktop: slide via transform. Mobile (≤767px): `right` only — same easing/duration as other drawers (Safari). */
+  @media (min-width: 768px) {
     .tt-order-panel {
-      transform: translateX(100%);
+      transition: transform var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
+    }
+
+    @starting-style {
+      .tt-order-panel {
+        transform: translateX(100%);
+      }
     }
   }
 
-  /* Exit: slide back off-screen. */
+  @media (max-width: 767px) {
+    .tt-order-panel {
+      transition: right var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
+      transform: none !important;
+    }
+
+    @starting-style {
+      .tt-order-panel:not(.tt-order-panel--exiting) {
+        right: -100%;
+      }
+    }
+
+    .tt-order-panel--exiting {
+      transform: none !important;
+      right: -100% !important;
+    }
+  }
+
+  /* Exit: slide off-screen to the right (transform on md+; mobile uses rule above). */
   .tt-order-panel--exiting {
     @apply translate-x-full pointer-events-none;
+  }
+
+  /** Profile + notifications/chat portaled drawers — shared transition tokens (max-width matches terminal mobile). */
+  @media (max-width: 767px) {
+    .tt-mobile-profile-drawer {
+      transition: left var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
+    }
+
+    .tt-mobile-notifications-drawer {
+      transition: right var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .tt-mobile-notifications-drawer {
+      transition: transform var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
+    }
   }
 
   /* Respect OS-level "reduce motion" preference — suppress slide transitions */
   @media (prefers-reduced-motion: reduce) {
     .tt-mobile-watchlist-panel,
-    .tt-order-panel {
-      transition: none;
+    .tt-order-panel,
+    .tt-mobile-profile-drawer,
+    .tt-mobile-notifications-drawer {
+      transition: none !important;
     }
   }
 
@@ -1218,13 +1302,14 @@
    */
   .tt-modal-backdrop {
     @apply fixed inset-0 z-[9999] flex items-center justify-center p-4
-    bg-black/60 backdrop-blur-[2px]
+    max-md:bg-transparent md:bg-black/60
+    max-md:backdrop-blur-none md:backdrop-blur-[2px]
     transition-opacity duration-200;
   }
 
-  /** Softer dim + less blur — use alongside `.tt-modal-backdrop` when stacking or for lighter feel */
+  /** Softer dim + no blur — desktop only tint; mobile transparent scrim. */
   .tt-modal-backdrop--soft {
-    @apply bg-black/45 backdrop-blur-none;
+    @apply max-md:bg-transparent md:bg-black/45 backdrop-blur-none;
   }
 
   .tt-modal-panel {
@@ -2028,23 +2113,23 @@
   text-gray-900 dark:text-white
   placeholder:text-gray-500
 
-  bg-gray-100/80 dark:bg-white/[0.04]
-
   border border-gray-200/70 dark:border-white/[0.06]
 
   outline-none ring-0
 
   transition-all duration-200 ease-out;
 
-  /* HOVER */
-  @apply hover:bg-gray-100
-  dark:hover:bg-[var(--tt-hover-bg)];
+  background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent);
 
-  /* FOCUS — ТВОЙ СИСТЕМНИЙ */
-  @apply focus:outline-none
-  focus:bg-white
-  dark:focus:bg-white/[0.05]
+  /* HOVER / FOCUS — тільки токени теми, без bg-gray-* / bg-white */
+}
 
-  focus:ring-2 focus:ring-primary/30
+.tt-search-input-home:hover {
+  background-color: color-mix(in srgb, var(--bg-hover) 80%, transparent);
+}
+
+.tt-search-input-home:focus {
+  @apply outline-none ring-2 ring-primary/30
   dark:focus:ring-primary-outline/70;
+  background-color: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
 }

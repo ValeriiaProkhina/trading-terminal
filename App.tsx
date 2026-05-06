@@ -88,6 +88,12 @@ function App() {
   const [contactFormOpen, setContactFormOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [, setAuthToken] = useState<string | null>(null);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
 
   useEffect(() => {
     // Check if user is already logged in
@@ -261,6 +267,8 @@ function App() {
             onUserUpdate={handleUserUpdate}
             language={language}
             setLanguage={handleSetLanguage}
+            isDarkMode={isDarkMode}
+            setIsDarkMode={setIsDarkMode}
             profileOpenTrigger={profileOpenTrigger}
             notificationsOpenTrigger={notificationsOpenTrigger}
             mobileTabTrigger={mobileTabTrigger}
@@ -268,12 +276,13 @@ function App() {
             onGoHome={() => updateCurrentPage('mobile-home')}
           />
           {currentPage === 'mobile-home' && (
-            <div className="fixed inset-0 z-[200] md:hidden flex flex-col">
+            <div className="fixed inset-0 z-[200] md:hidden flex flex-col bg-base">
               <MobileHomePage
                 user={user}
                 onLogout={handleLogout}
                 language={language}
                 setLanguage={handleSetLanguage}
+                isDarkMode={isDarkMode}
                 onOpenTradeForSymbol={(symbol) => {
                   setInstrumentSelectTrigger({ symbol, seq: Date.now() });
                   setMobileTabTrigger({ tab: 'trade', seq: Date.now() });
