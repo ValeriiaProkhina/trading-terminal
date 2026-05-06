@@ -160,37 +160,59 @@
     transform: translateX(0);
   }
 
-  /** Hover / focus: align with .tt-watchlist-item--idle:hover + .dark watchlist row (no primary ring). */
-  .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
-    background-color: var(--interactive-hover);
-    border-color: var(--border-subtle);
-    box-shadow: none;
+  /**
+   * Hover only when the device can actually hover (mouse / trackpad).
+   * On touch, :hover sticks while scrolling — keep hover neutral (gray), green tint on :active only.
+   * No focus-visible ring on these rows (keyboard focus looks like default state).
+   */
+  @media (hover: hover) and (pointer: fine) {
+    .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+      background-color: color-mix(in srgb, var(--bg-hover) 38%, var(--bg-glass) 62%);
+      border-color: var(--border-subtle);
+      box-shadow: none;
+    }
+
+    .dark .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+      background-color: var(--tt-hover-bg) !important;
+      border-color: var(--border-subtle);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-subtle) 65%, transparent);
+    }
+
+    .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
+      background-color: color-mix(in srgb, var(--interactive-active) 68%, transparent);
+      border-color: var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--border-subtle);
+    }
+
+    .dark .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
+      background-color: var(--tt-active-bg-strong) !important;
+    }
+
+    .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) .tt-profile-menu-icon {
+      opacity: 0.85;
+    }
+
+    .tt-profile-menu-item--logout:hover {
+      @apply text-red-700;
+      background-color: color-mix(in srgb, rgb(239 68 68) 10%, transparent);
+      border-color: color-mix(in srgb, rgb(239 68 68) 22%, transparent);
+      box-shadow: inset 0 1px 0 color-mix(in srgb, rgb(239 68 68) 12%, transparent);
+    }
+
+    .dark .tt-profile-menu-item--logout:hover {
+      @apply text-red-300;
+      background-color: color-mix(in srgb, rgb(239 68 68) 10%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(239 68 68) 18%, transparent);
+    }
+
+    .tt-profile-menu-item--logout:hover .tt-profile-menu-icon {
+      opacity: 1;
+    }
   }
 
-  .dark .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
-    background-color: var(--tt-hover-bg) !important;
-    border-color: var(--border-subtle);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-subtle) 65%, transparent);
-  }
-
-  .tt-profile-menu-item:focus-visible:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
-    background-color: var(--interactive-hover);
-    border-color: var(--border-strong);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-  }
-
-  .dark .tt-profile-menu-item:focus-visible:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
-    background-color: var(--tt-hover-bg) !important;
-    border-color: var(--border-subtle);
-    box-shadow: inset 0 0 0 1px var(--border-subtle);
-  }
-
-  .tt-profile-menu-item--active:focus-visible:not(.tt-profile-menu-item--logout) {
-    background-color: color-mix(in srgb, var(--interactive-active) 55%, transparent);
-    border-color: var(--border-strong);
-    box-shadow:
-      inset 0 1px 0 var(--border-subtle),
-      inset 0 0 0 1px var(--border-strong);
+  .tt-profile-menu-item:focus,
+  .tt-profile-menu-item:focus-visible {
+    outline: none;
   }
 
   /** Active: light = subtle token fill; .dark = same tokens as strict watchlist row. */
@@ -201,43 +223,46 @@
     transform: translateX(2px);
   }
 
-  .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
-    background-color: color-mix(in srgb, var(--interactive-active) 68%, transparent);
-    border-color: var(--border-strong);
-    box-shadow: inset 0 1px 0 var(--border-subtle);
-  }
-
   .dark .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout) {
     background-color: var(--tt-active-bg) !important;
     border-color: var(--tt-active-border) !important;
     box-shadow: inset 0 1px 0 var(--tt-active-bg);
   }
 
-  .dark .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
-    background-color: var(--tt-active-bg-strong) !important;
-  }
-
-  .dark .tt-profile-menu-item--active:focus-visible:not(.tt-profile-menu-item--logout) {
-    background-color: var(--tt-active-bg) !important;
-    border-color: var(--tt-active-border) !important;
-    box-shadow:
-      inset 0 1px 0 var(--tt-active-bg),
-      inset 0 0 0 1px var(--border-strong);
-  }
-
-  .tt-profile-menu-item:active:not(.tt-profile-menu-item--logout) {
+  /** Press: green / mint flash (light uses --interactive-*; dark uses strict list accent tokens). */
+  .tt-profile-menu-item:active:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+    background-color: color-mix(in srgb, var(--interactive-active) 78%, transparent);
+    border-color: var(--border-strong);
+    box-shadow: inset 0 1px 0 var(--border-subtle);
     transform: scale(0.985);
   }
 
   .tt-profile-menu-item--active:active:not(.tt-profile-menu-item--logout) {
+    background-color: color-mix(in srgb, var(--interactive-hover-strong) 55%, var(--interactive-active) 45%);
+    border-color: var(--border-strong);
+    box-shadow: inset 0 1px 0 var(--border-subtle);
     transform: translateX(2px) scale(0.985);
   }
 
   .dark .tt-profile-menu-item:active:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+    background-color: var(--tt-hover-accent-bg) !important;
+    border-color: var(--tt-hover-accent-border) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(100, 241, 187, 0.08),
+      inset 0 0 0 1px rgba(100, 241, 187, 0.14);
     transform: scale(var(--tt-press-scale));
   }
 
   .dark .tt-profile-menu-item--active:active:not(.tt-profile-menu-item--logout) {
+    background: linear-gradient(
+      180deg,
+      rgba(100, 241, 187, 0.22),
+      rgba(100, 241, 187, 0.1)
+    ) !important;
+    border-color: var(--tt-hover-accent-border) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 2px 8px rgba(0, 0, 0, 0.2);
     transform: translateX(2px) scale(var(--tt-press-scale));
   }
 
@@ -248,14 +273,7 @@
     transition: opacity 140ms ease;
   }
 
-  .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) .tt-profile-menu-icon,
-  .tt-profile-menu-item:focus-visible:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) .tt-profile-menu-icon {
-    opacity: 0.85;
-  }
-
-  .tt-profile-menu-item--active .tt-profile-menu-icon,
-  .tt-profile-menu-item--active:hover .tt-profile-menu-icon,
-  .tt-profile-menu-item--active:focus-visible .tt-profile-menu-icon {
+  .tt-profile-menu-item--active .tt-profile-menu-icon {
     opacity: 1;
   }
 
@@ -270,32 +288,9 @@
     border-color: var(--border-subtle);
   }
 
-  .tt-profile-menu-item--logout:hover {
-    @apply text-red-700;
-    background-color: color-mix(in srgb, rgb(239 68 68) 10%, transparent);
-    border-color: color-mix(in srgb, rgb(239 68 68) 22%, transparent);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, rgb(239 68 68) 12%, transparent);
-  }
-
-  .dark .tt-profile-menu-item--logout:hover {
-    @apply text-red-300;
-    background-color: color-mix(in srgb, rgb(239 68 68) 10%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(239 68 68) 18%, transparent);
-  }
-
-  .tt-profile-menu-item--logout:focus-visible {
-    @apply ring-2 ring-inset ring-red-400/45 dark:ring-red-400/35;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(239 68 68) 25%, transparent);
-  }
-
   .tt-profile-menu-item--logout .tt-profile-menu-icon {
     @apply text-red-600 dark:text-red-400;
     opacity: 0.88;
-  }
-
-  .tt-profile-menu-item--logout:hover .tt-profile-menu-icon,
-  .tt-profile-menu-item--logout:focus-visible .tt-profile-menu-icon {
-    opacity: 1;
   }
 
   @media (max-width: 768px) {

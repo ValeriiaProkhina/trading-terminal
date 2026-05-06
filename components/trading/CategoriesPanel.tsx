@@ -29,14 +29,20 @@ export const CategoriesPanel: React.FC<CategoriesPanelProps> = ({ language }) =>
       { id: 'crypto', icon: '₿', label: t.categories.crypto },
       { id: 'stock', icon: '📈', label: t.categories.shares || 'Shares' },
       { id: 'ipo', icon: '📈', label: 'IPO' },
-      { id: 'etf', icon: '📊', label: t.categories.etfs || 'ETF' },
-      { id: 'indices', icon: '📊', label: t.categories.indices }
+      { id: 'indices', icon: '📊', label: t.categories.indices },
     ];
-    
-    // Показываем только те категории, в которых есть инструменты (кроме favorites)
-    return allCategories.filter(cat => 
-      cat.id === 'favorites' || availableCategories.has(cat.id)
-    );
+
+    return allCategories.filter((cat) => {
+      if (cat.id === 'favorites') return true;
+      if (cat.id === 'stock') {
+        return (
+          availableCategories.has('stock') ||
+          availableCategories.has('stocks') ||
+          availableCategories.has('etf')
+        );
+      }
+      return availableCategories.has(cat.id);
+    });
   }, [availableCategories, t.categories]);
   
   return (

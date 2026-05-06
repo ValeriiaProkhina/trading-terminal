@@ -1371,47 +1371,6 @@ function getProfileMenuGroups(t: Record<string, any>): ProfileMenuGroup[] {
   ];
 }
 
-/** Whether this profile menu row matches the current tab + section (for `tt-profile-menu-item--active`). */
-function isProfileMenuItemActive(
-  item: ProfileMenuItem,
-  profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support',
-  profileSection:
-    | 'account'
-    | 'verification'
-    | 'referral'
-    | 'rewards'
-    | 'withdrawal'
-    | 'withdrawal-history'
-    | 'withdrawal-management'
-    | 'deposit'
-    | 'deposit-history'
-    | 'language'
-    | 'theme'
-    | null,
-): boolean {
-  if (item.tab !== profileTab) return false;
-  if (item.tab === 'settings' && item.id === 'settings') return profileSection === 'language';
-  if (item.tab === 'profile') {
-    if (item.id === 'my-account') return profileSection === 'account';
-    if (item.id === 'verification') return profileSection === 'verification';
-    if (item.id === 'referral') return profileSection === 'referral';
-    if (item.id === 'rewards') return profileSection === 'rewards';
-    return false;
-  }
-  if (item.tab === 'deposit') {
-    if (item.id === 'deposit-new') return profileSection === 'deposit';
-    if (item.id === 'deposit-history') return profileSection === 'deposit-history';
-    return false;
-  }
-  if (item.tab === 'withdrawal') {
-    if (item.id === 'withdrawal') return profileSection === 'withdrawal';
-    if (item.id === 'withdrawal-history') return profileSection === 'withdrawal-history';
-    return false;
-  }
-  if (item.tab === 'support' && item.id === 'support') return true;
-  return false;
-}
-
 /** Mobile profile inner header — titles by section (fallback «Настройки профиля»). */
 const PROFILE_SECTION_TITLES: Record<string, string> = {
   main: 'Настройки профиля',
@@ -1433,7 +1392,6 @@ const PROFILE_SECTION_TITLES: Record<string, string> = {
 
 function ProfilePanelTabs({
   profileTab,
-  profileSection,
   setProfileTab,
   setProfileSection,
   setIsMenuView,
@@ -1442,19 +1400,6 @@ function ProfilePanelTabs({
   onLogoutClick,
 }: {
   profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support';
-  profileSection:
-    | 'account'
-    | 'verification'
-    | 'referral'
-    | 'rewards'
-    | 'withdrawal'
-    | 'withdrawal-history'
-    | 'withdrawal-management'
-    | 'deposit'
-    | 'deposit-history'
-    | 'language'
-    | 'theme'
-    | null;
   setProfileTab: (tab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support') => void;
   setProfileSection: React.Dispatch<
     React.SetStateAction<
@@ -1505,8 +1450,8 @@ function ProfilePanelTabs({
             </div>
             <div className="flex min-h-0 flex-col gap-1.5">
               {visibleItems.map((item) => {
+                /* Overview menu only: do not tie --active to profileSection (it stays set after Back). */
                 const ItemIcon = item.icon;
-                const menuItemActive = isProfileMenuItemActive(item, profileTab, profileSection);
                 return (
                   <div key={item.id} className="tt-profile-menu-item-row">
                     <button
@@ -1539,7 +1484,7 @@ function ProfilePanelTabs({
                         setProfileTab(item.tab);
                         setIsMenuView(false);
                       }}
-                      className={`tt-profile-menu-item${menuItemActive ? ' tt-profile-menu-item--active' : ''}`}
+                      className="tt-profile-menu-item"
                     >
                       {ItemIcon ? <ItemIcon className="tt-profile-menu-icon" aria-hidden /> : null}
                       <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
@@ -1558,7 +1503,7 @@ function ProfilePanelTabs({
             <div className="tt-profile-menu-item-row">
               <button
                 type="button"
-                className={`tt-profile-menu-item${profileSection === 'theme' && profileTab === 'settings' ? ' tt-profile-menu-item--active' : ''}`}
+                className="tt-profile-menu-item"
                 onClick={() => {
                   setProfileSection('theme');
                   setProfileTab('settings');
@@ -1771,6 +1716,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [selectedInstrument, setSelectedInstrument] = useState<string | null>(() => sessionStorage.getItem('trading_instrument'));
   const [savedSelectedInstrument, setSavedSelectedInstrument] = useState<string | null>(null); // Сохраняем выбранный инструмент при переключении
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  /** Окремої вкладки ETF більше немає — «Акції & ETF» = stock + merged API. */
+  useEffect(() => {
+    if (selectedCategory === 'etf') setSelectedCategory('stock');
+  }, [selectedCategory]);
   const [watchlistProfileSymbol, setWatchlistProfileSymbol] = useState<string | null>(null);
   const [selectedSidebar, setSelectedSidebar] = useState<string>(() => sessionStorage.getItem('trading_sidebar') || 'trades');
   const [showBanner, setShowBanner] = useState(true);
@@ -1829,6 +1778,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   exchangeFilterRef.current = exchangeFilter;
   const watchlistExchangeFilterRef = useRef<string>('');
   watchlistExchangeFilterRef.current = watchlistExchangeFilter;
+  /**
+   * Паралельні offset для GET /api/instruments при одній вкладці «Акції & ETF» (stock + etf).
+   */
+  const stockEtfMergeRef = useRef({
+    stockOffset: 0,
+    etfOffset: 0,
+    stockTotal: null as number | null,
+    etfTotal: null as number | null,
+  });
   // История цен для мини-графиков (храним последние 30 точек для каждого инструмента)
   const [priceHistory, setPriceHistory] = useState<Map<string, number[]>>(new Map());
   /** Зеркало priceHistory для чтения внутри setInstruments без устаревшего замыкания */
@@ -2562,55 +2520,134 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     else setLoadingMoreInstruments(true);
     try {
       const serverUrl = getServerUrl();
-      const params = new URLSearchParams();
       const limit = limitOverride ?? INSTRUMENTS_API_PAGE_SIZE;
-      params.set('limit', String(limit));
-      params.set('offset', String(offset));
-      if (category && category !== 'favorites') params.set('category', category);
-      if (searchQuery && searchQuery.trim()) params.set('search', searchQuery.trim());
-      // Server-side exchange filters
-      if (exchangeFilterRef.current !== 'all') {
-        params.set('exchange_status', exchangeFilterRef.current);
-      }
-      if (watchlistExchangeFilterRef.current) {
-        params.set('exchange', watchlistExchangeFilterRef.current);
-      }
-
       const authToken = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null;
       const headers: Record<string, string> = { 'Accept': 'application/json' };
       if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
 
-      const url = `${serverUrl}/api/instruments?${params.toString()}`;
       const TIMEOUT_MS = 30_000;
       const MAX_RETRIES = 2;
-      let response!: Response;
-      for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
-        try {
-          response = await fetch(url, { method: 'GET', headers, signal: controller.signal });
-          clearTimeout(timeoutId);
-          break; // success
-        } catch (fetchError: any) {
-          clearTimeout(timeoutId);
-          if (attempt < MAX_RETRIES && (fetchError.name === 'AbortError' || fetchError.message?.includes('Failed to fetch'))) {
-            await new Promise(r => setTimeout(r, 1000 * (attempt + 1))); // backoff 1s, 2s
-            continue;
+
+      const fetchInstrumentsUrl = async (requestUrl: string): Promise<Response> => {
+        let response!: Response;
+        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+          try {
+            response = await fetch(requestUrl, { method: 'GET', headers, signal: controller.signal });
+            clearTimeout(timeoutId);
+            break;
+          } catch (fetchError: any) {
+            clearTimeout(timeoutId);
+            if (attempt < MAX_RETRIES && (fetchError.name === 'AbortError' || fetchError.message?.includes('Failed to fetch'))) {
+              await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+              continue;
+            }
+            if (fetchError.name === 'AbortError') throw new Error('Request timeout - server is not responding');
+            if (fetchError.message?.includes('Failed to fetch')) throw new Error('Cannot connect to server. Is it running on port 3001?');
+            throw fetchError;
           }
-          if (fetchError.name === 'AbortError') throw new Error('Request timeout - server is not responding');
-          if (fetchError.message?.includes('Failed to fetch')) throw new Error('Cannot connect to server. Is it running on port 3001?');
-          throw fetchError;
         }
-      }
+        return response;
+      };
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+      const trimmedSearch = (searchQuery ?? '').trim();
+      const mergeStockAndEtf = category === 'stock' && !trimmedSearch;
+      const skipEtfLeg = (disabledMarkets || []).some((m) => String(m).toLowerCase() === 'etf');
 
-      const data = await response.json();
-      const list = data.instruments || [];
-      const totalFromApi = typeof data.total === 'number' ? data.total : null;
+      let list: any[] = [];
+      let totalFromApi: number | null = null;
+
+      if (mergeStockAndEtf) {
+        const m = stockEtfMergeRef.current;
+        if (!append) {
+          m.stockOffset = 0;
+          m.etfOffset = 0;
+          m.stockTotal = null;
+          m.etfTotal = null;
+        }
+
+        const buildUrl = (cat: 'stock' | 'etf', off: number) => {
+          const p = new URLSearchParams();
+          p.set('limit', String(limit));
+          p.set('offset', String(off));
+          p.set('category', cat);
+          if (exchangeFilterRef.current !== 'all') {
+            p.set('exchange_status', exchangeFilterRef.current);
+          }
+          if (watchlistExchangeFilterRef.current) {
+            p.set('exchange', watchlistExchangeFilterRef.current);
+          }
+          return `${serverUrl}/api/instruments?${p.toString()}`;
+        };
+
+        const [stockRes, etfRes] = await Promise.all([
+          fetchInstrumentsUrl(buildUrl('stock', m.stockOffset)),
+          skipEtfLeg
+            ? Promise.resolve(null)
+            : fetchInstrumentsUrl(buildUrl('etf', m.etfOffset)),
+        ]);
+
+        if (!stockRes.ok) {
+          await stockRes.text();
+          throw new Error(`HTTP error! status: ${stockRes.status}`);
+        }
+        if (etfRes && !etfRes.ok) {
+          await etfRes.text();
+          throw new Error(`HTTP error! status: ${etfRes.status}`);
+        }
+
+        const stockData = await stockRes.json();
+        const etfData = etfRes ? await etfRes.json() : { instruments: [], total: 0 };
+
+        const stockList = stockData.instruments || [];
+        const etfList = etfData.instruments || [];
+
+        m.stockOffset += stockList.length;
+        m.etfOffset += etfList.length;
+
+        if (!append) {
+          m.stockTotal = typeof stockData.total === 'number' ? stockData.total : null;
+          m.etfTotal = skipEtfLeg ? 0 : typeof etfData.total === 'number' ? etfData.total : null;
+        }
+
+        if (m.stockTotal != null || m.etfTotal != null) {
+          totalFromApi = (m.stockTotal ?? 0) + (m.etfTotal ?? 0);
+        }
+
+        const merged = [...stockList, ...etfList];
+        const symSeen = new Set<string>();
+        list = merged.filter((inst: any) => {
+          const sym = String(inst.symbol ?? '');
+          if (!sym || symSeen.has(sym)) return false;
+          symSeen.add(sym);
+          return true;
+        });
+      } else {
+        const params = new URLSearchParams();
+        params.set('limit', String(limit));
+        params.set('offset', String(offset));
+        if (category && category !== 'favorites') params.set('category', category);
+        if (trimmedSearch) params.set('search', trimmedSearch);
+        if (exchangeFilterRef.current !== 'all') {
+          params.set('exchange_status', exchangeFilterRef.current);
+        }
+        if (watchlistExchangeFilterRef.current) {
+          params.set('exchange', watchlistExchangeFilterRef.current);
+        }
+
+        const url = `${serverUrl}/api/instruments?${params.toString()}`;
+        const response = await fetchInstrumentsUrl(url);
+
+        if (!response.ok) {
+          await response.text();
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        list = data.instruments || [];
+        totalFromApi = typeof data.total === 'number' ? data.total : null;
+      }
 
       const initialHistory = new Map<string, number[]>();
       list.forEach((inst: any) => {
@@ -2692,7 +2729,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setLoadingInstruments(false);
       setLoadingMoreInstruments(false);
     }
-  }, [mapApiInstrumentsToState, INSTRUMENTS_API_PAGE_SIZE]);
+  }, [mapApiInstrumentsToState, INSTRUMENTS_API_PAGE_SIZE, disabledMarkets]);
 
   // Загрузка инструментов для вкладки «Избранное» по каждому символу (GET /api/instruments/{symbol}), т.к. без category бэкенд может вернуть пустой список
   const loadFavoritesInstruments = useCallback(async () => {
@@ -3942,6 +3979,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   // Фильтруем инструменты по выбранной категории, по бирже, по открытым/закрытым биржам и по поиску
   const filteredInstruments = useMemo(() => {
+    const disabledSet = new Set((disabledMarkets || []).map((m) => m.toLowerCase()));
     const filterByCategory = (cat: string | null): Instrument[] => {
       if (!cat) return instruments;
       if (cat === 'favorites') {
@@ -3956,7 +3994,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       return instruments.filter((instrument) => {
         const c = (instrument.category || '').toLowerCase();
         const sel = cat.toLowerCase();
-        if (sel === 'stock') return c === 'stock' || c === 'stocks';
+        if (sel === 'stock') {
+          if (c === 'etf' && disabledSet.has('etf')) return false;
+          return c === 'stock' || c === 'stocks' || c === 'etf';
+        }
         if (sel === 'crypto') return c === 'crypto' || c === 'cryptocurrency';
         return c === sel;
       });
@@ -4003,7 +4044,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     });
 
     return filtered;
-  }, [selectedCategory, instruments, favoriteInstruments, watchlistSearch]);
+  }, [selectedCategory, instruments, favoriteInstruments, watchlistSearch, disabledMarkets]);
 
   // Инструменты для отображения в watchlist: при пагинации с API показываем все загруженные; иначе — по watchlistDisplayedCount
   const watchlistInstruments = useMemo(() => {
@@ -4129,7 +4170,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       { id: 'crypto', label: t.categories.crypto },
       { id: 'stock', label: t.stocksCategory || 'Stocks' },
       { id: 'commodity', label: t.categories.commodity || 'Commodities' },
-      { id: 'etf', label: t.categories.etfs || 'ETF' },
       { id: 'indices', label: t.categories.indices },
       { id: 'ipo', label: 'IPO' }
     ];
@@ -4137,7 +4177,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     // Показываем только те категории, в которых есть инструменты и которые не отключены для пользователя (кроме favorites)
     // Алиасы: backend может хранить "stocks"/"cryptocurrency", а frontend tab id — "stock"/"crypto"
     const categoryAliases: Record<string, string[]> = {
-      stock: ['stock', 'stocks'],
+      stock: ['stock', 'stocks', 'etf'],
       crypto: ['crypto', 'cryptocurrency'],
     };
     const hasCategory = (id: string) => {
@@ -4759,7 +4799,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           <div className="tt-profile-panel-content tt-scrollbar-glass">
           <ProfilePanelTabs
             profileTab={profileTab}
-            profileSection={profileSection}
             setProfileTab={setProfileTab}
             setProfileSection={setProfileSection}
             setIsMenuView={setIsMenuView}

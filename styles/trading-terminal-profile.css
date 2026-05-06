@@ -83,7 +83,7 @@
 
     /* close btn — hover: brand accent on label + X (currentColor) */
     .tt-profile-header-close {
-        @apply p-2 rounded-md
+        @apply md:hidden p-2 rounded-md
         text-gray-400 hover:text-primary
         dark:text-gray-500 dark:hover:text-primary-outline
         hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
@@ -1057,18 +1057,26 @@
     }
   }
 
+/* Compact on desktop / tablet; larger touch target on mobile only (profile card + sidebar rail). */
 .tt-theme-switch {
   @apply relative shrink-0 rounded-full
   overflow-hidden cursor-pointer;
 
-  width: 51px;
-  height: 31px;
+  width: 44px;
+  height: 24px;
 
   border: 1px solid rgba(0,0,0,0.07);
 
   transition: all 200ms ease;
 
   background: rgba(0,0,0,0.04);
+}
+
+@media (max-width: 767px) {
+  .tt-theme-switch {
+    width: 51px;
+    height: 31px;
+  }
 }
 
 .dark .tt-theme-switch {
@@ -1135,9 +1143,9 @@
 .tt-theme-switch-thumb {
   @apply absolute top-1/2 rounded-full pointer-events-none;
 
-  left: 4px;
-  width: 27px;
-  height: 27px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
 
   border: 1px solid rgba(0,0,0,0.08);
 
@@ -1151,6 +1159,14 @@
       #ffffff,
       rgba(255,255,255,0.92)
     );
+}
+
+@media (max-width: 767px) {
+  .tt-theme-switch-thumb {
+    left: 4px;
+    width: 27px;
+    height: 27px;
+  }
 }
 
 .dark .tt-theme-switch-thumb {
@@ -1169,7 +1185,7 @@
 /* ================= THUMB ACTIVE ================= */
 
 .tt-theme-switch--active .tt-theme-switch-thumb {
-  transform: translate(16px, -50%);
+  transform: translate(22px, -50%);
 
   border-color: rgba(100,241,187,0.35);
 
@@ -1179,13 +1195,20 @@
 }
 
 .dark .tt-theme-switch--active .tt-theme-switch-thumb {
-  transform: translate(16px, -50%);
+  transform: translate(18px, -50%);
 
   border-color: rgba(100,241,187,0.28);
 
   box-shadow:
     0 2px 10px rgba(0,0,0,0.4),
     0 0 0 1px rgba(100,241,187,0.18);
+}
+
+@media (max-width: 767px) {
+  .tt-theme-switch--active .tt-theme-switch-thumb,
+  .dark .tt-theme-switch--active .tt-theme-switch-thumb {
+    transform: translate(16px, -50%);
+  }
 }
   
   /* icon box — same brand glass as .tt-profile-language-icon-box */
