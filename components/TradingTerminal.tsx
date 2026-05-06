@@ -20,7 +20,8 @@ import { deriveIs247 } from '../utils/priceMapUtils';
 import { getIconForSymbol } from '../utils/getIconForSymbol';
 import { savePreferencesToServer } from '../utils/savePreferences';
 import { syncThemeColorMeta } from '../utils/syncThemeColorMeta';
-import { forceRepaint } from '../utils/forceRepaint';
+import { forceRepaint, forceRepaintAfterProfilePortalRemoved } from '../utils/forceRepaint';
+import { isDebugMobileTheme, logMobileThemeSnapshot } from '../utils/debugMobileTheme';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
 import { MarketStatus, getMarketStatus } from './TradingTerminal/utils/marketStatus';
@@ -386,6 +387,8 @@ interface TradingTerminalProps {
   mobileTabTrigger?: { tab: 'trade' | 'portfolio' | 'asset'; seq: number };
   /** Open trade tab with this symbol (e.g. Mobile Home market list). */
   instrumentSelectTrigger?: { symbol: string; seq: number };
+  /** When true, MobileHomePage owns the mobile top bar; terminal must not render a second one. */
+  mobileHomeOverlayActive?: boolean;
 }
 
 // Deposit Section Component
@@ -1663,7 +1666,7 @@ function generateFlatWavePath(): string {
   return 'M 0,30 Q 25,28 50,30 T 100,30';
 }
 
-export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger }: TradingTerminalProps) {
+export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, mobileHomeOverlayActive = false }: TradingTerminalProps) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
@@ -1724,6 +1727,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       document.documentElement.classList.remove('dark');
     }
     syncThemeColorMeta();
+    if (isDebugMobileTheme()) {
+      logMobileThemeSnapshot('TradingTerminal useLayoutEffect[isDarkMode]', { reactIsDarkMode: isDarkMode });
+    }
   }, [isDarkMode]);
   
   useEffect(() => {
@@ -3165,7 +3171,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         profileFromHomeRef.current = false;
         onGoHome?.();
       }
-      forceRepaint();
+      forceRepaintAfterProfilePortalRemoved();
     }, 300);
     return () => clearTimeout(tid);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -4523,6 +4529,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if (import.meta.env.DEV) {
       console.debug('[TradingTerminal] theme toggle →', newDark ? 'dark' : 'light');
     }
+    if (isDebugMobileTheme()) {
+      logMobileThemeSnapshot('onToggleTheme: entry', {
+        requestedNextDark: newDark,
+        reactIsDarkModeBefore: isDarkMode,
+      });
+    }
     localStorage.setItem('theme', newDark ? 'dark' : 'light');
     setIsDarkMode(newDark);
     void savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
@@ -5796,8 +5808,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         isDrawerOpen && 'drawer-open',
       )}
     >
-      {/* Mobile Header */}
+      {/* Mobile header: sole instance while home overlay is hidden. */}
+      {!mobileHomeOverlayActive ? (
       <MobileTopBar
+        isDarkMode={isDarkMode}
         menuOpen={showDesktopPanel}
         notificationsOpen={showNotificationsPanel}
         unreadCount={unreadCount}
@@ -5833,6 +5847,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           });
         }}
       />
+      ) : null}
 
       {/* terminal-sidebar-left */}
       <div className="tt-terminal-sidebar-rail">
@@ -6689,7 +6704,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         {showMobileWatchlist && (
           <div className="tt-mobile-watchlist-overlay-backdrop" onClick={closeWatchlist}>
             <div className={`tt-mobile-watchlist-panel${watchlistExiting ? ' tt-mobile-watchlist-panel--exiting' : ''}`} onClick={(e) => e.stopPropagation()}>
-              <div className="tt-mobile-watchlist-header">
+              <div
+                key={isDarkMode ? 'watchlist-header-dark' : 'watchlist-header-light'}
+                className="tt-mobile-watchlist-header"
+                style={{
+                  backgroundColor: 'var(--bg-base)',
+                  transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+                }}
+              >
                 {/* LEFT: avatar button — opens user panel */}
                 <button
                   type="button"
@@ -9533,15 +9555,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {(showDesktopPanel || desktopProfilePanelClosing) &&
         (isTerminalMobileViewport
           ? createPortal(
-              <div className="fixed inset-0 z-[9999]">
+              <div className="fixed inset-0 z-[9999] isolate">
                 <div
-                  className="absolute inset-0 z-0 bg-transparent"
+                  key={isDarkMode ? 'profile-scrim-dark' : 'profile-scrim-light'}
+                  className="tt-profile-portal-scrim absolute inset-0 z-0 bg-base pointer-events-auto"
+                  style={{ backgroundColor: 'var(--bg-base)' }}
                   role="presentation"
                   onClick={() => requestCloseDesktopProfilePanel()}
                 />
                 <div
                   className={cn(
-                    'tt-mobile-profile-drawer fixed top-0 left-0 z-[1] h-full min-h-0 w-full flex flex-col bg-base shadow-2xl overflow-hidden',
+                    'tt-mobile-profile-drawer fixed top-0 left-0 z-[10] h-full min-h-0 w-full flex flex-col bg-base shadow-2xl overflow-hidden',
                     profilePanelSlideOpen ? 'left-0' : '-left-full',
                   )}
                 >

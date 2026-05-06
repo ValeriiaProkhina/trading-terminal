@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { Language } from '../App';
 import { MobileBottomNav } from './trading/MobileBottomNav';
 import { MobileTopBar } from './trading/MobileTopBar';
@@ -62,6 +62,8 @@ const MOBILE_HOME_QUICK_ACTION_LABEL =
 const MOBILE_HOME_QUICK_ACTION_ICON = 'h-[18px] w-[18px] text-gray-700 dark:text-white/80';
 
 interface MobileHomePageProps {
+  /** Same as TradingTerminal / App theme — required for iOS top shell repaint. */
+  isDarkMode: boolean;
   user?: unknown;
   onLogout?: () => void;
   language?: Language;
@@ -71,15 +73,14 @@ interface MobileHomePageProps {
   ) => void;
   /** Open terminal trade tab with chart focused on this symbol (session + chart). */
   onOpenTradeForSymbol: (symbol: string) => void;
-  isDarkMode: boolean;
 }
 
 export function MobileHomePage({
+  isDarkMode,
   user,
   language = 'en',
   onGoToTerminal,
   onOpenTradeForSymbol,
-  isDarkMode,
 }: MobileHomePageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
   const [showDeposit, setShowDeposit] = useState(false);
@@ -94,14 +95,17 @@ export function MobileHomePage({
     : null;
   const homeInitials = (typedUser?.username || '?')[0].toUpperCase();
 
-  useEffect(() => {
-    console.log('MobileHomePage render theme:', isDarkMode);
-  }, [isDarkMode]);
+  const shellStyle: CSSProperties = {
+    backgroundColor: 'var(--bg-base)',
+    transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+  };
 
   return (
-    <div className="flex flex-col h-dvh bg-base overflow-hidden">
+    <div className="flex flex-1 min-h-0 flex-col bg-base overflow-hidden" style={shellStyle}>
       {/* 1 ── Header */}
       <MobileTopBar
+        isDarkMode={isDarkMode}
+        omitMobileSafeArea
         avatarUrl={homeAvatarUrl}
         userInitials={homeInitials}
         onMenuClick={() => onGoToTerminal('profile')}

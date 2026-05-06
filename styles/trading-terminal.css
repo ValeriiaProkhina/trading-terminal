@@ -25,12 +25,41 @@
     @apply flex md:hidden items-center justify-between h-14 bg-base shrink-0 z-50;
   }
 
-  /* Only in standalone PWA mode does the viewport extend behind the status bar/notch.
-     Increase height so content area stays h-14 (56px) while padding clears the notch. */
-  @media all and (display-mode: standalone) {
+  /*
+   * Mobile WebKit: promote chrome to its own layer so later JS can toggle transform and
+   * force a repaint; explicit `--bg-base` avoids stale fills when only :root vars change.
+   * Inner row also gets `background-color` (see below)—that is often the stuck layer.
+   */
+  @media (max-width: 767px) {
     .tt-terminal-mobile-topbar {
-      height: calc(3.5rem + env(safe-area-inset-top));
-      padding-top: env(safe-area-inset-top);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      contain: paint;
+      /* Not only PWA: browser Safari needs the notch band filled by the same layer as the bar. */
+      height: calc(3.5rem + env(safe-area-inset-top, 0px));
+      min-height: calc(3.5rem + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
+      box-sizing: border-box;
+    }
+
+    .tt-terminal-mobile-topbar,
+    .tt-terminal-mobile-topbar > div {
+      background-color: var(--bg-base) !important;
+    }
+  }
+
+  /*
+   * Rendered inside a parent that already provides env(safe-area-inset-top) fill (e.g. Home
+   * overlay strip). Omit extra top padding here to avoid double inset and stuck WebKit layers.
+   */
+  @media (max-width: 767px) {
+    .tt-terminal-mobile-topbar--flush {
+      height: 3.5rem !important;
+      min-height: 3.5rem !important;
+      padding-top: 0 !important;
+      box-sizing: border-box !important;
     }
   }
 
@@ -966,6 +995,9 @@
   @media (max-width: 767px) {
     .tt-mobile-profile-drawer {
       transition: left var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      box-sizing: border-box;
     }
 
     .tt-mobile-notifications-drawer {

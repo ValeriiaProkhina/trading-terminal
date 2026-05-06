@@ -274,15 +274,38 @@ function App() {
             mobileTabTrigger={mobileTabTrigger}
             instrumentSelectTrigger={instrumentSelectTrigger}
             onGoHome={() => updateCurrentPage('mobile-home')}
+            mobileHomeOverlayActive={currentPage === 'mobile-home'}
           />
           {currentPage === 'mobile-home' && (
-            <div className="fixed inset-0 z-[200] md:hidden flex flex-col bg-base">
+            <div
+              className="fixed inset-0 z-[200] md:hidden flex flex-col bg-base"
+              style={{
+                backgroundColor: 'var(--bg-base)',
+                transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+              }}
+            >
+              {/*
+                Dedicated safe-area strip: iOS Safari can leave a light composited band between
+                the browser toolbar and the app when only the top bar (inside h-dvh) repaints.
+                This layer is separate from MobileTopBar so its fill tracks theme reliably.
+              */}
+              <div
+                key={isDarkMode ? 'mobile-home-safe-top-dark' : 'mobile-home-safe-top-light'}
+                className="pointer-events-none shrink-0 w-full bg-base md:hidden"
+                style={{
+                  height: 'env(safe-area-inset-top, 0px)',
+                  backgroundColor: 'var(--bg-base)',
+                  transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+                }}
+                aria-hidden
+              />
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <MobileHomePage
+                isDarkMode={isDarkMode}
                 user={user}
                 onLogout={handleLogout}
                 language={language}
                 setLanguage={handleSetLanguage}
-                isDarkMode={isDarkMode}
                 onOpenTradeForSymbol={(symbol) => {
                   setInstrumentSelectTrigger({ symbol, seq: Date.now() });
                   setMobileTabTrigger({ tab: 'trade', seq: Date.now() });
@@ -307,6 +330,7 @@ function App() {
                   updateCurrentPage('terminal');
                 }}
               />
+              </div>
             </div>
           )}
         </TradingProvider>

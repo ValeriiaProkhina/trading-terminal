@@ -1,10 +1,12 @@
 /**
  * Updates <meta name="theme-color"> and root color-scheme.
- * Do not set inline backgroundColor on html/body: that snapshots a hex and can stay
- * stale across theme toggles until the next sync. Backgrounds come from globals.css
- * (var(--bg-base)) so they track .dark immediately.
+ * On iOS (viewport-fit=cover + translucent status bar), the strip above the mobile top bar
+ * often reads from the root painted color. Refreshing html/body inline background from the
+ * resolved --bg-base (after .dark toggles) forces that region to match the in-app shell.
  */
 import { bumpThemeEpoch } from './themeEpoch';
+import { forceRepaint, forceRepaintHard, forceDocumentElementRepaint } from './forceRepaint';
+import { logMobileThemeSnapshot, scheduleMobileThemePaintLogs } from './debugMobileTheme';
 
 const FALLBACK_LIGHT = '#f4f7fb';
 const FALLBACK_DARK = '#1c2532';
@@ -26,12 +28,50 @@ export function syncThemeColorMeta(): void {
 
   meta.setAttribute('content', computedBg);
 
+  /**
+   * iOS Safari often ignores in-place updates to theme-color; swapping the node forces
+   * the chrome / minimal-ui strip to pick up the new shell color.
+   */
+  if (
+    typeof navigator !== 'undefined' &&
+    /iP(hone|ad|od)/.test(navigator.userAgent) &&
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 767px)').matches &&
+    meta.parentNode
+  ) {
+    const parent = meta.parentNode;
+    const fresh = document.createElement('meta');
+    fresh.id = 'meta-theme-color';
+    fresh.setAttribute('name', 'theme-color');
+    fresh.setAttribute('content', computedBg);
+    parent.replaceChild(fresh, meta);
+  }
+
   document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 
-  document.documentElement.style.removeProperty('background-color');
+  /* Root paint for Safari status-bar / safe-area band (must change when theme toggles). */
+  document.documentElement.style.backgroundColor = computedBg;
   if (document.body) {
-    document.body.style.removeProperty('background-color');
+    document.body.style.backgroundColor = computedBg;
+  }
+
+  const rootHost = document.getElementById('root');
+  if (rootHost) {
+    rootHost.style.backgroundColor = computedBg;
   }
 
   bumpThemeEpoch();
+
+  /* Mobile: epoch + TradingTerminal repaint hooks run first; then body nudges (hard reflow only on iOS). */
+  if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
+    logMobileThemeSnapshot('syncThemeColorMeta: before mobile repaints');
+    forceRepaint();
+    forceRepaintHard();
+    forceDocumentElementRepaint();
+  }
+
+  logMobileThemeSnapshot('syncThemeColorMeta: end (sync)');
+  scheduleMobileThemePaintLogs('syncThemeColorMeta');
 }
+
+export { forceRepaintHard } from './forceRepaint';

@@ -66,22 +66,22 @@
   --sidebar-ring: rgba(100, 241, 187, 0.5);
 
   /* Light trading UI surfaces — Tailwind bg-base / bg-surface / bg-elevated / bg-glass (theme.extend.colors) */
-  --bg-base: #f4f7fb;
-  --bg-surface: #eef2f7;
+  --bg-base: #f8fafc;
+  --bg-surface: #f1f5f9;
   --bg-elevated: #ffffff;
-  --bg-hover: #e6edf5;
+  --bg-hover: #eef2f6;
   --bg-glass: rgba(255, 255, 255, 0.7);
   --border-subtle: rgba(0, 0, 0, 0.05);
   --border-strong: rgba(0, 0, 0, 0.12);
 
-  /* Interaction tokens — INTERACTIONS V1 (test: blue tint to verify overrides apply) */
-  --interactive-hover: rgba(59, 130, 246, 0.1);
-  --interactive-hover-strong: rgba(59, 130, 246, 0.16);
-  --interactive-active: rgba(59, 130, 246, 0.22);
-  --interactive-press-scale: 0.97;
-  --interactive-focus-ring: rgba(59, 130, 246, 0.5);
-  --interactive-shadow-hover: 0 4px 14px rgba(59, 130, 246, 0.18);
-  --interactive-shadow-active: 0 2px 8px rgba(59, 130, 246, 0.22);
+  --interactive-hover: rgba(3, 89, 74, 0.08);
+--interactive-hover-strong: rgba(3, 89, 74, 0.14);
+--interactive-active: rgba(3, 89, 74, 0.18);
+
+--interactive-focus-ring: rgba(100, 241, 187, 0.45);
+
+--interactive-shadow-hover: 0 4px 14px rgba(3, 89, 74, 0.12);
+--interactive-shadow-active: 0 2px 8px rgba(3, 89, 74, 0.16);
 }
 
 .dark {
@@ -130,39 +130,16 @@
   --border-strong: rgba(255, 255, 255, 0.14);
 }
 
-/* Dark theme palette variants (test): use <html class="dark theme-soft"> (etc.) */
-.dark.theme-soft {
-  --bg-base: #121a2b;
-  --bg-surface: #162133;
-  --bg-elevated: #1b2940;
-  --bg-glass: rgba(255,255,255,0.04);
+/* Mobile dark shell: must come AFTER .dark { --bg-base } or the wide rule wins. */
+@media (max-width: 767px) {
+  .dark {
+    --bg-base: #0a0f14;
+  }
 }
 
-.dark.theme-balanced {
-  --bg-base: #0f172a;
-  --bg-surface: #111c2e;
-  --bg-elevated: #162235;
-  --bg-glass: rgba(255,255,255,0.03);
-}
 
-.dark.theme-contrast {
-  --bg-base: #0b1220;
-  --bg-surface: #0f1a2d;
-  --bg-elevated: #14203a;
-  --bg-glass: rgba(255,255,255,0.02);
-}
 
-.dark.theme-trading {
-  --bg-base: #0d141c;
-  --bg-surface: #121b27;
-  --bg-elevated: #182232;
 
-  --bg-hover: #1f2c3f;
-  --bg-glass: rgba(255,255,255,0.03);
-
-  --border-subtle: rgba(255,255,255,0.05);
-  --border-strong: rgba(255,255,255,0.12);
-}
 .dark.theme-lightest {
   /* 🧊 БАЗА — вже майже light, але з холодним відтінком */
   --bg-base: #1c2532;
@@ -183,40 +160,7 @@
   --border-subtle: rgba(255,255,255,0.06);
   --border-strong: rgba(255,255,255,0.14);
 }
-.dark.theme-neutral {
-  --bg-base: #141618;
-  --bg-surface: #1a1d21;
-  --bg-elevated: #20242a;
 
-  --bg-hover: #262b31;
-  --bg-glass: rgba(255,255,255,0.035);
-
-  --border-subtle: rgba(255,255,255,0.06);
-  --border-strong: rgba(255,255,255,0.14);
-}
-.dark.theme-soft-light {
-  --bg-base: #161c24;
-  --bg-surface: #1c2430;
-  --bg-elevated: #232d3a;
-
-  --bg-hover: #2a3645;
-  --bg-glass: rgba(255,255,255,0.04);
-
-  --border-subtle: rgba(255,255,255,0.07);
-  --border-strong: rgba(255,255,255,0.16);
-}
-
-.dark.theme-blue {
-  --bg-base: #0d1623;
-  --bg-surface: #111c2b;
-  --bg-elevated: #162235;
-
-  --bg-hover: #1c2a3f;
-  --bg-glass: rgba(255,255,255,0.03);
-
-  --border-subtle: rgba(255,255,255,0.05);
-  --border-strong: rgba(255,255,255,0.12);
-}
 /*
  * Explicit dark-surface overrides — placed OUTSIDE any @layer so they beat
  * every layered rule (@layer utilities, components, base) in the cascade.
@@ -427,6 +371,8 @@
 
 html {
   font-size: var(--font-size);
+  /* iOS translucent status bar: band above first row reads from root paint; keep in sync with --bg-base */
+  background-color: var(--bg-base);
 }
 
 /* Marquee scroll animation for exchange logos */
