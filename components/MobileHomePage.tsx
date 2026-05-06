@@ -102,7 +102,7 @@ export function MobileHomePage({
         onNotificationsClick={() => onGoToTerminal('notifications')}
       />
 
-      <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-[calc(64px_+_env(safe-area-inset-bottom))] space-y-4">
+      <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] space-y-4">
 
         {/* 2 ── Segmented filter + search */}
         <div className="space-y-2">
@@ -227,7 +227,7 @@ export function MobileHomePage({
       {showDeposit && (
         <div
           className="fixed inset-x-0 top-0 z-[210] flex flex-col bg-white dark:bg-elevated md:hidden"
-          style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
+          style={{ bottom: 'calc(3.5rem + env(safe-area-inset-bottom))' }}
         >
           <div
             className="flex items-center border-b border-gray-200 dark:border-gray-800 px-2 shrink-0 gap-2"

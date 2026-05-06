@@ -1488,11 +1488,14 @@ function ProfilePanelTabs({
           const visibleItems = menuGroup.items.filter((item) => !(isDesktop && item.id === 'support'));
           if (visibleItems.length === 0) return null;
           return (
-          <div key={menuGroup.id} className="mt-1 first:mt-0">
-            <div className="tt-profile-menu-group px-4 pt-3 pb-1 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+          <div
+            key={menuGroup.id}
+            className="mt-3 flex flex-col gap-2 first:mt-0 first:pt-1"
+          >
+            <div className="tt-profile-menu-group px-4 pt-2 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
               {menuGroup.label}
             </div>
-            <div className="flex flex-col">
+            <div className="flex min-h-0 flex-col">
               {visibleItems.map((item) => {
                 const ItemIcon = item.icon;
                 const menuItemActive = isProfileMenuItemActive(item, profileTab, profileSection);
@@ -1541,7 +1544,7 @@ function ProfilePanelTabs({
           );
         })}
 
-        <div className="tt-profile-menu-extras mt-1 border-t border-gray-200 pt-1 dark:border-white/10">
+        <div className="tt-profile-menu-extras mt-4 border-t border-gray-200 pt-3 dark:border-white/10">
           <div className="flex flex-col">
             <div className="tt-profile-menu-item-row">
               <button
@@ -5763,7 +5766,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   return (
     <>
-    <div className="flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative pb-[calc(64px_+_env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] md:pb-0">
       {/* Mobile Header */}
       <MobileTopBar
         menuOpen={showDesktopPanel}
@@ -8049,7 +8052,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         const slWarning = Number.isFinite(slNum) && Number.isFinite(selectedPriceNum) && slNum >= selectedPriceNum;
         const tpWarning = Number.isFinite(tpNum) && Number.isFinite(selectedPriceNum) && tpNum <= selectedPriceNum;
         const minQty = selectedData.minQuantity || 1;
-        return (
+        return createPortal(
         <>
           <button
             type="button"
@@ -8553,6 +8556,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           )}
         </div>
         </>
+        , document.body
         );
       })()}
 
@@ -8584,7 +8588,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         const displayPl = estimatedPlLocal != null ? estimatedPlLocal : (sellPreview?.estimated_pl ?? null);
         const displayPlPct = estimatedPlPctLocal != null ? estimatedPlPctLocal : (sellPreview?.estimated_pl_pct ?? null);
         
-        return (
+        return createPortal(
           <>
           <button
             type="button"
@@ -8868,12 +8872,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               document.body
             )}
           </>
+        , document.body
         );
       })()}
 
-      {/* Trades Panel - Right Side */}
-      {showTradesPanel && (
-        <div className="fixed right-0 top-0 h-[100dvh] w-80 z-[35] bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-y-auto tt-scrollbar-glass">
+      {/* Trades Panel - Right Side (portal: same stacking as order panel; avoids fixed trapped under transformed ancestors on mobile) */}
+      {showTradesPanel &&
+        createPortal(
+        <div className="fixed right-0 top-0 bottom-0 left-auto h-[100dvh] max-h-[100dvh] min-h-0 w-full md:w-80 md:max-w-[20rem] z-[100] md:z-[35] bg-white dark:bg-base border-l border-black/[0.04] dark:border-white/[0.06] shadow-2xl flex flex-col overflow-y-auto tt-scrollbar-glass">
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -9106,8 +9112,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               document.body
             );
           })()}
-        </div>
-      )}
+        </div>,
+        document.body
+        )}
 
       {/* Profile Panel backdrop — removed */}
 
@@ -9128,10 +9135,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       <div
         className={`
         fixed right-0 top-0
-        w-full md:max-w-80 h-full
+        w-full md:max-w-80 h-full min-h-0
         z-[251] md:z-[70]
         border-l border-black/[0.06] dark:border-white/10
-        bg-white/80 dark:bg-elevated backdrop-blur-xl
+        max-md:bg-base md:bg-white/80 md:dark:bg-elevated md:backdrop-blur-xl
         flex flex-col
         transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
         ${(showFloatingChatPanel || showNotificationsPanel) ? 'translate-x-0' : 'translate-x-full'}

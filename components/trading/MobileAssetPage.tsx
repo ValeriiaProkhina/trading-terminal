@@ -45,7 +45,7 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
   return (
     <div
       className="fixed inset-x-0 top-0 z-[58] flex flex-col bg-gray-50 dark:bg-base md:hidden"
-      style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
+      style={{ bottom: 'calc(3.5rem + env(safe-area-inset-bottom))' }}
     >
       {/* ── Header ── */}
       <div
@@ -234,7 +234,7 @@ export function MobileAssetPage({ language, onClose: _onClose, onTrade }: Mobile
       {showDeposit && (
         <div
           className="fixed inset-x-0 top-0 z-[76] flex flex-col bg-white dark:bg-elevated"
-          style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
+          style={{ bottom: 'calc(3.5rem + env(safe-area-inset-bottom))' }}
         >
           <div
             className="relative z-10 flex items-center border-b border-gray-200 dark:border-gray-800 px-2 shrink-0 gap-2 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"

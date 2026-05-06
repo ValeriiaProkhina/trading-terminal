@@ -284,20 +284,23 @@
 }
 
 @layer base {
-  html,
-  body {
-    height: 100%;
-  }
-
+  /* No fixed height on html/body — lets content pages grow freely so iOS Safari
+     can expand the viewport when the browser toolbar hides (no dark gap at bottom).
+     App-shell pages (terminal, mobile home) control their own height via h-dvh. */
   body {
     min-height: 100dvh;
   }
 
   #root {
-    height: 100%;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
+  }
+
+  /* With viewport-fit=cover the browser renders safe area zones (home indicator, notch)
+     using the html background. Match it to the app shell so there's no color gap. */
+  html {
+    background-color: var(--bg-base);
   }
 }
 
@@ -347,6 +350,14 @@
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* In dark mode the body background shows in the iOS home indicator zone, overscroll
+     bounce area, and any gaps between page sections. Align it with --bg-base (#1c2532)
+     so these areas match the app shell instead of appearing near-black (#232326). */
+  .dark body,
+  .dark html {
+    background-color: var(--bg-base);
   }
 }
 

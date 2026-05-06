@@ -30,7 +30,7 @@ export function MobileBottomNav({
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <nav
-        className="flex h-[64px] w-full items-stretch
+        className="flex h-14 w-full items-stretch
           bg-white/80 dark:bg-base
           backdrop-blur-md
           border-t border-gray-200/60 dark:border-white/[0.06]
@@ -47,14 +47,11 @@ export function MobileBottomNav({
             aria-label={label}
             aria-current={isActive ? 'page' : undefined}
             onClick={() => onNavigate(key)}
-            className="flex-1 flex flex-col items-center justify-center gap-[4px] relative
+            className="flex-1 flex flex-col items-center justify-center gap-1 min-w-0
               transition-all duration-200 active:scale-95"
           >
-            
-
-            {/* ICON */}
             <Icon
-              className={`relative z-10 w-[22px] h-[22px] transition-all ${
+              className={`w-[22px] h-[22px] shrink-0 transition-all ${
                 isActive
                   ? 'text-gray-900 dark:text-white scale-110'
                   : 'text-gray-500 dark:text-gray-400 opacity-80'
@@ -62,9 +59,8 @@ export function MobileBottomNav({
               strokeWidth={isActive ? 2.4 : 1.8}
             />
 
-            {/* LABEL */}
             <span
-              className={`relative z-10 text-[10px] leading-none transition-all ${
+              className={`text-[10px] leading-none transition-all ${
                 isActive
                   ? 'font-semibold text-gray-900 dark:text-white'
                   : 'font-medium text-gray-500 dark:text-gray-400'
@@ -72,11 +68,6 @@ export function MobileBottomNav({
             >
               {label}
             </span>
-
-            {/* SMALL ACTIVE DOT */}
-            {isActive && (
-              <span className="absolute bottom-[6px] w-1 h-1 rounded-full bg-gray-900 dark:bg-white/80" />
-            )}
           </button>
         );
       })}

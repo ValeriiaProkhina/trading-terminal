@@ -124,12 +124,15 @@
     }
 
     /* ─────────────────────────────
-     * CONTAINER (glass strip)
+     * CONTAINER — mobile: solid bg-base full height; md+: glass strip
      * ───────────────────────────── */
     .tt-profile-tabs {
-      @apply border-b border-gray-200/60 dark:border-white/10
-      bg-white/[0.02] dark:bg-glass
-      backdrop-blur-md h-full;
+      @apply flex flex-col flex-1 min-h-0 w-full
+      border-b border-gray-200/60 dark:border-white/10
+      max-md:bg-base
+      md:h-full
+      md:bg-white/[0.02] md:dark:bg-glass
+      md:backdrop-blur-md;
     }
   
     .tt-profile-tabs-inner {
@@ -1254,10 +1257,8 @@
   /* ── Notifications Panel ── */
 
 .tt-notifications {
-    @apply flex flex-col w-full h-full overflow-hidden
-  
-    bg-white/[0.04] dark:bg-glass
-    backdrop-blur-xl;
+    @apply flex flex-col flex-1 min-h-0 w-full h-full overflow-hidden
+    bg-base;
   }
   
   
@@ -1265,12 +1266,12 @@
   
   .tt-notifications-header {
     @apply relative flex items-center justify-between
+    flex-shrink-0
     px-3 py-2.5
   
     border-b border-gray-200/90 dark:border-white/[0.08]
   
-    bg-white/[0.06] dark:bg-glass
-    backdrop-blur-md;
+    bg-base;
   }
   
   .tt-notifications-header::before {
@@ -1346,7 +1347,7 @@
   /* RIGHT ACTIONS */
   
   .tt-notifications-toolbar {
-    @apply px-3 py-2 flex items-center justify-end flex-shrink-0;
+    @apply px-3 py-2 flex items-center justify-end flex-shrink-0 bg-base;
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 

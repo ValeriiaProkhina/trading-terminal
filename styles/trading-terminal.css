@@ -11,9 +11,15 @@
   /** Top bar with hamburger + logo + quick actions (mobile only). */
   .tt-terminal-mobile-topbar {
     @apply flex md:hidden items-center justify-between h-14 bg-white shrink-0 z-50;
-    /* In standalone PWA mode viewport-fit=cover extends behind the status bar/notch;
-       push content below the safe zone so nothing hides behind Dynamic Island. */
-    padding-top: env(safe-area-inset-top);
+  }
+
+  /* Only in standalone PWA mode does the viewport extend behind the status bar/notch.
+     Increase height so content area stays h-14 (56px) while padding clears the notch. */
+  @media all and (display-mode: standalone) {
+    .tt-terminal-mobile-topbar {
+      height: calc(3.5rem + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+    }
   }
 
   .dark .tt-terminal-mobile-topbar {
@@ -54,9 +60,14 @@
     @apply flex w-full shrink-0 flex-col px-4;
   }
 
+  /** Keeps section label clear of the hairline between rows (full-width ::after). */
+  .tt-profile-menu-group {
+    @apply shrink-0 leading-snug;
+  }
+
   .tt-profile-menu-item-row:not(:last-child)::after {
     content: "";
-    @apply h-px w-full shrink-0 bg-gray-200 dark:bg-white/[0.06];
+    @apply block h-px w-full shrink-0 bg-gray-200 dark:bg-white/[0.06];
   }
 
   .tt-profile-menu-item {
@@ -295,6 +306,14 @@
     font-semibold text-white
     transition-all duration-200
     select-none;
+    /* iOS Safari: label/price must stay white (ancestor text-gray-900 / WebKit fill quirks) */
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+  }
+
+  .tt-buy-btn span {
+    color: #fff;
+    -webkit-text-fill-color: #fff;
   }
 
   .tt-buy-btn--watchlist {
@@ -378,7 +397,7 @@
     min-h-0 h-full max-h-[100dvh]
     overflow-x-hidden overflow-y-auto
     flex flex-col
-    rounded-l-2xl
+    max-md:rounded-none md:rounded-l-2xl
     bg-white dark:bg-base
     border border-gray-200/70 dark:border-white/[0.06]
     shadow-[0_10px_30px_rgba(0,0,0,0.10)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.6)];
@@ -475,16 +494,17 @@
     pointer-events-none;
   }
 
-  /* Animated search bar toggled by header icon */
+  /* Animated search bar toggled by header icon
+     Border only when open — avoids a second line under the header when search is collapsed. */
   .tt-mobile-watchlist-search-bar {
     display: grid;
     grid-template-rows: 0fr;
     transition: grid-template-rows 220ms cubic-bezier(0.4, 0, 0.2, 1);
-    @apply border-b border-gray-200/60 dark:border-white/[0.06];
   }
 
   .tt-mobile-watchlist-search-bar--open {
     grid-template-rows: 1fr;
+    @apply border-b border-gray-200/60 dark:border-white/[0.06];
   }
 
   .tt-mobile-watchlist-search-bar-inner {
@@ -798,7 +818,6 @@
   .tt-chart-loading {
     @apply absolute inset-0 z-10
     flex items-center justify-center
-
     bg-white/70
     backdrop-blur-sm;
   }
@@ -846,7 +865,7 @@
 
   /* Dim layer behind order/sell sheets — mobile only (desktop shows chart behind panel). */
   .tt-order-panel-backdrop {
-    @apply md:hidden fixed inset-0 z-[64] md:z-[34] bg-black/40 backdrop-blur-[2px]
+    @apply md:hidden fixed inset-0 z-[99] md:z-[34] bg-black/40 backdrop-blur-[2px]
     m-0 appearance-none border-0 p-0 cursor-pointer;
   }
 
@@ -857,7 +876,7 @@
     bg-white dark:bg-base
     border-l border-black/[0.04] dark:border-white/[0.06]
     fixed right-0 top-0 bottom-0 left-auto
-    z-[65] md:z-[35] w-full md:max-w-80
+    z-[100] md:z-[35] w-full md:max-w-80
     h-[100dvh] max-h-[100dvh] min-h-0
     shadow-2xl translate-x-0;
   }
@@ -888,13 +907,21 @@
 
   .tt-order-panel-header {
     @apply px-4 py-3 flex items-center justify-between shrink-0
+    overflow-hidden
     border-b border-black/[0.04] dark:border-white/[0.08]
     bg-white dark:bg-glass
     dark:backdrop-blur-xl;
   }
 
   .tt-order-panel-head-left {
-    @apply flex items-center space-x-2;
+    @apply flex items-center space-x-2 min-w-0;
+  }
+
+  /* Dark mobile: hairline ring matches app bg — contains white-logo fringe at header edge */
+  @media (max-width: 767px) {
+    .dark .tt-order-panel-head-left img {
+      box-shadow: 0 0 0 1px rgba(28, 37, 50, 0.65);
+    }
   }
 
   .tt-order-panel-title {
