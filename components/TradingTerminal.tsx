@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, MessageSquare, Star, Heart, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Heart, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
@@ -1179,10 +1179,10 @@ function ThemeToggleCard({
   }
 
   return (
-    <div className="tt-profile-card">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="tt-profile-icon-box">
+    <div className="tt-profile-card tt-profile-card--theme">
+      <div className="tt-profile-card-theme-row flex min-h-[48px] items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="tt-profile-icon-box tt-profile-icon-box--theme">
             {isDarkMode ? (
               <Moon className="tt-profile-icon" />
             ) : (
@@ -1190,7 +1190,7 @@ function ThemeToggleCard({
             )}
           </div>
 
-          <div className="leading-tight">
+          <div className="min-w-0 leading-tight">
             <h3 className="tt-profile-label">{t.themeLabel || 'Theme'}</h3>
             <p className="tt-profile-sub">
               {isDarkMode ? (t.themeDark || 'Dark') : (t.themeLight || 'Light')}
@@ -1490,19 +1490,20 @@ function ProfilePanelTabs({
 
   return (
     <div className="tt-profile-tabs">
-      <div className="tt-profile-menu border-b border-gray-200 dark:border-gray-700 py-1">
+      <div className="tt-profile-menu border-b border-gray-200 dark:border-gray-700 py-3 max-md:py-4">
+        <div className="tt-profile-menu-groups">
         {getProfileMenuGroups(t as Record<string, any>).map((menuGroup) => {
           const visibleItems = menuGroup.items.filter((item) => !(isDesktop && item.id === 'support'));
           if (visibleItems.length === 0) return null;
           return (
           <div
             key={menuGroup.id}
-            className="mt-3 flex flex-col gap-2 first:mt-0 first:pt-1"
+            className="flex flex-col gap-2 max-md:gap-3"
           >
-            <div className="tt-profile-menu-group px-4 pt-2 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+            <div className="tt-profile-menu-group px-4 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
               {menuGroup.label}
             </div>
-            <div className="flex min-h-0 flex-col">
+            <div className="flex min-h-0 flex-col gap-1.5">
               {visibleItems.map((item) => {
                 const ItemIcon = item.icon;
                 const menuItemActive = isProfileMenuItemActive(item, profileTab, profileSection);
@@ -1550,9 +1551,10 @@ function ProfilePanelTabs({
           </div>
           );
         })}
+        </div>
 
-        <div className="tt-profile-menu-extras mt-4 border-t border-gray-200 pt-3 dark:border-white/10">
-          <div className="flex flex-col">
+        <div className="tt-profile-menu-extras border-t border-gray-200 pt-3 max-md:pt-4 dark:border-white/10">
+          <div className="flex flex-col gap-1.5">
             <div className="tt-profile-menu-item-row">
               <button
                 type="button"
@@ -4590,15 +4592,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
                   {/* RIGHT: chat + close */}
                   <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={profileTab === 'support' ? undefined : openMobileProfileSupportChat}
-                      className={`tt-profile-chat-btn${profileTab === 'support' ? ' text-primary dark:text-primary-outline pointer-events-none' : ''}`}
-                      title={t.supportChat || 'Support Chat'}
-                      aria-label={t.supportChat || 'Support Chat'}
-                    >
-                      <Headphones className="h-5 w-5 shrink-0" />
-                    </button>
+                    {profileTab !== 'support' && (
+                      <button
+                        type="button"
+                        onClick={openMobileProfileSupportChat}
+                        className="tt-profile-chat-btn"
+                        title={t.supportChat || 'Support Chat'}
+                        aria-label={t.supportChat || 'Support Chat'}
+                      >
+                        <Headphones className="h-5 w-5 shrink-0" />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => requestCloseDesktopProfilePanel()}
@@ -4610,41 +4614,36 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
               ) : (
                 <>
-                  {/* LEFT: back button — same width as right group for true title centering */}
-                  <div className="flex w-[5.25rem] shrink-0 items-center justify-start">
+                  <div className="tt-profile-header-inner-leading">
                     <button
                       type="button"
                       onClick={handleBackToMenu}
-                      className="tt-profile-back-btn"
+                      className="tt-profile-back-btn shrink-0"
                       aria-label={t.backButton || 'Back'}
                     >
                       <ChevronLeft className="h-5 w-5 shrink-0" />
                     </button>
+                    <div className="tt-profile-header-inner-text">
+                      <h2 className="tt-profile-header-title">{currentTitle}</h2>
+                      {currentTitle === PROFILE_SECTION_TITLES.main && (
+                        <p className="tt-profile-header-subtitle">
+                          {t.accountManagement || 'Управление аккаунтом'}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  {/* CENTER: title — truly centered because both sides are equal width */}
-                  <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center">
-                    <h2 className="tt-profile-header-title">{currentTitle}</h2>
-                    {currentTitle === PROFILE_SECTION_TITLES.main && (
-                      <p className="tt-profile-header-subtitle">
-                        {t.accountManagement || 'Управление аккаунтом'}
-                      </p>
+                  <div className="flex shrink-0 items-center justify-end gap-1">
+                    {profileTab !== 'support' && (
+                      <button
+                        type="button"
+                        onClick={openMobileProfileSupportChat}
+                        className="tt-profile-chat-btn"
+                        title={t.supportChat || 'Support Chat'}
+                        aria-label={t.supportChat || 'Support Chat'}
+                      >
+                        <Headphones className="h-5 w-5 shrink-0" />
+                      </button>
                     )}
-                  </div>
-                  {/* RIGHT: chat + close */}
-                  <div className="flex w-[5.25rem] shrink-0 items-center justify-end gap-1">
-                    <button
-                      type="button"
-                      onClick={profileTab === 'support' ? undefined : openMobileProfileSupportChat}
-                      className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors ${
-                        profileTab === 'support'
-                          ? 'text-primary dark:text-primary-outline pointer-events-none'
-                          : 'text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary-outline'
-                      }`}
-                      title={t.supportChat || 'Support Chat'}
-                      aria-label={t.supportChat || 'Support Chat'}
-                    >
-                      <Headphones className="h-5 w-5 shrink-0" />
-                    </button>
                     <button
                       type="button"
                       onClick={() => requestCloseDesktopProfilePanel()}
@@ -4689,15 +4688,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
 
                   <div className="flex h-10 w-[5.25rem] shrink-0 items-center justify-end gap-1 md:w-10">
-                    <button
-                      type="button"
-                      onClick={openMobileProfileSupportChat}
-                      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline md:hidden"
-                      title={t.supportChat || 'Support Chat'}
-                      aria-label={t.supportChat || 'Support Chat'}
-                    >
-                      <Headphones className="h-5 w-5 shrink-0" />
-                    </button>
+                    {profileTab !== 'support' && (
+                      <button
+                        type="button"
+                        onClick={openMobileProfileSupportChat}
+                        className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline md:hidden"
+                        title={t.supportChat || 'Support Chat'}
+                        aria-label={t.supportChat || 'Support Chat'}
+                      >
+                        <Headphones className="h-5 w-5 shrink-0" />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => requestCloseDesktopProfilePanel()}
@@ -4709,36 +4710,37 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </>
               ) : (
                 <>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-start">
+                  <div className="tt-profile-header-inner-leading">
                     <button
                       type="button"
                       onClick={handleBackToMenu}
-                      className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-700/50"
+                      className="tt-profile-back-btn shrink-0"
                       aria-label={t.backButton || 'Back'}
                     >
                       <ChevronLeft className="h-5 w-5 shrink-0" />
                     </button>
+                    <div className="tt-profile-header-inner-text">
+                      <h2 className="tt-profile-header-title">{currentTitle}</h2>
+                      {currentTitle === PROFILE_SECTION_TITLES.main && (
+                        <p className="tt-profile-header-subtitle">
+                          {t.accountManagement || 'Управление аккаунтом'}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="tt-profile-header-text min-w-0 flex-1 px-2 text-center">
-                    <h2 className="tt-profile-header-title">{currentTitle}</h2>
-                    {currentTitle === PROFILE_SECTION_TITLES.main && (
-                      <p className="tt-profile-header-subtitle">
-                        {t.accountManagement || 'Управление аккаунтом'}
-                      </p>
+                  <div className="flex h-10 shrink-0 items-center justify-end gap-1 md:min-w-[2.5rem]">
+                    {profileTab !== 'support' && (
+                      <button
+                        type="button"
+                        onClick={openMobileProfileSupportChat}
+                        className="tt-profile-chat-btn md:hidden"
+                        title={t.supportChat || 'Support Chat'}
+                        aria-label={t.supportChat || 'Support Chat'}
+                      >
+                        <Headphones className="h-5 w-5 shrink-0" />
+                      </button>
                     )}
-                  </div>
-
-                  <div className="flex h-10 w-[5.25rem] shrink-0 items-center justify-end gap-1 md:w-10">
-                    <button
-                      type="button"
-                      onClick={openMobileProfileSupportChat}
-                      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline md:hidden"
-                      title={t.supportChat || 'Support Chat'}
-                      aria-label={t.supportChat || 'Support Chat'}
-                    >
-                      <Headphones className="h-5 w-5 shrink-0" />
-                    </button>
                     <button
                       type="button"
                       onClick={() => requestCloseDesktopProfilePanel()}
@@ -5663,10 +5665,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
             {/* Support Chat Tab — visible on mobile only; desktop uses sidebar chat */}
             {profileTab === 'support' && (
-              <div className="block md:hidden flex-1 flex flex-col min-h-0">
-                <div className="tt-chat flex-1 min-h-0 rounded-lg border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+              <div className="flex md:hidden min-h-0 flex-1 flex-col">
+                <div className="tt-chat tt-chat--embed flex-1 min-h-0 overflow-hidden border border-[var(--border-subtle)]">
                   <div className="tt-chat-header">
-                    <span className="tt-chat-title">{t.supportChat || 'Support Chat'}</span>
+                    <div className="tt-chat-header-leading">
+                      <button
+                        type="button"
+                        className="tt-profile-back-btn shrink-0"
+                        onClick={handleBackToMenu}
+                        aria-label={t.backButton || 'Back'}
+                      >
+                        <ChevronLeft className="h-5 w-5 shrink-0" />
+                      </button>
+                      <span className="tt-chat-title">{t.supportChat || 'Support chat'}</span>
+                    </div>
                   </div>
                   <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">
                     {supportChatLoading ? (
@@ -5674,7 +5686,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     ) : supportMessages.length === 0 ? (
                       <p className="tt-chat-meta">{t.chatNoMessages || 'No messages yet. Write to support — we will reply here.'}</p>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="tt-chat-stack">
                         {supportMessages.map((m) => (
                           <div key={m.id} className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}>
                             <div className={m.is_from_staff ? 'tt-chat-msg--staff' : 'tt-chat-msg--user'}>
@@ -5686,7 +5698,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   </span>
                                 )}
                               </p>
-                              <p className="text-xs whitespace-pre-wrap break-words">{m.message}</p>
+                              <p className="tt-chat-msg-body">{m.message}</p>
                             </div>
                           </div>
                         ))}
@@ -5697,39 +5709,41 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     <p className="text-xs text-red-500 dark:text-red-400 px-3 pb-1">{supportChatError}</p>
                   )}
                   <div className="tt-chat-input-wrap">
-                    <textarea
-                      ref={supportChatInputRef}
-                      placeholder={t.chatPlaceholder || 'Type a message...'}
-                      rows={2}
-                      className="tt-chat-input tt-scrollbar-glass"
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault();
+                    <div className="tt-chat-input-row">
+                      <textarea
+                        ref={supportChatInputRef}
+                        placeholder={t.chatPlaceholder || 'Type a message...'}
+                        rows={1}
+                        className="tt-chat-input tt-scrollbar-glass"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            const el = supportChatInputRef.current;
+                            if (el?.value?.trim()) {
+                              sendSupportMessage(el.value.trim());
+                              el.value = '';
+                            }
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
                           const el = supportChatInputRef.current;
                           if (el?.value?.trim()) {
                             sendSupportMessage(el.value.trim());
                             el.value = '';
                           }
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const el = supportChatInputRef.current;
-                        if (el?.value?.trim()) {
-                          sendSupportMessage(el.value.trim());
-                          el.value = '';
-                        }
-                      }}
-                      disabled={supportChatSending}
-                      className="tt-chat-send"
-                      title={t.chatSend || 'Send'}
-                    >
-                      {supportChatSending
-                        ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                        : <SendHorizontal className="w-3.5 h-3.5" />}
-                    </button>
+                        }}
+                        disabled={supportChatSending}
+                        className="tt-chat-send"
+                        title={t.chatSend || 'Send'}
+                      >
+                        {supportChatSending
+                          ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          : <SendHorizontal className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -6730,8 +6744,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }
                     requestCloseDesktopProfilePanel();
                   }}
-                  className="relative shrink-0 h-8 w-8 rounded-full overflow-hidden
-                    ring-2 ring-gray-200/70 dark:ring-white/[0.12]
+                  className="relative shrink-0 h-10 w-10 rounded-full overflow-hidden
+                    ring-1 ring-gray-200/60 dark:ring-white/[0.10]
                     hover:ring-primary/40 dark:hover:ring-primary-outline/40
                     transition-all duration-200 focus-visible:outline-none
                     focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -9205,9 +9219,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       <div
         className={cn(
-          'tt-mobile-notifications-drawer fixed top-0 z-[251] flex h-full min-h-0 w-full flex-col',
-          'border-l border-black/[0.06] dark:border-white/10',
-          'max-md:bg-base md:z-[70] md:max-w-80 md:bg-white/80 md:dark:bg-elevated md:backdrop-blur-xl',
+          'tt-mobile-notifications-drawer fixed top-0 z-[251] flex h-full min-h-0 w-full flex-col bg-base',
+          'border-t border-l border-[var(--border-subtle)]',
+          'max-md:bg-base md:z-[70] md:max-w-80 md:bg-base',
           // Mobile: slide via `right` (tokens in trading-terminal.css)
           'max-md:left-auto',
           (showFloatingChatPanel || showNotificationsPanel) ? 'max-md:right-0' : 'max-md:-right-full',
@@ -9221,20 +9235,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             <div className="tt-notifications" onClick={(e) => e.stopPropagation()}>
 
               <div className="tt-notifications-header">
-                <div className="tt-notifications-header-left">
-                  <div className="tt-notifications-icon-wrap">
-                    <MessageSquare className="w-4 h-4" />
-                  </div>
-
-                  <div className="tt-notifications-heading">
+                <div className="tt-notifications-header-leading">
+                  <button
+                    type="button"
+                    className="tt-profile-back-btn shrink-0"
+                    onClick={() => setShowNotificationsPanel(false)}
+                    aria-label={t.backButton || 'Back'}
+                  >
+                    <ChevronLeft className="h-5 w-5 shrink-0" />
+                  </button>
+                  <span className="tt-notifications-header-section-icon" aria-hidden>
+                    <Bell className="h-[18px] w-[18px]" />
+                  </span>
+                  <div className="tt-notifications-header-titles">
                     <span className="tt-notifications-title">
                       {t.notificationsTitle || 'Notifications'}
                     </span>
-
                     {unreadCount > 0 && (
-                      <span className="tt-notifications-count">
-                        {unreadCount}
-                      </span>
+                      <span className="tt-notifications-count">{unreadCount}</span>
                     )}
                   </div>
                 </div>
@@ -9245,7 +9263,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   className="tt-notifications-close"
                   title={t.cancel || 'Close'}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
@@ -9273,7 +9291,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     <p className="tt-notifications-empty-text text-xs mt-1">{t.noNotificationsHint || 'Your notifications will appear here'}</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="tt-notifications-stack">
                     {notifications.map((notification) => (
                       <div
                         key={notification.id}
@@ -9314,14 +9332,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             /* Чат підтримки */
             <div className="tt-chat">
               <div className="tt-chat-header">
-                <span className="tt-chat-title">{t.supportChat || 'Support Chat'}</span>
+                <div className="tt-chat-header-leading">
+                  <button
+                    type="button"
+                    className="tt-profile-back-btn shrink-0"
+                    onClick={hideFloatingSupport}
+                    aria-label={t.backButton || 'Back'}
+                  >
+                    <ChevronLeft className="h-5 w-5 shrink-0" />
+                  </button>
+                  <span className="tt-chat-title">{t.supportChat || 'Support chat'}</span>
+                </div>
                 <button
                   type="button"
                   onClick={hideFloatingSupport}
                   className="tt-chat-header-btn"
                   title={t.chatHide || 'Close'}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
               <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">
@@ -9330,7 +9358,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 ) : supportMessages.length === 0 ? (
                   <p className="tt-chat-meta">{t.chatNoMessages || 'No messages yet. Write to support.'}</p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="tt-chat-stack">
                     {supportMessages.map((m) => (
                       <div key={m.id} className={`flex ${m.is_from_staff ? 'justify-end' : 'justify-start'}`}>
                         <div className={m.is_from_staff ? 'tt-chat-msg--staff' : 'tt-chat-msg--user'}>
@@ -9338,7 +9366,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             {m.is_from_staff ? (t.supportStaffName || 'Support') : (m.sender_username || '')}
                             {m.created_at && ` · ${new Date(m.created_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })}`}
                           </p>
-                          <p className="text-xs whitespace-pre-wrap break-words">{m.message}</p>
+                          <p className="tt-chat-msg-body">{m.message}</p>
                         </div>
                       </div>
                     ))}
@@ -9349,39 +9377,41 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <p className="text-xs text-red-400 px-3 pb-1">{supportChatError}</p>
               )}
               <div className="tt-chat-input-wrap">
-                <textarea
-                  ref={supportChatInputRef}
-                  placeholder={t.chatPlaceholderShort || 'Message...'}
-                  rows={2}
-                  className="tt-chat-input tt-scrollbar-glass"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
+                <div className="tt-chat-input-row">
+                  <textarea
+                    ref={supportChatInputRef}
+                    placeholder={t.chatPlaceholderShort || 'Message...'}
+                    rows={1}
+                    className="tt-chat-input tt-scrollbar-glass"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        const el = supportChatInputRef.current;
+                        if (el?.value?.trim()) {
+                          sendSupportMessage(el.value.trim());
+                          el.value = '';
+                        }
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
                       const el = supportChatInputRef.current;
                       if (el?.value?.trim()) {
                         sendSupportMessage(el.value.trim());
                         el.value = '';
                       }
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = supportChatInputRef.current;
-                    if (el?.value?.trim()) {
-                      sendSupportMessage(el.value.trim());
-                      el.value = '';
-                    }
-                  }}
-                  disabled={supportChatSending}
-                  className="tt-chat-send"
-                  title={t.chatSendShort || 'Send'}
-                >
-                  {supportChatSending
-                    ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    : <SendHorizontal className="w-3.5 h-3.5" />}
-                </button>
+                    }}
+                    disabled={supportChatSending}
+                    className="tt-chat-send"
+                    title={t.chatSendShort || 'Send'}
+                  >
+                    {supportChatSending
+                      ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      : <SendHorizontal className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -9551,22 +9581,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       </div>
     </div>
 
-      {/* Mobile panel — unmount when closed (avoids WebKit stale compositor layers from opacity-hidden fixed subtree) */}
+      {/* Mobile profile — portal (iOS stacking); transparent tap-catcher like notifications (no opaque scrim). */}
       {(showDesktopPanel || desktopProfilePanelClosing) &&
         (isTerminalMobileViewport
           ? createPortal(
               <div className="fixed inset-0 z-[9999] isolate">
-                <div
-                  key={isDarkMode ? 'profile-scrim-dark' : 'profile-scrim-light'}
-                  className="tt-profile-portal-scrim absolute inset-0 z-0 bg-base pointer-events-auto"
-                  style={{ backgroundColor: 'var(--bg-base)' }}
-                  role="presentation"
+                <button
+                  type="button"
+                  aria-label={t.cancel || 'Close'}
+                  className="tt-profile-portal-scrim absolute inset-0 z-0 m-0 cursor-pointer appearance-none border-0 bg-transparent p-0"
+                  style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
                   onClick={() => requestCloseDesktopProfilePanel()}
                 />
                 <div
                   className={cn(
                     'tt-mobile-profile-drawer fixed top-0 left-0 z-[10] h-full min-h-0 w-full flex flex-col bg-base shadow-2xl overflow-hidden',
-                    profilePanelSlideOpen ? 'left-0' : '-left-full',
+                    profilePanelSlideOpen ? 'translate-x-0' : '-translate-x-full',
                   )}
                 >
                   {profileContent}

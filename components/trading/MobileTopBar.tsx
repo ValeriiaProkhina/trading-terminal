@@ -56,8 +56,8 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
           <button
             type="button"
             onClick={onMenuClick}
-            className="relative shrink-0 h-8 w-8 rounded-full overflow-hidden
-            ring-2 ring-gray-200/70 dark:ring-white/[0.12]
+            className="relative shrink-0 h-10 w-10 rounded-full overflow-hidden
+            ring-1 ring-gray-200/60 dark:ring-white/[0.10]
             hover:ring-primary/40 dark:hover:ring-primary-outline/40
             transition-all duration-200 focus-visible:outline-none
             focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -68,7 +68,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
                 className="flex h-full w-full items-center justify-center
               bg-gray-100 dark:bg-white/[0.1] text-gray-700 dark:text-white"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </span>
             ) : avatarUrl ? (
               <img
@@ -82,7 +82,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
                 className="flex h-full w-full items-center justify-center
               bg-gradient-to-br from-primary/20 to-primary/10
               dark:from-primary-outline/25 dark:to-primary-outline/10
-              text-[11px] font-bold text-primary dark:text-primary-outline
+              text-xs font-bold text-primary dark:text-primary-outline
               uppercase tracking-tight select-none"
               >
                 {userInitials.slice(0, 2)}
@@ -91,25 +91,26 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
           </button>
 
           <div className="flex items-center min-w-[100px]">
-            <a href="/" className="flex items-center">
-              <img
-                src={`${import.meta.env.BASE_URL}icons/logo-light-theme.svg`}
-                alt="Logo"
-                loading="eager"
-                className="h-7 w-auto object-contain dark:hidden opacity-90 brightness-95"
-              />
-              <img
-                src={`${import.meta.env.BASE_URL}icons/logo-dark-theme.svg`}
-                alt="Logo"
-                loading="eager"
-                className="h-7 w-auto object-contain hidden dark:block
-  opacity-100
-  brightness-125 contrast-110
-  drop-shadow-[0_0_10px_rgba(255,255,255,0.45)]
-  [filter:drop-shadow(0_0_18px_rgba(255,255,255,0.35))]"
-              />
-            </a>
-          </div>
+  <a href="/" className="flex items-center">
+    <img
+      src={`${import.meta.env.BASE_URL}icons/logo-light-theme.svg`}
+      alt="Logo"
+      loading="eager"
+      className="h-7 w-auto object-contain dark:hidden opacity-90 brightness-95"
+    />
+    <img
+      src={`${import.meta.env.BASE_URL}icons/logo-dark-theme.svg`}
+      alt="Logo"
+      loading="eager"
+      className="h-7 w-auto object-contain hidden dark:block
+      opacity-100
+      brightness-110 contrast-105
+
+      drop-shadow-[0_2px_6px_rgba(255,255,255,0.18)]
+      [filter:drop-shadow(0_0_10px_rgba(255,255,255,0.22))]"
+    />
+  </a>
+</div>
         </div>
 
         <div className="relative z-10 flex items-center gap-2">

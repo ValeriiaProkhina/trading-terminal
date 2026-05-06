@@ -3,7 +3,7 @@
  * Extracted from TradingTerminal.tsx for easier tuning without touching TSX.
  */
 
-/* Single source for sliding drawers: mobile uses position (left/right), desktop may use transform. */
+/* Single source for sliding drawers: mobile profile uses transform (GPU-friendly); some panels use left/right. */
 :root {
   --tt-mobile-drawer-duration: 300ms;
   --tt-mobile-drawer-easing: cubic-bezier(0.22, 1, 0.36, 1);
@@ -123,106 +123,190 @@
    * - Ховер/фокус на всю цю ширину (без додаткового mx на кнопці).
    */
   .tt-profile-menu-item-row {
-    @apply flex w-full shrink-0 flex-col px-4;
+    @apply flex w-full shrink-0 flex-col px-4 overflow-visible;
   }
 
-  /** Keeps section label clear of the hairline between rows (full-width ::after). */
+  /** Section label above bordered menu rows. */
   .tt-profile-menu-group {
     @apply shrink-0 leading-snug;
   }
 
-  .tt-profile-menu-item-row:not(:last-child)::after {
-    content: "";
-    @apply block h-px w-full shrink-0 bg-gray-200 dark:bg-white/[0.06];
+  /** Wrapper: even vertical rhythm; pb clears last row (e.g. Support) before extras border. */
+  .tt-profile-menu-groups {
+    @apply flex flex-col gap-3 pb-3 max-md:gap-4 max-md:pb-4;
   }
+
+  /** Row spacing is gap on the parent `.flex.flex-col` — do not use :last-child margin (breaks single-item groups). */
 
   .tt-profile-menu-item {
     @apply min-w-0 w-full flex items-center gap-3
-    px-4 py-4
-    text-left text-[14px]
+    text-left text-[14px] font-normal
     text-gray-700 dark:text-gray-200
-    rounded-md
+    rounded-lg
     overflow-hidden
-    transition-all duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]
     cursor-pointer
-    border-0 bg-transparent;
+    outline-none;
+    padding: 12px 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--border-subtle);
+    background-color: color-mix(in srgb, var(--bg-glass) 42%, transparent);
+    box-sizing: border-box;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      transform 120ms ease;
+    transform: translateX(0);
   }
 
-  .tt-profile-menu-item:hover {
-    @apply bg-primary/[0.04] dark:bg-white/[0.06]
-    dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)];
+  /** Hover / focus: align with .tt-watchlist-item--idle:hover + .dark watchlist row (no primary ring). */
+  .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+    background-color: var(--interactive-hover);
+    border-color: var(--border-subtle);
+    box-shadow: none;
   }
 
-  .tt-profile-menu-item:focus-visible {
-    @apply outline-none
-    ring-2 ring-primary/40 dark:ring-primary-outline/50
-    ring-inset;
+  .dark .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+    background-color: var(--tt-hover-bg) !important;
+    border-color: var(--border-subtle);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-subtle) 65%, transparent);
   }
 
-  /** Icon chrome: opacity / transform / glow only — colors stay on the icon via existing text-* utilities. */
+  .tt-profile-menu-item:focus-visible:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+    background-color: var(--interactive-hover);
+    border-color: var(--border-strong);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .dark .tt-profile-menu-item:focus-visible:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+    background-color: var(--tt-hover-bg) !important;
+    border-color: var(--border-subtle);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+  }
+
+  .tt-profile-menu-item--active:focus-visible:not(.tt-profile-menu-item--logout) {
+    background-color: color-mix(in srgb, var(--interactive-active) 55%, transparent);
+    border-color: var(--border-strong);
+    box-shadow:
+      inset 0 1px 0 var(--border-subtle),
+      inset 0 0 0 1px var(--border-strong);
+  }
+
+  /** Active: light = subtle token fill; .dark = same tokens as strict watchlist row. */
+  .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout) {
+    background-color: color-mix(in srgb, var(--interactive-active) 55%, transparent);
+    border-color: var(--border-strong);
+    box-shadow: inset 0 1px 0 var(--border-subtle);
+    transform: translateX(2px);
+  }
+
+  .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
+    background-color: color-mix(in srgb, var(--interactive-active) 68%, transparent);
+    border-color: var(--border-strong);
+    box-shadow: inset 0 1px 0 var(--border-subtle);
+  }
+
+  .dark .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout) {
+    background-color: var(--tt-active-bg) !important;
+    border-color: var(--tt-active-border) !important;
+    box-shadow: inset 0 1px 0 var(--tt-active-bg);
+  }
+
+  .dark .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
+    background-color: var(--tt-active-bg-strong) !important;
+  }
+
+  .dark .tt-profile-menu-item--active:focus-visible:not(.tt-profile-menu-item--logout) {
+    background-color: var(--tt-active-bg) !important;
+    border-color: var(--tt-active-border) !important;
+    box-shadow:
+      inset 0 1px 0 var(--tt-active-bg),
+      inset 0 0 0 1px var(--border-strong);
+  }
+
+  .tt-profile-menu-item:active:not(.tt-profile-menu-item--logout) {
+    transform: scale(0.985);
+  }
+
+  .tt-profile-menu-item--active:active:not(.tt-profile-menu-item--logout) {
+    transform: translateX(2px) scale(0.985);
+  }
+
+  .dark .tt-profile-menu-item:active:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
+    transform: scale(var(--tt-press-scale));
+  }
+
+  .dark .tt-profile-menu-item--active:active:not(.tt-profile-menu-item--logout) {
+    transform: translateX(2px) scale(var(--tt-press-scale));
+  }
+
+  /** Icon: opacity-only cadence (matches strict category list). */
   .tt-profile-menu-icon {
-    @apply w-5 h-5 shrink-0 transition-all duration-200
-    text-gray-700 dark:text-primary-outline;
-
-    opacity: 0.95;
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.06));
+    @apply w-5 h-5 shrink-0 text-gray-600 dark:text-gray-400;
+    opacity: 0.65;
+    transition: opacity 140ms ease;
   }
 
-  .dark .tt-profile-menu-icon {
-    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.08));
+  .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) .tt-profile-menu-icon,
+  .tt-profile-menu-item:focus-visible:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) .tt-profile-menu-icon {
+    opacity: 0.85;
   }
 
-  .tt-profile-menu-item:hover .tt-profile-menu-icon {
+  .tt-profile-menu-item--active .tt-profile-menu-icon,
+  .tt-profile-menu-item--active:hover .tt-profile-menu-icon,
+  .tt-profile-menu-item--active:focus-visible .tt-profile-menu-icon {
     opacity: 1;
-    transform: scale(1.08);
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.12));
   }
 
-  .tt-profile-menu-item--active .tt-profile-menu-icon {
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.16));
-  }
-
-  .tt-profile-menu-item--active:hover .tt-profile-menu-icon {
-    opacity: 1;
-    transform: scale(1.08);
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.18));
-  }
-
-  /* Theme + logout block at end of profile menu list */
+  /* Theme + logout block — spacing via parent gap in TSX */
   .tt-profile-menu-logout-row {
-    @apply mt-1.5;
+    @apply mt-0;
   }
 
   .tt-profile-menu-item--logout {
-    @apply text-red-600 dark:text-red-400
-    hover:bg-red-500/[0.08] dark:hover:bg-red-500/15
-    hover:text-red-700 dark:hover:text-red-300;
+    @apply text-red-600 dark:text-red-400;
+    background-color: color-mix(in srgb, var(--bg-glass) 22%, transparent);
+    border-color: var(--border-subtle);
+  }
+
+  .tt-profile-menu-item--logout:hover {
+    @apply text-red-700;
+    background-color: color-mix(in srgb, rgb(239 68 68) 10%, transparent);
+    border-color: color-mix(in srgb, rgb(239 68 68) 22%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, rgb(239 68 68) 12%, transparent);
+  }
+
+  .dark .tt-profile-menu-item--logout:hover {
+    @apply text-red-300;
+    background-color: color-mix(in srgb, rgb(239 68 68) 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(239 68 68) 18%, transparent);
+  }
+
+  .tt-profile-menu-item--logout:focus-visible {
+    @apply ring-2 ring-inset ring-red-400/45 dark:ring-red-400/35;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(239 68 68) 25%, transparent);
   }
 
   .tt-profile-menu-item--logout .tt-profile-menu-icon {
     @apply text-red-600 dark:text-red-400;
+    opacity: 0.88;
+  }
 
+  .tt-profile-menu-item--logout:hover .tt-profile-menu-icon,
+  .tt-profile-menu-item--logout:focus-visible .tt-profile-menu-icon {
     opacity: 1;
-    filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.25));
-  }
-
-  .tt-profile-menu-item--logout:hover .tt-profile-menu-icon {
-    opacity: 1;
-    transform: scale(1.08);
-    filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.35));
-  }
-
-  .tt-profile-menu-item--logout:hover {
-    @apply dark:shadow-[inset_0_0_0_1px_rgba(248,113,113,0.12)];
-  }
-
-  .tt-profile-menu-item--logout:focus-visible {
-    @apply ring-red-400/45 dark:ring-red-400/35;
   }
 
   @media (max-width: 768px) {
     .tt-profile-menu-item {
-      @apply text-[15px] py-4;
+      @apply text-[16px] font-medium;
+      padding: 12px 14px;
+    }
+
+    .tt-profile-menu-icon {
+      width: 22px;
+      height: 22px;
     }
   }
 
@@ -994,7 +1078,7 @@
   /** Profile + notifications/chat portaled drawers — shared transition tokens (max-width matches terminal mobile). */
   @media (max-width: 767px) {
     .tt-mobile-profile-drawer {
-      transition: left var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
+      transition: transform var(--tt-mobile-drawer-duration) var(--tt-mobile-drawer-easing);
       min-height: 100dvh;
       padding-top: env(safe-area-inset-top, 0px);
       box-sizing: border-box;
@@ -2140,28 +2224,23 @@
 .tt-search-input-home {
   @apply w-full pl-9 pr-4 py-2.5
   rounded-xl
-
   text-[14px]
   text-gray-900 dark:text-white
-  placeholder:text-gray-500
-
+  placeholder:text-gray-500 dark:placeholder:text-white/40
   border border-gray-200/70 dark:border-white/[0.06]
-
   outline-none ring-0
-
   transition-all duration-200 ease-out;
 
-  background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent);
-
-  /* HOVER / FOCUS — тільки токени теми, без bg-gray-* / bg-white */
+  background-color: color-mix(in srgb, var(--bg-surface) 85%, var(--bg-base));
 }
 
 .tt-search-input-home:hover {
-  background-color: color-mix(in srgb, var(--bg-hover) 80%, transparent);
+  background-color: color-mix(in srgb, var(--bg-hover) 85%, var(--bg-base));
 }
 
 .tt-search-input-home:focus {
   @apply outline-none ring-2 ring-primary/30
   dark:focus:ring-primary-outline/70;
-  background-color: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+
+  background-color: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg-base));
 }

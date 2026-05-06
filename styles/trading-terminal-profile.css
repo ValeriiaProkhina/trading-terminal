@@ -1,19 +1,18 @@
 @layer components {
 
-    /* ── Header shell ── */
+    /* ── Header shell — flat structural bar (tokens only; no glass / decorative pseudos) ── */
     .tt-profile-header {
         @apply relative
         px-4 py-3
         min-h-[72px]
         flex items-center justify-between
         flex-shrink-0
-
-        bg-white/60 dark:bg-glass
-        backdrop-blur-xl
-
-        border-b border-black/[0.06] dark:border-white/[0.08]
-
         overflow-hidden;
+
+        background-color: var(--bg-base);
+        border-bottom: 1px solid var(--border-subtle);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
     /**
@@ -22,26 +21,6 @@
      */
     .tt-mobile-profile-drawer .tt-profile-header {
         @apply backdrop-blur-none bg-base;
-    }
-
-    /* subtle glass highlight */
-    .tt-profile-header::after {
-        content: "";
-        @apply pointer-events-none absolute inset-0;
-        background: radial-gradient(
-        circle at 70% 0%,
-        rgba(255,255,255,0.12),
-        transparent 60%
-        );
-        opacity: 0.4;
-    }
-
-
-    .tt-profile-header::before {
-        content: "";
-        @apply absolute left-0 top-0 h-full w-[2px]
-        bg-primary dark:bg-primary-outline
-        opacity-70;
     }
 
     /* inner */
@@ -78,16 +57,28 @@
         truncate;
     }
 
+    /** Inner screen titles — use semantic foreground so light theme never inherits wrong contrast. */
     .tt-profile-header-title {
-        @apply text-sm font-semibold leading-tight
-        text-gray-900 dark:text-white
-        truncate max-w-full;
+        @apply max-w-full truncate text-left text-[15px] font-medium leading-snug max-md:text-base;
+        color: var(--foreground);
     }
 
     .tt-profile-header-subtitle {
-        @apply mt-0.5 text-[11px] leading-tight
-        text-gray-500 dark:text-gray-400
-        truncate max-w-full;
+        @apply mt-0.5 max-w-full truncate text-left text-[11px] leading-tight;
+        color: color-mix(in srgb, var(--foreground) 55%, transparent);
+    }
+
+    /** Leading row: [back] [title block] — same rhythm as `.tt-notifications-header-leading`. */
+    .tt-profile-header-inner-leading {
+        @apply flex min-w-0 flex-1 items-center gap-2;
+    }
+
+    .tt-profile-header-inner-leading .tt-profile-back-btn :is(svg) {
+        opacity: 0.8;
+    }
+
+    .tt-profile-header-inner-text {
+        @apply flex min-w-0 flex-1 flex-col items-stretch justify-center;
     }
 
     /* close btn — hover: brand accent on label + X (currentColor) */
@@ -136,7 +127,7 @@
      * ───────────────────────────── */
     .tt-profile-tabs {
       @apply flex flex-col flex-1 min-h-0 w-full
-      border-b border-gray-200/60 dark:border-white/10
+      border-gray-200/60 dark:border-white/10
       max-md:bg-base
       md:h-full
       md:bg-white/[0.02] md:dark:bg-glass
@@ -1015,11 +1006,63 @@
     text-gray-900 dark:text-gray-100;
   }
 
-  /* ================= THEME SWITCH ================= */
+  /**
+   * Theme row (Settings) — matches flat menu/surface tokens; larger iOS-like type + switch scale only.
+   */
+  .tt-profile-card--theme {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .tt-profile-card--theme::before {
+    display: none;
+  }
+
+  .tt-profile-card--theme .tt-profile-label {
+    @apply normal-case tracking-normal;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--foreground) 68%, transparent);
+  }
+
+  .tt-profile-card--theme .tt-profile-sub {
+    margin: 6px 0 0;
+    font-size: 17px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  .tt-profile-icon-box.tt-profile-icon-box--theme {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .tt-profile-icon-box.tt-profile-icon-box--theme .tt-profile-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .tt-profile-card--theme .tt-profile-sub {
+      font-size: 16px;
+    }
+  }
 
 .tt-theme-switch {
-  @apply relative w-11 h-6 shrink-0 rounded-full
+  @apply relative shrink-0 rounded-full
   overflow-hidden cursor-pointer;
+
+  width: 51px;
+  height: 31px;
 
   border: 1px solid rgba(0,0,0,0.07);
 
@@ -1090,8 +1133,11 @@
 /* ================= THUMB ================= */
 
 .tt-theme-switch-thumb {
-  @apply absolute top-1/2 left-[3px]
-  h-[18px] w-[18px] rounded-full pointer-events-none;
+  @apply absolute top-1/2 rounded-full pointer-events-none;
+
+  left: 4px;
+  width: 27px;
+  height: 27px;
 
   border: 1px solid rgba(0,0,0,0.08);
 
@@ -1123,7 +1169,7 @@
 /* ================= THUMB ACTIVE ================= */
 
 .tt-theme-switch--active .tt-theme-switch-thumb {
-  transform: translate(22px, -50%);
+  transform: translate(16px, -50%);
 
   border-color: rgba(100,241,187,0.35);
 
@@ -1133,7 +1179,7 @@
 }
 
 .dark .tt-theme-switch--active .tt-theme-switch-thumb {
-  transform: translate(18px, -50%);
+  transform: translate(16px, -50%);
 
   border-color: rgba(100,241,187,0.28);
 
@@ -1262,433 +1308,321 @@
     bg-primary text-white;
   }
 
-  /* ── Notifications Panel ── */
+  /* ── Notifications Panel — same surface + row language as .tt-profile-menu-item ── */
 
-.tt-notifications {
-    @apply flex flex-col flex-1 min-h-0 w-full h-full overflow-hidden
-    bg-base;
-  }
-  
-  
-  /* ───────── HEADER ───────── */
-  
-  .tt-notifications-header {
-    @apply relative flex items-center justify-between
-    flex-shrink-0
-    px-3 py-2.5
-  
-    border-b border-gray-200/90 dark:border-white/[0.08]
-  
-    bg-base;
-  }
-  
-  .tt-notifications-header::before {
-    content: "";
-    @apply absolute left-0 top-0 h-full w-[2px]
-    bg-primary dark:bg-primary-outline
-    opacity-70;
+  .tt-notifications {
+    @apply flex flex-col flex-1 min-h-0 w-full h-full overflow-hidden;
+    background-color: var(--bg-base);
   }
 
-  /* subtle glow — light: primary tint; dark: unchanged */
-  .tt-notifications-header::after {
-    content: "";
-    @apply absolute inset-0 pointer-events-none;
-    background: radial-gradient(
-      circle at 70% 0%,
-      rgba(3, 89, 74, 0.07),
-      transparent 62%
-    );
-  }
-
-  :is(.dark) .tt-notifications-header::after {
-    background: radial-gradient(
-      circle at 70% 0%,
-      rgba(255,255,255,0.08),
-      transparent 60%
-    );
-  }
-  
-  
-  /* LEFT */
-  
-  .tt-notifications-header-left {
-    @apply flex items-center gap-2.5;
-  }
-  
-  .tt-notifications-icon-wrap {
-    @apply w-7 h-7 rounded-lg flex items-center justify-center
-  
-    bg-primary/10
-    border border-primary/20
-  
-    text-primary dark:text-primary-outline
-  
-    transition-all duration-200;
-  }
-  
-  .tt-notifications-header-left:hover .tt-notifications-icon-wrap {
-    @apply bg-primary/15;
-  }
-  
-  
-  /* TITLE + COUNT */
-  
-  .tt-notifications-heading {
-    @apply flex items-center gap-2;
-  }
-  
-  .tt-notifications-title {
-    @apply text-sm font-semibold
-    text-gray-900 dark:text-white;
-  }
-  
-  .tt-notifications-count {
-    @apply text-[11px] font-medium px-1.5 py-0.5 rounded-md
-  
-    bg-primary/15
-    text-primary
-  
-    dark:text-primary-outline;
-  }
-  
-  
-  /* RIGHT ACTIONS */
-  
-  .tt-notifications-toolbar {
-    @apply px-3 py-2 flex items-center justify-end flex-shrink-0 bg-base;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  }
-
-  :is(.dark) .tt-notifications-toolbar {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  .tt-notifications-mark-all {
-    @apply text-[11px] px-2.5 py-1 rounded-md
-
-    text-primary dark:text-primary-outline
-
-    hover:bg-primary/[0.08] dark:hover:bg-primary/[0.12]
-
-    transition-all duration-150;
-  }
-
-  .tt-notifications-mark-all:disabled {
-    @apply opacity-40 cursor-not-allowed;
-  }
-  
-  /* hover aligned with .tt-mobile-watchlist-close-btn */
-  .tt-notifications-close {
-    @apply p-2 rounded-md
-    text-gray-400 hover:text-gray-600
-    dark:text-gray-500 dark:hover:text-gray-300
-    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1];
-  }
-  
-  
-  /* ───────── LIST ───────── */
-  
-  .tt-notifications-list {
-    @apply flex-1 overflow-y-auto p-3 space-y-2;
-  }
-  
-  
-  /* ───────── CARD ───────── */
-  
-  .tt-notification {
-    @apply relative rounded-xl p-3 pl-4
-  
-    bg-white/[0.06] dark:bg-glass
-    backdrop-blur-md
-  
-    shadow-sm dark:shadow-none
-  
-    border border-gray-200/95 dark:border-white/[0.08]
-  
-    transition-all duration-200;
-  }
-  
-  /* hover */
-  .tt-notification:hover {
-    @apply bg-white/[0.08] dark:bg-glass
-    border-gray-300/90 dark:border-white/[0.08];
-  }
-  
-  
-  /* UNREAD */
-  
-  .tt-notification--unread {
-    @apply border-primary/30;
-  }
-  
-  
-  /* LEFT ACCENT LINE */
-  
-  .tt-notification::before {
-    content: "";
-    @apply absolute left-0 top-2 bottom-2 w-[2px] rounded-full
-    bg-transparent;
-  }
-  
-  /* type colors */
-  .tt-notification--success::before  { background: rgba(16,185,129,0.6); }
-  .tt-notification--warning::before  { background: rgba(245,158,11,0.6); }
-  .tt-notification--error::before    { background: rgba(239,68,68,0.6); }
-  .tt-notification--order::before    { background: rgba(99,102,241,0.6); }
-  .tt-notification--balance::before  { background: rgba(168,85,247,0.6); }
-  
-  
-  /* ───────── CONTENT ───────── */
-  
-  .tt-notification-title {
-    @apply text-sm font-medium
-    text-gray-900 dark:text-white;
-  }
-  
-  .tt-notification-text {
-    @apply text-xs mt-1
-    text-gray-600 dark:text-gray-300;
-  }
-  
-  .tt-notification-meta {
-    @apply text-[10px] mt-2
-    text-gray-500 dark:text-gray-400;
-  }
-  
-  
-  /* unread dot */
-  .tt-notification-dot {
-    @apply w-2 h-2 rounded-full
-    bg-primary
-    flex-shrink-0 mt-1 ml-2;
-  }
-  
-  
-  /* type badge */
-  
-  .tt-notification-type {
-    @apply text-[10px] px-2 py-0.5 rounded-md
-  
-    bg-gray-100 dark:bg-glass
-  
-    text-gray-600 dark:text-gray-300;
-  }
-  
-  
-  /* ───────── EMPTY ───────── */
-  
-  .tt-notifications-empty {
-    @apply flex flex-col items-center justify-center py-10 text-center;
-  }
-  
-  .tt-notifications-empty-icon {
-    @apply w-10 h-10 mb-3
-    text-gray-400 dark:text-gray-500;
-  }
-  
-  .tt-notifications-empty-text {
-    @apply text-sm
-    text-gray-500 dark:text-gray-400;
-  }
-
-  /* ── Support Chat ── */
-  .tt-chat {
-    @apply flex flex-col h-full overflow-hidden
-
-    bg-white/[0.04] dark:bg-glass
-    backdrop-blur-xl;
-  }
-
+  /* Panel headers: flat bar like profile shell (no scrim / gradient / primary rail). */
+  .tt-notifications-header,
   .tt-chat-header {
-    @apply relative flex items-center justify-between
-    px-3 py-2
-    flex-shrink-0
-  
-    border-b border-gray-200/90 dark:border-white/[0.08]
-  
-    bg-white/[0.06] dark:bg-glass
-    backdrop-blur-md;
-  }
-  
-
-  .tt-chat-header::before {
-    content: "";
-    @apply absolute left-0 top-0 h-full w-[2px]
-    bg-primary dark:bg-primary-outline
-    opacity-70;
-  }
-  
-
-  .tt-chat-header::after {
-    content: "";
-    @apply absolute inset-0 pointer-events-none;
-    background: radial-gradient(
-      circle at 80% 0%,
-      rgba(3, 89, 74, 0.07),
-      transparent 62%
-    );
+    @apply relative z-10 flex items-center justify-between gap-2 flex-shrink-0;
+    min-height: 48px;
+    padding-left: 12px;
+    padding-right: 12px;
+    background-color: transparent;
+    border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
-  :is(.dark) .tt-chat-header::after {
-    background: radial-gradient(
-      circle at 80% 0%,
-      rgba(255,255,255,0.08),
-      transparent 60%
-    );
+  /**
+   * Leading cluster — native stack: [back] (section icon) [title + optional meta].
+   * `flex-1` + `min-w-0` so title truncates before pushing trailing actions.
+   */
+  .tt-notifications-header-leading,
+  .tt-chat-header-leading {
+    @apply flex min-w-0 flex-1 items-center gap-2;
+  }
+
+  .tt-notifications-header-leading .tt-profile-back-btn :is(svg),
+  .tt-chat-header-leading .tt-profile-back-btn :is(svg) {
+    opacity: 0.8;
+  }
+
+  /** Optional section glyph (e.g. Bell) — informational only, not a control. */
+  .tt-notifications-header-section-icon {
+    @apply flex shrink-0 items-center justify-center text-gray-700 dark:text-gray-200;
+    opacity: 0.7;
+  }
+
+  .tt-notifications-header-titles {
+    @apply flex min-w-0 flex-1 items-center gap-2;
+  }
+
+  .tt-notifications-title {
+    @apply min-w-0 flex-1 truncate text-[15px] font-medium leading-snug max-md:text-base;
+    color: var(--foreground);
   }
 
   .tt-chat-title {
-    @apply text-xs font-semibold
-    text-gray-900 dark:text-white;
+    @apply min-w-0 flex-1 truncate text-[15px] font-medium leading-snug max-md:text-base;
+    color: var(--foreground);
   }
 
-  /* hover aligned with .tt-mobile-watchlist-close-btn */
+  .tt-notifications-count {
+    @apply shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums;
+    border: 1px solid var(--border-subtle);
+    background-color: transparent;
+    color: inherit;
+    opacity: 0.82;
+  }
+
+  .tt-notifications-toolbar {
+    @apply flex flex-shrink-0 items-center justify-end px-3 py-2;
+    background-color: var(--bg-base);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .tt-notifications-mark-all {
+    @apply cursor-pointer rounded-[10px] border-0 bg-transparent px-2.5 py-1.5 text-[11px] font-medium text-gray-700 dark:text-gray-200;
+    opacity: 0.72;
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+
+  .tt-notifications-mark-all:hover:not(:disabled) {
+    opacity: 1;
+    background-color: var(--bg-hover);
+  }
+
+  .tt-notifications-mark-all:focus-visible {
+    opacity: 1;
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .tt-notifications-mark-all:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  /**
+   * Header icon controls — same feel as compact top-bar hit targets: soft opacity,
+   * hover fills with token bg (no primary wash).
+   */
+  .tt-notifications-close,
   .tt-chat-header-btn {
-    @apply p-2 rounded-md
-    text-gray-400 hover:text-gray-600
-    dark:text-gray-500 dark:hover:text-gray-300
-    hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
-    transition-all duration-200
-    focus:outline-none
-    focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-outline/40;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent p-0 text-gray-700 dark:text-gray-200;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    opacity: 0.78;
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+
+  .tt-notifications-close:hover,
+  .tt-chat-header-btn:hover {
+    opacity: 1;
+    background-color: var(--bg-hover);
+  }
+
+  .tt-notifications-close:focus-visible,
+  .tt-chat-header-btn:focus-visible {
+    opacity: 1;
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .tt-notifications-list {
+    @apply min-h-0 flex-1 overflow-y-auto p-3;
+  }
+
+  .tt-notifications-stack {
+    @apply flex flex-col gap-2;
+  }
+
+  .tt-notification {
+    @apply relative cursor-default text-left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background-color: transparent;
+    box-sizing: border-box;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .tt-notification:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .tt-notification:active {
+    background-color: var(--interactive-active);
+  }
+
+  .tt-notification--unread {
+    border-color: var(--border-strong);
+  }
+
+  .tt-notification-title {
+    @apply text-sm font-medium text-gray-900 dark:text-white;
+  }
+
+  .tt-notification-text {
+    @apply mt-1 text-xs text-gray-700 dark:text-gray-300;
+    opacity: 0.78;
+  }
+
+  .tt-notification-meta {
+    @apply mt-2 text-[10px] text-gray-600 dark:text-gray-400;
+    opacity: 0.65;
+  }
+
+  .tt-notification-dot {
+    @apply mt-0.5 ml-2 h-2 w-2 shrink-0 rounded-full;
+    background-color: var(--interactive-active);
+    border: 1px solid var(--border-strong);
+  }
+
+  .tt-notification-type {
+    @apply rounded-md px-2 py-0.5 text-[10px] font-medium text-gray-700 dark:text-gray-300;
+    border: 1px solid var(--border-subtle);
+    background-color: transparent;
+    opacity: 0.72;
+  }
+
+  .tt-notifications-empty {
+    @apply flex flex-col items-center justify-center py-10 text-center;
+  }
+
+  .tt-notifications-empty-icon {
+    @apply mb-3 h-10 w-10 text-gray-500 opacity-70 dark:text-gray-400;
+  }
+
+  .tt-notifications-empty-text {
+    @apply text-sm text-gray-600 opacity-80 dark:text-gray-400;
+  }
+
+  /* ── Support Chat — system list surface (not messenger bubbles) ── */
+
+  .tt-chat {
+    @apply flex h-full min-h-0 flex-col overflow-hidden;
+    background-color: var(--bg-base);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .tt-chat-body {
-    @apply flex-1 overflow-y-auto px-3 py-3 pb-2 space-y-2;
+    @apply min-h-0 flex-1 overflow-y-auto px-3 py-2;
   }
+
+  .tt-chat-body > .tt-chat-meta:only-child {
+    @apply py-6 text-center;
+  }
+
+  .tt-chat-stack {
+    @apply flex flex-col gap-2;
+  }
+
+  /**
+   * Staff = incoming (support): transparent + hairline border.
+   * User = outgoing: token fill + stronger border.
+   */
   .tt-chat-msg--staff {
-    @apply ml-auto max-w-[85%] px-3 py-2 rounded-xl text-left
+    @apply ml-auto max-w-[80%] text-left text-gray-900 dark:text-white;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background-color: transparent;
+    border: 1px solid var(--border-subtle);
+    transition: background-color 140ms ease;
+  }
 
-    bg-primary/[0.12] dark:bg-primary/[0.18]
-
-    text-gray-900 dark:text-white
-
-    border border-primary/30;
+  .tt-chat-msg--staff:hover {
+    background-color: var(--bg-hover);
   }
 
   .tt-chat-msg--user {
-    @apply mr-auto max-w-[85%] px-3 py-2 rounded-xl text-left
+    @apply mr-auto max-w-[80%] text-left text-gray-900 dark:text-white;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background-color: var(--interactive-active);
+    border: 1px solid var(--border-strong);
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
 
-    bg-gray-100 dark:bg-glass
-
-    text-gray-800 dark:text-gray-200
-
-    border border-gray-200/95 dark:border-white/[0.08];
+  .tt-chat-msg--user:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
   }
 
   .tt-chat-meta {
-    @apply text-[10px] mb-1
-    text-gray-500 dark:text-gray-400;
+    @apply mb-1 text-[10px] text-gray-600 dark:text-gray-400;
+    opacity: 0.6;
+  }
+
+  .tt-chat-msg-body {
+    @apply whitespace-pre-wrap break-words text-xs leading-snug text-gray-900 dark:text-gray-100;
   }
 
   .tt-chat-input-wrap {
-    @apply relative p-2.5
-    flex-shrink-0
-  
-    bg-white/[0.06] dark:bg-glass
-    backdrop-blur-xl
-  
-    border-t border-gray-200/90 dark:border-white/[0.08];
-  }
-  
-  .tt-chat-input-wrap::before {
-    content: "";
-    @apply absolute top-0 left-0 right-0 h-px;
-  
-    background: linear-gradient(
-      to right,
-      transparent,
-      rgba(3, 89, 74, 0.26),
-      transparent
-    );
+    @apply flex-shrink-0;
+    padding: 8px;
+    background-color: var(--bg-base);
+    border-top: 1px solid var(--border-subtle);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
-  :is(.dark) .tt-chat-input-wrap::before {
-    background: linear-gradient(
-      to right,
-      transparent,
-      rgba(3, 89, 74, 0.20),
-      transparent
-    );
+  .tt-chat-input-row {
+    @apply flex items-end gap-2;
   }
-  
-  /* INPUT */
+
   .tt-chat-input {
-    @apply w-full rounded-xl px-3 pt-2.5 pb-12 pr-10 text-xs
-  
-    bg-white/[0.06] dark:bg-glass
-  
-    border border-gray-300/90 dark:border-white/[0.08]
-  
-    text-gray-900 dark:text-white
-    placeholder:text-gray-500
-  
-    resize-none
-  
-    hover:border-gray-400 dark:hover:border-white/[0.14]
-    hover:bg-white/[0.08]
-
-    focus:outline-none
-    focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-outline/40
-    focus:border-primary/40 dark:focus:border-primary-outline/40
-    focus:bg-white
-  
-    transition-all duration-200;
+    @apply min-w-0 flex-1 resize-none text-xs text-gray-900 placeholder:text-gray-500 dark:text-white dark:placeholder:text-gray-500;
+    min-height: 40px;
+    max-height: 120px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background-color: transparent;
+    transition: border-color 140ms ease, background-color 140ms ease;
   }
 
-  .dark .tt-chat-input:hover,
-  .dark .tt-chat-input:focus {
-    background-color: var(--bg-glass);
+  .tt-chat-input:hover {
+    background-color: transparent;
+    border-color: var(--border-subtle);
   }
-  
-  /* BUTTON */
+
+  .tt-chat-input:focus {
+    outline: none;
+    border-color: var(--border-strong);
+    background-color: transparent;
+  }
+
   .tt-chat-send {
-    @apply absolute right-4 bottom-[20%]
-  
-    w-8 h-8 rounded-lg
-    flex items-center justify-center
-  
-    bg-primary/85 dark:bg-primary/75
-    text-white
-  
-    transition-all duration-150;
-  
-    box-shadow:
-      0 4px 14px rgba(3, 89, 74, 0.22),
-      0 0 0 1px rgba(0, 0, 0, 0.05) inset;
-  }
-
-  :is(.dark) .tt-chat-send {
-    box-shadow:
-      0 4px 10px rgba(0,0,0,0.18),
-      0 0 0 1px rgba(255,255,255,0.06) inset;
-  }
-  
-  /* HOVER */
-  .tt-chat-send:hover {
-    @apply bg-primary dark:bg-primary/90;
-  
-    box-shadow:
-      0 3px 10px rgba(3, 89, 74, 0.28),
-      0 0 8px rgba(16, 185, 129, 0.22);
-  }
-
-  :is(.dark) .tt-chat-send:hover {
-    box-shadow:
-      0 2px 6px rgba(0,0,0,0.18),
-      0 0 6px rgba(16,185,129,0.25);
-  }
-  
-  /* ACTIVE  */
-  .tt-chat-send:active {
-    transform: scale(0.92);
-  }
-  
-  /* DISABLED */
-  .tt-chat-send:disabled {
-    @apply opacity-40 cursor-not-allowed;
-    transform: none;
+    @apply inline-flex shrink-0 items-center justify-center border-0 p-0 text-gray-800 dark:text-gray-100;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: var(--interactive-hover);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
     box-shadow: none;
+  }
+
+  .tt-chat-send:hover:not(:disabled) {
+    background-color: var(--interactive-active);
+    border-color: var(--border-strong);
+  }
+
+  .tt-chat-send:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .tt-chat-send:disabled {
+    @apply cursor-not-allowed opacity-40;
+    transform: none;
+  }
+
+  /** In-profile embed: single rounded shell via parent in TSX (border token). */
+  .tt-chat--embed {
+    border-radius: 12px;
   }
 
 }

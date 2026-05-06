@@ -128,15 +128,27 @@
   --bg-glass: rgba(255, 255, 255, 0.05);
   --border-subtle: rgba(255, 255, 255, 0.06);
   --border-strong: rgba(255, 255, 255, 0.14);
+
+  /* List / row active–hover: neutral overlays (avoid green tint from light :root defaults). */
+  --interactive-hover: rgba(255, 255, 255, 0.055);
+  --interactive-hover-strong: rgba(255, 255, 255, 0.1);
+  --interactive-active: rgba(255, 255, 255, 0.09);
 }
 
 /* Mobile dark shell: must come AFTER .dark { --bg-base } or the wide rule wins. */
 @media (max-width: 767px) {
   .dark {
-    --bg-base: #0a0f14;
+    --bg-base: #0f1419;
+  
+    --bg-surface: #121a22;
+    --bg-elevated: #16202a;
+  
+    --bg-hover: rgba(255, 255, 255, 0.04);
+  
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.12);
   }
 }
-
 
 
 
