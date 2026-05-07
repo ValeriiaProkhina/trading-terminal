@@ -97,7 +97,7 @@ export function MobileHomePage({
 
   const shellStyle: CSSProperties = {
     backgroundColor: 'var(--bg-base)',
-    transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+    transform: 'translateZ(0)',
   };
 
   return (

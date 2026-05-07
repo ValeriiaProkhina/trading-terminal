@@ -265,6 +265,16 @@
   }
 }
 
+/* Terminal mode: prevent iOS rubber-band overscroll that reveals a stale cached
+   background above y=0. All scrolling happens inside individual panel components. */
+@media (max-width: 767px) {
+  html.tt-terminal-mode,
+  html.tt-terminal-mode body {
+    overscroll-behavior: none;
+    overflow: hidden;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);
@@ -1287,28 +1297,32 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 }
 
 /*
- * Mobile (max-width: 767px): disable ALL backdrop-filter — iOS Safari compositing.
- * Desktop (min-width: 768px): unchanged.
- *
- * Glass / frosted utilities fall back to solid --bg-base so UI stays readable without blur.
+ * Mobile (max-width: 767px): disable backdrop-filter ONLY inside the trading
+ * terminal root. Marketing site pages must keep their glass/blur effects.
+ * Scoped to .trading-terminal-root and html.tt-terminal-mode to avoid
+ * bleeding into marketing components (ContentBanner, AboutUsPage, etc.)
  */
 @media (max-width: 767px) {
-  /* Disable ALL backdrop blur effects on mobile */
-  * {
+  /* Disable backdrop blur inside trading terminal only */
+  .trading-terminal-root *,
+  html.tt-terminal-mode body > *:not(#root) * {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
 
-  .tt-bg-base-glass {
+  .trading-terminal-root .tt-bg-base-glass,
+  html.tt-terminal-mode .tt-bg-base-glass {
     background: var(--bg-base) !important;
     background-color: var(--bg-base) !important;
   }
 
-  .bg-glass {
+  .trading-terminal-root .bg-glass,
+  html.tt-terminal-mode .bg-glass {
     background-color: var(--bg-base) !important;
   }
 
-  .dark .dark\:bg-glass {
+  .trading-terminal-root .dark .dark\:bg-glass,
+  .dark html.tt-terminal-mode .dark\:bg-glass {
     background-color: var(--bg-base) !important;
   }
 
@@ -1321,3 +1335,15 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+/* ─── Fix: custom 'base' color token generates text-base as a color utility ───
+   This conflicts with Tailwind's core text-base (font-size: 1rem) utility.
+   Since no component intentionally uses text-base to set color: var(--bg-base),
+   we restore color: inherit for all breakpoint variants.
+   bg-base / dark:bg-base etc. are unaffected — only text-* is fixed here. */
+.text-base { color: inherit; }
+@media (min-width: 640px)  { .sm\:text-base  { color: inherit; } }
+@media (min-width: 768px)  { .md\:text-base  { color: inherit; } }
+@media (min-width: 1024px) { .lg\:text-base  { color: inherit; } }
+@media (min-width: 1280px) { .xl\:text-base  { color: inherit; } }
+@media (min-width: 1536px) { .\32xl\:text-base { color: inherit; } }

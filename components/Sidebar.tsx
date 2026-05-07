@@ -240,7 +240,7 @@ export function Sidebar(props: SidebarBaseProps) {
       <aside
         aria-label={tr.sidebar.menu}
         aria-hidden={!isOpen}
-        className="fixed inset-y-0 right-0 z-[70] flex h-full w-full flex-col bg-background shadow-[0_25px_50px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] transition-transform duration-300 ease-out sm:w-sidebar"
+        className="fixed inset-y-0 right-0 z-[70] flex h-full w-full flex-col overflow-hidden bg-background shadow-[0_25px_50px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] transition-transform duration-300 ease-out sm:w-sidebar"
         style={{
           transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
         }}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { TradeSectionLayout } from './components/trading/TradeSectionLayout';
 import { TradeInstrumentPage } from './components/trading/TradeInstrumentPage';
@@ -42,6 +42,8 @@ import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
 import { goToTradingApp } from './utils/goToTradingApp';
+import { syncThemeColorMeta } from './utils/syncThemeColorMeta';
+import { forceDocumentElementRepaint } from './utils/forceRepaint';
 export type Language = 'en' | 'ru' | 'es' | 'pl';
 
 /** `#terminal` + auth: full terminal on desktop, mobile Home overlay on narrow viewports. */
@@ -125,6 +127,26 @@ function App() {
       if (hash === '#terminal') {
         const token = localStorage.getItem('auth_token');
         if (token) {
+          /**
+           * iOS Safari white-flash prevention: React 18 schedules commits via
+           * MessageChannel (macrotask). The browser can paint ONE intermediate frame
+           * between setState() and React's commit — showing the old light marketing DOM.
+           * Apply dark styles synchronously HERE, before setState, so that frame is dark.
+           */
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const nextDark =
+            savedTheme === 'dark' || (savedTheme !== 'light' && prefersDark);
+          if (nextDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          syncThemeColorMeta();
+          forceDocumentElementRepaint();
+          document.documentElement.classList.add('tt-terminal-mode');
           setCurrentPage(tradingPageFromViewport());
         } else {
           setCurrentPage('home');
@@ -140,6 +162,12 @@ function App() {
       } else if (hash === '#register') {
         setCurrentPage('home');
       } else {
+        // Leaving terminal → restore marketing site (always light, no theme)
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.remove('tt-terminal-mode');
+        document.documentElement.style.colorScheme = 'light';
+        document.documentElement.style.backgroundColor = '';
+        if (document.body) document.body.style.backgroundColor = '';
         setCurrentPage('home');
       }
     };
@@ -256,49 +284,102 @@ function App() {
 
   const isTerminal = (currentPage === 'terminal' || currentPage === 'mobile-home') && !!localStorage.getItem('auth_token');
 
+  /**
+   * iOS Safari fix: when returning from the marketing site (light theme) to #terminal,
+   * the compositor still has the old light-bg layer cached. Apply .dark + bg-color
+   * synchronously (useLayoutEffect) so the first paint of the overlay is already correct.
+   */
+  useLayoutEffect(() => {
+    // tt-terminal-mode on <html> enables overscroll-behavior:none + overflow:hidden on mobile,
+    // preventing iOS rubber-band bounce from revealing any stale cached background above y=0.
+    if (isTerminal) {
+      document.documentElement.classList.add('tt-terminal-mode');
+    } else {
+      document.documentElement.classList.remove('tt-terminal-mode');
+      // Marketing site has no theme — always remove .dark when leaving terminal
+      document.documentElement.classList.remove('dark');
+      document.documentElement.style.colorScheme = 'light';
+      document.documentElement.style.backgroundColor = '';
+      if (document.body) document.body.style.backgroundColor = '';
+    }
+
+    if (!isTerminal) return;
+    // Set color-scheme and concrete bg FIRST — before classList change and syncThemeColorMeta.
+    const _bg = isDarkMode ? '#0f1419' : '#f8fafc';
+    document.documentElement.style.colorScheme = isDarkMode ? 'dark' : 'light';
+    document.documentElement.style.backgroundColor = _bg;
+    if (document.body) document.body.style.backgroundColor = _bg;
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    // Direct DOM update of the strip — fires synchronously before browser paint,
+    // no React re-render delay.
+    const _strip = document.querySelector<HTMLElement>('.tt-safe-area-strip');
+    if (_strip) _strip.style.backgroundColor = _bg;
+    syncThemeColorMeta();
+    forceDocumentElementRepaint();
+  }, [isTerminal, isDarkMode]);
+
   return (
     <BrowserRouter>
       <Toaster />
+      {/*
+        Always-present iOS safe-area strip: stays in DOM on BOTH marketing and terminal pages
+        so iOS never needs to mount/unmount it during navigation (no snapshot gap).
+        Height = 0 when no safe-area (browser chrome visible), non-zero in minimal-ui.
+        z-[99999] keeps it above every portal and overlay.
+      */}
+      <div
+        className="tt-safe-area-strip pointer-events-none fixed left-0 right-0 top-0 z-[99999] md:hidden"
+        aria-hidden
+        style={{
+          height: 'env(safe-area-inset-top, 0px)',
+          backgroundColor: isDarkMode ? '#0f1419' : '#f8fafc',
+        }}
+      />
       {isTerminal ? (
         <TradingProvider>
-          <TradingTerminal
-            user={user}
-            onLogout={handleLogout}
-            onUserUpdate={handleUserUpdate}
-            language={language}
-            setLanguage={handleSetLanguage}
-            isDarkMode={isDarkMode}
-            setIsDarkMode={setIsDarkMode}
-            profileOpenTrigger={profileOpenTrigger}
-            notificationsOpenTrigger={notificationsOpenTrigger}
-            mobileTabTrigger={mobileTabTrigger}
-            instrumentSelectTrigger={instrumentSelectTrigger}
-            onGoHome={() => updateCurrentPage('mobile-home')}
-            mobileHomeOverlayActive={currentPage === 'mobile-home'}
-          />
+          {/*
+            iOS Safari: TradingView iframe пробиває крізь fixed z-[200] оверлей через
+            окремий compositor-layer. Ховаємо TradingTerminal через visibility:hidden
+            поки активний mobile-home, не розмонтовуючи React-дерево.
+          */}
+          <div
+            aria-hidden={currentPage === 'mobile-home' || undefined}
+            style={
+              currentPage === 'mobile-home'
+                ? { visibility: 'hidden', pointerEvents: 'none' }
+                : undefined
+            }
+          >
+            <TradingTerminal
+              user={user}
+              onLogout={handleLogout}
+              onUserUpdate={handleUserUpdate}
+              language={language}
+              setLanguage={handleSetLanguage}
+              isDarkMode={isDarkMode}
+              setIsDarkMode={setIsDarkMode}
+              profileOpenTrigger={profileOpenTrigger}
+              notificationsOpenTrigger={notificationsOpenTrigger}
+              mobileTabTrigger={mobileTabTrigger}
+              instrumentSelectTrigger={instrumentSelectTrigger}
+              onGoHome={() => updateCurrentPage('mobile-home')}
+              mobileHomeOverlayActive={currentPage === 'mobile-home'}
+            />
+          </div>
           {currentPage === 'mobile-home' && (
             <div
-              className="fixed inset-0 z-[200] md:hidden flex flex-col bg-base"
+              className="tt-mobile-home-overlay fixed inset-0 z-[200] md:hidden flex flex-col"
               style={{
-                backgroundColor: 'var(--bg-base)',
-                transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+                // Concrete hex: avoids CSS-var stale-tile window on iOS compositor.
+                backgroundColor: isDarkMode ? '#0f1419' : '#f8fafc',
+                transform: 'translateZ(0)',
               }}
             >
-              {/*
-                Dedicated safe-area strip: iOS Safari can leave a light composited band between
-                the browser toolbar and the app when only the top bar (inside h-dvh) repaints.
-                This layer is separate from MobileTopBar so its fill tracks theme reliably.
-              */}
-              <div
-                key={isDarkMode ? 'mobile-home-safe-top-dark' : 'mobile-home-safe-top-light'}
-                className="pointer-events-none shrink-0 w-full bg-base md:hidden"
-                style={{
-                  height: 'env(safe-area-inset-top, 0px)',
-                  backgroundColor: 'var(--bg-base)',
-                  transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
-                }}
-                aria-hidden
-              />
+              {/* safe-area band is now owned by the persistent .tt-safe-area-strip above */}
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <MobileHomePage
                 isDarkMode={isDarkMode}

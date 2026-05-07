@@ -20,7 +20,7 @@ import { deriveIs247 } from '../utils/priceMapUtils';
 import { getIconForSymbol } from '../utils/getIconForSymbol';
 import { savePreferencesToServer } from '../utils/savePreferences';
 import { syncThemeColorMeta } from '../utils/syncThemeColorMeta';
-import { forceRepaint, forceRepaintAfterProfilePortalRemoved } from '../utils/forceRepaint';
+import { forceRepaint, forceRepaintAfterProfilePortalRemoved, forceDocumentElementRepaint, forceRepaintAddressBar } from '../utils/forceRepaint';
 import { isDebugMobileTheme, logMobileThemeSnapshot } from '../utils/debugMobileTheme';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
@@ -162,13 +162,13 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
         {icon}
       </span>
   
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 overflow-hidden">
         <div className="text-xs font-medium uppercase tracking-wider 
                         text-gray-400 dark:text-gray-500">
           {label}
         </div>
   
-        <div className="mt-0.5 text-gray-900 dark:text-gray-100">
+        <div className="mt-0.5 text-gray-900 dark:text-gray-100 min-w-0 overflow-hidden">
           {value}
         </div>
       </div>
@@ -182,7 +182,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
       onClick={onClose}
     >
       <div
-        className="tt-modal-panel tt-modal-panel--scroll max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col"
+        className="tt-modal-panel tt-modal-panel--scroll max-w-xl w-full max-h-[88dvh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -280,13 +280,13 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                       href={String(profile.website)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 
+                      className="inline-flex items-start gap-1.5 
                                 text-primary/80 dark:text-primary-outline/60
                                 hover:text-primary dark:hover:text-white 
-                                transition-colors"
+                                transition-colors break-all min-w-0"
                     >
-                      {String(profile.website)}
-                      <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                      <span className="break-all min-w-0">{String(profile.website)}</span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-70 flex-shrink-0 mt-0.5" />
                     </a>
                   )}
 
@@ -1674,6 +1674,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       document.documentElement.classList.remove('dark');
     }
     syncThemeColorMeta();
+    // ─── THEME DEBUG ───────────────────────────────────────────────────────────
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      const cs = getComputedStyle(document.documentElement);
+      console.log('[THEME DBG] ⚡ useLayoutEffect[isDarkMode] (React committed)', {
+        isDarkMode,
+        hasDark: document.documentElement.classList.contains('dark'),
+        bgBase: cs.getPropertyValue('--bg-base').trim(),
+        gpuLayer: cs.getPropertyValue('--tt-gpu-layer').trim(),
+        htmlBg: document.documentElement.style.backgroundColor,
+      });
+    }
+    // ──────────────────────────────────────────────────────────────────────────
     if (isDebugMobileTheme()) {
       logMobileThemeSnapshot('TradingTerminal useLayoutEffect[isDarkMode]', { reactIsDarkMode: isDarkMode });
     }
@@ -4568,17 +4580,111 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   const onToggleTheme = (closeProfileDrawer?: boolean) => {
     const newDark = !isDarkMode;
-    if (import.meta.env.DEV) {
-      console.debug('[TradingTerminal] theme toggle →', newDark ? 'dark' : 'light');
+
+    // Set color-scheme on <html> as the VERY FIRST operation so iOS Safari's native
+    // chrome (status bar / safe-area extension) switches before any document paint.
+    document.documentElement.style.colorScheme = newDark ? 'dark' : 'light';
+
+    // ─── THEME DEBUG (always on mobile, remove before prod) ───────────────────
+    const _dbg = window.matchMedia('(max-width: 767px)').matches;
+    const _t0 = performance.now();
+    const _snap = () => {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        hasDark: document.documentElement.classList.contains('dark'),
+        bgBase: cs.getPropertyValue('--bg-base').trim(),
+        gpuLayer: cs.getPropertyValue('--tt-gpu-layer').trim(),
+        metaTheme: document.querySelector<HTMLMetaElement>('#meta-theme-color')?.content ?? document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content ?? 'none',
+        htmlBg: document.documentElement.style.backgroundColor,
+        bodyBg: document.body.style.backgroundColor,
+      };
+    };
+    if (_dbg) console.log(`[THEME DBG] ▶ onToggleTheme → ${newDark ? 'DARK' : 'LIGHT'} | t=0ms`, _snap());
+    // ──────────────────────────────────────────────────────────────────────────
+
+    localStorage.setItem('theme', newDark ? 'dark' : 'light');
+
+    if (newDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
     }
-    if (isDebugMobileTheme()) {
-      logMobileThemeSnapshot('onToggleTheme: entry', {
-        requestedNextDark: newDark,
-        reactIsDarkModeBefore: isDarkMode,
+
+    /**
+     * CRITICAL iOS FIX: syncThemeColorMeta takes ~60ms (forceRepaintHard calls
+     * void offsetHeight). In that window, CSS vars are already updated but
+     * html/body inline styles are still the OLD colour — iOS can composite
+     * a frame with conflicting state, leaving a stale stripe.
+     * Solution: pre-set inline styles synchronously HERE, before syncThemeColorMeta.
+     */
+    const _mobile = window.matchMedia('(max-width:767px)').matches;
+    const _immBg = newDark ? (_mobile ? '#0f1419' : '#1c2532') : '#f8fafc';
+
+    {
+      document.documentElement.style.backgroundColor = _immBg;
+      document.body.style.backgroundColor = _immBg;
+      const _rootEl = document.getElementById('root');
+      if (_rootEl) _rootEl.style.backgroundColor = _immBg;
+      if (_mobile) {
+        // Update background-color on all GPU-promoted overlay elements synchronously.
+        const _selector = '.trading-terminal-root, .tt-safe-area-strip, .tt-terminal-mobile-topbar, .tt-mobile-watchlist-header, .tt-mobile-home-overlay, .tt-profile-header, .tt-mobile-profile-drawer, .tt-profile-panel';
+        const _els = Array.from(document.querySelectorAll<HTMLElement>(_selector));
+        if (_dbg) console.log(`[THEME DBG] querySelectorAll found ${_els.length} elements:`,
+          _els.map(el => ({
+            tag: el.tagName,
+            cls: el.className.split(' ').filter((c: string) => c.startsWith('tt-')).join(' '),
+            computedBgBefore: getComputedStyle(el).backgroundColor,
+            inlineBgBefore: el.style.backgroundColor || '(unset)',
+            rectTop: el.getBoundingClientRect().top.toFixed(0),
+          }))
+        );
+        _els.forEach(el => {
+          el.style.setProperty('background-color', _immBg, 'important');
+          void el.offsetHeight;
+        });
+        if (_dbg) console.log('[THEME DBG] after forEach set:',
+          _els.map(el => ({
+            cls: el.className.split(' ').filter((c: string) => c.startsWith('tt-')).join(' '),
+            computedBgAfter: getComputedStyle(el).backgroundColor,
+            inlineBgAfter: el.style.backgroundColor,
+          }))
+        );
+      }
+    }
+
+    if (_dbg) console.log(`[THEME DBG] after classList + pre-sync | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
+
+    syncThemeColorMeta();
+
+    if (_dbg) console.log(`[THEME DBG] after syncThemeColorMeta | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
+
+    // Force iOS Safari to repaint the native address-bar chrome with the new
+    // theme-color value.  A brief full-screen overlay appearing then disappearing
+    // is the exact same mechanism that makes the toggle work from the profile
+    // panel (where the drawer closing triggers the same repaint).
+    forceRepaintAddressBar(_immBg);
+
+    forceDocumentElementRepaint();
+
+    // rAF chain — log what iOS sees at each paint frame
+    if (_dbg) {
+      requestAnimationFrame(() => {
+        console.log(`[THEME DBG] rAF-1 (first paint frame) | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
+        requestAnimationFrame(() => {
+          console.log(`[THEME DBG] rAF-2 (after repaint clear) | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
+        });
       });
     }
-    localStorage.setItem('theme', newDark ? 'dark' : 'light');
+
     setIsDarkMode(newDark);
+
+    if (_dbg) {
+      // useLayoutEffect fires synchronously after React commit — log from there via rAF
+      Promise.resolve().then(() => {
+        console.log(`[THEME DBG] microtask (after setState, before React commit) | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
+      });
+    }
+
     void savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
     if (closeProfileDrawer) {
       requestCloseDesktopProfilePanel();
@@ -6758,11 +6864,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           <div className="tt-mobile-watchlist-overlay-backdrop" onClick={closeWatchlist}>
             <div className={`tt-mobile-watchlist-panel${watchlistExiting ? ' tt-mobile-watchlist-panel--exiting' : ''}`} onClick={(e) => e.stopPropagation()}>
               <div
-                key={isDarkMode ? 'watchlist-header-dark' : 'watchlist-header-light'}
                 className="tt-mobile-watchlist-header"
                 style={{
                   backgroundColor: 'var(--bg-base)',
-                  transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+                  transform: 'translateZ(0)',
                 }}
               >
                 {/* LEFT: avatar button — opens user panel */}
@@ -9624,7 +9729,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {(showDesktopPanel || desktopProfilePanelClosing) &&
         (isTerminalMobileViewport
           ? createPortal(
-              <div className="fixed inset-0 z-[9999] isolate">
+              <div className="fixed inset-0 z-[9999]">
                 <button
                   type="button"
                   aria-label={t.cancel || 'Close'}

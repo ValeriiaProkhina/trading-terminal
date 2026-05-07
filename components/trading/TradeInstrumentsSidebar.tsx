@@ -91,7 +91,7 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
         className="
           hidden md:flex md:w-[220px] md:shrink-0 md:self-stretch
           md:flex-col
-          md:border-r md:border-black/[0.05] md:bg-white
+          md:border-r md:border-black/[0.05] bg-white dark:bg-surface
         "
         aria-label={tradeLabel}
       >
@@ -163,8 +163,8 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
                           transition-colors duration-200
                           `,
                           isActive
-                            ? 'text-[#1f2933] font-medium'
-                            : 'text-muted-foreground group-hover:text-[#1f2933]'
+                            ? 'text-foreground font-medium'
+                            : 'text-muted-foreground group-hover:text-foreground'
                         )}
                       >
                         {label}

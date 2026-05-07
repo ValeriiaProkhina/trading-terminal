@@ -31,7 +31,10 @@
           if (isDark) {
             document.documentElement.classList.add('dark');
           }
-          var bg = isDark ? '#1c2532' : '#f4f7fb';
+          // Mobile dark: #0f1419 (matches @media (max-width:767px) .dark { --bg-base }).
+          // Desktop dark: #1c2532. Use mobile value as safe fallback (darker = less flash).
+          var isMobile = window.matchMedia('(max-width: 767px)').matches;
+          var bg = isDark ? (isMobile ? '#0f1419' : '#1c2532') : '#f4f7fb';
           var tc = document.getElementById('meta-theme-color');
           if (tc) tc.setAttribute('content', bg);
           document.documentElement.style.backgroundColor = bg;

@@ -26,18 +26,13 @@
   }
 
   /*
-   * Mobile WebKit: promote chrome to its own layer so later JS can toggle transform and
-   * force a repaint; explicit `--bg-base` avoids stale fills when only :root vars change.
-   * Inner row also gets `background-color` (see below)—that is often the stuck layer.
+   * Mobile: topbar dimensions only — NO compositor-promoting properties
+   * (contain/backface-visibility/translateZ). Keeping this element in the document
+   * flow means iOS repaints it as part of the normal document tile and never holds
+   * a stale cached texture after a theme change.
    */
   @media (max-width: 767px) {
     .tt-terminal-mobile-topbar {
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
-      contain: paint;
-      /* Not only PWA: browser Safari needs the notch band filled by the same layer as the bar. */
       height: calc(3.5rem + env(safe-area-inset-top, 0px));
       min-height: calc(3.5rem + env(safe-area-inset-top, 0px));
       padding-top: env(safe-area-inset-top, 0px);
@@ -47,6 +42,19 @@
     .tt-terminal-mobile-topbar,
     .tt-terminal-mobile-topbar > div {
       background-color: var(--bg-base) !important;
+    }
+
+    /*
+     * CRITICAL iOS fix: overflow-y-auto on the root creates an async UIScrollView
+     * layer. iOS caches the background colour of UIScrollView independently from
+     * CSS var changes. When --bg-base updates (theme toggle), the cached overscroll
+     * surface shows the OLD colour as a strip at the top.
+     * Setting overflow-y: hidden removes that async scroll context entirely.
+     * Each tab panel (watchlist, portfolio, chart, etc.) has its own overflow-y-auto
+     * so nothing loses scrollability.
+     */
+    .trading-terminal-root {
+      overflow-y: hidden !important;
     }
   }
 
@@ -1413,23 +1421,23 @@
    */
   .tt-modal-backdrop {
     @apply fixed inset-0 z-[9999] flex items-center justify-center p-4
-    max-md:bg-transparent md:bg-black/60
-    max-md:backdrop-blur-none md:backdrop-blur-[2px]
+    bg-black/55
+    backdrop-blur-[2px]
     transition-opacity duration-200;
   }
 
-  /** Softer dim + no blur — desktop only tint; mobile transparent scrim. */
+  /** Softer dim + no blur — lighter scrim. */
   .tt-modal-backdrop--soft {
-    @apply max-md:bg-transparent md:bg-black/45 backdrop-blur-none;
+    @apply bg-black/40 backdrop-blur-none;
   }
 
   .tt-modal-panel {
     @apply relative isolate
-    bg-white dark:bg-base
+    bg-white dark:bg-glass
     dark:backdrop-blur-xl
     rounded-2xl
-    border border-black/[0.06] dark:border-white/[0.06]
-    shadow-[0_20px_60px_rgba(0,0,0,0.25)]
+    border border-black/[0.06] dark:border-white/[0.08]
+    shadow-[0_20px_60px_rgba(0,0,0,0.28)]
     p-5 w-full max-w-sm mx-auto
     transition-all duration-200 ease-out;
   }
@@ -1482,7 +1490,7 @@
 
   /** Long body content — scroll inside panel, keep header/footer layout in markup */
   .tt-modal-panel--scroll {
-    @apply max-h-[85vh] overflow-y-auto;
+    @apply max-h-[85dvh] overflow-y-auto;
   }
 
   /* Order confirm — content typography (panel shell = .tt-modal-panel) */

@@ -35,14 +35,16 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
   onMenuClick,
   onNotificationsClick,
 }) => {
+  // Concrete hex avoids CSS-var indirection: when React re-renders after theme toggle,
+  // iOS compositor immediately gets the resolved colour — no stale-var window.
+  const _darkBg = '#0f1419';
+  const _lightBg = '#f8fafc';
   const shellStyle: React.CSSProperties = {
-    backgroundColor: 'var(--bg-base)',
-    transform: isDarkMode ? 'translateZ(0)' : 'translateZ(0.0001px)',
+    backgroundColor: isDarkMode ? _darkBg : _lightBg,
   };
 
   return (
     <div
-      key={isDarkMode ? 'mobile-topbar-dark' : 'mobile-topbar-light'}
       className={`tt-terminal-mobile-topbar md:hidden w-full shrink-0 z-50${omitMobileSafeArea ? ' tt-terminal-mobile-topbar--flush' : ''}`}
       style={shellStyle}
     >

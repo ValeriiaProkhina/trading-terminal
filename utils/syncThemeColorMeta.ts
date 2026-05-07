@@ -6,10 +6,13 @@
  */
 import { bumpThemeEpoch } from './themeEpoch';
 import { forceRepaint, forceRepaintHard, forceDocumentElementRepaint } from './forceRepaint';
-import { logMobileThemeSnapshot, scheduleMobileThemePaintLogs } from './debugMobileTheme';
+import { isDebugMobileTheme, logMobileThemeSnapshot, scheduleMobileThemePaintLogs } from './debugMobileTheme';
 
 const FALLBACK_LIGHT = '#f4f7fb';
 const FALLBACK_DARK = '#1c2532';
+
+/** Timestamp of the last repaint suite — prevents 3× body-toggle on a single theme flip. */
+let _lastRepaintSuiteMs = 0;
 
 export function syncThemeColorMeta(): void {
   if (typeof document === 'undefined') return;
@@ -29,24 +32,24 @@ export function syncThemeColorMeta(): void {
   meta.setAttribute('content', computedBg);
 
   /**
-   * iOS Safari often ignores in-place updates to theme-color; swapping the node forces
-   * the chrome / minimal-ui strip to pick up the new shell color.
+   * NOTE: we previously used replaceChild to swap the node here, thinking iOS
+   * Safari would re-read the new element. In practice iOS tracks the ORIGINAL
+   * meta element present at page load — once removed, the address bar stops
+   * updating entirely until a full navigation. Plain setAttribute above is correct.
+   *
+   * iOS Safari only re-reads meta[theme-color] on navigation events, not on
+   * DOM attribute mutations alone. A silent history.replaceState (same URL)
+   * counts as a navigation and triggers the re-read without any visible effect.
    */
   if (
-    typeof navigator !== 'undefined' &&
-    /iP(hone|ad|od)/.test(navigator.userAgent) &&
     typeof window !== 'undefined' &&
-    window.matchMedia('(max-width: 767px)').matches &&
-    meta.parentNode
+    typeof history !== 'undefined' &&
+    window.matchMedia('(max-width: 767px)').matches
   ) {
-    const parent = meta.parentNode;
-    const fresh = document.createElement('meta');
-    fresh.id = 'meta-theme-color';
-    fresh.setAttribute('name', 'theme-color');
-    fresh.setAttribute('content', computedBg);
-    parent.replaceChild(fresh, meta);
+    try {
+      history.replaceState(null, '', location.href);
+    } catch (_) {}
   }
-
   document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 
   /* Root paint for Safari status-bar / safe-area band (must change when theme toggles). */
@@ -62,12 +65,23 @@ export function syncThemeColorMeta(): void {
 
   bumpThemeEpoch();
 
-  /* Mobile: epoch + TradingTerminal repaint hooks run first; then body nudges (hard reflow only on iOS). */
+  /* Mobile: only run the heavy repaint suite once per theme-flip (dedupe across
+     multiple syncThemeColorMeta callers: onToggleTheme, App useLayoutEffect,
+     TradingTerminal useLayoutEffect, useTradingViewWidget — all fire within ~100ms). */
+  const _now = Date.now();
+  const _skipRepaints = _now - _lastRepaintSuiteMs < 300;
+  if (_skipRepaints && isDebugMobileTheme()) {
+    console.info('[debug_mobile_theme] syncThemeColorMeta: skipping duplicate repaints (already ran within 300ms)');
+  }
+
   if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
     logMobileThemeSnapshot('syncThemeColorMeta: before mobile repaints');
-    forceRepaint();
-    forceRepaintHard();
-    forceDocumentElementRepaint();
+    if (!_skipRepaints) {
+      _lastRepaintSuiteMs = _now;
+      forceRepaint();
+      forceRepaintHard();
+      forceDocumentElementRepaint();
+    }
   }
 
   logMobileThemeSnapshot('syncThemeColorMeta: end (sync)');
