@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Wallet,
   Copy,
@@ -15,6 +15,7 @@ import { Language } from '../../App';
 import { translations } from '../../translations';
 import { getServerUrl } from '../../config';
 import { toast } from 'sonner';
+import { DepositPaymentMethodIcon } from './depositPaymentIcons';
 
 /** Id карточных способов пополнения (Visa, Mastercard, AmEx, Discover) — пополнение недоступно (только для резидентов США). */
 const CARD_WALLET_IDS = { VISA: -1, MASTERCARD: -2, AMEX: -3, DISCOVER: -4 } as const;
@@ -28,6 +29,31 @@ interface CryptoWallet {
   qr_code_url?: string;
   min_deposit?: number;
 }
+
+/** High-level pool: bank / wire labels (non-crypto rails). Extend when API adds methods. */
+const isBankLikeWallet = (w: CryptoWallet) => {
+  const s = `${w.currency} ${w.network}`.toLowerCase();
+  return /\b(bank|wire|sepa|swift|ach|transfer|iban)\b/.test(s);
+};
+
+type DepositCategoryId = 'cards' | 'crypto' | 'bank' | 'other';
+
+const QUICK_DEPOSIT_AMOUNTS = [100, 250, 500, 1000] as const;
+
+const depositCategoryGlyph = (id: DepositCategoryId) => {
+  switch (id) {
+    case 'cards':
+      return '💳';
+    case 'crypto':
+      return '₿';
+    case 'bank':
+      return '🏦';
+    case 'other':
+      return '⋯';
+    default:
+      return '💰';
+  }
+};
 
 interface DepositRequest {
   id: number;
@@ -55,6 +81,7 @@ interface DepositPanelProps {
 
 export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, depositProfileSection }) => {
   const t = translations[language]?.trading?.deposit || translations['en']?.trading?.deposit || {};
+  const tStr = t as Record<string, string | undefined>;
 
   const [activeView, setActiveView] = useState<'create' | 'history'>('create');
   const [wallets, setWallets] = useState<CryptoWallet[]>([]);
@@ -72,6 +99,28 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
   const [redirectingToCardPayment, setRedirectingToCardPayment] = useState(false);
   const [cardBlockedScreen, setCardBlockedScreen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<DepositCategoryId | null>(null);
+
+  const categoryDefs = useMemo(() => {
+    const cardWallets = wallets.filter((w) => isCardWalletId(w.id));
+    const nonCard = wallets.filter((w) => !isCardWalletId(w.id));
+    const bankWallets = nonCard.filter(isBankLikeWallet);
+    const cryptoWallets = nonCard.filter((w) => !isBankLikeWallet(w));
+    const otherWallets: CryptoWallet[] = [];
+
+    const all: Array<{ id: DepositCategoryId; label: string; items: CryptoWallet[] }> = [
+      { id: 'cards', label: tStr.depositCategoryCards ?? 'Cards', items: cardWallets },
+      { id: 'crypto', label: tStr.depositCategoryCrypto ?? 'Crypto', items: cryptoWallets },
+      { id: 'bank', label: tStr.depositCategoryBank ?? 'Bank Transfer', items: bankWallets },
+      { id: 'other', label: tStr.depositCategoryOther ?? 'Other', items: otherWallets },
+    ];
+    return all.filter((c) => c.items.length > 0);
+  }, [wallets, language]);
+
+  const visibleWallets = useMemo(() => {
+    const def = categoryDefs.find((c) => c.id === selectedCategory);
+    return def?.items ?? [];
+  }, [categoryDefs, selectedCategory]);
 
   useEffect(() => {
     loadWallets();
@@ -104,12 +153,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
         { id: CARD_WALLET_IDS.DISCOVER, currency: 'Discover', network: cardLabel, address: '' }
       ];
       setWallets([...cardOptions, ...cryptoWallets]);
-
-      if (cryptoWallets.length > 0) {
-        setSelectedWallet(cryptoWallets[0].id);
-      } else {
-        setSelectedWallet(CARD_WALLET_IDS.VISA);
-      }
     } catch (error) {
       if (import.meta.env.DEV) console.error('Error loading wallets:', error);
       toast.error(t.errorLoadingWallets || 'Failed to load wallets');
@@ -118,6 +161,20 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
       setLoadingWallets(false);
     }
   };
+
+  useEffect(() => {
+    if (categoryDefs.length === 0) return;
+    if (selectedCategory === null || !categoryDefs.some((c) => c.id === selectedCategory)) {
+      setSelectedCategory(categoryDefs[0].id);
+    }
+  }, [categoryDefs, selectedCategory]);
+
+  useEffect(() => {
+    if (visibleWallets.length === 0) return;
+    if (selectedWallet === null || !visibleWallets.some((w) => w.id === selectedWallet)) {
+      setSelectedWallet(visibleWallets[0].id);
+    }
+  }, [visibleWallets, selectedWallet]);
 
   const loadDeposits = async () => {
     if (!token) return;
@@ -238,24 +295,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
     });
   };
 
-  const getCurrencyIcon = (currency: string) => {
-    switch (currency?.toUpperCase()) {
-      case 'VISA':
-      case 'MASTERCARD':
-      case 'AMERICAN EXPRESS':
-      case 'DISCOVER':
-        return '💳';
-      case 'USDT':
-        return '💵';
-      case 'BTC':
-        return '₿';
-      case 'ETH':
-        return 'Ξ';
-      default:
-        return '💰';
-    }
-  };
-
   const depositViewFromProfile =
     depositProfileSection === 'deposit-history' ? 'history' : 'create';
 
@@ -363,31 +402,56 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
             </div>
           ) : !createdDeposit ? (
             <>
-              {/* Amount Input */}
-              <div className="tt-deposit-card">
-                <label className="tt-deposit-label">
-                  {t.depositAmount || 'Deposit Amount (USD)'}
-                </label>
-                <div className="tt-deposit-input-wrap">
-                  <DollarSign className="tt-deposit-input-icon" />
-                  <input
-                    type="number"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    placeholder="100"
-                    min="0"
-                    step="0.01"
-                    className="tt-deposit-input-amount"
-                  />
+              {/* 1 — Hero amount zone */}
+              <section className="tt-deposit-hero" aria-labelledby="tt-deposit-amount-label">
+                <div className="tt-deposit-card">
+                  <label id="tt-deposit-amount-label" className="tt-deposit-label" htmlFor="tt-deposit-amount-input">
+                    {t.depositAmount || 'Deposit Amount (USD)'}
+                  </label>
+                  <div className="tt-deposit-input-wrap">
+                    <DollarSign className="tt-deposit-input-icon" />
+                    <input
+                      id="tt-deposit-amount-input"
+                      type="number"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      placeholder="100"
+                      min="0"
+                      step="0.01"
+                      className="tt-deposit-input-amount"
+                    />
+                  </div>
+                  {selectedWallet != null &&
+                    wallets.find((w) => w.id === selectedWallet)?.min_deposit != null && (
+                      <p className="tt-deposit-hint">
+                        {t.minimumDeposit || 'Minimum'}: $
+                        {wallets.find((w) => w.id === selectedWallet)?.min_deposit}
+                      </p>
+                    )}
                 </div>
-                {selectedWallet && wallets.find(w => w.id === selectedWallet)?.min_deposit && (
-                  <p className="tt-deposit-hint">
-                    {t.minimumDeposit || 'Minimum'}: ${wallets.find(w => w.id === selectedWallet)?.min_deposit}
-                  </p>
-                )}
-              </div>
+                <div
+                  className="tt-deposit-hero-chips"
+                  role="group"
+                  aria-label={tStr.quickAmounts ?? 'Quick amounts'}
+                >
+                  {QUICK_DEPOSIT_AMOUNTS.map((amt) => {
+                    const active =
+                      amount !== '' && !Number.isNaN(parseFloat(amount)) && parseFloat(amount) === amt;
+                    return (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => setAmount(String(amt))}
+                        className={`tt-deposit-hero-chip tt-deposit-tab ${active ? 'tt-deposit-tab--active-create' : 'tt-deposit-tab--inactive'}`}
+                      >
+                        ${amt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
 
-              {/* Wallet Selection */}
+              {/* 2–4 — Categories → methods → CTA */}
               {loadingWallets ? (
                 <div className="tt-deposit-loading-wrap">
                   <div className="tt-deposit-spinner-md" aria-hidden />
@@ -406,59 +470,107 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                 </div>
               ) : (
                 <>
-                  <div className="tt-deposit-card">
-                    <label className="tt-deposit-label-spaced">
-                      {t.depositMethod || 'Deposit method'}
-                    </label>
-                    <div className="tt-deposit-wallet-list">
-                      {wallets.map((wallet) => (
-                        <button
-                          key={wallet.id}
-                          type="button"
-                          onClick={() => setSelectedWallet(wallet.id)}
-                          className={`tt-deposit-wallet-row ${
-                            selectedWallet === wallet.id ? 'tt-deposit-wallet-row--selected' : 'tt-deposit-wallet-row--idle'
-                          }`}
-                        >
-                          <div className="tt-deposit-wallet-row-inner">
-                            <div className="tt-deposit-wallet-icon">
-                              {getCurrencyIcon(wallet.currency)}
-                            </div>
-                            <div className="tt-deposit-wallet-text">
-                              <div className="tt-deposit-wallet-currency">{wallet.currency}</div>
-                              {wallet.network && (
-                                <div className="tt-deposit-wallet-network">{wallet.network}</div>
-                              )}
+                  <div
+                    className="tt-deposit-method-groups"
+                    role="tablist"
+                    aria-label={tStr.paymentCategories ?? 'Payment category'}
+                  >
+                    {categoryDefs.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selectedCategory === cat.id}
+                        onClick={() => {
+                          setSelectedCategory(cat.id);
+                          const first = cat.items[0];
+                          if (first) setSelectedWallet(first.id);
+                        }}
+                        className={`tt-deposit-wallet-row ${
+                          selectedCategory === cat.id
+                            ? 'tt-deposit-wallet-row--selected'
+                            : 'tt-deposit-wallet-row--idle'
+                        }`}
+                      >
+                        <div className="tt-deposit-wallet-row-inner">
+                          <div className="tt-deposit-wallet-icon">{depositCategoryGlyph(cat.id)}</div>
+                          <div className="tt-deposit-wallet-text">
+                            <div className="tt-deposit-wallet-currency">{cat.label}</div>
+                            <div className="tt-deposit-wallet-network">
+                              {cat.items.length}{' '}
+                              {cat.items.length === 1
+                                ? tStr.methodSingular ?? 'method'
+                                : tStr.methodPlural ?? 'methods'}
                             </div>
                           </div>
-                          {selectedWallet === wallet.id && (
-                            <Check className="tt-deposit-wallet-check" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
+                        </div>
+                        {selectedCategory === cat.id && <Check className="tt-deposit-wallet-check" />}
+                      </button>
+                    ))}
                   </div>
 
-                  {/* Create Button */}
-                  <button
-                    type="button"
-                    onClick={createDeposit}
-                    disabled={!amount || parseFloat(amount) <= 0 || !selectedWallet || creatingDeposit}
-                    className="tt-deposit-btn-create"
-                  >
-                    {creatingDeposit ? (
-                      <>
-                        <div className="tt-deposit-spinner-btn" aria-hidden />
-                        <span>{t.creating || 'Creating...'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Wallet className="w-5 h-5" />
-                        <span>{t.createDepositButton || 'Create Deposit Request'}</span>
-                        <ArrowRight className="w-5 h-5" />
-                      </>
-                    )}
-                  </button>
+                  {selectedCategory != null && visibleWallets.length > 0 && (
+                    <div className="tt-deposit-method-list">
+                      <label className="tt-deposit-label-spaced">
+                        {t.depositMethod || 'Deposit method'}
+                      </label>
+                      <div className="tt-deposit-wallet-list">
+                        {visibleWallets.map((wallet) => (
+                          <button
+                            key={wallet.id}
+                            type="button"
+                            onClick={() => setSelectedWallet(wallet.id)}
+                            className={`tt-deposit-wallet-row ${
+                              selectedWallet === wallet.id
+                                ? 'tt-deposit-wallet-row--selected'
+                                : 'tt-deposit-wallet-row--idle'
+                            }`}
+                          >
+                            <div className="tt-deposit-wallet-row-inner">
+                              <div className="tt-deposit-wallet-icon">
+                                <DepositPaymentMethodIcon currency={wallet.currency} />
+                              </div>
+                              <div className="tt-deposit-wallet-text">
+                                <div className="tt-deposit-wallet-currency">{wallet.currency}</div>
+                                {wallet.network && (
+                                  <div className="tt-deposit-wallet-network">{wallet.network}</div>
+                                )}
+                              </div>
+                            </div>
+                            {selectedWallet === wallet.id && <Check className="tt-deposit-wallet-check" />}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="tt-deposit-action-zone">
+                    <button
+                      type="button"
+                      onClick={createDeposit}
+                      disabled={
+                        !amount ||
+                        parseFloat(amount) <= 0 ||
+                        !selectedWallet ||
+                        creatingDeposit ||
+                        visibleWallets.length === 0
+                      }
+                      className="tt-panel-accent-cta tt-deposit-btn-create"
+                    >
+                      {creatingDeposit ? (
+                        <>
+                          <div className="tt-deposit-spinner-btn" aria-hidden />
+                          <span>{t.creating || 'Creating...'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Wallet className="w-5 h-5" />
+                          <span>{t.createDepositButton || 'Create Deposit Request'}</span>
+                          <ArrowRight className="w-5 h-5" />
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </>
               )}
             </>
@@ -487,7 +599,7 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                   <div className="tt-deposit-wallet-header-row">
                     <div className="tt-deposit-wallet-header-inner">
                       <div className="tt-deposit-wallet-icon-sm">
-                        {getCurrencyIcon(createdDeposit.wallet_currency || '')}
+                        <DepositPaymentMethodIcon currency={createdDeposit.wallet_currency || ''} />
                       </div>
                       <div>
                         <div className="tt-deposit-wallet-currency">{createdDeposit.wallet_currency}</div>

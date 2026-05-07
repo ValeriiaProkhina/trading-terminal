@@ -125,11 +125,7 @@
     @apply flex-1 overflow-y-auto min-h-0 px-2;
   }
 
-  /**
-   * Profile menu list:
-   * - Row: px-4 — роздільник і кнопка на однаковій ширині смуги (не до країв панелі).
-   * - Ховер/фокус на всю цю ширину (без додаткового mx на кнопці).
-   */
+
   .tt-profile-menu-item-row {
     @apply flex w-full shrink-0 flex-col px-4 overflow-visible;
   }
@@ -161,10 +157,10 @@
     background-color: color-mix(in srgb, var(--bg-glass) 42%, transparent);
     box-sizing: border-box;
     transition:
-      background-color 140ms ease,
-      border-color 140ms ease,
-      box-shadow 140ms ease,
-      transform 120ms ease;
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
     transform: translateX(0);
   }
 
@@ -181,9 +177,12 @@
     }
 
     .dark .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) {
-      background-color: var(--tt-hover-bg) !important;
-      border-color: var(--border-subtle);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-subtle) 65%, transparent);
+      background-color: rgba(255, 255, 255, 0.048) !important;
+      border-color: rgba(255, 255, 255, 0.11) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.065),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.038),
+        0 2px 8px rgba(0, 0, 0, 0.26);
     }
 
     .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
@@ -193,11 +192,34 @@
     }
 
     .dark .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) {
-      background-color: var(--tt-active-bg-strong) !important;
+      background:
+        linear-gradient(180deg, rgba(100, 241, 187, 0.1) 0%, rgba(100, 241, 187, 0.035) 100%),
+        rgba(255, 255, 255, 0.052) !important;
+      border-color: rgba(100, 241, 187, 0.17) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        inset 0 0 0 1px rgba(100, 241, 187, 0.09),
+        0 2px 10px rgba(0, 0, 0, 0.24);
     }
 
     .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) .tt-profile-menu-icon {
       opacity: 0.85;
+    }
+
+    .dark .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout):not(.tt-profile-menu-item--active) .tt-profile-menu-icon {
+      opacity: 0.94;
+      transform: translateY(-1px) scale(1.045);
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.32));
+    }
+
+    .dark .tt-profile-menu-item--active:hover:not(.tt-profile-menu-item--logout) .tt-profile-menu-icon {
+      opacity: 1;
+      transform: translateY(-0.5px) scale(1.03);
+      filter: drop-shadow(0 0 3px rgba(100, 241, 187, 0.12));
+    }
+
+    .dark .tt-profile-menu-item:hover:not(.tt-profile-menu-item--logout) .tt-profile-menu-chevron {
+      opacity: 0.62;
     }
 
     .tt-profile-menu-item--logout:hover {
@@ -223,7 +245,7 @@
     outline: none;
   }
 
-  /** Active: light = subtle token fill; .dark = same tokens as strict watchlist row. */
+  /** Active: light = token fill; dark = see layered rules below (quiet premium nav). */
   .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout) {
     background-color: color-mix(in srgb, var(--interactive-active) 55%, transparent);
     border-color: var(--border-strong);
@@ -231,10 +253,59 @@
     transform: translateX(2px);
   }
 
+  /**
+   * Dark selected row: layered surface + inset depth (tactile language akin to
+   * `.tt-category-btn--selected` in strict dark, but lower contrast — secondary nav).
+   */
   .dark .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout) {
-    background-color: var(--tt-active-bg) !important;
-    border-color: var(--tt-active-border) !important;
-    box-shadow: inset 0 1px 0 var(--tt-active-bg);
+    position: relative;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.055) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(100, 241, 187, 0.095) 0%,
+        rgba(100, 241, 187, 0.03) 48%,
+        rgba(255, 255, 255, 0.028) 100%
+      ),
+      rgba(255, 255, 255, 0.042) !important;
+    border-color: rgba(255, 255, 255, 0.13) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.095),
+      inset 0 0 0 1px rgba(100, 241, 187, 0.078),
+      0 2px 7px rgba(0, 0, 0, 0.2);
+  }
+
+  .dark .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgba(100, 241, 187, 0.38),
+      transparent
+    );
+    opacity: 0.48;
+    pointer-events: none;
+  }
+
+  .dark .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout) .tt-profile-menu-icon {
+    @apply text-gray-100;
+    opacity: 1;
+    filter: contrast(1.06) brightness(1.04);
+  }
+
+  .dark .tt-profile-menu-item--active:not(.tt-profile-menu-item--logout) .tt-profile-menu-chevron {
+    opacity: 0.68;
+    color: rgba(229, 231, 235, 0.82);
   }
 
   /** Press: green / mint flash (light uses --interactive-*; dark uses strict list accent tokens). */
@@ -274,15 +345,28 @@
     transform: translateX(2px) scale(var(--tt-press-scale));
   }
 
-  /** Icon: opacity-only cadence (matches strict category list). */
+  /** Icon: opacity cadence; transform/filter reserved for desktop .dark hover (fine pointer). */
   .tt-profile-menu-icon {
     @apply w-5 h-5 shrink-0 text-gray-600 dark:text-gray-400;
     opacity: 0.65;
-    transition: opacity 140ms ease;
+    transition:
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(0) scale(1);
+    filter: none;
   }
 
   .tt-profile-menu-item--active .tt-profile-menu-icon {
     opacity: 1;
+  }
+
+  /** Trailing chevron — Support hub & drill-in rows (same hit target as menu items). */
+  .tt-profile-menu-chevron {
+    @apply shrink-0 pointer-events-none text-gray-500 dark:text-gray-400;
+    width: 1.25rem;
+    height: 1.25rem;
+    opacity: 0.5;
   }
 
   /* Theme + logout block — spacing via parent gap in TSX */
@@ -1433,7 +1517,7 @@
 
   .tt-modal-panel {
     @apply relative isolate
-    bg-white dark:bg-glass
+    bg-elevated dark:bg-base
     dark:backdrop-blur-xl
     rounded-2xl
     border border-black/[0.06] dark:border-white/[0.08]
@@ -1491,6 +1575,63 @@
   /** Long body content — scroll inside panel, keep header/footer layout in markup */
   .tt-modal-panel--scroll {
     @apply max-h-[85dvh] overflow-y-auto;
+  }
+
+  /**
+   * Mobile home “hero card” shell (balance card, etc.) — bg/border/shadow + press affordance.
+   * Instrument profile modal sections use `.tt-modal-section-card`: same look below md, token surface md+.
+   */
+  .tt-mobile-home-card,
+  .tt-modal-section-card {
+    @apply relative overflow-hidden rounded-2xl
+      bg-white dark:bg-white/[0.04]
+      border border-gray-200/70 dark:border-white/[0.06]
+      transition-all duration-200
+      hover:bg-gray-50/80 dark:hover:bg-[var(--tt-hover-bg)]
+      active:scale-[var(--tt-press-scale,0.985)];
+    box-shadow:
+      0 2px 10px rgba(0, 0, 0, 0.055),
+      0 16px 42px rgba(15, 23, 42, 0.1);
+  }
+
+  .dark .tt-mobile-home-card,
+  .dark .tt-modal-section-card {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.05),
+      0 12px 38px rgba(0, 0, 0, 0.48),
+      0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  /** Onboarding checklist card — glassy light shell + same press/hover tokens as mobile home. */
+  .tt-mobile-home-onboarding-card {
+    @apply relative overflow-hidden rounded-2xl px-4 py-4 space-y-3
+      bg-white/80 dark:bg-white/[0.04]
+      backdrop-blur-md
+      border border-gray-200/70 dark:border-white/[0.06]
+      transition-all duration-200
+      hover:bg-white/90 dark:hover:bg-[var(--tt-hover-bg)]
+      active:scale-[var(--tt-press-scale,0.985)];
+    box-shadow:
+      0 2px 12px rgba(0, 0, 0, 0.06),
+      0 18px 46px rgba(15, 23, 42, 0.11);
+  }
+
+  .dark .tt-mobile-home-onboarding-card {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.05),
+      0 14px 40px rgba(0, 0, 0, 0.5),
+      0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  @media (min-width: 768px) {
+    .tt-modal-section-card {
+      @apply rounded-xl border-gray-200/70 dark:border-white/[0.08] bg-surface shadow-none;
+      @apply hover:bg-surface dark:hover:bg-surface active:scale-100;
+    }
+
+    .dark .tt-modal-section-card {
+      box-shadow: none;
+    }
   }
 
   /* Order confirm — content typography (panel shell = .tt-modal-panel) */
@@ -2035,7 +2176,7 @@
     position: relative;
 
     border-radius: 10px !important;
-    padding: 12px 14px;
+    padding: 10px 12px;
 
     background: rgba(255,255,255,0.02) !important;
 
@@ -2136,6 +2277,157 @@
       );
 
     border-color: rgba(255,255,255,0.32) !important;
+  }
+
+  /* Deposit panel — align with category language; lighter selection, clearer borders; categories vs methods density */
+  .tt-deposit-method-groups .tt-deposit-wallet-row--idle {
+    position: relative;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+
+    background: rgba(255, 255, 255, 0.04) !important;
+
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    color: rgba(255, 255, 255, 0.85);
+
+    transition:
+      background 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 120ms ease;
+  }
+
+  .tt-deposit-wallet-list .tt-deposit-wallet-row--idle {
+    position: relative;
+    border-radius: 9px !important;
+    padding: 7px 10px !important;
+
+    background: rgba(255, 255, 255, 0.032) !important;
+
+    border: 1px solid rgba(255, 255, 255, 0.095) !important;
+
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.028);
+
+    color: rgba(255, 255, 255, 0.85);
+
+    transition:
+      background 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 120ms ease;
+  }
+
+  .tt-deposit-wallet-row--idle:hover {
+    background: var(--tt-hover-bg) !important;
+
+    border-color: rgba(255, 255, 255, 0.14) !important;
+
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.045),
+      0 2px 5px rgba(0, 0, 0, 0.14);
+  }
+
+  .tt-deposit-wallet-list .tt-deposit-wallet-row--idle:hover {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .tt-deposit-wallet-row--idle:active {
+    transform: scale(var(--tt-press-scale));
+  }
+
+  .tt-deposit-method-groups .tt-deposit-wallet-row--selected {
+    position: relative;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+
+    background: rgba(100, 241, 187, 0.06) !important;
+
+    border: 1px solid rgba(100, 241, 187, 0.35) !important;
+
+    color: rgba(255, 255, 255, 0.94);
+
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  }
+
+  .tt-deposit-wallet-list .tt-deposit-wallet-row--selected {
+    position: relative;
+    border-radius: 9px !important;
+    padding: 7px 10px !important;
+
+    background: rgba(100, 241, 187, 0.055) !important;
+
+    border: 1px solid rgba(100, 241, 187, 0.4) !important;
+
+    color: rgba(255, 255, 255, 0.95);
+
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .tt-deposit-wallet-row--selected::before {
+    content: "";
+    position: absolute;
+
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 2px;
+
+    background: rgba(100, 241, 187, 0.6);
+    border-radius: 3px;
+    opacity: 0.95;
+  }
+
+  .tt-deposit-method-groups .tt-deposit-wallet-row--selected:hover {
+    background: rgba(100, 241, 187, 0.075) !important;
+
+    border-color: rgba(100, 241, 187, 0.42) !important;
+  }
+
+  .tt-deposit-wallet-list .tt-deposit-wallet-row--selected:hover {
+    background: rgba(100, 241, 187, 0.07) !important;
+
+    border-color: rgba(100, 241, 187, 0.45) !important;
+  }
+
+  .tt-deposit-wallet-row--selected:active {
+    transform: scale(var(--tt-press-scale));
+  }
+
+  .tt-deposit-wallet-row--selected .tt-deposit-wallet-currency {
+    color: rgba(255, 255, 255, 0.96) !important;
+  }
+
+  .tt-deposit-wallet-row--selected .tt-deposit-wallet-network {
+    color: rgba(205, 232, 220, 0.82) !important;
+  }
+
+  .tt-deposit-wallet-row--selected .tt-deposit-wallet-check {
+    color: rgba(130, 245, 200, 0.92) !important;
+  }
+
+  @media (max-width: 767px) {
+    .tt-deposit-method-groups .tt-deposit-wallet-row--idle,
+    .tt-deposit-method-groups .tt-deposit-wallet-row--selected {
+      padding: 8px 10px !important;
+    }
+
+    .tt-deposit-wallet-list .tt-deposit-wallet-row--idle,
+    .tt-deposit-wallet-list .tt-deposit-wallet-row--selected {
+      padding: 6px 8px !important;
+    }
+
+    .tt-deposit-wallet-list .tt-deposit-wallet-row--selected {
+      background: rgba(100, 241, 187, 0.045) !important;
+      border-color: rgba(100, 241, 187, 0.42) !important;
+    }
+
+    .tt-deposit-method-groups .tt-deposit-wallet-row--selected {
+      background: rgba(100, 241, 187, 0.05) !important;
+      border-color: rgba(100, 241, 187, 0.36) !important;
+    }
   }
 
 

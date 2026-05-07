@@ -20,17 +20,7 @@ export function MobileHomeBalanceCard({ language }: { language?: Language }) {
   } = useMobileAccountSummary();
 
   return (
-    <div
-      className="
-        relative overflow-hidden rounded-2xl
-        bg-white dark:bg-white/[0.04]
-        border border-gray-200/70 dark:border-white/[0.06]
-        shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none
-        transition-all duration-200
-        hover:bg-gray-50/80 dark:hover:bg-[var(--tt-hover-bg)]
-        active:scale-[var(--tt-press-scale,0.985)]
-      "
-    >
+    <div className="tt-mobile-home-card">
       <div className="px-5 pt-5 pb-5 relative z-10">
         <p className="text-[10px] uppercase tracking-widest text-gray-500 dark:text-white/50 mb-2">
           Account Equity

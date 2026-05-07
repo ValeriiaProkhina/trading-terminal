@@ -115,18 +115,7 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
   })();
 
   return (
-    <div
-      className="
-        relative overflow-hidden rounded-2xl px-4 py-4 space-y-3
-        bg-white/80 dark:bg-white/[0.04]
-        backdrop-blur-md
-        border border-gray-200/70 dark:border-white/[0.06]
-        shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:shadow-none
-        transition-all duration-200
-        hover:bg-white/90 dark:hover:bg-[var(--tt-hover-bg)]
-        active:scale-[var(--tt-press-scale,0.985)]
-      "
-    >
+    <div className="tt-mobile-home-onboarding-card">
       {/* Header row: text + badge/action */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

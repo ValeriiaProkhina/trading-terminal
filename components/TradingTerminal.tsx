@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Heart, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Heart, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock, FileText, HelpCircle } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { ConfirmDialog } from './trading/ConfirmDialog';
@@ -62,6 +62,19 @@ declare global {
   }
 }
 
+/** Same-origin marketing paths — must match `App.tsx` `<Route>` (terminal uses `location.assign` → leaves `#terminal`). */
+const MAIN_SITE_PATH = {
+  contacts: '/contacts',
+  licenses: '/licenses',
+  /** FAQ / help center (FaqLayout + FaqIndexPage). */
+  faq: '/faq',
+} as const;
+
+function navigateToMainSitePath(path: string) {
+  if (typeof window === 'undefined') return;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  window.location.assign(`${window.location.origin}${normalized}`);
+}
 
 interface Instrument {
   name: string;
@@ -185,8 +198,8 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
         className="tt-modal-panel tt-modal-panel--scroll max-w-xl w-full max-h-[88dvh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 mb-4">
+        {/* Header — horizontal inset from .tt-modal-panel p-5 */}
+        <div className="flex items-center justify-between py-4 mb-4">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-white/50 mb-1">
               {ip.title}
@@ -205,7 +218,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
           </button>
         </div>
   
-        <div className="p-5 overflow-y-auto flex-1 tt-scrollbar-glass">
+        <div className="min-h-0 flex-1 overflow-y-auto tt-scrollbar-glass">
           {loading && (
             <div className="flex items-center justify-center py-12 text-gray-500 dark:text-gray-400">
               <RefreshCw className="w-8 h-8 animate-spin" />
@@ -237,7 +250,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                   {ip.company}
                 </p>
   
-                <div className="rounded-xl bg-gray-50 dark:bg-elevated/60 p-3 space-y-0">
+                <div className="tt-modal-section-card p-3 space-y-0">
                   {profile.exchange != null && row(<Building2 className="w-4 h-4" />, ip.exchange, String(profile.exchange))}
                   {profile.sector != null && row(<Briefcase className="w-4 h-4" />, ip.sector, String(profile.sector))}
                   {profile.industry != null && row(<TrendingUp className="w-4 h-4" />, ip.industry, String(profile.industry))}
@@ -251,7 +264,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                     {ip.description}
                   </p>
   
-                  <div className="rounded-xl bg-gray-50 dark:bg-elevated/60 p-4">
+                  <div className="tt-modal-section-card p-4">
                     <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">
                       {String(profile.description)}
                     </p>
@@ -264,7 +277,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                   {ip.contact}
                 </p>
   
-                <div className="rounded-xl bg-gray-50 dark:bg-elevated/60 p-3 border border-gray-200/60 dark:border-gray-700/60 divide-y divide-gray-200 dark:divide-white/10">
+                <div className="tt-modal-section-card p-3 divide-y divide-gray-200 dark:divide-white/10">
 
                   {profile.website != null && row(
                     <div className="flex items-center justify-center w-8 h-8 rounded-lg 
@@ -723,7 +736,9 @@ function WithdrawalSection({
       {showWithdrawalForm && (
         <div className="tt-wd-form-card">
           <div className="tt-wd-form-header">
-            <TrendingUp className="tt-wd-form-icon" />
+            <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--blue">
+              <ArrowUpRight className="tt-profile-info-card-icon--blue" aria-hidden />
+            </div>
             <h3 className="tt-wd-form-title">{t.wdTitle || 'Withdrawal request'}</h3>
           </div>
 
@@ -874,7 +889,7 @@ function WithdrawalSection({
             <button
               type="submit"
               disabled={loading}
-              className="tt-wd-btn-submit"
+              className="tt-panel-accent-cta tt-wd-btn-submit"
             >
               {loading ? (t.wdSubmitting || 'Submitting...') : (t.wdSubmit || 'Create request')}
             </button>
@@ -903,7 +918,7 @@ function WithdrawalSection({
               type="button"
               onClick={handleConfirmWithdrawalCode}
               disabled={confirmingCode || emailConfirmCode.trim().length < 6}
-              className="tt-wd-btn-confirm"
+              className="tt-panel-accent-cta tt-wd-btn-confirm"
             >
               {confirmingCode ? (t.wdVerifying || 'Verifying...') : (t.wdVerify || 'Confirm')}
             </button>
@@ -940,7 +955,7 @@ function WithdrawalSection({
           </div>
         ) : requests.length === 0 ? (
           <div className="tt-wd-empty">
-            <TrendingUp className="tt-wd-empty-icon" />
+            <ArrowUpRight className="tt-wd-empty-icon" aria-hidden />
             <p>{t.wdNoRequests || 'No withdrawal requests'}</p>
           </div>
         ) : (
@@ -1095,7 +1110,7 @@ function ReferralCard({
 }) {
   if (!referralProgramEnabled || referralCode == null || referralCode === '') return null;
   return (
-    <div className="bg-transparent rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm space-y-2">
+    <div className="tt-profile-referral-card flex flex-col gap-2">
       <div className="flex items-center space-x-2 mb-2">
         <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
           <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1365,10 +1380,87 @@ function getProfileMenuGroups(t: Record<string, any>): ProfileMenuGroup[] {
     },
     {
       id: 'support',
-      label: t?.profile?.supportChat || 'Support',
-      items: [{ id: 'support', label: t?.profile?.supportChat || 'Support', tab: 'support', icon: Headphones }],
+      label: t?.profile?.supportMenuTitle ?? t?.profile?.supportChat ?? 'Support',
+      items: [
+        {
+          id: 'support',
+          label: t?.profile?.supportMenuTitle ?? t?.profile?.supportChat ?? 'Support',
+          tab: 'support',
+          icon: Headphones,
+        },
+      ],
     },
   ];
+}
+
+/** Support submenu: navigation rows only (section title lives in profile header `currentTitle`). */
+function ProfileSupportMenuHub({
+  t,
+  onLiveChat,
+}: {
+  t: TradingTranslations;
+  onLiveChat: () => void;
+}) {
+  const p = t.profile;
+  const rows: Array<{
+    id: string;
+    label: string;
+    icon: LucideIcon;
+    ariaLabel: string;
+    onClick: () => void;
+  }> = [
+    {
+      id: 'contact',
+      label: p?.supportContactUs ?? 'Contact Us',
+      icon: Phone,
+      ariaLabel: p?.supportContactUs ?? 'Contact Us',
+      onClick: () => navigateToMainSitePath(MAIN_SITE_PATH.contacts),
+    },
+    {
+      id: 'chat',
+      label: p?.supportLiveChat ?? 'Live Chat',
+      icon: Headphones,
+      ariaLabel: p?.supportLiveChat ?? 'Live Chat',
+      onClick: onLiveChat,
+    },
+    {
+      id: 'centre',
+      label: p?.supportSupportCentre ?? 'Support Centre',
+      icon: HelpCircle,
+      ariaLabel: p?.supportSupportCentre ?? 'Support Centre',
+      onClick: () => navigateToMainSitePath(MAIN_SITE_PATH.faq),
+    },
+    {
+      id: 'legal',
+      label: p?.supportLegalDocuments ?? 'Legal Documents',
+      icon: FileText,
+      ariaLabel: p?.supportLegalDocuments ?? 'Legal Documents',
+      onClick: () => navigateToMainSitePath(MAIN_SITE_PATH.licenses),
+    },
+  ];
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto tt-scrollbar-glass">
+      <div className="tt-profile-menu-groups flex flex-col gap-1 py-3 pb-6 max-md:gap-1.5 max-md:py-4 max-md:pb-6">
+        {rows.map((row) => {
+          const Icon = row.icon;
+          return (
+            <div key={row.id} className="tt-profile-menu-item-row">
+              <button
+                type="button"
+                className="tt-profile-menu-item"
+                onClick={row.onClick}
+                aria-label={row.ariaLabel}
+              >
+                <Icon className="tt-profile-menu-icon" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-left">{row.label}</span>
+                <ChevronRight className="tt-profile-menu-chevron" aria-hidden />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /** Mobile profile inner header — titles by section (fallback «Настройки профиля»). */
@@ -1414,6 +1506,8 @@ function ProfilePanelTabs({
       | 'deposit-history'
       | 'language'
       | 'theme'
+      | 'support-menu'
+      | 'support-chat'
       | null
     >
   >;
@@ -1422,24 +1516,12 @@ function ProfilePanelTabs({
   unreadChatCount?: number;
   onLogoutClick?: () => void;
 }) {
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 768px)');
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
   return (
     <div className="tt-profile-tabs">
       <div className="tt-profile-menu border-b border-gray-200 dark:border-gray-700 py-3 max-md:py-4">
         <div className="tt-profile-menu-groups">
         {getProfileMenuGroups(t as Record<string, any>).map((menuGroup) => {
-          const visibleItems = menuGroup.items.filter((item) => !(isDesktop && item.id === 'support'));
-          if (visibleItems.length === 0) return null;
+          if (menuGroup.items.length === 0) return null;
           return (
           <div
             key={menuGroup.id}
@@ -1449,7 +1531,7 @@ function ProfilePanelTabs({
               {menuGroup.label}
             </div>
             <div className="flex min-h-0 flex-col gap-1.5">
-              {visibleItems.map((item) => {
+              {menuGroup.items.map((item) => {
                 /* Overview menu only: do not tie --active to profileSection (it stays set after Back). */
                 const ItemIcon = item.icon;
                 return (
@@ -1458,27 +1540,29 @@ function ProfilePanelTabs({
                       type="button"
                       onClick={() => {
                         setProfileSection(
-                          item.tab === 'settings'
-                            ? 'language'
-                            : item.tab === 'profile'
-                              ? item.id === 'my-account'
-                                ? 'account'
-                                : item.id === 'verification'
-                                  ? 'verification'
-                                  : item.id === 'referral'
-                                    ? 'referral'
-                                    : item.id === 'rewards'
-                                      ? 'rewards'
-                                      : null
-                              : item.tab === 'withdrawal'
-                                ? item.id === 'withdrawal-history'
-                                  ? 'withdrawal-history'
-                                  : 'withdrawal'
-                                : item.tab === 'deposit'
-                                  ? item.id === 'deposit-history'
-                                    ? 'deposit-history'
-                                    : 'deposit'
-                                  : null,
+                          item.tab === 'support'
+                            ? 'support-menu'
+                            : item.tab === 'settings'
+                              ? 'language'
+                              : item.tab === 'profile'
+                                ? item.id === 'my-account'
+                                  ? 'account'
+                                  : item.id === 'verification'
+                                    ? 'verification'
+                                    : item.id === 'referral'
+                                      ? 'referral'
+                                      : item.id === 'rewards'
+                                        ? 'rewards'
+                                        : null
+                                : item.tab === 'withdrawal'
+                                  ? item.id === 'withdrawal-history'
+                                    ? 'withdrawal-history'
+                                    : 'withdrawal'
+                                  : item.tab === 'deposit'
+                                    ? item.id === 'deposit-history'
+                                      ? 'deposit-history'
+                                      : 'deposit'
+                                    : null,
                         );
 
                         setProfileTab(item.tab);
@@ -1538,10 +1622,12 @@ function ProfilePanelTabs({
         {[
           { key: 'profile', icon: User, title: 'Profile', mobileOnly: false },
           { key: 'deposit', icon: Wallet, title: 'Deposit', mobileOnly: false },
-          { key: 'withdrawal', icon: TrendingUp, rotate: true, title: 'Withdrawal', mobileOnly: false },
+          { key: 'withdrawal', icon: ArrowUpRight, title: 'Withdrawal', mobileOnly: false },
           { key: 'settings', icon: Globe, title: 'Settings', mobileOnly: false },
           { key: 'support', icon: Headphones, label: t.supportChatShort || 'Chat', title: t.supportChat || 'Support Chat', mobileOnly: true, badge: unreadChatCount },
-        ].map(({ key, icon: Icon, rotate, label, title, mobileOnly, badge }) => {
+        ].map((entry) => {
+          const { key, icon: Icon, title, mobileOnly, badge, label } = entry;
+          const rotate = 'rotate' in entry ? entry.rotate : false;
           const active = profileTab === key;
 
           return (
@@ -1632,6 +1718,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     | 'deposit-history'
     | 'language'
     | 'theme'
+    | 'support-menu'
+    | 'support-chat'
     | null
   >(null);
   const [isMenuView, setIsMenuView] = useState(true);
@@ -3164,17 +3252,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, [loadSupportChat]);
 
   useEffect(() => {
-    if (profileTab === 'support' && showDesktopPanel) {
-      loadSupportChat();
-    }
-  }, [profileTab, showDesktopPanel, loadSupportChat]);
+    const inPanelSupportChat =
+      profileTab === 'support' &&
+      profileSection === 'support-chat' &&
+      showDesktopPanel;
+    if (inPanelSupportChat) loadSupportChat();
+  }, [profileTab, profileSection, showDesktopPanel, loadSupportChat]);
 
   useEffect(() => {
     if (showFloatingChatPanel) loadSupportChat();
   }, [showFloatingChatPanel, loadSupportChat]);
 
   // Автообновление чата поддержки, пока он открыт (чтобы видеть ответы администратора)
-  const supportChatVisible = showFloatingChatPanel || (profilePanelSlideOpen && profileTab === 'support');
+  const supportChatVisible =
+    showFloatingChatPanel ||
+    (profilePanelSlideOpen && profileTab === 'support' && profileSection === 'support-chat');
   useEffect(() => {
     if (!supportChatVisible) return;
     const interval = setInterval(() => loadSupportChat(true), 5000);
@@ -3342,12 +3434,26 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [showFloatingChatPanel, requestCloseDesktopProfilePanel]);
 
-  /** Mobile profile header — open in-panel support tab (block md:hidden), not the desktop floating chat. */
+  /** Profile header headphones: mobile → in-panel live chat; desktop → floating drawer (same WS/API chat). */
   const openMobileProfileSupportChat = useCallback(() => {
     setShowNotificationsPanel(false);
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      setShowFloatingChatPanel(true);
+      return;
+    }
     setShowFloatingChatPanel(false);
     setProfileTab('support');
-    setProfileSection(null);
+    setProfileSection('support-chat');
+    setIsMenuView(false);
+  }, []);
+
+  /** From Support hub: mobile → in-panel chat; desktop → same floating chat as before. */
+  const openLiveChatFromSupportHub = useCallback(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      setShowFloatingChatPanel(true);
+      return;
+    }
+    setProfileSection('support-chat');
     setIsMenuView(false);
   }, []);
 
@@ -4575,6 +4681,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, [showPortfolioPanel, selectedInstrument, widgetReady, updateChartSymbol, tvWidget, instruments, savedSelectedInstrument]);
 
   const handleBackToMenu = () => {
+    if (profileTab === 'support' && profileSection === 'support-chat') {
+      setProfileSection('support-menu');
+      return;
+    }
+    if (profileTab === 'support' && profileSection === 'support-menu') {
+      setProfileSection(null);
+      setProfileTab('profile');
+      setIsMenuView(true);
+      return;
+    }
     setIsMenuView(true);
   };
 
@@ -4691,18 +4807,28 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   };
 
-  const currentTitle =
-    profileSection != null
-      ? PROFILE_SECTION_TITLES[profileSection] ?? 'Настройки профиля'
-      : profileTab === 'settings'
-        ? PROFILE_SECTION_TITLES.settings
-        : profileTab === 'support'
-          ? PROFILE_SECTION_TITLES.support
-          : profileTab === 'deposit'
-            ? PROFILE_SECTION_TITLES.deposit
-            : profileTab === 'withdrawal'
-              ? PROFILE_SECTION_TITLES.withdrawal
-              : PROFILE_SECTION_TITLES.main;
+  const currentTitle = (() => {
+    if (profileSection === 'support-menu') {
+      return t.profile?.supportMenuTitle ?? t.supportChat ?? PROFILE_SECTION_TITLES.support;
+    }
+    if (profileSection === 'support-chat') {
+      return t.profile?.supportLiveChat ?? t.supportChat;
+    }
+    if (profileSection != null) {
+      return PROFILE_SECTION_TITLES[profileSection] ?? 'Настройки профиля';
+    }
+    if (profileTab === 'settings') return PROFILE_SECTION_TITLES.settings;
+    if (profileTab === 'support') {
+      return t.profile?.supportMenuTitle ?? PROFILE_SECTION_TITLES.support;
+    }
+    if (profileTab === 'deposit') return PROFILE_SECTION_TITLES.deposit;
+    if (profileTab === 'withdrawal') return PROFILE_SECTION_TITLES.withdrawal;
+    return PROFILE_SECTION_TITLES.main;
+  })();
+
+  const showProfileHeaderChatShortcut = !(
+    profileTab === 'support' && profileSection === 'support-chat'
+  );
 
   const profileContent = (
     <div className="tt-profile-panel">
@@ -4738,7 +4864,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
                   {/* RIGHT: chat + close */}
                   <div className="flex shrink-0 items-center gap-1">
-                    {profileTab !== 'support' && (
+                    {showProfileHeaderChatShortcut && (
                       <button
                         type="button"
                         onClick={openMobileProfileSupportChat}
@@ -4779,7 +4905,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center justify-end gap-1">
-                    {profileTab !== 'support' && (
+                    {showProfileHeaderChatShortcut && (
                       <button
                         type="button"
                         onClick={openMobileProfileSupportChat}
@@ -4834,7 +4960,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
 
                   <div className="flex h-10 w-[5.25rem] shrink-0 items-center justify-end gap-1 md:w-10">
-                    {profileTab !== 'support' && (
+                    {showProfileHeaderChatShortcut && (
                       <button
                         type="button"
                         onClick={openMobileProfileSupportChat}
@@ -4876,7 +5002,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </div>
 
                   <div className="flex h-10 shrink-0 items-center justify-end gap-1 md:min-w-[2.5rem]">
-                    {profileTab !== 'support' && (
+                    {showProfileHeaderChatShortcut && (
                       <button
                         type="button"
                         onClick={openMobileProfileSupportChat}
@@ -5166,7 +5292,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     <button
                       type="button"
                       onClick={() => setShowEditProfileForm(true)}
-                      className="tt-profile-edit-open-btn"
+                      className="tt-panel-accent-cta tt-profile-edit-open-btn"
                     >
                       <Pencil className="tt-profile-edit-open-icon" />
                       <span>{t.profile?.editProfile || 'Change login, email or password'}</span>
@@ -5269,7 +5395,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     <button
                       type="submit"
                       disabled={profileSaving}
-                      className="tt-profile-edit-submit"
+                      className="tt-panel-accent-cta tt-profile-edit-submit"
                     >
                       {profileSaving ? '…' : (t.profile?.saveProfile || 'Save changes')}
                     </button>
@@ -5681,7 +5807,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           setPersonalSaving(false);
                         }
                       }}
-                      className="tt-profile-personal-save-btn"
+                      className="tt-panel-accent-cta tt-profile-personal-save-btn"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>
@@ -5808,21 +5934,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             )}
 
-            {/* Support Chat Tab — visible on mobile only; desktop uses sidebar chat */}
-            {profileTab === 'support' && (
+            {/* Support: Markets-style hub + in-panel live chat on mobile (desktop → floating drawer from hub). */}
+            {profileTab === 'support' && profileSection === 'support-menu' && (
+              <ProfileSupportMenuHub t={t} onLiveChat={openLiveChatFromSupportHub} />
+            )}
+            {profileTab === 'support' && profileSection === 'support-chat' && (
               <div className="flex md:hidden min-h-0 flex-1 flex-col">
                 <div className="tt-chat tt-chat--embed flex-1 min-h-0 overflow-hidden border border-[var(--border-subtle)]">
                   <div className="tt-chat-header">
                     <div className="tt-chat-header-leading">
-                      <button
-                        type="button"
-                        className="tt-profile-back-btn shrink-0"
-                        onClick={handleBackToMenu}
-                        aria-label={t.backButton || 'Back'}
-                      >
-                        <ChevronLeft className="h-5 w-5 shrink-0" />
-                      </button>
-                      <span className="tt-chat-title">{t.supportChat || 'Support chat'}</span>
+                      <span className="tt-chat-title">
+                        {t.profile?.supportLiveChat ?? t.supportChat}
+                      </span>
                     </div>
                   </div>
                   <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">

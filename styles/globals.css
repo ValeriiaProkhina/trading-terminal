@@ -71,6 +71,10 @@
   --bg-elevated: #ffffff;
   --bg-hover: #eef2f6;
   --bg-glass: rgba(255, 255, 255, 0.7);
+  /** TradingView iframe: chrome strips + toolbar accent (light theme) */
+  --tt-tv-chrome-bg: var(--bg-surface);
+  --tt-tv-toolbar-accent: #03594a;
+  --tt-tv-chart-pane-bg: #fbfcfd;
   --border-subtle: rgba(0, 0, 0, 0.05);
   --border-strong: rgba(0, 0, 0, 0.12);
 
@@ -82,6 +86,10 @@
 
 --interactive-shadow-hover: 0 4px 14px rgba(3, 89, 74, 0.12);
 --interactive-shadow-active: 0 2px 8px rgba(3, 89, 74, 0.16);
+
+  /** TV drawing wizard bottom hint: bg + text only (no border/shadow overrides) */
+  --tt-tv-wizard-tooltip-bg: #64748b;
+  --tt-tv-wizard-tooltip-text: var(--foreground);
 }
 
 .dark {
@@ -122,10 +130,16 @@
 
   /* Dark trading UI surfaces (semantic layer; use via var() in components) */
   --bg-base: #1c2532;
+  /** TradingView chart pane only — solid hex (TradingView applyOverrides can choke on color-mix here). */
+  --tt-tv-chart-pane-bg: #151d2a;
   --bg-surface: #222c3a;
   --bg-elevated: #283445;
   --bg-hover: #314156;
   --bg-glass: rgba(255, 255, 255, 0.05);
+  /** TradingView iframe: left/top strips + drawing toolbar — slightly darker than chart pane (--bg-base) */
+  --tt-tv-chrome-bg: color-mix(in srgb, var(--bg-base) 88%, black);
+  /** Toolbar / drawing tool “selected” ring & outline (replaces TV #2962ff) — mint accent */
+  --tt-tv-toolbar-accent: #64f1bb;
   --border-subtle: rgba(255, 255, 255, 0.06);
   --border-strong: rgba(255, 255, 255, 0.14);
 
@@ -133,6 +147,10 @@
   --interactive-hover: rgba(255, 255, 255, 0.055);
   --interactive-hover-strong: rgba(255, 255, 255, 0.1);
   --interactive-active: rgba(255, 255, 255, 0.09);
+
+  /** TV drawing wizard bottom hint */
+  --tt-tv-wizard-tooltip-bg: var(--bg-surface);
+  --tt-tv-wizard-tooltip-text: #ffffff;
 }
 
 /* Mobile dark shell: must come AFTER .dark { --bg-base } or the wide rule wins. */
@@ -147,10 +165,11 @@
   
     --border-subtle: rgba(255, 255, 255, 0.06);
     --border-strong: rgba(255, 255, 255, 0.12);
+
+    /** Chart pane: keep same as mobile shell base */
+    --tt-tv-chart-pane-bg: var(--bg-base);
   }
 }
-
-
 
 .dark.theme-lightest {
   /* 🧊 БАЗА — вже майже light, але з холодним відтінком */

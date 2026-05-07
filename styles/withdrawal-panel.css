@@ -2,7 +2,7 @@
 
   /* ── Root ── */
   .tt-wd-root {
-    @apply space-y-4;
+    @apply space-y-5;
   }
 
   /* ── Card (same glass as profile/deposit) ── */
@@ -19,32 +19,32 @@
 
   /* ── Header ── */
   .tt-wd-form-header {
-    @apply flex items-center gap-2 mb-3;
+    @apply flex min-w-0 items-center gap-3 mb-4;
   }
 
-  .tt-wd-form-icon {
-    @apply w-4 h-4
-    text-primary dark:text-primary-outline;
+  .tt-wd-history-header {
+    @apply flex flex-wrap items-center justify-between gap-3 mb-4;
   }
 
+  /* Menu-aligned section titles (profile sidebar group rhythm) */
   .tt-wd-form-title,
   .tt-wd-history-title,
   .tt-wd-confirm-title {
-    @apply text-[11px] font-medium
-    text-gray-500 dark:text-gray-400
-    uppercase tracking-wide;
+    @apply m-0 flex-1 min-w-0
+    text-[11px] font-medium uppercase tracking-wide
+    text-gray-400 dark:text-gray-500;
   }
 
   .tt-wd-form {
-    @apply space-y-3;
+    @apply space-y-4;
   }
 
-  /* ── Labels (same as profile) ── */
+  /* ── Labels — info-card / personal micro-label rhythm ── */
   .tt-wd-label {
-    @apply flex items-center gap-1.5 mb-0.5
+    @apply flex items-center gap-1.5 mb-1
 
-    text-[10px]
-    text-gray-500 dark:text-gray-400;
+    text-[10px] font-normal uppercase tracking-[0.05em]
+    text-gray-400 dark:text-gray-500;
   }
 
   /* ── Inputs (reuse profile style) ── */
@@ -78,14 +78,47 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 
+  /**
+   * Focus ring — same as `.tt-profile-personal-grid .tt-profile-personal-input:focus`
+   * (outer ring + transparent border; not desktop `.tt-profile-input` inset).
+   */
+  .tt-wd-form :is(.tt-wd-input, .tt-wd-input--mono, .tt-wd-input--card, .tt-wd-code-input):focus,
+  .tt-wd-form select.tt-wd-input:focus {
+    outline: none !important;
+    border-color: transparent !important;
+    background-color: #fff !important;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.3) !important;
+  }
+
+  .dark .tt-wd-form :is(.tt-wd-input, .tt-wd-input--mono, .tt-wd-input--card, .tt-wd-code-input):focus,
+  .dark .tt-wd-form select.tt-wd-input:focus {
+    background-color: rgb(255 255 255 / 0.05) !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.7) !important;
+  }
+
+  .tt-wd-confirm-card .tt-wd-code-input:focus {
+    outline: none !important;
+    border-color: transparent !important;
+    background-color: #fff !important;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.3) !important;
+  }
+
+  .dark .tt-wd-confirm-card .tt-wd-code-input:focus {
+    background-color: rgb(255 255 255 / 0.05) !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.7) !important;
+  }
+
   /* ── Hint ── */
   .tt-wd-hint {
-    @apply mt-1 text-[10px] text-gray-500 dark:text-gray-400;
+    @apply mt-1.5 text-[10px] leading-snug text-gray-500 dark:text-gray-400;
   }
 
   .tt-wd-btn-submit,
   .tt-wd-btn-confirm {
-    @apply tt-btn tt-btn--primary w-full;
+    /* Pair with `.tt-panel-accent-cta` on the same element in TSX */
+    @apply tt-panel-primary-submit;
   }
 
   /* secondary (cancel / link) */
@@ -140,7 +173,7 @@
 
   /* ── Confirm block ── */
   .tt-wd-confirm-hint {
-    @apply text-[11px] text-gray-500 dark:text-gray-400 mb-2;
+    @apply text-[11px] text-gray-500 dark:text-gray-400 mb-3;
   }
 
   .tt-wd-confirm-row {

@@ -24,6 +24,177 @@ interface UseTradingViewWidgetReturn {
   updateLastBar: (symbol: string, price: number, forceChart?: boolean) => void;
 }
 
+/**
+ * Force a solid pane fill so `paneProperties.background` tracks app surfaces
+ * (TV dark defaults to gradient; light also benefits from an explicit solid).
+ */
+function paneBackgroundOverrides(
+  _isDarkMode: boolean,
+  paneBg: string,
+): Record<string, string> {
+  return {
+    'paneProperties.backgroundType': 'solid',
+    'paneProperties.background': paneBg,
+    /** TV may still sample gradient stops; keep them identical to avoid a bluish wash in light theme */
+    'paneProperties.backgroundGradientStartColor': paneBg,
+    'paneProperties.backgroundGradientEndColor': paneBg,
+  };
+}
+
+/**
+ * Chart pane fill from `--tt-tv-chart-pane-bg` (light: `var(--bg-base)`; dark: hex in globals).
+ */
+function resolveTradingViewPaneBackground(isDarkMode: boolean): string {
+  if (typeof document === 'undefined') {
+    return isDarkMode ? '#151d2a' : '#f8fafc';
+  }
+  const docEl = document.documentElement;
+  const chart =
+    getComputedStyle(docEl).getPropertyValue('--tt-tv-chart-pane-bg').trim() ||
+    getComputedStyle(docEl).getPropertyValue('--bg-base').trim();
+  if (chart) return chart;
+  return isDarkMode ? '#151d2a' : '#f8fafc';
+}
+
+const TV_IFRAME_LAYOUT_CHROME_STYLE_ID = 'tt-tv-layout-chrome';
+
+/**
+ * Injects CSS into the TradingView iframe (same-origin).
+ * All viewports + light/dark: chrome bg from `--tt-tv-chrome-bg`, accent from `--tt-tv-toolbar-accent`,
+ * drawing wizard hint: `--tt-tv-wizard-tooltip-bg` (light: slate-500, dark: `--bg-surface`), text from `--tt-tv-wizard-tooltip-text`.
+ * Price scale mode toggle (linear/log/…): replaces TV default blue `--priceScaleModeButtons-*` with `--tt-tv-toolbar-accent`.
+ * Popup menu active row: dark — `--tt-hover-bg` (synced from app); light — `--tt-tv-toolbar-accent`.
+ * Toolbar active icons/text + sidebar toggle SVG: `--tv-color-toolbar-button-text-active`, `--tv-color-toolbar-toggle-button-background-active` (+ hover stroke).
+ * UI lib brand buttons: `--themed-color-btn-brand-primary|secondary-*` (replaces #2962ff on `.brand-*`).
+ * Selectors omit `html.theme-dark` so rules apply inside the iframe regardless of TV theme class.
+ */
+function syncTradingViewIframeLayoutChrome(): void {
+  if (typeof document === 'undefined') return;
+
+  const iframeEl = document.querySelector(
+    'iframe[id^="tradingview"]',
+  ) as HTMLIFrameElement | null;
+  const doc = iframeEl?.contentDocument;
+  if (!doc?.documentElement) return;
+
+  let bg = getComputedStyle(document.documentElement).getPropertyValue('--tt-tv-chrome-bg').trim();
+  if (!bg) {
+    bg =
+      getComputedStyle(document.documentElement).getPropertyValue('--bg-base').trim() ||
+      '#f1f5f9';
+  }
+
+  const accent =
+    getComputedStyle(document.documentElement).getPropertyValue('--tt-tv-toolbar-accent').trim() ||
+    getComputedStyle(document.documentElement).getPropertyValue('--btn-arrow-color').trim() ||
+    '#03594a';
+
+  const wizardBg =
+    getComputedStyle(document.documentElement).getPropertyValue('--tt-tv-wizard-tooltip-bg').trim() ||
+    getComputedStyle(document.documentElement).getPropertyValue('--bg-surface').trim() ||
+    '#64748b';
+
+  const wizardText =
+    getComputedStyle(document.documentElement).getPropertyValue('--tt-tv-wizard-tooltip-text').trim() ||
+    '#0f172a';
+
+  const isAppDark = document.documentElement.classList.contains('dark');
+  const priceScaleActivatedText = isAppDark ? '#0a0a0a' : '#ffffff';
+
+  const ttHoverBg =
+    getComputedStyle(document.documentElement).getPropertyValue('--tt-hover-bg').trim() ||
+    'rgba(255,255,255,0.035)';
+
+  let style = doc.getElementById(TV_IFRAME_LAYOUT_CHROME_STYLE_ID) as HTMLStyleElement | null;
+  if (!style) {
+    style = doc.createElement('style');
+    style.id = TV_IFRAME_LAYOUT_CHROME_STYLE_ID;
+    doc.head?.appendChild(style);
+  }
+
+  style.textContent = `
+html {
+  --themed-color-tooltip-wizard-bg: ${wizardBg};
+  --tv-color-tooltip-wizard-bg: ${wizardBg};
+  --tv-spinner-color: ${accent};
+  --tv-color-popup-element-background-active: ${accent} !important;
+  --themed-color-popup-element-background-active: ${accent} !important;
+  --tv-color-toolbar-button-text-active: ${accent} !important;
+  --themed-color-toolbar-button-text-active: ${accent} !important;
+  --tv-color-toolbar-toggle-button-background-active: ${accent} !important;
+  --themed-color-toolbar-toggle-button-background-active: ${accent} !important;
+  --tv-color-toolbar-toggle-button-background-active-hover: color-mix(in srgb, ${accent} 72%, black) !important;
+  --themed-color-toolbar-toggle-button-background-active-hover: color-mix(in srgb, ${accent} 72%, black) !important;
+  --themed-color-btn-brand-primary-default-bg: ${accent} !important;
+  --themed-color-btn-brand-primary-default-border: ${accent} !important;
+  --themed-color-btn-brand-primary-default-content: #ffffff !important;
+  --themed-color-btn-brand-primary-hover-bg: color-mix(in srgb, ${accent} 72%, black) !important;
+  --themed-color-btn-brand-primary-hover-border: color-mix(in srgb, ${accent} 72%, black) !important;
+  --themed-color-btn-brand-primary-hover-content: #ffffff !important;
+  --themed-color-btn-brand-primary-active-bg: color-mix(in srgb, ${accent} 58%, black) !important;
+  --themed-color-btn-brand-primary-active-border: color-mix(in srgb, ${accent} 58%, black) !important;
+  --themed-color-btn-brand-primary-active-content: #ffffff !important;
+  --themed-color-btn-brand-secondary-default-bg: transparent !important;
+  --themed-color-btn-brand-secondary-default-border: ${accent} !important;
+  --themed-color-btn-brand-secondary-default-content: ${accent} !important;
+  --themed-color-btn-brand-secondary-hover-bg: color-mix(in srgb, ${accent} 72%, black) !important;
+  --themed-color-btn-brand-secondary-hover-border: color-mix(in srgb, ${accent} 72%, black) !important;
+  --themed-color-btn-brand-secondary-hover-content: #ffffff !important;
+  --themed-color-btn-brand-secondary-active-bg: color-mix(in srgb, ${accent} 58%, black) !important;
+  --themed-color-btn-brand-secondary-active-border: color-mix(in srgb, ${accent} 58%, black) !important;
+  --themed-color-btn-brand-secondary-active-content: #ffffff !important;
+}
+html.theme-dark {
+  --tt-hover-bg: ${ttHoverBg};
+  --tv-color-popup-element-background-active: var(--tt-hover-bg) !important;
+  --themed-color-popup-element-background-active: var(--tt-hover-bg) !important;
+}
+[class^="container-"][style*="bottom"],
+[class^="container-"][style*="fixed"] {
+  color: ${wizardText} !important;
+}
+.layout__area--left,
+.layout__area--top,
+[class*="layout__area--left"],
+[class*="layout__area--top"],
+#drawing-toolbar,
+[class*="layout__area--left"] #drawing-toolbar {
+  background-color: ${bg} !important;
+}
+[class*="layout__area--top"] [class*="accessible-"]:after,
+[class*="layout__area--left"] [class*="accessible-"]:after,
+[class*="layout__area--top"] [class*="accessible-"][class*="active-"]:after,
+[class*="layout__area--left"] [class*="accessible-"][class*="active-"]:after {
+  border-color: ${accent} !important;
+}
+[class*="layout__area--top"] [class*="button-"]:before,
+[class*="layout__area--left"] [class*="button-"]:before,
+[class*="layout__area--top"] [class*="button-"][class*="active-"]:before,
+[class*="layout__area--left"] [class*="button-"][class*="active-"]:before {
+  outline-color: ${accent} !important;
+}
+[class*="layout__area--top"] [class*="active-"] svg,
+[class*="layout__area--left"] [class*="active-"] svg {
+  color: ${accent} !important;
+}
+#drawing-toolbar [class*="button-"][class*="isActive-"] [class*="icon-"],
+#drawing-toolbar [class*="button-"][class*="isTransparent-"][class*="isActive-"] [class*="icon-"],
+[class*="layout__area--left"] [class*="button-"][class*="isActive-"] [class*="icon-"] {
+  color: ${accent} !important;
+}
+#drawing-toolbar [class*="button-"][class*="isActive-"] [class*="icon-"] svg,
+#drawing-toolbar [class*="button-"][class*="isActive-"] [class*="icon-"] svg path {
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+[class*="priceScaleModeButtons"] {
+  --priceScaleModeButtons-background-activated: ${accent} !important;
+  --priceScaleModeButtons-background-activated-hover: color-mix(in srgb, ${accent} 72%, black) !important;
+  --priceScaleModeButtons-text-activated: ${priceScaleActivatedText} !important;
+}
+`.trim();
+}
+
 export function useTradingViewWidget({
   containerRef,
   defaultSymbol = 'ETH/USD',
@@ -148,10 +319,7 @@ export function useTradingViewWidget({
     });
     datafeedRef.current = datafeedInstance;
 
-    const paneBgInit =
-      (typeof document !== 'undefined' &&
-        getComputedStyle(document.documentElement).getPropertyValue('--bg-base').trim()) ||
-      (isDarkMode ? '#1c2532' : '#f4f7fb');
+    const paneBgInit = resolveTradingViewPaneBackground(isDarkMode);
 
     const widgetOptions = {
       symbol: initialSymbol,
@@ -191,7 +359,7 @@ export function useTradingViewWidget({
         'mainSeriesProperties.priceLineWidth': 1,
         'mainSeriesProperties.priceLineColor': isDarkMode ? '#5B9CF6' : '#2962FF',
         'scalesProperties.showSeriesLastValue': true, // ценник на шкале Y
-        'paneProperties.background': paneBgInit,
+        ...paneBackgroundOverrides(isDarkMode, paneBgInit),
         'paneProperties.legendProperties.showSeriesOHLC': false,
         'paneProperties.legendProperties.showBarChange': false,
       },
@@ -663,24 +831,23 @@ export function useTradingViewWidget({
   }, []); // Запускаем только один раз при монтировании
 
   // TradingView: changeTheme() returns Promise<void>. applyOverrides() MUST run after it resolves,
-  // otherwise the library reapplies its default pane colors and our --bg-base sync is lost until the next resize/navigation.
+  // otherwise the library reapplies its default pane colors and our pane sync is lost until the next resize/navigation.
+  // Pane: `--tt-tv-chart-pane-bg` (light = `--bg-base`, dark = globals).
   useLayoutEffect(() => {
     const widget = widgetRef.current;
     if (!widget || !widgetReady) return;
 
-    const paneBg =
-      getComputedStyle(document.documentElement).getPropertyValue('--bg-base').trim() ||
-      (isDarkMode ? '#1c2532' : '#f4f7fb');
     const newTheme = isDarkMode ? 'dark' : 'light';
 
     const gen = ++themeApplyGenerationRef.current;
 
-    const applyPaneAndPrice = () => {
+    const applyPaneAndThemeChrome = () => {
       if (themeApplyGenerationRef.current !== gen) return;
+      const paneBgNow = resolveTradingViewPaneBackground(isDarkMode);
       try {
         if (typeof widget.applyOverrides === 'function') {
           widget.applyOverrides({
-            'paneProperties.background': paneBg,
+            ...paneBackgroundOverrides(isDarkMode, paneBgNow),
             'mainSeriesProperties.priceLineColor': isDarkMode ? '#5B9CF6' : '#2962FF',
           });
         }
@@ -690,10 +857,11 @@ export function useTradingViewWidget({
       } catch (_) {
         /* ignore */
       }
+      syncTradingViewIframeLayoutChrome();
       if (import.meta.env.DEV) {
         console.debug('[useTradingViewWidget] chart theme applied', {
           isDarkMode,
-          paneBg,
+          paneBg: paneBgNow,
           gen,
         });
       }
@@ -703,7 +871,7 @@ export function useTradingViewWidget({
       console.debug('[useTradingViewWidget] theme sync start', {
         isDarkMode,
         newTheme,
-        paneBg,
+        paneBg: resolveTradingViewPaneBackground(isDarkMode),
         widgetReady,
       });
     }
@@ -712,19 +880,26 @@ export function useTradingViewWidget({
       if (typeof widget.changeTheme === 'function') {
         void Promise.resolve(widget.changeTheme(newTheme))
           .then(() => {
-            applyPaneAndPrice();
-            requestAnimationFrame(applyPaneAndPrice);
+            applyPaneAndThemeChrome();
+            requestAnimationFrame(applyPaneAndThemeChrome);
           })
           .catch(() => {
-            applyPaneAndPrice();
+            applyPaneAndThemeChrome();
           });
       } else {
-        applyPaneAndPrice();
-        requestAnimationFrame(applyPaneAndPrice);
+        applyPaneAndThemeChrome();
+        requestAnimationFrame(applyPaneAndThemeChrome);
       }
     } catch (_) {
-      applyPaneAndPrice();
+      applyPaneAndThemeChrome();
     }
+
+    const t1 = window.setTimeout(() => syncTradingViewIframeLayoutChrome(), 300);
+    const t2 = window.setTimeout(() => syncTradingViewIframeLayoutChrome(), 1600);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [isDarkMode, widgetReady]);
 
   // КРИТИЧНО: Отслеживаем изменения defaultSymbol и обновляем виджет

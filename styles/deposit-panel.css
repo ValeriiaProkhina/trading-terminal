@@ -1,23 +1,48 @@
 @layer components {
 
   .tt-deposit-root {
-    @apply space-y-3;
+    @apply space-y-2.5;
   }
 
   .tt-deposit-view-tabs {
     @apply flex gap-1 p-1 rounded-xl
   
-    bg-white/[0.03] dark:bg-white/[0.02]
-    backdrop-blur-md
+    bg-white/[0.04] dark:bg-white/[0.025]
+    backdrop-blur-sm
   
-    border border-black/[0.06] dark:border-white/[0.08];
+    border border-black/[0.08] dark:border-white/[0.09];
+  }
+
+  .tt-deposit-view-tabs .tt-deposit-tab:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px rgb(3 89 74 / 0.28);
+    border-radius: 0.5rem;
+  }
+
+  .dark .tt-deposit-view-tabs .tt-deposit-tab:focus-visible {
+    box-shadow: inset 0 0 0 2px rgb(100 241 187 / 0.35);
+  }
+
+  .tt-deposit-tab--inactive:active {
+    transform: scale(0.98);
+  }
+
+  .tt-deposit-tab--active-create:active,
+  .tt-deposit-tab--active-history:active {
+    transform: scale(0.98);
   }
   
   .tt-deposit-tab {
     @apply flex-1 flex items-center justify-center gap-1.5
     px-3 py-1.5 rounded-lg text-[11px] font-medium
-  
-    transition-all duration-200;
+    leading-snug;
+
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 120ms ease,
+      box-shadow 150ms ease;
   }
   
   .tt-deposit-tab--inactive {
@@ -28,35 +53,75 @@
   .tt-deposit-tab--active-create,
   .tt-deposit-tab--active-history {
     @apply text-primary dark:text-primary-outline
-  
-    bg-primary/10 dark:bg-primary/[0.12]
-  
-    hover:bg-primary/15 dark:hover:bg-primary/[0.18];
+
+    bg-primary/[0.10] dark:bg-primary/[0.12]
+
+    hover:bg-primary/[0.15] dark:hover:bg-primary/[0.18];
   }
 
   .tt-deposit-stack {
-    @apply space-y-3;
+    @apply space-y-2.5;
   }
 
   .tt-deposit-stack-sm {
-    @apply space-y-2.5;
+    @apply space-y-2;
+  }
+
+  /**
+   * Transactional zones (Step 1): layout / spacing only — children keep existing classes.
+   */
+  .tt-deposit-hero {
+    @apply flex flex-col gap-2.5;
+  }
+
+  .tt-deposit-hero-chips {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .tt-deposit-hero-chips .tt-deposit-tab:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.3);
+    border-radius: 0.5rem;
+  }
+
+  .dark .tt-deposit-hero-chips .tt-deposit-tab:focus-visible {
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.35);
+  }
+
+  .tt-deposit-hero-chip {
+    @apply flex-none shrink-0;
+  }
+
+  .tt-deposit-method-groups {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .tt-deposit-method-list {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .tt-deposit-action-zone {
+    @apply mt-4 pt-3 flex flex-col gap-2
+    border-t border-black/[0.06] dark:border-white/[0.08];
   }
 
   .tt-deposit-card {
     @apply rounded-xl p-3.5
 
-    bg-white/[0.03] dark:bg-white/[0.02]
-    backdrop-blur-xl
+    bg-white/[0.94] dark:bg-white/[0.022]
+    backdrop-blur-md
 
-    border border-black/[0.06] dark:border-white/[0.08]
+    border border-black/[0.1] dark:border-white/[0.085]
 
-    shadow-[0_10px_30px_rgba(0,0,0,0.15)];
+    shadow-[0_2px_12px_rgba(15,23,42,0.05)]
+    dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)];
   }
 
   .tt-deposit-label,
   .tt-deposit-label-spaced {
-    @apply block text-[10px] font-medium mb-1.5
-    text-gray-500 dark:text-gray-400 uppercase tracking-wide;
+    @apply block text-[10px] font-semibold mb-2
+    text-gray-600 dark:text-gray-400 tracking-normal;
+    letter-spacing: 0.02em;
   }
 
   .tt-deposit-input-wrap {
@@ -70,23 +135,66 @@
 
   .tt-deposit-input-amount {
     @apply tt-profile-input pl-9 font-semibold text-base;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
   }
 
   .tt-deposit-input-hash {
     @apply tt-profile-input;
+    line-height: 1.4;
+    font-size: 0.8125rem;
+  }
+
+  /**
+   * Focus — same as `.tt-profile-personal-grid .tt-profile-personal-input:focus` /
+   * `.tt-wd-form` fields (override desktop `tt-profile-input` inset + mismatched borders).
+   */
+  .tt-deposit-stack .tt-deposit-input-amount:focus,
+  .tt-deposit-stack .tt-deposit-input-hash:focus {
+    outline: none !important;
+    border-color: transparent !important;
+    background-color: #fff !important;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.3) !important;
+  }
+
+  .dark .tt-deposit-stack .tt-deposit-input-amount:focus,
+  .dark .tt-deposit-stack .tt-deposit-input-hash:focus {
+    background-color: rgb(255 255 255 / 0.05) !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.7) !important;
+  }
+
+  /* Light: default field chrome so inputs don’t flatten on soft card */
+  .tt-deposit-stack .tt-deposit-input-amount:not(:focus),
+  .tt-deposit-stack .tt-deposit-input-hash:not(:focus) {
+    border: 1px solid rgb(15 23 42 / 0.11);
+    background-color: rgb(255 255 255 / 0.97);
+  }
+
+  .dark .tt-deposit-stack .tt-deposit-input-amount:not(:focus),
+  .dark .tt-deposit-stack .tt-deposit-input-hash:not(:focus) {
+    border-color: rgb(255 255 255 / 0.11);
+    background-color: rgb(255 255 255 / 0.045);
   }
 
   .tt-deposit-hint {
-    @apply mt-1 text-[10px] text-gray-500;
+    @apply mt-1.5 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400;
   }
 
   .tt-deposit-loading-wrap {
-    @apply flex items-center justify-center py-6;
+    @apply flex min-h-[3.5rem] items-center justify-center py-7;
   }
 
   .tt-deposit-spinner-md {
-    @apply animate-spin w-6 h-6
-    border border-primary/40 border-t-transparent rounded-full;
+    @apply animate-spin w-6 h-6 rounded-full;
+    border: 2px solid rgb(15 23 42 / 0.1);
+    border-top-color: rgb(3 89 74 / 0.55);
+    opacity: 0.95;
+  }
+
+  .dark .tt-deposit-spinner-md {
+    border-color: rgb(255 255 255 / 0.12);
+    border-top-color: rgb(100 241 187 / 0.72);
   }
 
   .tt-deposit-alert-wallets {
@@ -101,34 +209,118 @@
   }
 
   .tt-deposit-alert-wallets-title {
-    @apply text-[11px] font-medium text-yellow-300;
+    @apply text-[12px] font-semibold leading-snug text-amber-950 dark:text-amber-200;
   }
 
   .tt-deposit-alert-wallets-text {
-    @apply text-[10px] text-yellow-400 mt-0.5;
+    @apply text-[11px] leading-relaxed text-amber-900/85 dark:text-amber-300/85 mt-0.5;
   }
 
   .tt-deposit-wallet-list {
-    @apply space-y-1.5;
+    @apply space-y-1;
   }
 
+  /**
+   * Deposit category + method rows (shared classes). Light: below. Dark: layered + density split
+   * in `trading-terminal.css` (`.dark .tt-deposit-method-groups|wallet-list .tt-deposit-wallet-row*`).
+   */
   .tt-deposit-wallet-row {
-    @apply w-full flex items-center justify-between px-3 py-2 rounded-lg
-    border transition-all duration-200;
+    @apply w-full min-w-0 flex items-center justify-between
+    text-left text-sm
+    translate-y-0 scale-100
+    overflow-hidden rounded-lg
+    border;
+
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 120ms ease;
+  }
+
+  /* Categories: slightly roomier, lighter presence */
+  .tt-deposit-method-groups .tt-deposit-wallet-row {
+    @apply px-3 py-2.5;
+  }
+
+  /* Methods: denser list, clearer scan */
+  .tt-deposit-wallet-list .tt-deposit-wallet-row {
+    @apply px-3 py-2;
   }
 
   .tt-deposit-wallet-row--idle {
-    @apply border-black/[0.06] dark:border-white/[0.08]
-    bg-white/[0.02]
-    hover:bg-white/[0.05];
+    @apply border-black/[0.08] dark:border-transparent
+    bg-black/[0.025] dark:bg-transparent
+    text-gray-800 dark:text-white/80;
+  }
+
+  .tt-deposit-method-groups .tt-deposit-wallet-row--idle {
+    @apply bg-black/[0.02] border-black/[0.07];
+  }
+
+  .tt-deposit-wallet-row--idle:hover {
+    @apply bg-primary/[0.04] dark:bg-primary/[0.04]
+    border-black/[0.11] dark:border-transparent;
+  }
+
+  .tt-deposit-wallet-row--idle:active,
+  .tt-deposit-wallet-row--selected:active {
+    transform: scale(0.992);
+  }
+
+  .tt-deposit-wallet-row:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px rgb(255 255 255 / 0.96),
+      0 0 0 4px rgb(3 89 74 / 0.35);
+  }
+
+  .dark .tt-deposit-wallet-row:focus-visible {
+    box-shadow:
+      0 0 0 2px rgb(15 23 35 / 0.96),
+      0 0 0 4px rgb(100 241 187 / 0.35);
   }
 
   .tt-deposit-wallet-row--selected {
-    @apply border-primary/30
-  
-    bg-primary/10 dark:bg-primary/[0.12]
-  
-    hover:bg-primary/15 dark:hover:bg-primary/[0.18];
+    @apply relative
+    border-primary/[0.26] dark:border-primary-outline/[0.28]
+    bg-primary/[0.05] dark:bg-primary/[0.08]
+    text-primary dark:text-primary-outline
+    font-medium
+    shadow-none
+    translate-y-0 scale-100;
+  }
+
+  .tt-deposit-method-groups .tt-deposit-wallet-row--selected {
+    @apply bg-primary/[0.045] border-primary/[0.2];
+  }
+
+  .tt-deposit-wallet-list .tt-deposit-wallet-row--selected {
+    @apply bg-primary/[0.06] border-primary/[0.28];
+  }
+
+  .tt-deposit-wallet-row--selected::before {
+    content: "";
+    @apply absolute left-0 top-1 bottom-1 w-0.5
+    bg-primary dark:bg-primary-outline
+    opacity-70 rounded-full;
+  }
+
+  .tt-deposit-wallet-row--selected:hover {
+    @apply bg-primary/[0.07] dark:bg-primary/[0.1]
+    border-primary/[0.32] dark:border-primary-outline/[0.34];
+  }
+
+  .tt-deposit-wallet-row--selected .tt-deposit-wallet-currency {
+    @apply text-primary dark:text-primary-outline font-medium;
+  }
+
+  .tt-deposit-wallet-row--selected .tt-deposit-wallet-network {
+    @apply text-primary/[0.65] dark:text-primary-outline/[0.75];
+  }
+
+  .tt-deposit-wallet-row--selected .tt-deposit-wallet-check {
+    @apply text-primary dark:text-primary-outline;
   }
   
   .tt-deposit-wallet-check {
@@ -138,153 +330,634 @@
   
 
   .tt-deposit-wallet-row-inner {
-    @apply flex items-center gap-2.5;
+    @apply flex items-center gap-3;
   }
 
+  .tt-deposit-wallet-list .tt-deposit-wallet-row-inner {
+    @apply gap-2.5;
+  }
+
+  /**
+   * Icon tile — neutral shell; brand only in asset. Theme-aware (no dark-only slabs in light).
+   */
   .tt-deposit-wallet-icon {
-    @apply w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-shrink-0
+    @apply flex items-center justify-center shrink-0;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    font-size: 1.35rem;
+    line-height: 1;
+    background-color: rgb(0 0 0 / 0.04);
+    border: 1px solid rgb(0 0 0 / 0.07);
+  }
 
-    bg-primary/10 dark:bg-primary/[0.15]
+  .dark .tt-deposit-wallet-icon {
+    background-color: rgb(255 255 255 / 0.055);
+    border-color: rgb(255 255 255 / 0.1);
+  }
 
-    border border-primary/20 dark:border-primary-outline/30;
+  .tt-deposit-wallet-icon-sm {
+    @apply flex items-center justify-center shrink-0;
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    font-size: 1.2rem;
+    line-height: 1;
+    background-color: rgb(0 0 0 / 0.04);
+    border: 1px solid rgb(0 0 0 / 0.07);
+  }
+
+  .dark .tt-deposit-wallet-icon-sm {
+    background-color: rgb(255 255 255 / 0.055);
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  .tt-deposit-wallet-icon img,
+  .tt-deposit-wallet-icon svg {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+
+  .tt-deposit-wallet-icon-sm img,
+  .tt-deposit-wallet-icon-sm svg {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  .tt-deposit-wallet-icon .tt-deposit-payment-fallback,
+  .tt-deposit-wallet-icon-sm .tt-deposit-payment-fallback {
+    @apply text-gray-500 dark:text-gray-400 shrink-0;
+    width: 32px;
+    height: 32px;
+  }
+
+  .tt-deposit-wallet-icon-sm .tt-deposit-payment-fallback {
+    width: 28px;
+    height: 28px;
   }
 
   .tt-deposit-wallet-currency {
-    @apply text-[11px] font-medium text-gray-900 dark:text-white;
+    @apply text-[12px] font-medium leading-snug text-gray-900 dark:text-white;
   }
 
   .tt-deposit-wallet-network {
-    @apply text-[10px] text-gray-500;
+    @apply text-[11px] leading-snug text-gray-600 dark:text-gray-400;
   }
 
   .tt-deposit-btn-create {
-    @apply tt-btn tt-btn--primary w-full;
+    /* Pair with `.tt-panel-accent-cta` on the same element in TSX */
+    @apply tt-panel-primary-submit;
   }
 
   .tt-deposit-spinner-btn {
-    @apply animate-spin w-4 h-4
-    border border-white/40 border-t-transparent rounded-full;
+    @apply animate-spin w-4 h-4 rounded-full;
+    border: 2px solid rgb(255 255 255 / 0.35);
+    border-top-color: rgb(255 255 255 / 0.95);
   }
 
   .tt-deposit-success-banner {
     @apply rounded-xl p-3.5
 
-    bg-primary/10
-    border border-primary/20;
+    bg-white/95 dark:bg-white/[0.025]
+    border border-black/[0.09] dark:border-white/[0.09]
+    shadow-[0_1px_0_rgba(15,23,42,0.04)];
+
+    border-left-width: 3px;
+    border-left-color: rgb(3 89 74 / 0.28);
+  }
+
+  .dark .tt-deposit-success-banner {
+    border-left-color: rgb(100 241 187 / 0.38);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .tt-deposit-success-header {
+    @apply flex items-start gap-2.5;
+  }
+
+  .tt-deposit-success-icon {
+    @apply shrink-0 w-[18px] h-[18px] mt-0.5;
+    color: rgb(3 89 74 / 0.88);
+  }
+
+  .dark .tt-deposit-success-icon {
+    color: rgb(130 245 200 / 0.88);
   }
 
   .tt-deposit-success-title {
-    @apply text-[12px] font-semibold text-white;
+    @apply text-[13px] font-semibold leading-snug tracking-tight text-gray-900 dark:text-white;
   }
 
   .tt-deposit-success-lead {
-    @apply text-[11px] text-gray-300 mt-1;
+    @apply text-[12px] leading-relaxed text-gray-600 dark:text-gray-400 mt-1.5;
   }
 
   .tt-deposit-instruction-box,
   .tt-deposit-instruction-box-tight {
-    @apply mt-2 rounded-lg p-2.5
+    @apply mt-2.5 rounded-lg p-3
 
-    bg-white/[0.04]
-    border border-white/[0.06];
+    bg-black/[0.02] dark:bg-white/[0.035]
+    border border-black/[0.09] dark:border-white/[0.09];
   }
 
   .tt-deposit-instruction-label {
-    @apply text-[10px] text-gray-500;
+    @apply text-[10px] font-medium leading-normal text-gray-500 dark:text-gray-400;
   }
 
   .tt-deposit-instruction-amount {
-    @apply text-[16px] font-semibold text-white;
+    @apply mt-1 text-[17px] font-semibold leading-none tracking-tight text-gray-900 dark:text-white;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tt-deposit-wallet-header-row {
+    @apply mt-1;
+  }
+
+  .tt-deposit-wallet-header-inner {
+    @apply flex items-center gap-3;
   }
 
   .tt-deposit-address-row {
-    @apply flex items-center gap-2 mt-2
-    bg-white/70 dark:bg-black/20
+    @apply flex items-stretch gap-2 mt-3
+    bg-white/85 dark:bg-black/30
     backdrop-blur-sm
-    border border-black/[0.06] dark:border-transparent
-    rounded-lg p-2;
+    border border-black/[0.1] dark:border-white/[0.1]
+    rounded-lg p-2.5;
   }
 
   .tt-deposit-address-code {
-    @apply flex-1 text-[10px] font-mono text-gray-600 dark:text-gray-300 break-all;
+    @apply flex-1 min-w-0 self-center py-0.5 text-[11px] leading-relaxed font-mono text-gray-700 dark:text-gray-200 break-all;
   }
 
   .tt-deposit-copy-btn {
-    @apply p-1.5 rounded-md transition;
+    @apply flex shrink-0 items-center justify-center rounded-lg p-2 transition-colors duration-150;
+  }
+
+  .tt-deposit-copy-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.35);
+  }
+
+  .dark .tt-deposit-copy-btn:focus-visible {
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.4);
   }
 
   .tt-deposit-copy-btn--idle {
-    @apply bg-white/[0.05] hover:bg-white/[0.1] text-gray-400;
+    @apply bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-deposit-copy-btn--idle:active {
+    transform: scale(0.96);
   }
 
   .tt-deposit-copy-btn--active {
     @apply bg-primary text-white;
   }
 
+  .tt-deposit-qr-wrap {
+    @apply mt-4 flex justify-center;
+  }
+
+  .tt-deposit-qr-inner {
+    @apply rounded-xl p-3
+    bg-white dark:bg-black/25
+    border border-black/[0.08] dark:border-white/[0.1];
+  }
+
+  .tt-deposit-qr-img {
+    @apply mx-auto block max-w-[180px] h-auto rounded-md;
+  }
+
   .tt-deposit-btn-confirm {
     @apply tt-btn tt-btn--primary w-full;
+    transition:
+      transform 120ms ease,
+      filter 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .tt-deposit-btn-confirm:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px rgb(255 255 255 / 0.95),
+      0 0 0 4px rgb(3 89 74 / 0.35);
+  }
+
+  .dark .tt-deposit-btn-confirm:focus-visible {
+    box-shadow:
+      0 0 0 2px rgb(15 23 35 / 0.95),
+      0 0 0 4px rgb(100 241 187 / 0.38);
+  }
+
+  .tt-deposit-btn-confirm:active {
+    transform: scale(0.99);
   }
 
   .tt-deposit-btn-cancel {
     @apply tt-btn tt-btn--ghost w-full;
+    transition:
+      transform 120ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .tt-deposit-btn-cancel:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.28);
+    border-radius: 0.5rem;
+  }
+
+  .dark .tt-deposit-btn-cancel:focus-visible {
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.32);
+  }
+
+  .tt-deposit-btn-cancel:active {
+    transform: scale(0.99);
+  }
+
+  .tt-deposit-card-redirect {
+    @apply flex flex-col items-center justify-center gap-3 rounded-xl border border-black/[0.08] dark:border-white/[0.08]
+    bg-white/80 dark:bg-white/[0.02] px-4 py-8 text-center;
+  }
+
+  .tt-deposit-spinner-lg {
+    @apply h-8 w-8 animate-spin rounded-full;
+    border: 2px solid rgb(15 23 42 / 0.1);
+    border-top-color: rgb(3 89 74 / 0.55);
+  }
+
+  .dark .tt-deposit-spinner-lg {
+    border-color: rgb(255 255 255 / 0.12);
+    border-top-color: rgb(100 241 187 / 0.7);
+  }
+
+  .tt-deposit-text-redirect-title {
+    @apply text-[13px] font-semibold leading-snug text-gray-900 dark:text-white;
+  }
+
+  .tt-deposit-text-redirect-sub {
+    @apply text-[12px] leading-relaxed text-gray-500 dark:text-gray-400 max-w-[280px];
+  }
+
+  .tt-deposit-card-blocked {
+    @apply flex flex-col gap-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-4 dark:border-amber-400/20 dark:bg-amber-400/[0.05];
+  }
+
+  .tt-deposit-card-blocked-icon {
+    @apply text-xl leading-none;
+  }
+
+  .tt-deposit-card-blocked-title {
+    @apply text-[13px] font-semibold leading-snug text-amber-900 dark:text-amber-100;
+  }
+
+  .tt-deposit-card-blocked-text {
+    @apply text-[12px] leading-relaxed text-amber-800/90 dark:text-amber-200/85;
+  }
+
+  .tt-deposit-btn-back {
+    @apply mt-1 w-full rounded-lg border border-black/[0.12] bg-white py-2.5 text-[12px] font-medium text-gray-800
+    transition-colors duration-150
+    hover:bg-gray-50 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-gray-100 dark:hover:bg-white/[0.07];
+  }
+
+  .tt-deposit-btn-back:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.3);
+  }
+
+  .dark .tt-deposit-btn-back:focus-visible {
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.35);
+  }
+
+  .tt-deposit-btn-back:active {
+    transform: scale(0.99);
+  }
+
+  .tt-deposit-history-loading {
+    @apply flex min-h-[5.5rem] flex-col items-center justify-center gap-2 py-8;
+  }
+
+  .tt-deposit-spinner-history {
+    @apply h-5 w-5 animate-spin rounded-full;
+    border: 2px solid rgb(15 23 42 / 0.1);
+    border-top-color: rgb(3 89 74 / 0.5);
+    opacity: 0.9;
+  }
+
+  .dark .tt-deposit-spinner-history {
+    border-color: rgb(255 255 255 / 0.12);
+    border-top-color: rgb(100 241 187 / 0.65);
+  }
+
+  .tt-deposit-history-empty {
+    @apply flex flex-col items-center justify-center gap-2 px-4 py-10 text-center;
+  }
+
+  .tt-deposit-history-empty-icon {
+    @apply h-9 w-9 text-gray-300 dark:text-gray-600;
+  }
+
+  .tt-deposit-history-empty-text {
+    @apply max-w-[260px] text-[13px] leading-relaxed text-gray-500 dark:text-gray-400;
   }
 
   .tt-deposit-history-card {
     @apply rounded-xl p-3
 
-    bg-black/[0.04] dark:bg-white/[0.03]
-    border border-black/[0.07] dark:border-white/[0.06]
-    backdrop-blur-md;
+    bg-white/[0.92] dark:bg-white/[0.028]
+    border border-black/[0.1] dark:border-white/[0.075]
+    backdrop-blur-sm;
+
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .tt-deposit-history-card:hover {
+    border-color: rgb(15 23 42 / 0.14);
+  }
+
+  .dark .tt-deposit-history-card:hover {
+    border-color: rgb(255 255 255 / 0.11);
+  }
+
+  .tt-deposit-history-card-header {
+    @apply flex flex-wrap items-start justify-between gap-x-2 gap-y-2;
+  }
+
+  .tt-deposit-history-card-main {
+    @apply flex min-w-0 flex-1 flex-col gap-1.5;
+  }
+
+  .tt-deposit-history-amount-badge {
+    @apply tabular-nums text-[11px] font-medium leading-none text-gray-400 dark:text-gray-500;
   }
 
   .tt-deposit-history-amount-title {
-    @apply text-[12px] font-medium text-gray-900 dark:text-white;
+    @apply text-[13px] font-semibold leading-snug tracking-tight text-gray-900 dark:text-white;
+    font-variant-numeric: tabular-nums;
   }
 
   .tt-deposit-history-date {
-    @apply text-[10px] text-gray-500;
+    @apply text-[11px] leading-snug text-gray-500 dark:text-gray-400;
   }
 
   .tt-deposit-history-meta {
-    @apply mt-2 rounded-lg p-2
-    bg-white/70 dark:bg-black/20
+    @apply mt-2.5 rounded-lg p-2.5
+    bg-white/85 dark:bg-black/25
     backdrop-blur-sm
-    border border-black/[0.06] dark:border-transparent;
+    border border-black/[0.09] dark:border-white/[0.09];
+  }
+
+  .tt-deposit-history-meta-label {
+    @apply mb-1 text-[10px] font-medium leading-snug text-gray-500 dark:text-gray-400;
   }
 
   .tt-deposit-history-meta-code {
-    @apply text-[10px] text-gray-600 dark:text-gray-300 break-all;
+    @apply text-[11px] leading-relaxed text-gray-700 dark:text-gray-200 break-all;
+  }
+
+  .tt-deposit-history-admin {
+    @apply mt-2.5 border-t border-black/[0.08] dark:border-white/[0.08] pt-2.5;
+  }
+
+  .tt-deposit-history-admin-label {
+    @apply text-[10px] font-medium text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-deposit-history-admin-text {
+    @apply mt-1 text-[12px] leading-relaxed text-gray-700 dark:text-gray-300;
   }
 
   .tt-deposit-status {
-    @apply inline-flex items-center gap-1 px-2 py-0.5
-    text-[10px] rounded-md font-medium;
+    @apply inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5
+    text-[10px] font-medium leading-tight;
   }
 
   .tt-deposit-status--pending {
-    @apply bg-yellow-500/10 text-yellow-400;
+    @apply bg-amber-500/[0.1] text-amber-800 dark:text-amber-200/90;
   }
 
   .tt-deposit-status--paid {
-    @apply bg-blue-500/10 text-blue-400;
+    @apply bg-sky-500/[0.1] text-sky-800 dark:text-sky-200/90;
   }
 
   .tt-deposit-status--confirmed {
-    @apply bg-green-500/10 text-green-400;
+    @apply bg-emerald-600/[0.1] text-emerald-800 dark:text-emerald-200/85;
   }
 
   .tt-deposit-status--rejected {
-    @apply bg-red-500/10 text-red-400;
+    @apply bg-red-500/[0.09] text-red-800 dark:text-red-300/[0.88];
   }
 
   .tt-deposit-status--cancelled {
-    @apply bg-white/[0.06] text-gray-400;
+    @apply bg-black/[0.05] text-gray-600 dark:bg-white/[0.06] dark:text-gray-400;
   }
 
   .tt-deposit-status-fallback {
-    @apply text-[10px] text-gray-500;
+    @apply text-[10px] leading-snug text-gray-500 dark:text-gray-400;
   }
   .tt-deposit-wallet-text {
     @apply text-left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1875rem;
+  }
+
+  /**
+   * Deposit flow inside profile scroll column: subtle scrollbar when panel scrolls.
+   */
+  .tt-panel-content:has(.tt-deposit-root) {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(15 23 42 / 0.18) transparent;
+  }
+
+  .dark .tt-panel-content:has(.tt-deposit-root) {
+    scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+  }
+
+  .tt-panel-content:has(.tt-deposit-root)::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .tt-panel-content:has(.tt-deposit-root)::-webkit-scrollbar-thumb {
+    background: rgb(15 23 42 / 0.2);
+    border-radius: 999px;
+  }
+
+  .dark .tt-panel-content:has(.tt-deposit-root)::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  /**
+   * STEP 4 — mobile rhythm, chip scroller, sticky CTA feel, scroll affordances.
+   * Desktop unchanged beyond shared light/dark tweaks above.
+   */
+  @media (max-width: 767px) {
+    .tt-panel-content:has(.tt-deposit-root) {
+      scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tt-deposit-root {
+      @apply space-y-2;
+    }
+
+    .tt-deposit-stack,
+    .tt-deposit-stack-sm {
+      @apply space-y-2;
+    }
+
+    .tt-deposit-stack {
+      overscroll-behavior-y: contain;
+    }
+
+    .tt-deposit-hero {
+      @apply gap-2;
+    }
+
+    .tt-deposit-hero .tt-deposit-card {
+      @apply p-3;
+    }
+
+    .tt-deposit-hero-chips {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(15 23 42 / 0.2) transparent;
+      padding-bottom: 5px;
+      margin-left: -0.125rem;
+      margin-right: -0.125rem;
+      padding-left: 0.125rem;
+      padding-right: 0.125rem;
+    }
+
+    .dark .tt-deposit-hero-chips {
+      scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+    }
+
+    .tt-deposit-hero-chips::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .tt-deposit-hero-chips::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .tt-deposit-hero-chips::-webkit-scrollbar-thumb {
+      background: rgb(15 23 42 / 0.16);
+      border-radius: 999px;
+    }
+
+    .dark .tt-deposit-hero-chips::-webkit-scrollbar-thumb {
+      background: rgb(255 255 255 / 0.12);
+    }
+
+    .tt-deposit-hero-chips .tt-deposit-tab {
+      flex: 0 0 auto;
+      min-height: 40px;
+    }
+
+    .tt-deposit-hero-chips .tt-deposit-tab--active-create {
+      transform: scale(1.03);
+      box-shadow: inset 0 0 0 1px rgb(3 89 74 / 0.22);
+    }
+
+    .dark .tt-deposit-hero-chips .tt-deposit-tab--active-create {
+      box-shadow: inset 0 0 0 1px rgb(100 241 187 / 0.28);
+    }
+
+    .tt-deposit-method-groups,
+    .tt-deposit-method-list {
+      @apply gap-1;
+    }
+
+    .tt-deposit-wallet-list {
+      @apply space-y-0.5;
+    }
+
+    .tt-deposit-method-groups .tt-deposit-wallet-row {
+      @apply py-2 px-2.5;
+    }
+
+    .tt-deposit-wallet-list .tt-deposit-wallet-row {
+      @apply py-1.5 px-2.5;
+    }
+
+    .tt-deposit-wallet-list .tt-deposit-wallet-row--selected {
+      @apply bg-primary/[0.045] border-primary/[0.3];
+    }
+
+    .tt-deposit-method-groups .tt-deposit-wallet-row--selected {
+      @apply bg-primary/[0.035] border-primary/[0.24];
+    }
+
+    .tt-deposit-wallet-row-inner {
+      @apply gap-2.5;
+    }
+
+    .tt-deposit-wallet-list .tt-deposit-wallet-row-inner {
+      @apply gap-2;
+      min-width: 0;
+    }
+
+    .tt-deposit-wallet-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+    }
+
+    .tt-deposit-wallet-icon img,
+    .tt-deposit-wallet-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .tt-deposit-wallet-icon .tt-deposit-payment-fallback {
+      width: 28px;
+      height: 28px;
+    }
+
+    .tt-deposit-wallet-row .tt-deposit-wallet-check {
+      flex-shrink: 0;
+      margin-left: 0.125rem;
+    }
+
+    .tt-deposit-action-zone {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      margin-top: 0.625rem;
+      padding-top: 0.625rem;
+      padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid rgb(0 0 0 / 0.08);
+      background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+
+    .dark .tt-deposit-action-zone {
+      border-top-color: rgb(255 255 255 / 0.1);
+      background-color: color-mix(in srgb, rgb(17, 24, 32) 88%, transparent);
+    }
+
+    .tt-deposit-history-card {
+      @apply p-2.5;
+    }
+
+    .tt-deposit-history-meta {
+      @apply p-1.5;
+    }
+
+    .tt-deposit-loading-wrap {
+      @apply py-5;
+    }
   }
 }

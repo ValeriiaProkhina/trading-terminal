@@ -1,4 +1,4 @@
-import { TrendingUp, Wallet, Globe, User, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Wallet, Globe, User, MessageCircle } from 'lucide-react';
 import { TradingTranslations } from '../../translations';
 
 export function ProfilePanelTabs({
@@ -46,7 +46,7 @@ export function ProfilePanelTabs({
           }`}
         >
           <div className="flex items-center justify-center">
-            <TrendingUp className={`w-3 h-3 rotate-180 flex-shrink-0 ${profileTab === 'withdrawal' ? 'text-white' : ''}`} />
+            <ArrowUpRight className={`w-3 h-3 flex-shrink-0 ${profileTab === 'withdrawal' ? 'text-white' : ''}`} />
           </div>
         </button>
         <button
