@@ -115,7 +115,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
 </div>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2">
+        <div className="relative z-10 flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onNotificationsClick}
@@ -130,10 +130,43 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
 
             {unreadCount > 0 && (
               <span
-                className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full
-                bg-emerald-400
-                shadow-[0_0_6px_rgba(16,185,129,0.8)]"
-              />
+                className="
+                  pointer-events-none
+                  absolute -right-0.5 top-0
+                  z-10
+
+                  inline-flex
+                  h-[18px]
+                  min-w-[18px]
+                  shrink-0
+                  items-center
+                  justify-center
+
+                  rounded-full
+                  px-1
+
+                  bg-red-500 dark:bg-[linear-gradient(180deg,#ff5c5c_0%,#ef4444_100%)]
+                  text-[10px]
+                  font-semibold
+                  leading-none
+                  tracking-[-0.01em]
+                  text-white
+                  tabular-nums
+
+                  border border-white/80 dark:border-black/40
+
+                  shadow-[0_2px_8px_rgba(239,68,68,0.35)]
+
+                  backdrop-blur-sm
+                "
+                aria-label={
+                  unreadCount > 99
+                    ? '99+ unread notifications'
+                    : `${unreadCount} unread notifications`
+                }
+              >
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
             )}
           </button>
         </div>

@@ -15,6 +15,40 @@
 }
 
 @layer components {
+  /**
+   * STEP E — semantic chrome tokens (reduce duplicated Tailwind stacks only).
+   * Compose with existing role classes; does not replace `.tt-order-panel-section*`
+   * (color-mix surfaces) or `.tt-modal-section-card` (card shadow tier).
+   */
+
+  /** List/card shell: rounded + outer hairline + row dividers (est block, mobile trade info). */
+  .tt-surface-divided {
+    @apply rounded-2xl border border-black/[0.05] dark:border-white/[0.07]
+      divide-y divide-black/[0.05] dark:divide-white/[0.06] overflow-hidden;
+  }
+
+  /** Mobile trade/order: soft inset panel (qty shell, leverage row). */
+  .tt-surface-inline-muted {
+    @apply rounded-2xl
+      bg-gray-50/85 dark:bg-white/[0.03]
+      border border-black/[0.05] dark:border-white/[0.07];
+  }
+
+  /** Top rule: advanced stack, flush modal footer, sibling groups. */
+  .tt-border-top-subtle {
+    @apply border-t border-black/[0.05] dark:border-white/[0.06];
+  }
+
+  /** Stacked rows: confirm dialogs, value lists. */
+  .tt-divide-y-subtle {
+    @apply divide-y divide-black/[0.05] dark:divide-white/[0.06];
+  }
+
+  /** Row separator in dense lists (instrument profile rows, etc.). */
+  .tt-border-b-subtle {
+    @apply border-b border-black/[0.05] dark:border-white/[0.06];
+  }
+
   /** Narrow left rail — menu / trade / portfolio / notifications (desktop only). */
   .tt-terminal-sidebar-rail {
     @apply hidden md:flex w-[4.5rem] shrink-0 flex-col items-center gap-4 py-6 bg-base h-screen relative z-50 border-r border-gray-200 dark:border-white/[0.06];
@@ -55,6 +89,18 @@
      */
     .trading-terminal-root {
       overflow-y: hidden !important;
+    }
+
+    /*
+     * Mobile trade + chart: document scroll is DISABLED on html/body (globals.css
+     * html.tt-terminal-mode overflow:hidden). Scrolling must happen HERE.
+     * Keep a fixed viewport height so content can overflow inside this box; do NOT use h-auto on root.
+     */
+    .trading-terminal-root.tt-terminal-mobile-trade-page-scroll {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
     }
   }
 
@@ -638,8 +684,12 @@
     flex flex-col
     max-md:rounded-none md:rounded-l-2xl
     bg-base
-    border border-gray-200/70 dark:border-white/[0.06]
-    shadow-[0_10px_30px_rgba(0,0,0,0.10)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.6)];
+    /* Phone: full-bleed sheet sits under fixed z-50 top bar — strip border/shadow so top edge
+       doesn’t repaint as a gray hairline above the bar (tablet sheet keeps chrome). */
+    max-md:border-0
+    md:border md:border-gray-200/70 md:dark:border-white/[0.06]
+    max-md:shadow-none
+    md:shadow-[0_10px_30px_rgba(0,0,0,0.10)] md:dark:shadow-[0_10px_30px_rgba(2,6,23,0.6)];
   }
 
   /* No slide animation — appears/disappears instantly like Portfolio and Asset tabs. */
@@ -777,7 +827,7 @@
     @apply w-full pl-9 pr-3 py-2.5
     bg-gray-100 dark:bg-white/[0.04]
     rounded-md
-    text-sm
+    text-base
     text-gray-800 dark:text-gray-100
     placeholder:text-gray-400
     border border-transparent
@@ -1057,6 +1107,113 @@
     dark:border-white/[0.06];
   }
 
+  /*
+   * Mobile trade + chart: don’t let min-h-[400px] + flex-1 starve the inline qty block;
+   * fixed viewport-relative chart height keeps TV interactive without nested scroll.
+   */
+  @media (max-width: 767px) {
+    .trading-terminal-root .tt-chart-container--mobile-trade-page-scroll {
+      flex: 0 0 auto !important;
+      min-height: 220px !important;
+      height: min(52dvh, 520px) !important;
+      max-height: min(52dvh, 520px) !important;
+    }
+  }
+
+  /**
+   * Mobile trade + chart — inline quantity / margin summary (document flow under chart).
+   * Visual only; same controls/classes as order panel; scoped so desktop + portal panel unchanged.
+   */
+  .tt-mobile-trade-inline__cta {
+    @apply px-4 pt-4 pb-3;
+  }
+
+  .tt-mobile-trade-inline__body {
+    @apply px-4 pt-1 pb-[calc(1.1rem+env(safe-area-inset-bottom,0px))] space-y-4;
+  }
+
+  .tt-mobile-trade-inline__qty-shell {
+    @apply tt-surface-inline-muted px-3 py-3;
+  }
+
+  .tt-mobile-trade-inline__qty-head {
+    @apply flex items-baseline justify-between gap-2 mb-2.5;
+  }
+
+  .tt-mobile-trade-inline__qty-label {
+    @apply text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-mobile-trade-inline__qty-hint {
+    @apply text-[10px] font-medium text-gray-400 dark:text-gray-500 tabular-nums;
+  }
+
+  .tt-mobile-trade-inline .tt-order-panel-row-flex {
+    @apply gap-2 space-x-0;
+  }
+
+  .tt-mobile-trade-inline .tt-order-panel-quick-row {
+    @apply mt-2.5 gap-1.5 space-x-0;
+  }
+
+  .tt-mobile-trade-inline .tt-order-panel-step-btn {
+    @apply h-9 w-9 shrink-0 rounded-lg;
+  }
+
+  .tt-mobile-trade-inline .tt-order-panel-qty-input {
+    @apply py-2 text-base min-h-[2.75rem];
+  }
+
+  .tt-mobile-trade-inline .tt-order-panel-qty-quick,
+  .tt-mobile-trade-inline .tt-order-panel-qty-quick-max {
+    @apply py-1.5 min-h-[2.25rem];
+  }
+
+  .tt-mobile-trade-inline__leverage {
+    @apply tt-surface-inline-muted px-3 py-2.5
+    flex items-center justify-between gap-3;
+  }
+
+  .tt-mobile-trade-inline__leverage-label {
+    @apply text-xs font-medium text-gray-600 dark:text-gray-400 shrink-0;
+  }
+
+  .tt-mobile-trade-inline__info {
+    @apply tt-surface-divided;
+  }
+
+  .tt-mobile-trade-inline__info-row {
+    @apply flex items-baseline justify-between gap-4 px-3 py-2.5;
+  }
+
+  .tt-mobile-trade-inline__info-label {
+    @apply text-[11px] font-medium text-gray-500 dark:text-gray-400 leading-snug shrink-0;
+  }
+
+  .tt-mobile-trade-inline__info-value {
+    @apply text-[13px] font-semibold tabular-nums text-gray-900 dark:text-gray-100 text-right tracking-tight;
+  }
+
+  .tt-mobile-trade-inline__info-value--ok {
+    @apply text-emerald-600 dark:text-emerald-400;
+  }
+
+  .tt-mobile-trade-inline__info-value--danger {
+    @apply text-red-600 dark:text-red-400;
+  }
+
+  /** Secondary action — opens full order panel on mobile (matches panel chrome, not primary CTA). */
+  .tt-mobile-trade-inline__adv {
+    @apply w-full rounded-xl py-2.5 px-3 text-[13px] font-medium
+    text-gray-600 dark:text-gray-300
+    bg-gray-50/70 dark:bg-white/[0.03]
+    border border-gray-200/75 dark:border-white/[0.09]
+    cursor-pointer opacity-95
+    transition-colors
+    active:opacity-100
+    hover:bg-gray-100/80 dark:hover:bg-white/[0.06];
+  }
+
   .tt-chart-container:focus-within {
     @apply ring-2 ring-primary/30
     dark:ring-primary-outline/50;
@@ -1115,15 +1272,16 @@
   }
 
   /* ── Order placement panel (right drawer) — fixed overlay on all breakpoints.
-      Covers full viewport height including the desktop header. ── */
+      STEP 11.1: surfaces aligned with `.tt-mobile-trade-inline` (rounded shells, subtle borders, shared rhythm). */
   .tt-order-panel {
-    @apply flex flex-col overflow-y-auto
+    @apply flex flex-col overflow-y-auto gap-3
     bg-white dark:bg-base
     border-l border-black/[0.04] dark:border-white/[0.06]
     fixed right-0 top-0 bottom-0 left-auto
     z-[100] md:z-[35] w-full md:max-w-80
     h-[100dvh] max-h-[100dvh] min-h-0
-    shadow-2xl translate-x-0;
+    shadow-2xl translate-x-0
+    pb-[env(safe-area-inset-bottom,0px)];
   }
 
   /* Desktop: slide via transform. Mobile (≤767px): `right` only — same easing/duration as other drawers (Safari). */
@@ -1195,7 +1353,7 @@
   .tt-order-panel-header {
     @apply px-4 py-3 flex items-center justify-between shrink-0
     overflow-hidden
-    border-b border-black/[0.04] dark:border-white/[0.08]
+    border-b border-black/[0.05] dark:border-white/[0.08]
     bg-white dark:bg-glass
     dark:backdrop-blur-xl;
   }
@@ -1232,29 +1390,30 @@
   }
 
   .tt-order-panel-buy-wrap {
-    @apply px-4 py-4;
+    @apply px-4 shrink-0;
   }
 
+  /** Buy summary — chrome matches `__qty-shell` / `__info` (rounded-2xl, neutral hairline). */
   .tt-order-panel-buy-box {
-    @apply w-full py-3 px-4 rounded-lg font-semibold text-center
-    bg-primary/[0.12] dark:bg-primary-outline/[0.12]
+    @apply w-full py-3.5 px-4 rounded-2xl font-semibold text-center
+    bg-primary/[0.06] dark:bg-primary-outline/[0.08]
     text-primary dark:text-primary-outline
-    border border-primary/[0.2] dark:border-primary-outline/[0.3];
+    border border-black/[0.05] dark:border-white/[0.07];
   }
 
   .tt-order-panel-buy-price {
-    @apply text-lg mt-1 text-primary dark:text-primary-outline;
+    @apply text-lg mt-1.5 text-primary dark:text-primary-outline tabular-nums;
   }
 
   /* Sell sheet — layout mirrors buy (wrap + accent box + sections); colors = red */
   .tt-order-panel-sell-entry {
-    @apply px-4 py-3
-    border-b border-black/[0.04] dark:border-white/[0.06]
-    bg-gray-50/90 dark:bg-white/[0.03];
+    @apply px-4 py-3 shrink-0
+    border-b border-black/[0.05] dark:border-white/[0.07]
+    bg-gray-50/85 dark:bg-white/[0.03];
   }
 
   .tt-order-panel-sell-entry-label {
-    @apply text-xs text-gray-500 dark:text-gray-400 mb-0.5;
+    @apply text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-0.5;
   }
 
   .tt-order-panel-sell-entry-value {
@@ -1262,22 +1421,22 @@
   }
 
   .tt-order-panel-sell-wrap {
-    @apply px-4 py-4;
+    @apply px-4 shrink-0;
   }
 
   .tt-order-panel-sell-box {
-    @apply w-full py-3 px-4 rounded-lg font-semibold text-center
+    @apply w-full py-3.5 px-4 rounded-2xl font-semibold text-center
     bg-red-500/[0.08] dark:bg-red-500/[0.12]
     text-red-600 dark:text-red-400
-    border border-red-500/[0.22] dark:border-red-400/[0.32];
+    border border-red-500/[0.14] dark:border-red-400/[0.22];
   }
 
   .tt-order-panel-sell-price {
-    @apply text-lg mt-1 text-red-600 dark:text-red-400 tabular-nums;
+    @apply text-lg mt-1.5 text-red-600 dark:text-red-400 tabular-nums;
   }
 
   .tt-order-panel-qty-quick-max--sell {
-    @apply flex-1 py-1 text-xs font-medium rounded-md
+    @apply flex-1 py-1.5 min-h-[2.25rem] text-xs font-medium rounded-lg
     bg-red-500/[0.1] dark:bg-red-500/[0.14]
     text-red-600 dark:text-red-400
     hover:bg-red-500/[0.14] dark:hover:bg-red-500/[0.2]
@@ -1298,151 +1457,224 @@
     disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
+  /** Card shells — surfaces aligned with `.tt-profile-info-card` / `.tt-profile-personal-card` (tt-panel-stack tier). */
+  .tt-order-panel-section,
+  .tt-order-panel-section-space,
+  .tt-order-panel-section-fade,
+  .tt-order-panel-section-compact {
+    @apply relative z-0 mx-4 shrink-0 overflow-hidden rounded-xl border border-solid px-3;
+
+    background-color: color-mix(in srgb, var(--bg-elevated) 72%, rgb(248 250 252));
+    border-color: color-mix(in srgb, var(--border-subtle) 85%, rgb(15 23 42 / 0.05));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+  }
+
+  .dark .tt-order-panel-section,
+  .dark .tt-order-panel-section-space,
+  .dark .tt-order-panel-section-fade,
+  .dark .tt-order-panel-section-compact {
+    background-color: color-mix(in srgb, var(--bg-elevated) 22%, var(--bg-base));
+    border-color: color-mix(in srgb, var(--border-subtle) 92%, rgba(255, 255, 255, 0.06));
+    box-shadow: none;
+  }
+
+  .tt-order-panel-section:hover,
+  .tt-order-panel-section-space:hover,
+  .tt-order-panel-section-fade:hover,
+  .tt-order-panel-section-compact:hover {
+    background-color: color-mix(in srgb, var(--bg-hover) 16%, var(--bg-elevated));
+  }
+
+  .dark .tt-order-panel-section:hover,
+  .dark .tt-order-panel-section-space:hover,
+  .dark .tt-order-panel-section-fade:hover,
+  .dark .tt-order-panel-section-compact:hover {
+    background-color: color-mix(in srgb, var(--bg-elevated) 30%, var(--bg-base));
+    border-color: color-mix(in srgb, var(--border-subtle) 85%, rgba(255, 255, 255, 0.08));
+  }
+
   .tt-order-panel-section {
-    @apply px-4 py-3 border-t border-gray-200 dark:border-white/[0.06];
+    @apply py-3;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
   }
 
   .tt-order-panel-section-space {
-    @apply px-4 py-3 border-t border-gray-200 dark:border-white/[0.06] space-y-3;
-  }
-
-  .tt-order-panel-qty-head {
-    @apply flex items-center justify-between mb-2;
-  }
-
-  .tt-order-panel-row-flex {
-    @apply flex items-center space-x-2;
-  }
-
-  .tt-order-panel-fin-row {
-    @apply flex justify-between;
-  }
-
-  .tt-order-panel-available-row {
-    @apply flex justify-between items-center;
-  }
-
-  .tt-order-panel-section--instant {
-    @apply transition-none;
+    @apply py-3 space-y-3;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
   }
 
   .tt-order-panel-section-fade {
-    @apply px-4 py-3 border-t border-gray-200 dark:border-white/[0.06] space-y-3 transition-[opacity] duration-75 ease-out;
+    @apply py-3 space-y-3;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      opacity 75ms ease-out;
   }
 
   .tt-order-panel-section-compact {
-    @apply px-4 py-2 border-t border-gray-200 dark:border-white/[0.06];
+    @apply py-2.5;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
   }
 
+  /** Leverage block: skip transition so numeric updates feel instant. */
+  .tt-order-panel-section.tt-order-panel-section--instant {
+    transition: none;
+  }
+
+  .tt-order-panel-qty-head {
+    @apply flex items-baseline justify-between gap-2 mb-2.5;
+  }
+
+  .tt-order-panel-row-flex {
+    @apply flex items-center gap-2;
+  }
+
+  .tt-order-panel-fin-row {
+    @apply flex justify-between items-baseline gap-4;
+  }
+
+  .tt-order-panel-available-row {
+    @apply flex justify-between items-baseline gap-4;
+  }
+
+  /** Footer strip — no card chrome; spacing only (Place Order CTA unchanged). */
   .tt-order-panel-section-mt {
-    @apply px-4 py-4 border-t border-gray-200 dark:border-white/[0.06] mt-auto;
+    @apply mx-4 px-0 py-3 mt-auto shrink-0;
   }
 
   .tt-order-panel-label {
-    @apply block text-sm font-medium text-gray-700 dark:text-gray-100;
+    @apply block text-[10px] font-normal uppercase tracking-[0.05em] text-gray-400 dark:text-gray-500;
   }
 
   .tt-order-panel-label-inline {
-    @apply text-sm font-medium text-gray-700 dark:text-gray-100 mb-2;
+    @apply mb-2 block text-[10px] font-normal uppercase tracking-[0.05em] text-gray-400 dark:text-gray-500;
   }
 
   .tt-order-panel-hint {
-    @apply text-xs text-gray-400 dark:text-gray-500;
+    @apply font-normal tabular-nums text-[10px] text-gray-400 dark:text-gray-500;
   }
 
   .tt-order-panel-step-btn {
-    @apply w-8 h-8 flex items-center justify-center
+    @apply h-9 w-9 shrink-0 flex items-center justify-center
     border border-black/[0.06] dark:border-white/[0.06]
-    rounded-md
+    rounded-lg
     text-gray-600 dark:text-gray-300
     hover:bg-primary/[0.05] dark:hover:bg-white/[0.05]
-    transition-all duration-200;
+    transition-all duration-200
+    focus-visible:outline-none focus-visible:ring-2
+    focus-visible:ring-primary/25 dark:focus-visible:ring-primary-outline/35
+    disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   /* Inputs / select — same shell as .tt-mobile-watchlist-search-input (watchlist mobile) */
   .tt-order-panel-qty-input {
-    @apply tt-mobile-watchlist-search-input flex-1 min-w-0 text-center px-3 py-2.5;
+    @apply tt-mobile-watchlist-search-input flex-1 min-w-0 min-h-[2.75rem] text-center px-3 py-2 rounded-xl;
   }
 
   .tt-order-panel-qty-quick {
-    @apply flex-1 py-1 text-xs font-medium rounded-md
+    @apply flex-1 py-1.5 min-h-[2.25rem] text-xs font-medium rounded-lg
     bg-gray-100 dark:bg-white/[0.04]
+    border border-black/[0.06] dark:border-white/[0.08]
     text-gray-600 dark:text-gray-400
     hover:bg-primary/[0.05] dark:hover:bg-white/[0.05]
     transition-all duration-200;
   }
 
   .tt-order-panel-qty-quick-max {
-    @apply flex-1 py-1 text-xs font-medium rounded-md
+    @apply flex-1 py-1.5 min-h-[2.25rem] text-xs font-medium rounded-lg
+    border border-primary/25 dark:border-primary-outline/35
     bg-primary/[0.1] dark:bg-primary-outline/[0.15]
-    text-primary dark:text-primary-outline;
+    text-primary dark:text-primary-outline
+    hover:bg-primary/[0.14] dark:hover:bg-primary-outline/[0.22]
+    transition-all duration-200;
   }
 
   .tt-order-panel-quick-row {
-    @apply flex items-center space-x-1 mt-2;
+    @apply flex items-center gap-1.5 mt-2.5;
   }
 
   .tt-order-panel-select {
-    @apply tt-mobile-watchlist-search-input w-full px-3 py-2.5 appearance-none cursor-pointer;
+    @apply tt-mobile-watchlist-search-input w-full min-h-[2.75rem] px-3 py-2.5 pr-10 rounded-xl appearance-none cursor-pointer;
     color-scheme: light dark;
   }
 
+  /** Native select chevron — same asset rhythm as withdrawal `select.tt-wd-input`. */
+  select.tt-order-panel-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem 1rem;
+  }
+
+  .dark select.tt-order-panel-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
   .tt-order-panel-fin-label {
-    @apply text-sm text-gray-600 dark:text-gray-400;
+    @apply shrink-0 text-[10px] font-normal uppercase leading-snug tracking-[0.05em] text-gray-400 dark:text-gray-500;
   }
 
   .tt-order-panel-fin-value {
-    @apply text-sm font-semibold text-gray-900 dark:text-gray-100 tabular-nums;
+    @apply text-right text-[13px] font-medium tabular-nums tracking-tight text-gray-900 dark:text-gray-100;
   }
 
   .tt-order-panel-fin-row-sm {
-    @apply flex justify-between text-xs text-gray-500 dark:text-gray-400 tabular-nums;
+    @apply flex items-baseline justify-between gap-3 text-[11px] tabular-nums;
+  }
+
+  .tt-order-panel-fin-row-sm span:first-child {
+    @apply font-normal uppercase tracking-[0.04em] text-gray-400 dark:text-gray-500;
+  }
+
+  .tt-order-panel-fin-row-sm span:last-child {
+    @apply font-medium text-gray-900 dark:text-gray-100;
   }
 
   .tt-order-panel-available-label {
-    @apply text-xs text-gray-500 dark:text-gray-400;
+    @apply shrink-0 text-[10px] font-normal uppercase leading-snug tracking-[0.05em] text-gray-400 dark:text-gray-500;
   }
 
   .tt-order-panel-adv-toggle {
-    @apply w-full flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100;
+    @apply w-full flex items-center justify-between gap-2 py-0.5
+    text-[13px] font-semibold text-gray-800 dark:text-gray-100
+    hover:text-gray-900 dark:hover:text-white
+    transition-colors;
   }
 
   .tt-order-panel-adv-stack {
-    @apply mt-3 space-y-4;
+    @apply mt-3 space-y-0 tt-border-top-subtle pt-3;
   }
 
   .tt-order-panel-adv-group {
-    @apply space-y-2;
+    @apply space-y-2 pb-3 last:pb-0;
+  }
+
+  .tt-order-panel-adv-group + .tt-order-panel-adv-group {
+    @apply tt-border-top-subtle pt-3 mt-0.5;
   }
 
   .tt-order-panel-adv-row {
-    @apply flex items-center justify-between;
+    @apply flex items-center justify-between gap-3 min-h-[2rem];
   }
 
   .tt-order-panel-adv-label {
-    @apply text-sm text-gray-600 dark:text-gray-400;
-  }
-
-  .tt-order-panel-switch {
-    @apply w-11 h-6 rounded-full transition-colors
-    focus:ring-2 focus:ring-primary/40
-    dark:focus:ring-primary-outline/50;
-  }
-
-  .tt-order-panel-switch--on {
-    @apply bg-primary;
-  }
-
-  .tt-order-panel-switch--off {
-    @apply bg-gray-300 dark:bg-gray-600;
-  }
-
-  .tt-order-panel-switch-thumb {
-    @apply block w-4 h-4 bg-white rounded-full transform transition-transform;
+    @apply text-[13px] font-medium text-gray-600 dark:text-gray-400;
   }
 
   .tt-order-panel-field {
-    @apply tt-mobile-watchlist-search-input w-full px-3 py-2.5;
+    @apply tt-mobile-watchlist-search-input w-full min-h-[2.75rem] px-3 py-2.5 rounded-xl;
   }
 
   .tt-order-panel-field--warn {
@@ -1450,23 +1682,24 @@
   }
 
   .tt-order-panel-field-pl {
-    @apply pl-2;
+    @apply pl-0;
   }
 
   .tt-order-panel-warn-text {
     @apply text-xs text-amber-600 dark:text-amber-400 mt-1;
   }
 
+  /** P/L preview — same list treatment as `.tt-mobile-trade-inline__info`. */
   .tt-order-panel-est-block {
-    @apply px-4 py-2 border-t border-gray-200 dark:border-white/[0.06] space-y-1;
+    @apply mx-4 shrink-0 tt-surface-divided;
   }
 
   .tt-order-panel-est-row {
-    @apply flex justify-between text-xs;
+    @apply flex justify-between items-baseline gap-4 px-3 py-2.5;
   }
 
   .tt-order-panel-est-label {
-    @apply text-gray-500 dark:text-gray-400;
+    @apply text-[11px] font-medium text-gray-500 dark:text-gray-400;
   }
 
   .tt-order-panel-est-profit {
@@ -1500,30 +1733,130 @@
   }
 
   /**
-   * Shared modal shell — same backdrop + panel for all trading-terminal portals
-   * (confirm order, sell, close order, close all, share, SL/TP, InstrumentProfile overlay uses backdrop + custom inner size).
+   * Quick trade content (STEP 10). Shell: `.tt-modal-backdrop--bottom-sheet` + `.tt-modal-panel--bottom-sheet`.
+   */
+
+  .tt-mobile-quick-trade-header {
+    @apply flex items-start justify-between gap-4 pb-6;
+  }
+
+  .tt-mobile-quick-trade-symbol {
+    @apply text-[1.875rem] sm:text-[2rem] leading-[1.12] font-semibold tracking-tight text-gray-900 dark:text-gray-50 truncate;
+  }
+
+  .tt-mobile-quick-trade-price {
+    @apply mt-2 text-[15px] font-medium text-gray-500 dark:text-gray-400 tabular-nums;
+  }
+
+  .tt-mobile-quick-trade-close {
+    @apply shrink-0 rounded-full p-2 -mr-2 -mt-1
+    text-gray-400 dark:text-gray-500
+    hover:text-gray-600 dark:hover:text-gray-300
+    hover:bg-black/[0.04] dark:hover:bg-white/[0.06]
+    transition-colors duration-200;
+  }
+
+  .tt-mobile-quick-trade-submit {
+    @apply w-full min-h-[52px] rounded-2xl px-4 py-3.5 font-semibold text-[16px] leading-tight text-white
+    bg-emerald-600 active:bg-emerald-700
+    hover:bg-emerald-500
+    dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:active:bg-emerald-700
+    border-0 shadow-none
+    transition-colors duration-200
+    active:scale-[0.99]
+    disabled:cursor-not-allowed
+    disabled:active:scale-100;
+  }
+
+  /* Tailwind @apply cannot resolve disabled + color/opacity modifiers here — use emerald-600 with alpha. */
+  .tt-mobile-quick-trade-submit:disabled {
+    background-color: rgb(5 150 105 / 0.55);
+    color: rgb(255 255 255 / 0.95);
+  }
+
+  .dark .tt-mobile-quick-trade-submit:disabled {
+    background-color: rgb(5 150 105 / 0.5);
+  }
+
+  .tt-mobile-quick-trade-summary {
+    @apply mt-10;
+  }
+
+  .tt-mobile-quick-trade-summary-line {
+    @apply text-center text-[17px] font-semibold text-gray-900 dark:text-gray-100 leading-snug tracking-tight tabular-nums px-1;
+  }
+
+  .tt-mobile-quick-trade-stats {
+    @apply mt-6 border-t border-black/[0.06] dark:border-white/[0.08];
+  }
+
+  .tt-mobile-quick-trade-stat-row {
+    @apply flex items-baseline justify-between gap-4 py-3.5
+    border-b border-black/[0.05] dark:border-white/[0.07] last:border-b-0;
+  }
+
+  .tt-mobile-quick-trade-stat-label {
+    @apply text-[13px] font-medium text-gray-500 dark:text-gray-400 shrink-0;
+  }
+
+  .tt-mobile-quick-trade-stat-value {
+    @apply text-[15px] font-semibold tabular-nums text-gray-900 dark:text-gray-100 text-right;
+  }
+
+  .tt-mobile-quick-trade-hint {
+    @apply mt-5 text-center text-[13px] leading-snug font-medium
+    text-red-600/80 dark:text-red-400/85 px-2;
+  }
+
+  .tt-mobile-quick-trade-footer {
+    @apply mt-10 pt-6 border-t border-black/[0.06] dark:border-white/[0.08];
+  }
+
+  .tt-mobile-quick-trade-secondary {
+    @apply w-full min-h-[44px] rounded-xl py-3.5 px-4 text-[15px] font-medium text-center
+    text-gray-700 dark:text-gray-200
+    bg-gray-100/75 dark:bg-white/[0.04]
+    border border-black/[0.09] dark:border-white/[0.12]
+    hover:bg-gray-200/70 dark:hover:bg-white/[0.07]
+    active:scale-[0.99]
+    transition-[color,background-color,transform] duration-200;
+  }
+
+  /**
+   * Shared modal shell — visual language aligned with `.tt-order-panel-section*` (color-mix surfaces),
+   * `.tt-modal-section-card` tier (soft border / depth), and profile/watchlist neutral chrome.
+   * Not a separate “modal palette”: same tokens, light blur, restrained shadow.
    */
   .tt-modal-backdrop {
     @apply fixed inset-0 z-[9999] flex items-center justify-center p-4
-    bg-black/55
-    backdrop-blur-[2px]
+    bg-black/50
+    backdrop-blur-sm
     transition-opacity duration-200;
   }
 
   /** Softer dim + no blur — lighter scrim. */
   .tt-modal-backdrop--soft {
-    @apply bg-black/40 backdrop-blur-none;
+    @apply bg-black/38 backdrop-blur-none;
   }
 
   .tt-modal-panel {
-    @apply relative isolate
-    bg-elevated dark:bg-base
-    dark:backdrop-blur-xl
-    rounded-2xl
-    border border-black/[0.06] dark:border-white/[0.08]
-    shadow-[0_20px_60px_rgba(0,0,0,0.28)]
-    p-5 w-full max-w-sm mx-auto
-    transition-all duration-200 ease-out;
+    @apply relative isolate rounded-2xl border border-solid p-5 w-full max-w-sm mx-auto transition-all duration-200 ease-out;
+    background-color: color-mix(in srgb, var(--bg-elevated) 72%, rgb(248 250 252));
+    border-color: color-mix(in srgb, var(--border-subtle) 85%, rgb(15 23 42 / 0.05));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 14px 38px rgba(15, 23, 42, 0.11);
+  }
+
+  .dark .tt-modal-panel {
+    background-color: color-mix(in srgb, var(--bg-elevated) 22%, var(--bg-base));
+    border-color: color-mix(in srgb, var(--border-subtle) 92%, rgba(255, 255, 255, 0.06));
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.05),
+      0 12px 40px rgba(0, 0, 0, 0.42),
+      0 4px 14px rgba(0, 0, 0, 0.26);
   }
 
   @keyframes tt-modal-panel-share-in {
@@ -1537,8 +1870,8 @@
     }
   }
 
+  /** Share uses the same shell tokens as other modals; motion only (no extra gradient surface). */
   .tt-modal-panel--share {
-    @apply dark:bg-gradient-to-br dark:from-[#1a1d29] dark:to-[#252936];
     animation: tt-modal-panel-share-in 200ms ease-out forwards;
   }
 
@@ -1551,15 +1884,89 @@
   .tt-modal-panel::before {
     content: "";
     @apply absolute inset-0 z-0 rounded-2xl pointer-events-none;
-    background: radial-gradient(
-      circle at 80% 0%,
-      rgba(255, 255, 255, 0.08),
-      transparent 60%
-    );
+    background: radial-gradient(circle at 80% 0%, rgba(255, 255, 255, 0.045), transparent 58%);
+  }
+
+  .dark .tt-modal-panel::before {
+    background: radial-gradient(circle at 75% 0%, rgba(255, 255, 255, 0.028), transparent 55%);
   }
 
   .tt-modal-panel > * {
     @apply relative z-[1];
+  }
+
+  /**
+   * Mobile-only bottom sheet variant (≤767px). Combine on the same nodes as base:
+   * `.tt-modal-backdrop.tt-modal-backdrop--bottom-sheet` + `.tt-modal-panel.tt-modal-panel--bottom-sheet`.
+   * Desktop/tablet (≥768px): modifiers are inert — centered `.tt-modal-backdrop` / `.tt-modal-panel` unchanged.
+   *
+   * iOS: no translate/transform for sheet position (avoids viewport/toolbar glitches). Backdrop uses flex
+   * `items-end`; sheet is partial-height with visible scrim above. Single vertical scroll on the panel.
+   */
+  @media (max-width: 767px) {
+    .tt-modal-backdrop.tt-modal-backdrop--bottom-sheet {
+      @apply items-end justify-center p-0;
+      padding-top: 3rem;
+      background-color: rgb(0 0 0 / 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: tt-modal-bottom-sheet-backdrop-in 180ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-modal-backdrop.tt-modal-backdrop--bottom-sheet {
+        animation: none;
+      }
+    }
+
+    .tt-modal-panel.tt-modal-panel--bottom-sheet {
+      @apply mx-0 flex min-h-0 w-full max-w-none flex-col overflow-x-hidden overflow-y-auto border-b-0;
+      border-radius: 1.75rem 1.75rem 0 0;
+      box-shadow:
+        0 -2px 8px rgba(15, 23, 42, 0.06),
+        0 -14px 42px rgba(15, 23, 42, 0.11);
+      max-height: min(92dvh, 720px);
+      overscroll-behavior-y: contain;
+      padding-top: 1rem;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    .dark .tt-modal-panel.tt-modal-panel--bottom-sheet {
+      box-shadow:
+        0 -1px 0 rgba(255, 255, 255, 0.05),
+        0 -12px 40px rgba(0, 0, 0, 0.42),
+        0 -4px 14px rgba(0, 0, 0, 0.26);
+    }
+
+    .tt-modal-panel.tt-modal-panel--bottom-sheet::before {
+      border-radius: 1.75rem 1.75rem 0 0;
+    }
+
+    /** If combined with `--flush`, inner layout owns padding; restore scroll + safe-area on shell. */
+    .tt-modal-panel.tt-modal-panel--bottom-sheet.tt-modal-panel--flush {
+      @apply overflow-x-hidden overflow-y-auto p-0;
+      padding-bottom: max(0px, env(safe-area-inset-bottom, 0px));
+    }
+
+    /**
+     * Share panel uses scale keyframes on desktop; with bottom sheet we keep mobile motion opacity/position-only
+     * (see project iOS policy — no transform-based sheet motion).
+     */
+    .tt-modal-panel.tt-modal-panel--bottom-sheet.tt-modal-panel--share {
+      animation: none;
+    }
+  }
+
+  @keyframes tt-modal-bottom-sheet-backdrop-in {
+    from {
+      opacity: 0.65;
+    }
+
+    to {
+      opacity: 1;
+    }
   }
 
   /** Wider compact dialogs (share card, etc.) */
@@ -1634,70 +2041,75 @@
     }
   }
 
-  /* Order confirm — content typography (panel shell = .tt-modal-panel) */
-
+  /**
+   * Modal content typography — same hierarchy as `.tt-profile-info-card-label` / `-value`,
+   * `.tt-order-panel-fin-label` / `.tt-order-panel-fin-value` (no separate “modal type scale”).
+   */
   .tt-order-dialog-title {
-    @apply text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1;
+    @apply text-base font-semibold leading-snug tracking-tight text-gray-900 dark:text-gray-100 mb-1;
   }
 
   .tt-order-dialog-desc {
-    @apply text-sm text-gray-500 dark:text-gray-400 mb-4;
+    @apply text-[13px] leading-relaxed text-gray-500 dark:text-gray-400 mb-4;
   }
 
   .tt-order-dialog-rows {
-    @apply space-y-2 mb-5;
+    @apply mb-5 tt-divide-y-subtle;
   }
 
   .tt-order-dialog-row {
-    @apply flex justify-between text-sm;
+    @apply flex justify-between items-baseline gap-3 py-2.5;
   }
 
   .tt-order-dialog-label {
-    @apply text-gray-500 dark:text-gray-400;
+    @apply shrink-0 text-[10px] font-normal uppercase leading-snug tracking-[0.05em] text-gray-400 dark:text-gray-500;
   }
 
   .tt-order-dialog-value {
-    @apply font-semibold text-gray-900 dark:text-gray-100;
+    @apply text-right text-[13px] font-medium tracking-tight text-gray-900 dark:text-gray-100 min-w-0;
   }
 
   .tt-order-dialog-value-num {
-    @apply font-semibold text-gray-900 dark:text-gray-100 tabular-nums;
+    @apply text-right text-[13px] font-medium tabular-nums tracking-tight text-gray-900 dark:text-gray-100;
   }
 
   .tt-order-dialog-actions {
     @apply flex gap-2 mt-5;
   }
 
+  /** Section titles inside modal bodies (e.g. instrument profile) — matches `.tt-profile-personal-title`. */
+  .tt-modal-section-label {
+    @apply text-[10px] font-normal uppercase tracking-[0.05em] text-gray-400 dark:text-gray-500;
+  }
+
+  /** Muted body / helper blocks inside modals — profile-muted paragraph rhythm. */
+  .tt-modal-body-muted {
+    @apply text-[13px] leading-relaxed text-gray-600 dark:text-gray-300;
+  }
+
   /**
-   * Order modal footer buttons: `.tt-btn` defaults to text-[11px] (dense UI rails).
-   * Dialog CTAs need text-sm + comfortable tap target so they match portal confirms
-   * and beat base `button { font-size: var(--text-base) }` where cascade is ambiguous.
+   * Order modal footer buttons: built on `.tt-btn` + `--ghost` / `--primary` / `--danger`.
+   * Rhythm matches profile CTAs (rounded-xl, ~44px min height) without changing panel primary/sell gradients.
    */
   .tt-order-dialog-cancel {
     @apply tt-btn tt-btn--ghost flex-1
-    text-sm font-semibold py-2.5;
+    min-h-[44px] rounded-xl
+    text-sm font-semibold py-2.5 px-4;
   }
 
   .tt-order-dialog-confirm {
     @apply tt-btn tt-btn--primary flex-1
-    text-sm font-semibold py-2.5;
+    min-h-[44px] rounded-xl
+    text-sm font-semibold py-2.5 px-4;
   }
 
   /**
-   * Destructive confirm — single definition (no `tt-btn--danger` stack) so every portal
-   * (close-all, sell confirm, etc.) renders identical: same size as cancel + outline red CTA.
+   * Destructive confirm — same footprint as cancel/primary; shares `.tt-btn--danger` surface tokens.
    */
   .tt-order-dialog-confirm--danger {
-    @apply inline-flex items-center justify-center gap-1.5 flex-1
-    rounded-lg px-3 py-2.5 text-sm font-semibold
-    transition-all duration-200
-    focus-visible:outline-none focus-visible:ring-2
-    disabled:opacity-50 disabled:cursor-not-allowed
-    text-red-600 dark:text-red-400
-    bg-red-500/10 dark:bg-red-500/15
-    border border-red-500/30 dark:border-red-400/35
-    hover:bg-red-500/20 dark:hover:bg-red-500/25
-    focus-visible:ring-red-500/40 dark:focus-visible:ring-red-400/45;
+    @apply tt-btn tt-btn--danger flex-1
+    min-h-[44px] rounded-xl
+    text-sm font-semibold py-2.5 px-4;
   }
 
   /** One full-width primary (or stacked actions); children `.tt-btn` span full row */
@@ -1712,7 +2124,7 @@
   /** Flush modal card (e.g. ConfirmDialog): footer full-bleed under padded body, no extra top gap */
   .tt-order-dialog-actions--flush {
     @apply flex gap-2 mt-0 px-5 py-3
-    border-t border-black/[0.06] dark:border-white/[0.06];
+    tt-border-top-subtle;
   }
 
   .dark .tt-watchlist-star-icon.text-yellow-300 {

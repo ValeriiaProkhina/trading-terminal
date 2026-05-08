@@ -73,6 +73,8 @@ interface MobileHomePageProps {
   ) => void;
   /** Open terminal trade tab with chart focused on this symbol (session + chart). */
   onOpenTradeForSymbol: (symbol: string) => void;
+  /** Same unread badge source as TradingTerminal (synced while home overlay is open). */
+  unreadCount?: number;
 }
 
 export function MobileHomePage({
@@ -81,6 +83,7 @@ export function MobileHomePage({
   language = 'en',
   onGoToTerminal,
   onOpenTradeForSymbol,
+  unreadCount = 0,
 }: MobileHomePageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
   const [showDeposit, setShowDeposit] = useState(false);
@@ -106,6 +109,7 @@ export function MobileHomePage({
       <MobileTopBar
         isDarkMode={isDarkMode}
         omitMobileSafeArea
+        unreadCount={unreadCount}
         avatarUrl={homeAvatarUrl}
         userInitials={homeInitials}
         onMenuClick={() => onGoToTerminal('profile')}

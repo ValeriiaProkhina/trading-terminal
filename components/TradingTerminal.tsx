@@ -163,8 +163,8 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
   };
 
   const row = (icon: React.ReactNode, label: string, value: React.ReactNode) => (
-    <div className="flex gap-3 py-2.5 border-b border-gray-100 dark:border-white/10 last:border-0">
-      
+    <div className="flex gap-3 py-2.5 tt-border-b-subtle last:border-b-0">
+
       <span className="flex-shrink-0 w-8 h-8 rounded-lg 
                        bg-gray-200/70 
                        text-gray-600
@@ -176,12 +176,11 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
       </span>
   
       <div className="min-w-0 flex-1 overflow-hidden">
-        <div className="text-xs font-medium uppercase tracking-wider 
-                        text-gray-400 dark:text-gray-500">
+        <div className="tt-order-panel-label mb-0">
           {label}
         </div>
   
-        <div className="mt-0.5 text-gray-900 dark:text-gray-100 min-w-0 overflow-hidden">
+        <div className="mt-0.5 text-[13px] font-medium leading-snug tracking-tight text-gray-900 dark:text-gray-100 min-w-0 overflow-hidden">
           {value}
         </div>
       </div>
@@ -191,17 +190,17 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
 
   return createPortal(
     <div
-      className="tt-modal-backdrop"
+      className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet"
       onClick={onClose}
     >
       <div
-        className="tt-modal-panel tt-modal-panel--scroll max-w-xl w-full max-h-[88dvh] overflow-hidden flex flex-col"
+        className="tt-modal-panel tt-modal-panel--bottom-sheet tt-modal-panel--scroll max-w-xl w-full max-h-[88dvh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — horizontal inset from .tt-modal-panel p-5 */}
         <div className="flex items-center justify-between py-4 mb-4">
           <div className="min-w-0">
-            <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-white/50 mb-1">
+            <div className="tt-modal-section-label mb-1">
               {ip.title}
             </div>
             <h3 className="tt-order-dialog-title mb-0 truncate">
@@ -218,7 +217,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
           </button>
         </div>
   
-        <div className="min-h-0 flex-1 overflow-y-auto tt-scrollbar-glass">
+        <div className="min-h-0 flex-1 overflow-y-auto max-md:overflow-visible max-md:flex-none tt-scrollbar-glass">
           {loading && (
             <div className="flex items-center justify-center py-12 text-gray-500 dark:text-gray-400">
               <RefreshCw className="w-8 h-8 animate-spin" />
@@ -235,18 +234,18 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
             <div className="space-y-6">
   
               {profile.name != null && (
-                <div className="pb-3 border-b border-gray-200/70 dark:border-gray-800">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                <div className="pb-3 border-b border-black/[0.05] dark:border-white/[0.06]">
+                  <p className="tt-order-panel-label mb-1">
                     {ip.name}
                   </p>
-                  <p className="text-lg font-semibold text-gray-900 dark:text-white mt-1 leading-snug">
+                  <p className="text-[13px] font-medium leading-snug tracking-tight text-gray-900 dark:text-gray-100">
                     {String(profile.name)}
                   </p>
                 </div>
               )}
   
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">
+                <p className="tt-modal-section-label px-1">
                   {ip.company}
                 </p>
   
@@ -260,12 +259,12 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
   
               {profile.description != null && (
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">
+                  <p className="tt-modal-section-label px-1">
                     {ip.description}
                   </p>
   
                   <div className="tt-modal-section-card p-4">
-                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">
+                    <p className="tt-modal-body-muted text-justify">
                       {String(profile.description)}
                     </p>
                   </div>
@@ -273,11 +272,11 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
               )}
   
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 px-1">
+                <p className="tt-modal-section-label px-1">
                   {ip.contact}
                 </p>
   
-                <div className="tt-modal-section-card p-3 divide-y divide-gray-200 dark:divide-white/10">
+                <div className="tt-modal-section-card p-3 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
 
                   {profile.website != null && row(
                     <div className="flex items-center justify-center w-8 h-8 rounded-lg 
@@ -313,7 +312,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                       <User className="w-4 h-4" />
                     </div>,
                     ip.ceo,
-                    <span className="text-gray-800 dark:text-gray-100">
+                    <span className="text-[13px] font-medium leading-snug tracking-tight text-gray-900 dark:text-gray-100">
                       {String(profile.CEO)}
                     </span>
                   )}
@@ -328,7 +327,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                       <MapPin className="w-4 h-4" />
                     </div>,
                     ip.address,
-                    <span className="text-gray-700 dark:text-gray-300 leading-snug">
+                    <span className="tt-modal-body-muted leading-snug">
                       {[profile.address, profile.address2, profile.city, profile.state, profile.zip]
                         .filter(Boolean)
                         .join(', ')}
@@ -345,7 +344,7 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
                       <MapPin className="w-4 h-4" />
                     </div>,
                     ip.country,
-                    <span className="text-gray-700 dark:text-gray-300">
+                    <span className="tt-modal-body-muted">
                       {String(profile.country)}
                     </span>
                   )}
@@ -402,6 +401,8 @@ interface TradingTerminalProps {
   instrumentSelectTrigger?: { symbol: string; seq: number };
   /** When true, MobileHomePage owns the mobile top bar; terminal must not render a second one. */
   mobileHomeOverlayActive?: boolean;
+  /** Mirrors `unreadCount` for UI outside the terminal (e.g. Mobile Home header) while terminal stays mounted. */
+  onUnreadCountChange?: (count: number) => void;
 }
 
 // Deposit Section Component
@@ -1699,7 +1700,7 @@ function generateFlatWavePath(): string {
   return 'M 0,30 Q 25,28 50,30 T 100,30';
 }
 
-export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, mobileHomeOverlayActive = false }: TradingTerminalProps) {
+export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, mobileHomeOverlayActive = false, onUnreadCountChange }: TradingTerminalProps) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
@@ -1738,6 +1739,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [showNotificationsPanel, setShowNotificationsPanel] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    onUnreadCountChange?.(unreadCount);
+  }, [unreadCount, onUnreadCountChange]);
+
   /** Время последнего обновления цены по /ws — для пересчёта позиции на графике */
   const [lastPriceBlinkAt, setLastPriceBlinkAt] = useState(0);
   /** Позиция последней цены по вертикали (0–100%), по видимому диапазону графика */
@@ -1815,6 +1821,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   
   const [selectedInstrument, setSelectedInstrument] = useState<string | null>(() => sessionStorage.getItem('trading_instrument'));
   const [savedSelectedInstrument, setSavedSelectedInstrument] = useState<string | null>(null); // Сохраняем выбранный инструмент при переключении
+  /** Mobile custom chart-header Back — intent only (no router); narrow UI reads this in one handler. */
+  type MobileChartBackIntent = 'mobileHome' | 'watchlist' | 'portfolio';
+  const mobileChartBackIntentRef = useRef<MobileChartBackIntent>('watchlist');
+  const mobileWatchlistListScrollRef = useRef<HTMLDivElement | null>(null);
+  const mobileWatchlistScrollRestoreRef = useRef(0);
+
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   /** Окремої вкладки ETF більше немає — «Акції & ETF» = stock + merged API. */
   useEffect(() => {
@@ -1928,6 +1940,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Balance loaded by loadMeOnce effect below (single /api/auth/me fetch)
   
   const [showOrderPanel, setShowOrderPanel] = useState(false);
+  /** Mobile trade+chart only: lightweight quick-buy modal (isolated from `showOrderPanel`). */
+  const [showMobileQuickTrade, setShowMobileQuickTrade] = useState(false);
+  const showOrderPanelRef = useRef(showOrderPanel);
+  showOrderPanelRef.current = showOrderPanel;
   const orderPanelExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [orderPanelExiting, setOrderPanelExiting] = useState(false);
   const [showSellPanel, setShowSellPanel] = useState(false);
@@ -1936,6 +1952,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const sellPanelExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sellPanelExiting, setSellPanelExiting] = useState(false);
   const closeOrderPanel = useCallback((immediate?: boolean) => {
+    setShowMobileQuickTrade(false);
     const instant =
       immediate ||
       typeof window === 'undefined' ||
@@ -1989,11 +2006,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if (watchlistExitTimerRef.current) clearTimeout(watchlistExitTimerRef.current);
     setWatchlistExiting(true);
     watchlistExitTimerRef.current = setTimeout(() => {
+      const el = mobileWatchlistListScrollRef.current;
+      if (el) mobileWatchlistScrollRestoreRef.current = el.scrollTop;
       setShowMobileWatchlist(false);
       setWatchlistExiting(false);
       watchlistExitTimerRef.current = null;
     }, 300);
   }, []);
+
+  /** Restore list scroll when reopening mobile watchlist (Back from chart or bottom nav). */
+  useLayoutEffect(() => {
+    if (!showMobileWatchlist) return;
+    const y = mobileWatchlistScrollRestoreRef.current;
+    if (y <= 0) return;
+    const el = mobileWatchlistListScrollRef.current;
+    if (el) el.scrollTop = y;
+  }, [showMobileWatchlist]);
 
   useEffect(() => {
     return () => {
@@ -2011,6 +2039,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       orderPanelExitTimerRef.current = null;
     }
   }, [showOrderPanel]);
+
+  useEffect(() => {
+    setShowMobileQuickTrade(false);
+  }, [selectedInstrument]);
 
   useEffect(() => {
     if (!showSellPanel) return;
@@ -2061,6 +2093,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [showCreditConditionsPanel, setShowCreditConditionsPanel] = useState(() => (sessionStorage.getItem('trading_sidebar') || 'trades') === 'credit');
   const [showReferralPanel, setShowReferralPanel] = useState(() => (sessionStorage.getItem('trading_sidebar') || 'trades') === 'referral');
   const [referralPanelLoading, setReferralPanelLoading] = useState(false);
+
+  const handleMobileChartHeaderBack = useCallback(() => {
+    const intent = mobileChartBackIntentRef.current;
+    if (intent === 'mobileHome') {
+      onGoHome?.();
+      return;
+    }
+    if (intent === 'portfolio') {
+      setShowPortfolioPanel(true);
+      return;
+    }
+    setWatchlistExiting(false);
+    if (watchlistExitTimerRef.current) {
+      clearTimeout(watchlistExitTimerRef.current);
+      watchlistExitTimerRef.current = null;
+    }
+    setShowMobileWatchlist(true);
+  }, [onGoHome]);
 
   // При открытии панели «Условия и реклама» один раз подгружаем данные с сервера (referral_code и т.д.)
   const prevShowReferralRef = useRef(false);
@@ -3396,6 +3446,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     } else {
       setShowPortfolioPanel(false);
       setShowMobileAssetPage(false);
+      mobileChartBackIntentRef.current = 'watchlist';
       setShowMobileWatchlist(true);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -3406,6 +3457,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if (!instrumentSelectTrigger?.symbol?.trim()) return;
     const sym = instrumentSelectTrigger.symbol.trim();
     hasSetDefaultInstrument.current = true;
+    mobileChartBackIntentRef.current = 'mobileHome';
     setSelectedInstrument(sym);
     try {
       sessionStorage.setItem('trading_instrument', sym);
@@ -5943,6 +5995,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <div className="tt-chat tt-chat--embed flex-1 min-h-0 overflow-hidden border border-[var(--border-subtle)]">
                   <div className="tt-chat-header">
                     <div className="tt-chat-header-leading">
+                      <span className="tt-chat-header-section-icon" aria-hidden>
+                        <Headphones className="h-[18px] w-[18px]" />
+                      </span>
                       <span className="tt-chat-title">
                         {t.profile?.supportLiveChat ?? t.supportChat}
                       </span>
@@ -6082,16 +6137,92 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   const isDrawerOpen = showDesktopPanel || desktopProfilePanelClosing;
 
+  /** Mobile trade + chart: compact instrument top bar and duplicated header row hidden (buy only). */
+  const showMobileTradeChartHeader =
+    !mobileHomeOverlayActive &&
+    !showPortfolioPanel &&
+    !showCreditConditionsPanel &&
+    !showReferralPanel &&
+    !showMobileAssetPage &&
+    selectedData != null;
+
+  const _mobileTradeHeaderBg = isDarkMode ? '#0f1419' : '#f8fafc';
+
   return (
     <>
     <div
       className={cn(
         'trading-terminal-root flex flex-col md:flex-row h-dvh w-full overflow-x-hidden overflow-y-auto tt-scrollbar-glass md:overflow-hidden relative bg-base pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] md:pb-0',
+        showMobileTradeChartHeader && 'tt-terminal-mobile-trade-page-scroll',
         isDrawerOpen && 'drawer-open',
       )}
     >
-      {/* Mobile header: sole instance while home overlay is hidden. */}
+      {/* Mobile header: default bar, or instrument header on trade+chart (same shell as MobileTopBar). */}
       {!mobileHomeOverlayActive ? (
+        showMobileTradeChartHeader ? (
+          <div
+            className="tt-terminal-mobile-topbar md:hidden w-full shrink-0 z-50"
+            style={{ backgroundColor: _mobileTradeHeaderBg }}
+          >
+            <div
+              className="flex min-h-0 w-full flex-1 items-center gap-2 px-3 py-2
+                border-b border-gray-200/60 dark:border-white/[0.06]"
+              style={{ backgroundColor: _mobileTradeHeaderBg }}
+            >
+              <button
+                type="button"
+                onClick={() => handleMobileChartHeaderBack()}
+                className={cn(
+                  TT_SMALL_ICON_BTN,
+                  'shrink-0 touch-manipulation active:scale-[var(--tt-press-scale)]',
+                )}
+                title={t.backButton}
+                aria-label={t.backButton}
+              >
+                <ChevronLeft className="h-6 w-6" aria-hidden />
+              </button>
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <InstrumentLogo
+                  symbol={selectedData.name}
+                  category={selectedData.category}
+                  className="h-7 w-7 flex-shrink-0"
+                  imgClassName="h-7 w-7 object-cover rounded-full"
+                />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[14px] font-semibold text-gray-900 dark:text-white truncate">
+                    {selectedData.name}
+                  </span>
+                  {selectedData.companyName && (
+                    <span className="text-[11px] text-gray-500 dark:text-white/50 truncate">
+                      {selectedData.companyName}
+                    </span>
+                  )}
+                </div>
+                <span
+                  className={cn(
+                    'shrink-0 text-[12px] font-medium whitespace-nowrap',
+                    selectedData.changePercent.startsWith('-')
+                      ? 'text-red-500 dark:text-red-400'
+                      : 'text-emerald-500 dark:text-emerald-400',
+                  )}
+                >
+                  {selectedData.changePercent.startsWith('-') ? '▼' : '▲'}{' '}
+                  {selectedData.changePercent}
+                </span>
+              </div>
+              <FavoriteStarButton
+                symbol={selectedData.name}
+                isFavorite={favoriteInstruments.has(selectedData.name)}
+                disabled={isUpdatingFavorite}
+                setFavoriteInstruments={setFavoriteInstruments}
+                setIsUpdatingFavorite={setIsUpdatingFavorite}
+                onFavoriteSymbolsListSynced={syncFavoriteSymbolsListRefAfterToggle}
+                t={t}
+                extraButtonClass="p-2.5 [&_.tt-watchlist-star-icon]:!h-5 [&_.tt-watchlist-star-icon]:!w-5"
+              />
+            </div>
+          </div>
+        ) : (
       <MobileTopBar
         isDarkMode={isDarkMode}
         menuOpen={showDesktopPanel}
@@ -6129,6 +6260,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           });
         }}
       />
+        )
       ) : null}
 
       {/* terminal-sidebar-left */}
@@ -6253,7 +6385,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main content */}
-      <div className={`flex-1 min-h-0 min-w-0 flex flex-col bg-base text-gray-900 dark:text-gray-100 overflow-hidden${showProfilePanel && !isProfileClosing ? ' md:scale-[0.98] md:transition-transform md:duration-300' : ' md:scale-100 md:transition-transform md:duration-300'}`}>
+      <div
+        className={cn(
+          `flex-1 min-h-0 min-w-0 flex flex-col bg-base text-gray-900 dark:text-gray-100 overflow-hidden${
+            showProfilePanel && !isProfileClosing
+              ? ' md:scale-[0.98] md:transition-transform md:duration-300'
+              : ' md:scale-100 md:transition-transform md:duration-300'
+          }`,
+          showMobileTradeChartHeader && 'max-md:flex-none max-md:h-auto max-md:min-h-0 max-md:overflow-visible',
+        )}
+      >
 
       {/* Top Header Bar */}
       <div className="w-full shrink-0 dark:bg-elevated">
@@ -6447,19 +6588,57 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         >
           <Bell className="w-6 h-6 transition-transform duration-200 group-hover:scale-105" />
           {unreadCount > 0 && (
-            <span
-              className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full
-                bg-emerald-400
-                shadow-[0_0_6px_rgba(16,185,129,0.8)]"
-            />
-          )}
+              <span
+                className="
+                  pointer-events-none
+                  absolute -right-0.5 top-0
+                  z-10
+
+                  inline-flex
+                  h-[18px]
+                  min-w-[18px]
+                  shrink-0
+                  items-center
+                  justify-center
+
+                  rounded-full
+                  px-1
+
+                  bg-red-500 dark:bg-[linear-gradient(180deg,#ff5c5c_0%,#ef4444_100%)]
+                  text-[10px]
+                  font-semibold
+                  leading-none
+                  tracking-[-0.01em]
+                  text-white
+                  tabular-nums
+
+                  border border-white/80 dark:border-black/40
+
+                  shadow-[0_2px_8px_rgba(239,68,68,0.35)]
+
+                  backdrop-blur-sm
+                "
+                aria-label={
+                  unreadCount > 99
+                    ? '99+ unread notifications'
+                    : `${unreadCount} unread notifications`
+                }
+              >
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
         </button>
       </div>
       </div>
       </div>
 
       {/* Inner row: sidebar + main trading area */}
-      <div className="flex-1 min-h-0 min-w-0 flex flex-col md:flex-row overflow-hidden">
+      <div
+        className={cn(
+          'flex-1 min-h-0 min-w-0 flex flex-col md:flex-row overflow-hidden',
+          showMobileTradeChartHeader && 'max-md:flex-none max-md:h-auto max-md:overflow-visible',
+        )}
+      >
 
       {/* Sidebar Panels Container - Categories and Watchlist (row + single collapse) */}
       {!showPortfolioPanel && !showCreditConditionsPanel && !showReferralPanel && (
@@ -6857,7 +7036,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       )}
 
       {/* Main Trading Area */}
-      <div className={`flex-1 flex flex-col min-h-0 min-w-0 duration-300 ease-out${shouldApplyRightInset ? ' md:pr-80' : ''}`}>
+      <div
+        className={cn(
+          `flex-1 flex flex-col min-h-0 min-w-0 duration-300 ease-out${
+            shouldApplyRightInset ? ' md:pr-80' : ''
+          }`,
+          showMobileTradeChartHeader && 'max-md:flex-none max-md:h-auto',
+        )}
+      >
 
         {/* Banner — mobile only (desktop banner is in the header near logo) */}
         {showBanner && idVerificationStatus !== 'approved' && (
@@ -6866,14 +7052,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
         )}
 
-        {/* Instrument Header */}
-        <div className="tt-instrument-header bg-transparent border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col gap-2">
+        {/* Instrument Header — hidden below md in mobile trade+chart (custom top bar + Buy under chart). */}
+        <div
+          className={cn(
+            'tt-instrument-header bg-transparent border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col gap-2',
+            showMobileTradeChartHeader && 'hidden md:flex md:flex-col',
+          )}
+        >
 
           {/* TOP ROW */}
           <div className="tt-instrument-header-row flex flex-col gap-2">
 
             {/* LEFT SIDE */}
-            <div className="tt-instrument-header-left flex items-center gap-2 min-w-0">
+            <div
+              className={cn(
+                'tt-instrument-header-left flex items-center gap-2 min-w-0',
+                showMobileTradeChartHeader && 'hidden lg:flex',
+              )}
+            >
 
               {/* Mobile: Watchlist */}
               <button
@@ -6938,7 +7134,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
 
             {/* RIGHT SIDE (BUY) */}
-            <div className="tt-instrument-header-actions flex justify-end mt-1 lg:mt-0">
+            <div
+              className={cn(
+                'tt-instrument-header-actions flex justify-end mt-1 lg:mt-0',
+                showMobileTradeChartHeader && 'w-full lg:w-auto',
+              )}
+            >
 
               {/* BUY BUTTON */}
               {selectedData ? (
@@ -7168,7 +7369,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </>
               </div>
               )}
-              <div className="tt-desktop-watchlist-instruments-scroll">
+              <div ref={mobileWatchlistListScrollRef} className="tt-desktop-watchlist-instruments-scroll">
                 {loadingInstruments && instruments.length === 0 ? (
                   <div className="tt-watchlist-loading-wrap">
                     <div className="tt-watchlist-loading-text">{t.loadingInstruments}</div>
@@ -7242,6 +7443,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         if (target.closest('button.star-button') || target.closest('.star-icon') || target.closest('.star-wrapper')) {
                           return;
                         }
+                        mobileChartBackIntentRef.current = 'watchlist';
                         setSelectedInstrument(instrument.name);
                         closeWatchlist();
                       }}
@@ -7361,6 +7563,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             className="tt-buy-btn tt-buy-btn--watchlist"
                             onClick={(e) => {
                               e.stopPropagation();
+                              mobileChartBackIntentRef.current = 'watchlist';
                               closeFloatingPanels();
                               setSelectedInstrument(instrument.name);
                               setOrderType('buy');
@@ -7422,7 +7625,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         )}
 
         {/* Main Chart Area - Show when Portfolio and Credit panels are closed */}
-        <div className={showPortfolioPanel || showCreditConditionsPanel || showReferralPanel ? 'hidden' : 'flex-1 flex flex-col min-h-0'}>
+        <div
+          className={cn(
+            showPortfolioPanel || showCreditConditionsPanel || showReferralPanel
+              ? 'hidden'
+              : cn(
+                  'flex-1 flex flex-col min-h-0',
+                  showMobileTradeChartHeader && 'max-md:flex-none max-md:h-auto max-md:min-h-0',
+                ),
+          )}
+        >
           <ErrorBoundary
             fallback={
               <div className="tt-chart-error">
@@ -7441,7 +7653,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             }
           >
-            <div key="main-chart-area" className="tt-chart-container">
+            <div
+              key="main-chart-area"
+              className={cn(
+                'tt-chart-container',
+                showMobileTradeChartHeader && 'tt-chart-container--mobile-trade-page-scroll',
+              )}
+            >
               {/* Chart Container */}
               {instruments.length === 0 && !loadingInstruments ? (
                 <div className="w-full h-full flex items-center justify-center">
@@ -7467,6 +7685,205 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               )}
             </div>
           </ErrorBoundary>
+
+          {/* Mobile trade+chart: Buy + qty/summary in document flow (order panel hides duplicate blocks on narrow viewports). */}
+          {showMobileTradeChartHeader ? (
+            <div className="tt-mobile-trade-inline md:hidden shrink-0 bg-base border-t border-gray-200/55 dark:border-white/[0.06]">
+              <div className="tt-mobile-trade-inline__cta">
+                {selectedData ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeFloatingPanels();
+                      setOrderType('buy');
+                      closeSellPanel(true);
+                      setShowMobileQuickTrade(true);
+                      setShowTradesPanel(false);
+                      setShowPortfolioPanel(false);
+                      setIsSidebarCollapsed(true);
+                    }}
+                    className="tt-buy-btn tt-buy-btn--toolbar"
+                  >
+                    <div className="flex flex-col items-center justify-center">
+                      <span className="text-sm">Купить</span>
+                      <span className="text-base leading-tight">
+                        {selectedPriceStr}
+                      </span>
+                    </div>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="
+                      w-full md:w-auto
+                      px-4 md:px-6 py-2 md:py-2.5
+                      bg-gray-200 dark:bg-gray-700
+                      text-gray-400 dark:text-gray-500
+                      rounded-md cursor-not-allowed
+                      font-semibold text-sm md:text-base
+                    "
+                  >
+                    {t.buy}
+                  </button>
+                )}
+              </div>
+              {selectedData
+                ? (() => {
+                    const minQty = selectedData.minQuantity || 1;
+                    const availableFM = freeMargin ?? 0;
+                    const orderCost = Number.isFinite(selectedPriceNum)
+                      ? (selectedPriceNum * quantity) / (leverageEnabled ? leverage : 1)
+                      : 0;
+                    const isInsufficientFunds =
+                      Number.isFinite(orderCost) && orderCost > 0 && orderCost > availableFM;
+                    return (
+                      <div className="tt-mobile-trade-inline__body">
+                        <div className="tt-mobile-trade-inline__qty-shell">
+                          <div className="tt-mobile-trade-inline__qty-head">
+                            <label className="tt-mobile-trade-inline__qty-label" htmlFor="tt-mobile-trade-qty-input">
+                              {t.quantity}
+                            </label>
+                            {minQty > 1 && (
+                              <span className="tt-mobile-trade-inline__qty-hint">
+                                {t.minQuantityLabel || 'Min:'} {minQty}
+                              </span>
+                            )}
+                          </div>
+                          <div className="tt-order-panel-row-flex">
+                            <button
+                              type="button"
+                              onClick={() => setQuantity(Math.max(minQty, quantity - 1))}
+                              className="tt-order-panel-step-btn"
+                            >
+                              <Minus className="w-4 h-4" />
+                            </button>
+                            <input
+                              id="tt-mobile-trade-qty-input"
+                              type="number"
+                              value={quantity}
+                              onChange={(e) =>
+                                setQuantity(
+                                  Math.min(999999, Math.max(minQty, parseInt(e.target.value, 10) || minQty)),
+                                )
+                              }
+                              onWheel={(e) => e.currentTarget.blur()}
+                              className="tt-order-panel-qty-input"
+                              min={minQty}
+                              max={999999}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setQuantity(Math.min(999999, quantity + 1))}
+                              className="tt-order-panel-step-btn"
+                            >
+                              <Plus className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <div className="tt-order-panel-quick-row">
+                            {[5, 10, 50].map((mult) => (
+                              <button
+                                key={mult}
+                                type="button"
+                                onClick={() => setQuantity(Math.min(999999, minQty * mult))}
+                                className="tt-order-panel-qty-quick"
+                              >
+                                {minQty * mult}
+                              </button>
+                            ))}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (Number.isFinite(selectedPriceNum) && selectedPriceNum > 0 && availableFM > 0) {
+                                  const effectiveLev = leverageEnabled ? leverage : 1;
+                                  const maxQ = Math.floor((availableFM * effectiveLev) / selectedPriceNum);
+                                  setQuantity(Math.max(minQty, Math.min(999999, maxQ)));
+                                }
+                              }}
+                              className="tt-order-panel-qty-quick-max"
+                            >
+                              {t.quickQtyMax || 'Max'}
+                            </button>
+                          </div>
+                        </div>
+                        {leverageEnabled ? (
+                          <div className="tt-mobile-trade-inline__leverage">
+                            <label className="tt-mobile-trade-inline__leverage-label" htmlFor="tt-mobile-trade-leverage-select">
+                              {t.leverage || 'Leverage'}
+                            </label>
+                            <select
+                              id="tt-mobile-trade-leverage-select"
+                              value={leverage}
+                              onChange={(e) => setLeverage(Number(e.target.value))}
+                              className="tt-order-panel-select flex-1 min-w-0 max-w-[10rem]"
+                            >
+                              {[1, 2, 5, 10, 20, 50].map((x) => (
+                                <option key={x} value={x}>
+                                  {x}x
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        ) : null}
+                        <div className="tt-mobile-trade-inline__info">
+                          <div className="tt-mobile-trade-inline__info-row">
+                            <span className="tt-mobile-trade-inline__info-label">{t.value}</span>
+                            <span className="tt-mobile-trade-inline__info-value">
+                              {Number.isFinite(selectedPriceNum)
+                                ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}`
+                                : '—'}
+                            </span>
+                          </div>
+                          <div className="tt-mobile-trade-inline__info-row">
+                            <span className="tt-mobile-trade-inline__info-label">{t.marginReq}</span>
+                            <span className="tt-mobile-trade-inline__info-value">
+                              {Number.isFinite(selectedPriceNum)
+                                ? `$${formatPrice(orderCost, selectedData?.category)}`
+                                : '—'}
+                            </span>
+                          </div>
+                          <div className="tt-mobile-trade-inline__info-row">
+                            <span className="tt-mobile-trade-inline__info-label">
+                              {t.availableFreeMargin || 'Available'}
+                            </span>
+                            <span
+                              className={cn(
+                                'tt-mobile-trade-inline__info-value',
+                                isInsufficientFunds
+                                  ? 'tt-mobile-trade-inline__info-value--danger'
+                                  : 'tt-mobile-trade-inline__info-value--ok',
+                              )}
+                            >
+                              $
+                              {availableFM.toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="tt-mobile-trade-inline__adv"
+                          onClick={() => {
+                            setShowMobileQuickTrade(false);
+                            closeFloatingPanels();
+                            setOrderType('buy');
+                            closeSellPanel(true);
+                            setShowOrderPanel(true);
+                            setShowTradesPanel(false);
+                            setShowPortfolioPanel(false);
+                            setIsSidebarCollapsed(true);
+                          }}
+                        >
+                          {t.advancedOrders}
+                        </button>
+                      </div>
+                    );
+                  })()
+                : null}
+            </div>
+          ) : null}
         </div>
 
         {/* Portfolio Panel - Full Width */}
@@ -7676,6 +8093,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               onClick={(e) => {
                                 e.stopPropagation();
                                 closeFloatingPanels();
+                                mobileChartBackIntentRef.current = 'portfolio';
                                 setSelectedInstrument(instrument);
                                 closeSellPanel(true);
                                 setShowOrderPanel(true);
@@ -8050,7 +8468,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Close All Orders Confirmation Dialog */}
       {closeAllInstrument && createPortal(
         <div className="tt-modal-backdrop" onClick={() => setCloseAllInstrument(null)}>
-          <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
+          <div className="tt-modal-panel" onClick={(e) => e.stopPropagation()}>
             <h3 className="tt-order-dialog-title">{t.closeAllConfirm || 'Close all orders?'}</h3>
             <p className="tt-order-dialog-desc">{t.closeAllConfirmDesc || 'Are you sure you want to close all open orders for this instrument?'}</p>
             <div className="tt-order-dialog-rows">
@@ -8431,7 +8849,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </button>
           </div>
 
-          {/* Buy Price Display */}
+          {/* Buy Price Display — same structure on desktop, tablet, and mobile (STEP 11). */}
           <div className="tt-order-panel-buy-wrap">
             <div className="tt-order-panel-buy-box">
               {t.buy}
@@ -8577,15 +8995,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <div className="tt-order-panel-adv-row">
                     <span className="tt-order-panel-adv-label">{t.buyWhenPrice}</span>
                     <button
+                      type="button"
                       role="switch"
                       aria-checked={buyWhenPrice}
                       aria-label={t.buyWhenPrice}
                       onClick={() => setBuyWhenPrice(!buyWhenPrice)}
-                      className={`tt-order-panel-switch ${
-                        buyWhenPrice ? 'tt-order-panel-switch--on' : 'tt-order-panel-switch--off'
-                      }`}
+                      className={`tt-theme-switch shrink-0 ${buyWhenPrice ? 'tt-theme-switch--active' : ''}`}
                     >
-                      <span className={`tt-order-panel-switch-thumb ${buyWhenPrice ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className="tt-theme-switch-thumb" />
                     </button>
                   </div>
                   {buyWhenPrice && (
@@ -8607,15 +9024,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <div className="tt-order-panel-adv-row">
                     <span className="tt-order-panel-adv-label">{t.stopLoss}</span>
                     <button
+                      type="button"
                       role="switch"
                       aria-checked={stopLoss}
                       aria-label={t.stopLoss}
                       onClick={() => setStopLoss(!stopLoss)}
-                      className={`tt-order-panel-switch ${
-                        stopLoss ? 'tt-order-panel-switch--on' : 'tt-order-panel-switch--off'
-                      }`}
+                      className={`tt-theme-switch shrink-0 ${stopLoss ? 'tt-theme-switch--active' : ''}`}
                     >
-                      <span className={`tt-order-panel-switch-thumb ${stopLoss ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className="tt-theme-switch-thumb" />
                     </button>
                   </div>
                   {stopLoss && (
@@ -8640,15 +9056,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <div className="tt-order-panel-adv-row">
                     <span className="tt-order-panel-adv-label">{t.takeProfit}</span>
                     <button
+                      type="button"
                       role="switch"
                       aria-checked={takeProfit}
                       aria-label={t.takeProfit}
                       onClick={() => setTakeProfit(!takeProfit)}
-                      className={`tt-order-panel-switch ${
-                        takeProfit ? 'tt-order-panel-switch--on' : 'tt-order-panel-switch--off'
-                      }`}
+                      className={`tt-theme-switch shrink-0 ${takeProfit ? 'tt-theme-switch--active' : ''}`}
                     >
-                      <span className={`tt-order-panel-switch-thumb ${takeProfit ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className="tt-theme-switch-thumb" />
                     </button>
                   </div>
                   {takeProfit && (
@@ -8721,188 +9136,318 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             )}
           </div>
 
-          {/* Order Confirmation Dialog */}
-          {showOrderConfirm && createPortal(
-            <div className="tt-modal-backdrop" onClick={() => setShowOrderConfirm(false)}>
-              <div className="tt-modal-panel" onClick={(e) => e.stopPropagation()}>
-                <h3 className="tt-order-dialog-title">{t.confirmOrder || 'Confirm Order'}</h3>
-                <p className="tt-order-dialog-desc">{t.confirmOrderDesc || 'Please review your order details:'}</p>
-                <div className="tt-order-dialog-rows">
-                  <div className="tt-order-dialog-row">
-                    <span className="tt-order-dialog-label">{t.orderInstrument || 'Instrument'}</span>
-                    <span className="tt-order-dialog-value">{selectedData.name}</span>
-                  </div>
-                  <div className="tt-order-dialog-row">
-                    <span className="tt-order-dialog-label">{t.orderQuantity || 'Quantity'}</span>
-                    <span className="tt-order-dialog-value">{quantity}</span>
-                  </div>
-                  <div className="tt-order-dialog-row">
-                    <span className="tt-order-dialog-label">{t.orderPrice || 'Price'}</span>
-                    <span className="tt-order-dialog-value">{selectedPriceStr}</span>
-                  </div>
-                  {leverageEnabled && leverage > 1 && (
-                    <div className="tt-order-dialog-row">
-                      <span className="tt-order-dialog-label">{t.orderLeverage || 'Leverage'}</span>
-                      <span className="tt-order-dialog-value">{leverage}x</span>
-                    </div>
-                  )}
-                  <div className="tt-order-dialog-row">
-                    <span className="tt-order-dialog-label">{t.value}</span>
-                    <span className="tt-order-dialog-value-num">
-                      ${Number.isFinite(orderCost) ? formatPrice(orderCost, selectedData?.category) : '—'}
-                    </span>
-                  </div>
-                  {stopLoss && stopLossValue && (
-                    <div className="tt-order-dialog-row">
-                      <span className="tt-order-dialog-label">{t.stopLoss}</span>
-                      <span className="tt-order-dialog-value">${stopLossValue}</span>
-                    </div>
-                  )}
-                  {takeProfit && takeProfitValue && (
-                    <div className="tt-order-dialog-row">
-                      <span className="tt-order-dialog-label">{t.takeProfit}</span>
-                      <span className="tt-order-dialog-value">${takeProfitValue}</span>
-                    </div>
-                  )}
-                </div>
-                <div className="tt-order-dialog-actions">
-                  <button
-                    onClick={() => setShowOrderConfirm(false)}
-                    className="tt-order-dialog-cancel"
-                  >
-                    {t.orderCancel || 'Cancel'}
-                  </button>
-                  <button
-                    disabled={isPlacingOrder}
-                    onClick={async () => {
-                      if (isPlacingOrder) return;
-                      try {
-                        const serverUrl = getServerUrl();
-                        const token = localStorage.getItem('auth_token');
-
-                        if (!token) {
-                          toast.error(t.authError || 'Authorization error', {
-                            description: t.notAuthorized || 'Not authorized',
-                            duration: 4000,
-                          });
-                          return;
-                        }
-
-                        const orderPrice = buyWhenPrice && buyWhenPriceValue
-                          ? parseFloat(buyWhenPriceValue)
-                          : selectedPriceNum;
-                        if (!Number.isFinite(orderPrice)) {
-                          toast.error(t.waitForPrice || 'Wait for price to load');
-                          return;
-                        }
-
-                        setIsPlacingOrder(true);
-
-                        const orderData = {
-                          instrument: selectedData.name,
-                          quantity: quantity,
-                          price: orderPrice,
-                          leverage: leverage,
-                          buy_when_price: buyWhenPrice && buyWhenPriceValue ? buyWhenPriceValue : null,
-                          stop_loss: stopLoss && stopLossValue ? stopLossValue : null,
-                          take_profit: takeProfit && takeProfitValue ? takeProfitValue : null,
-                        };
-
-                        const response = await fetch(`${serverUrl}/api/orders`, {
-                          method: 'POST',
-                          headers: {
-                            'Authorization': `Bearer ${token}`,
-                            'Content-Type': 'application/json',
-                          },
-                          body: JSON.stringify(orderData),
-                        });
-
-                        const result = await response.json();
-
-                        if (!response.ok) {
-                          const errorMsg = result.error || t.unknownError || 'Unknown error';
-                          if (errorMsg.includes('Insufficient free margin') || errorMsg.includes('Insufficient')) {
-                            const match = errorMsg.match(/Required: \$([\d.]+), Available: \$([\d.]+) \(Margin: \$([\d.]+), Credit: \$([\d.]+)\)/);
-                            if (match) {
-                              const [, required, available, mrgn, credit] = match;
-                              toast.error(t.insufficientFreeMargin || 'Insufficient free margin', {
-                                description: `${t.requiredLabel || 'Required:'} $${parseFloat(required).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n${t.availableLabel || 'Available:'} $${parseFloat(available).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n${t.marginLabel || 'Margin'}: $${parseFloat(mrgn).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n${t.creditLabel || 'Credit:'} $${parseFloat(credit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-                                duration: 5000,
-                              });
-                            } else {
-                              toast.error(t.insufficientBalance || 'Insufficient balance', {
-                                description: errorMsg,
-                                duration: 5000,
-                              });
-                            }
-                          } else {
-                            toast.error(t.orderError || 'Order error', {
-                              description: errorMsg,
-                              duration: 5000,
-                            });
-                          }
-                          return;
-                        }
-
-                        // Обновляем баланс
-                        if (result.balance !== undefined) {
-                          setBalance(result.balance);
-                        }
-
-                        // Всегда обновляем список ордеров для обновления счетчика (без индикатора загрузки)
-                        loadOrders(false);
-
-                        // Уведомление создается на бэкенде, обновляем через событие
-                        window.dispatchEvent(new CustomEvent('reloadNotifications'));
-
-                        // Успешный toast
-                        const priceDisplay = Number.isFinite(orderPrice) ? orderPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
-                        toast.success(t.orderSuccess || 'Order placed successfully', {
-                          description: (t.orderSuccessDesc || 'Bought {quantity} {instrument} at ${price}')
-                            .replace('{quantity}', String(quantity))
-                            .replace('{instrument}', selectedData.name)
-                            .replace('{price}', priceDisplay),
-                          duration: 4000,
-                        });
-
-                        // Закрываем панель ордера и диалог
-                        setShowOrderConfirm(false);
-                        closeOrderPanel();
-
-                        // Сбрасываем значения
-                        setQuantity(selectedData?.minQuantity || 1);
-                        setLeverage(1);
-                        setBuyWhenPrice(false);
-                        setBuyWhenPriceValue('');
-                        setStopLoss(false);
-                        setStopLossValue('');
-                        setTakeProfit(false);
-                        setTakeProfitValue('');
-
-                      } catch (error: any) {
-                        if (import.meta.env.DEV) console.error('Error placing order:', error);
-                        toast.error(t.orderError || 'Order error', {
-                          description: error.message || t.unknownError || 'Unknown error',
-                          duration: 5000,
-                        });
-                      } finally {
-                        setIsPlacingOrder(false);
-                      }
-                    }}
-                    className="tt-order-dialog-confirm"
-                  >
-                    {isPlacingOrder ? (t.placingOrder || 'Placing order...') : (t.orderConfirm || 'Confirm')}
-                  </button>
-                </div>
-              </div>
-            </div>,
-            document.body
-          )}
         </div>
         </>
         , document.body
         );
       })()}
+
+      {/* Mobile quick-buy modal (trade+chart only) — same order state as inline strip; confirm dialog is shared below. */}
+      {showMobileQuickTrade &&
+        selectedData &&
+        createPortal(
+          (() => {
+            const availableFM = freeMargin ?? 0;
+            const orderCost = Number.isFinite(selectedPriceNum)
+              ? (selectedPriceNum * quantity) / (leverageEnabled ? leverage : 1)
+              : 0;
+            const isInsufficientFundsQB =
+              Number.isFinite(orderCost) && orderCost > 0 && orderCost > availableFM;
+            const isMarketClosedQB = !(
+              selectedData.marketStatus?.isOpen ??
+              getMarketStatus(selectedData.category, selectedData.exchange).isOpen
+            );
+            return (
+              <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setShowMobileQuickTrade(false)}>
+                <div className="tt-modal-panel tt-modal-panel--bottom-sheet" onClick={(e) => e.stopPropagation()}>
+                  <div className="tt-mobile-quick-trade-header">
+                    <div className="min-w-0 flex-1">
+                      <p className="tt-mobile-quick-trade-symbol">{selectedData.name}</p>
+                      <p className="tt-mobile-quick-trade-price">
+                        {Number.isFinite(selectedPriceNum) ? `$${selectedPriceStr}` : '—'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="tt-mobile-quick-trade-close"
+                      onClick={() => setShowMobileQuickTrade(false)}
+                      aria-label={t.orderCancel || 'Close'}
+                    >
+                      <X className="h-5 w-5" strokeWidth={1.75} />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isPlacingOrder || isInsufficientFundsQB || isMarketClosedQB}
+                    onClick={() => {
+                      if (isPlacingOrder || isInsufficientFundsQB || isMarketClosedQB) return;
+                      setShowOrderConfirm(true);
+                    }}
+                    className="tt-mobile-quick-trade-submit"
+                  >
+                    {isPlacingOrder ? (t.placingOrder || 'Placing order...') : t.placeNewOrder}
+                  </button>
+
+                  <div className="tt-mobile-quick-trade-summary">
+                    <p className="tt-mobile-quick-trade-summary-line">
+                      {Number.isFinite(selectedPriceNum)
+                        ? `${quantity} ${selectedData.name} · $${selectedPriceStr}`
+                        : `${quantity} ${selectedData.name}`}
+                    </p>
+                    <div className="tt-mobile-quick-trade-stats">
+                      {leverageEnabled && leverage > 1 && (
+                        <div className="tt-mobile-quick-trade-stat-row">
+                          <span className="tt-mobile-quick-trade-stat-label">{t.orderLeverage || 'Leverage'}</span>
+                          <span className="tt-mobile-quick-trade-stat-value">{leverage}x</span>
+                        </div>
+                      )}
+                      <div className="tt-mobile-quick-trade-stat-row">
+                        <span className="tt-mobile-quick-trade-stat-label">{t.value}</span>
+                        <span className="tt-mobile-quick-trade-stat-value">
+                          {Number.isFinite(selectedPriceNum)
+                            ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}`
+                            : '—'}
+                        </span>
+                      </div>
+                      <div className="tt-mobile-quick-trade-stat-row">
+                        <span className="tt-mobile-quick-trade-stat-label">{t.marginReq}</span>
+                        <span className="tt-mobile-quick-trade-stat-value">
+                          {Number.isFinite(selectedPriceNum) ? `$${formatPrice(orderCost, selectedData?.category)}` : '—'}
+                        </span>
+                      </div>
+                      <div className="tt-mobile-quick-trade-stat-row">
+                        <span className="tt-mobile-quick-trade-stat-label">{t.availableFreeMargin || 'Available'}</span>
+                        <span
+                          className={cn(
+                            'tt-mobile-quick-trade-stat-value',
+                            isInsufficientFundsQB && 'text-red-600 dark:text-red-400',
+                          )}
+                        >
+                          $
+                          {availableFM.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {isMarketClosedQB && (
+                    <p className="tt-mobile-quick-trade-hint">{t.marketClosedCannotTrade || 'Trading is unavailable while the exchange is closed'}</p>
+                  )}
+                  {isInsufficientFundsQB && !isMarketClosedQB && (
+                    <p className="tt-mobile-quick-trade-hint">{t.insufficientFreeMargin || 'Insufficient free margin'}</p>
+                  )}
+
+                  <div className="tt-mobile-quick-trade-footer">
+                    <button
+                      type="button"
+                      className="tt-mobile-quick-trade-secondary"
+                      onClick={() => {
+                        setShowMobileQuickTrade(false);
+                        closeFloatingPanels();
+                        setOrderType('buy');
+                        closeSellPanel(true);
+                        setShowOrderPanel(true);
+                        setShowTradesPanel(false);
+                        setShowPortfolioPanel(false);
+                        setIsSidebarCollapsed(true);
+                      }}
+                    >
+                      {t.advancedOrders}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })(),
+          document.body,
+        )}
+
+      {/* Order confirmation — works with full panel or mobile quick-buy (same POST + toasts). */}
+      {showOrderConfirm &&
+        selectedData &&
+        createPortal(
+          (() => {
+            const orderCost = Number.isFinite(selectedPriceNum)
+              ? (selectedPriceNum * quantity) / (leverageEnabled ? leverage : 1)
+              : 0;
+            return (
+              <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setShowOrderConfirm(false)}>
+                <div className="tt-modal-panel tt-modal-panel--bottom-sheet" onClick={(e) => e.stopPropagation()}>
+                  <h3 className="tt-order-dialog-title">{t.confirmOrder || 'Confirm Order'}</h3>
+                  <p className="tt-order-dialog-desc">{t.confirmOrderDesc || 'Please review your order details:'}</p>
+                  <div className="tt-order-dialog-rows">
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderInstrument || 'Instrument'}</span>
+                      <span className="tt-order-dialog-value">{selectedData.name}</span>
+                    </div>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderQuantity || 'Quantity'}</span>
+                      <span className="tt-order-dialog-value">{quantity}</span>
+                    </div>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderPrice || 'Price'}</span>
+                      <span className="tt-order-dialog-value">{selectedPriceStr}</span>
+                    </div>
+                    {leverageEnabled && leverage > 1 && (
+                      <div className="tt-order-dialog-row">
+                        <span className="tt-order-dialog-label">{t.orderLeverage || 'Leverage'}</span>
+                        <span className="tt-order-dialog-value">{leverage}x</span>
+                      </div>
+                    )}
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.value}</span>
+                      <span className="tt-order-dialog-value-num">
+                        ${Number.isFinite(orderCost) ? formatPrice(orderCost, selectedData?.category) : '—'}
+                      </span>
+                    </div>
+                    {stopLoss && stopLossValue && (
+                      <div className="tt-order-dialog-row">
+                        <span className="tt-order-dialog-label">{t.stopLoss}</span>
+                        <span className="tt-order-dialog-value">${stopLossValue}</span>
+                      </div>
+                    )}
+                    {takeProfit && takeProfitValue && (
+                      <div className="tt-order-dialog-row">
+                        <span className="tt-order-dialog-label">{t.takeProfit}</span>
+                        <span className="tt-order-dialog-value">${takeProfitValue}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="tt-order-dialog-actions">
+                    <button
+                      type="button"
+                      onClick={() => setShowOrderConfirm(false)}
+                      className="tt-order-dialog-cancel"
+                    >
+                      {t.orderCancel || 'Cancel'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isPlacingOrder}
+                      onClick={async () => {
+                        if (isPlacingOrder) return;
+                        try {
+                          const serverUrl = getServerUrl();
+                          const token = localStorage.getItem('auth_token');
+
+                          if (!token) {
+                            toast.error(t.authError || 'Authorization error', {
+                              description: t.notAuthorized || 'Not authorized',
+                              duration: 4000,
+                            });
+                            return;
+                          }
+
+                          const orderPrice = buyWhenPrice && buyWhenPriceValue
+                            ? parseFloat(buyWhenPriceValue)
+                            : selectedPriceNum;
+                          if (!Number.isFinite(orderPrice)) {
+                            toast.error(t.waitForPrice || 'Wait for price to load');
+                            return;
+                          }
+
+                          setIsPlacingOrder(true);
+
+                          const orderData = {
+                            instrument: selectedData.name,
+                            quantity: quantity,
+                            price: orderPrice,
+                            leverage: leverage,
+                            buy_when_price: buyWhenPrice && buyWhenPriceValue ? buyWhenPriceValue : null,
+                            stop_loss: stopLoss && stopLossValue ? stopLossValue : null,
+                            take_profit: takeProfit && takeProfitValue ? takeProfitValue : null,
+                          };
+
+                          const response = await fetch(`${serverUrl}/api/orders`, {
+                            method: 'POST',
+                            headers: {
+                              'Authorization': `Bearer ${token}`,
+                              'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(orderData),
+                          });
+
+                          const result = await response.json();
+
+                          if (!response.ok) {
+                            const errorMsg = result.error || t.unknownError || 'Unknown error';
+                            if (errorMsg.includes('Insufficient free margin') || errorMsg.includes('Insufficient')) {
+                              const match = errorMsg.match(/Required: \$([\d.]+), Available: \$([\d.]+) \(Margin: \$([\d.]+), Credit: \$([\d.]+)\)/);
+                              if (match) {
+                                const [, required, available, mrgn, credit] = match;
+                                toast.error(t.insufficientFreeMargin || 'Insufficient free margin', {
+                                  description: `${t.requiredLabel || 'Required:'} $${parseFloat(required).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n${t.availableLabel || 'Available:'} $${parseFloat(available).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n${t.marginLabel || 'Margin'}: $${parseFloat(mrgn).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\n${t.creditLabel || 'Credit:'} $${parseFloat(credit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                                  duration: 5000,
+                                });
+                              } else {
+                                toast.error(t.insufficientBalance || 'Insufficient balance', {
+                                  description: errorMsg,
+                                  duration: 5000,
+                                });
+                              }
+                            } else {
+                              toast.error(t.orderError || 'Order error', {
+                                description: errorMsg,
+                                duration: 5000,
+                              });
+                            }
+                            return;
+                          }
+
+                          if (result.balance !== undefined) {
+                            setBalance(result.balance);
+                          }
+
+                          loadOrders(false);
+
+                          window.dispatchEvent(new CustomEvent('reloadNotifications'));
+
+                          const priceDisplay = Number.isFinite(orderPrice) ? orderPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+                          toast.success(t.orderSuccess || 'Order placed successfully', {
+                            description: (t.orderSuccessDesc || 'Bought {quantity} {instrument} at ${price}')
+                              .replace('{quantity}', String(quantity))
+                              .replace('{instrument}', selectedData.name)
+                              .replace('{price}', priceDisplay),
+                            duration: 4000,
+                          });
+
+                          setShowOrderConfirm(false);
+                          closeOrderPanel(!showOrderPanelRef.current);
+
+                          setQuantity(selectedData?.minQuantity || 1);
+                          setLeverage(1);
+                          setBuyWhenPrice(false);
+                          setBuyWhenPriceValue('');
+                          setStopLoss(false);
+                          setStopLossValue('');
+                          setTakeProfit(false);
+                          setTakeProfitValue('');
+
+                        } catch (error: any) {
+                          if (import.meta.env.DEV) console.error('Error placing order:', error);
+                          toast.error(t.orderError || 'Order error', {
+                            description: error.message || t.unknownError || 'Unknown error',
+                            duration: 5000,
+                          });
+                        } finally {
+                          setIsPlacingOrder(false);
+                        }
+                      }}
+                      className="tt-order-dialog-confirm"
+                    >
+                      {isPlacingOrder ? (t.placingOrder || 'Placing order...') : (t.orderConfirm || 'Confirm')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })(),
+          document.body,
+        )}
 
       {/* Sell Panel - Right Side */}
       {showSellPanel && sellOrderId && (() => {
@@ -9095,8 +9640,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
           {/* Sell Confirmation Dialog — portal sibling of panel (same shell as close-all) */}
           {showSellConfirm && createPortal(
-              <div className="tt-modal-backdrop" onClick={() => setShowSellConfirm(false)}>
-                <div className="tt-modal-panel" onClick={(e) => e.stopPropagation()}>
+              <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setShowSellConfirm(false)}>
+                <div className="tt-modal-panel tt-modal-panel--bottom-sheet" onClick={(e) => e.stopPropagation()}>
                   <h3 className="tt-order-dialog-title">{t.confirmSell || 'Confirm Sale'}</h3>
                   <p className="tt-order-dialog-desc">{t.confirmSellDesc || 'Review your sell order:'}</p>
                   <div className="tt-order-dialog-rows">
@@ -9118,7 +9663,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                     <div className="tt-order-dialog-row">
                       <span className="tt-order-dialog-label">{t.tableHeaders.estimatedPL}</span>
-                      <span className={`tt-order-dialog-value ${displayPl != null ? (displayPl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-500 dark:text-gray-400'}`}>
+                      <span className={`tt-order-dialog-value-num ${displayPl != null ? (displayPl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-500 dark:text-gray-400'}`}>
                         {displayPl != null ? formatPL(displayPl) : '—'}
                       </span>
                     </div>
@@ -9356,25 +9901,27 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             const closeCat = instruments.find((i: Instrument) => i.name === orderToClose.instrument_symbol)?.category;
             return createPortal(
               <div className="tt-modal-backdrop" onClick={() => setCloseConfirmOrderId(null)}>
-                <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
+                <div className="tt-modal-panel" onClick={(e) => e.stopPropagation()}>
                   <h3 className="tt-order-dialog-title">{t.confirmCloseOrder || 'Close Order?'}</h3>
                   <p className="tt-order-dialog-desc">{t.confirmCloseOrderDesc || 'Are you sure you want to close this order?'}</p>
                   <div className="tt-order-dialog-rows">
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 dark:text-gray-400">{t.orderInstrument || 'Instrument'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">{orderToClose.instrument_symbol}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderInstrument || 'Instrument'}</span>
+                      <span className="tt-order-dialog-value">{orderToClose.instrument_symbol}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 dark:text-gray-400">{t.orderQuantity || 'Quantity'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">{orderToClose.quantity.toFixed(0)}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.orderQuantity || 'Quantity'}</span>
+                      <span className="tt-order-dialog-value">{orderToClose.quantity.toFixed(0)}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 dark:text-gray-400">{t.priceCol || 'Price'}</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">${formatPrice(Number(orderToClose.price), closeCat)}</span>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.priceCol || 'Price'}</span>
+                      <span className="tt-order-dialog-value">${formatPrice(Number(orderToClose.price), closeCat)}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 dark:text-gray-400">{t.plCol || 'P/L'}</span>
-                      <span className={`font-semibold ${orderToClose.pl >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    <div className="tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{t.plCol || 'P/L'}</span>
+                      <span
+                        className={`tt-order-dialog-value-num ${orderToClose.pl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                      >
                         {formatPL(Number(orderToClose.pl) || 0)}
                       </span>
                     </div>
@@ -9608,6 +10155,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   >
                     <ChevronLeft className="h-5 w-5 shrink-0" />
                   </button>
+                  <span className="tt-chat-header-section-icon" aria-hidden>
+                    <Headphones className="h-[18px] w-[18px]" />
+                  </span>
                   <span className="tt-chat-title">{t.supportChat || 'Support chat'}</span>
                 </div>
                 <button
@@ -9704,8 +10254,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Модальное окно «Поделиться сделкой» */}
       {shareOrder != null && createPortal(
-        <div className="tt-modal-backdrop" onClick={() => setShareOrder(null)}>
-          <div className="tt-modal-panel tt-modal-panel--md tt-modal-panel--share flex flex-col gap-4" onClick={e => e.stopPropagation()}>
+        <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setShareOrder(null)}>
+          <div className="tt-modal-panel tt-modal-panel--bottom-sheet tt-modal-panel--md tt-modal-panel--share flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between w-full gap-2">
               <h3 className="tt-order-dialog-title mb-0">{t.shareTrade || 'Share trade'}</h3>
               <button type="button" onClick={() => setShareOrder(null)} className="tt-order-panel-close shrink-0" aria-label={t.orders?.cancel ?? 'Close'}>
@@ -9749,8 +10299,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Модальное окно редактирования SL/TP */}
       {editSlTpOrderId != null && createPortal(
-        <div className="tt-modal-backdrop" onClick={() => setEditSlTpOrderId(null)}>
-          <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
+        <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setEditSlTpOrderId(null)}>
+          <div className="tt-modal-panel tt-modal-panel--bottom-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between w-full gap-2 mb-4">
               <h3 className="tt-order-dialog-title mb-0">{t.editSlTp}</h3>
               <button type="button" onClick={() => setEditSlTpOrderId(null)} className="tt-order-panel-close shrink-0" aria-label={t.orders?.cancel ?? 'Close'}>
@@ -9767,7 +10317,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   value={editSlTpSl}
                   onChange={e => setEditSlTpSl(e.target.value)}
                   placeholder="—"
-                  className="tt-wd-input w-full"
+                  className="tt-order-panel-field w-full"
                 />
               </div>
               <div>
@@ -9779,7 +10329,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   value={editSlTpTp}
                   onChange={e => setEditSlTpTp(e.target.value)}
                   placeholder="—"
-                  className="tt-wd-input w-full"
+                  className="tt-order-panel-field w-full"
                 />
               </div>
             </div>
@@ -9909,11 +10459,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             setShowFloatingChatPanel(false);
             setShowMobileAssetPage(false);
             requestCloseDesktopProfilePanel();
-            if (showMobileWatchlist) {
-              closeWatchlist();
-            } else {
-              setShowMobileWatchlist(true);
+            if (watchlistExitTimerRef.current) {
+              clearTimeout(watchlistExitTimerRef.current);
+              watchlistExitTimerRef.current = null;
             }
+            setWatchlistExiting(false);
+            setShowMobileWatchlist(true);
           } else if (tab === 'portfolio') {
             setShowPortfolioPanel(true);
             setShowNotificationsPanel(false);

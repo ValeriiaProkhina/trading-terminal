@@ -71,6 +71,8 @@ function App() {
   const [instrumentSelectTrigger, setInstrumentSelectTrigger] = useState<
     { symbol: string; seq: number } | undefined
   >(undefined);
+  /** Notification badge on Mobile Home header (TradingTerminal stays mounted underneath and pushes updates). */
+  const [mobileHeaderUnreadCount, setMobileHeaderUnreadCount] = useState(0);
 
   const [currentPage, setCurrentPage] = useState<'home' | 'terminal' | 'mobile-home'>(() => {
     // Initialize from URL hash or default to 'home'
@@ -285,6 +287,22 @@ function App() {
   const isTerminal = (currentPage === 'terminal' || currentPage === 'mobile-home') && !!localStorage.getItem('auth_token');
 
   /**
+   * Mobile home shell: keep mounted while Trade is open (narrow viewports only) so tabs, search,
+   * and scroll survive round-trips — mirrors TradingTerminal staying mounted under the home overlay.
+   * No extra DOM on desktop terminal: overlay stays md:hidden and this gate is max-width 767px.
+   */
+  const [isMobileTradingViewport, setIsMobileTradingViewport] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => setIsMobileTradingViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  /**
    * iOS Safari fix: when returning from the marketing site (light theme) to #terminal,
    * the compositor still has the old light-bg layer cached. Apply .dark + bg-color
    * synchronously (useLayoutEffect) so the first paint of the overlay is already correct.
@@ -342,16 +360,23 @@ function App() {
       {isTerminal ? (
         <TradingProvider>
           {/*
-            iOS Safari: TradingView iframe пробиває крізь fixed z-[200] оверлей через
-            окремий compositor-layer. Ховаємо TradingTerminal через visibility:hidden
-            поки активний mobile-home, не розмонтовуючи React-дерево.
+            Persistent terminal shell stays mounted under mobile-home (hidden, not unmounted).
+            iOS Safari: visibility:hidden + TradingView iframe caused a one-frame compositor flash.
+            Use opacity:0 + pointer-events:none + will-change:opacity + inert (see wrapper below).
           */}
           <div
             aria-hidden={currentPage === 'mobile-home' || undefined}
+            // HTML inert — WebKit/iOS; @types/react 18 JSX omits it
+            // @ts-expect-error — inert on div
+            inert={currentPage === 'mobile-home' ? true : undefined}
             style={
               currentPage === 'mobile-home'
-                ? { visibility: 'hidden', pointerEvents: 'none' }
-                : undefined
+                ? {
+                    opacity: 0,
+                    pointerEvents: 'none',
+                    willChange: 'opacity',
+                  }
+                : { willChange: 'opacity' }
             }
           >
             <TradingTerminal
@@ -368,15 +393,22 @@ function App() {
               instrumentSelectTrigger={instrumentSelectTrigger}
               onGoHome={() => updateCurrentPage('mobile-home')}
               mobileHomeOverlayActive={currentPage === 'mobile-home'}
+              onUnreadCountChange={setMobileHeaderUnreadCount}
             />
           </div>
-          {currentPage === 'mobile-home' && (
+          {isTerminal && isMobileTradingViewport && (
             <div
               className="tt-mobile-home-overlay fixed inset-0 z-[200] md:hidden flex flex-col"
+              aria-hidden={currentPage === 'terminal' || undefined}
+              // HTML inert — WebKit/iOS; @types/react 18 JSX omits it
+              // @ts-expect-error — inert on div
+              inert={currentPage === 'terminal' ? true : undefined}
               style={{
-                // Concrete hex: avoids CSS-var stale-tile window on iOS compositor.
                 backgroundColor: isDarkMode ? '#0f1419' : '#f8fafc',
-                transform: 'translateZ(0)',
+                willChange: 'opacity',
+                ...(currentPage === 'terminal'
+                  ? { opacity: 0, pointerEvents: 'none' as const }
+                  : {}),
               }}
             >
               {/* safe-area band is now owned by the persistent .tt-safe-area-strip above */}
@@ -387,6 +419,7 @@ function App() {
                 onLogout={handleLogout}
                 language={language}
                 setLanguage={handleSetLanguage}
+                unreadCount={mobileHeaderUnreadCount}
                 onOpenTradeForSymbol={(symbol) => {
                   setInstrumentSelectTrigger({ symbol, seq: Date.now() });
                   setMobileTabTrigger({ tab: 'trade', seq: Date.now() });

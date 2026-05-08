@@ -71,6 +71,11 @@
   --bg-elevated: #ffffff;
   --bg-hover: #eef2f6;
   --bg-glass: rgba(255, 255, 255, 0.7);
+  /**
+   * Unread / count badges (e.g. bell): ring halo matches page chrome.
+   * Light + dark mobile: follows --bg-base. Dark desktop (md+): follows elevated panels.
+   */
+  --tt-count-badge-ring: var(--bg-base);
   /** TradingView iframe: chrome strips + toolbar accent (light theme) */
   --tt-tv-chrome-bg: var(--bg-surface);
   --tt-tv-toolbar-accent: #03594a;
@@ -154,6 +159,12 @@
 }
 
 /* Mobile dark shell: must come AFTER .dark { --bg-base } or the wide rule wins. */
+@media (min-width: 768px) {
+  .dark {
+    --tt-count-badge-ring: var(--bg-elevated);
+  }
+}
+
 @media (max-width: 767px) {
   .dark {
     --bg-base: #0f1419;
@@ -1223,6 +1234,7 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 /* ─────────────────────────────
  * Scrollbar — mac-like glass (trading terminal)
  * Профіль: tt-panel-content / tt-panel-scroll
+ * Модалки (scroll shell): .tt-modal-panel--scroll, .tt-modal-panel.tt-modal-panel--bottom-sheet
  * Ліва колонка: tt-categories-scroll, tt-desktop-watchlist-instruments-scroll
  * Мобільний watchlist: tt-mobile-watchlist-panel
  * Додатково: клас .tt-scrollbar-glass на будь-якому overflow-контейнері
@@ -1233,6 +1245,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .tt-categories-scroll,
 .tt-desktop-watchlist-instruments-scroll,
 .tt-mobile-watchlist-panel,
+.tt-modal-panel--scroll,
+.tt-modal-panel.tt-modal-panel--bottom-sheet,
 .tt-scrollbar-glass {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin; /* Firefox */
@@ -1244,6 +1258,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .tt-categories-scroll::-webkit-scrollbar,
 .tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar,
 .tt-mobile-watchlist-panel::-webkit-scrollbar,
+.tt-modal-panel--scroll::-webkit-scrollbar,
+.tt-modal-panel.tt-modal-panel--bottom-sheet::-webkit-scrollbar,
 .tt-scrollbar-glass::-webkit-scrollbar {
   width: 8px;
 }
@@ -1253,6 +1269,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .tt-categories-scroll::-webkit-scrollbar-track,
 .tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar-track,
 .tt-mobile-watchlist-panel::-webkit-scrollbar-track,
+.tt-modal-panel--scroll::-webkit-scrollbar-track,
+.tt-modal-panel.tt-modal-panel--bottom-sheet::-webkit-scrollbar-track,
 .tt-scrollbar-glass::-webkit-scrollbar-track {
   background: transparent;
 }
@@ -1262,6 +1280,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .tt-categories-scroll::-webkit-scrollbar-thumb,
 .tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar-thumb,
 .tt-mobile-watchlist-panel::-webkit-scrollbar-thumb,
+.tt-modal-panel--scroll::-webkit-scrollbar-thumb,
+.tt-modal-panel.tt-modal-panel--bottom-sheet::-webkit-scrollbar-thumb,
 .tt-scrollbar-glass::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
@@ -1275,6 +1295,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .tt-categories-scroll:hover::-webkit-scrollbar-thumb,
 .tt-desktop-watchlist-instruments-scroll:hover::-webkit-scrollbar-thumb,
 .tt-mobile-watchlist-panel:hover::-webkit-scrollbar-thumb,
+.tt-modal-panel--scroll:hover::-webkit-scrollbar-thumb,
+.tt-modal-panel.tt-modal-panel--bottom-sheet:hover::-webkit-scrollbar-thumb,
 .tt-scrollbar-glass:hover::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.22);
 }
@@ -1284,6 +1306,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .dark .tt-categories-scroll::-webkit-scrollbar-thumb,
 .dark .tt-desktop-watchlist-instruments-scroll::-webkit-scrollbar-thumb,
 .dark .tt-mobile-watchlist-panel::-webkit-scrollbar-thumb,
+.dark .tt-modal-panel--scroll::-webkit-scrollbar-thumb,
+.dark .tt-modal-panel.tt-modal-panel--bottom-sheet::-webkit-scrollbar-thumb,
 .dark .tt-scrollbar-glass::-webkit-scrollbar-thumb {
   background: rgba(100, 241, 187, 0.18);
 }
@@ -1293,6 +1317,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 .dark .tt-categories-scroll:hover::-webkit-scrollbar-thumb,
 .dark .tt-desktop-watchlist-instruments-scroll:hover::-webkit-scrollbar-thumb,
 .dark .tt-mobile-watchlist-panel:hover::-webkit-scrollbar-thumb,
+.dark .tt-modal-panel--scroll:hover::-webkit-scrollbar-thumb,
+.dark .tt-modal-panel.tt-modal-panel--bottom-sheet:hover::-webkit-scrollbar-thumb,
 .dark .tt-scrollbar-glass:hover::-webkit-scrollbar-thumb {
   background: rgba(100, 241, 187, 0.28);
 }

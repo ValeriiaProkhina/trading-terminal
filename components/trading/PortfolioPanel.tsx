@@ -721,8 +721,8 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
       </div>
 
       {shareOrder != null && (
-        <div className="tt-modal-backdrop" onClick={() => setShareOrder(null)} role="dialog" aria-modal="true" aria-labelledby="share-trade-title">
-          <div className="tt-modal-panel tt-modal-panel--md tt-modal-panel--share flex flex-col gap-4" onClick={e => e.stopPropagation()}>
+        <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setShareOrder(null)} role="dialog" aria-modal="true" aria-labelledby="share-trade-title">
+          <div className="tt-modal-panel tt-modal-panel--bottom-sheet tt-modal-panel--md tt-modal-panel--share flex flex-col gap-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between w-full gap-2">
               <h3 id="share-trade-title" className="tt-order-dialog-title mb-0">{t.shareTrade}</h3>
               <button type="button" onClick={() => setShareOrder(null)} className="tt-order-panel-close shrink-0" aria-label="Close">
@@ -764,8 +764,8 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
       )}
 
       {editSlTpOrderId != null && (
-        <div className="tt-modal-backdrop" onClick={() => setEditSlTpOrderId(null)} role="dialog" aria-modal="true" aria-labelledby="edit-sltp-title">
-          <div className="tt-modal-panel" onClick={e => e.stopPropagation()}>
+        <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setEditSlTpOrderId(null)} role="dialog" aria-modal="true" aria-labelledby="edit-sltp-title">
+          <div className="tt-modal-panel tt-modal-panel--bottom-sheet" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between w-full gap-2 mb-4">
               <h3 id="edit-sltp-title" className="tt-order-dialog-title mb-0">{t.editSlTp}</h3>
               <button type="button" onClick={() => setEditSlTpOrderId(null)} className="tt-order-panel-close shrink-0" aria-label="Close">
@@ -782,7 +782,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                   value={editSlTpSl}
                   onChange={e => setEditSlTpSl(e.target.value)}
                   placeholder="—"
-                  className="tt-wd-input w-full"
+                  className="tt-order-panel-field w-full"
                 />
               </div>
               <div>
@@ -794,7 +794,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                   value={editSlTpTp}
                   onChange={e => setEditSlTpTp(e.target.value)}
                   placeholder="—"
-                  className="tt-wd-input w-full"
+                  className="tt-order-panel-field w-full"
                 />
               </div>
             </div>
