@@ -14,10 +14,47 @@ import type { Language } from '../App';
 import { translations } from '../translations';
 import { MobileHomeInstrumentCard } from './MobileHomeInstrumentCard';
 
-export type MobileHomeMarketTab = 'popular' | 'crypto' | 'forex' | 'stocks';
+export type MobileHomeMarketTab = 'crypto' | 'forex' | 'commodity' | 'stocks';
 
-const LIST_CAP = 8;
+/** Visible rows cap (each row gets a sparkline fetch within concurrency batches). */
+const LIST_CAP = 6;
 const FETCH_LIMIT = 32;
+
+/** Max parallel GET /api/bars calls (remaining requests run in subsequent batches). */
+const BARS_CONCURRENCY = 4;
+
+async function fetchSparklinesInChunks(
+  symbols: string[],
+  signal: AbortSignal,
+): Promise<Record<string, number[]>> {
+  const out: Record<string, number[]> = {};
+  for (let i = 0; i < symbols.length; i += BARS_CONCURRENCY) {
+    if (signal.aborted) return out;
+    const batch = symbols.slice(i, i + BARS_CONCURRENCY);
+    let pairs: readonly { sym: string; closes: number[] | null }[];
+    try {
+      pairs = await Promise.all(
+        batch.map(async (sym) => {
+          try {
+            const closes = await fetchBarsCloses(sym, 12, signal);
+            return { sym, closes } as const;
+          } catch (err) {
+            if ((err as Error)?.name === 'AbortError') throw err;
+            return { sym, closes: null } as const;
+          }
+        }),
+      );
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return out;
+      throw err;
+    }
+    if (signal.aborted) return out;
+    for (const { sym, closes } of pairs) {
+      if (closes != null && closes.length > 0) out[sym] = closes;
+    }
+  }
+  return out;
+}
 
 export type MobileHomeInstrumentRow = {
   symbol: string;
@@ -34,15 +71,24 @@ interface MobileHomeMarketTabsProps {
   onInstrumentClick: (symbol: string) => void;
   /** When true, show only 24/7 instruments. */
   filter247?: boolean;
+  /** Opens Trade / watchlist (existing home → terminal flow). */
+  onViewMoreMarkets?: () => void;
 }
 
-export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = false }: MobileHomeMarketTabsProps) {
+export function MobileHomeMarketTabs({
+  language,
+  onInstrumentClick,
+  filter247 = false,
+  onViewMoreMarkets,
+}: MobileHomeMarketTabsProps) {
   const t = translations[language]?.trading || translations['en'].trading;
-  const [active, setActive] = useState<MobileHomeMarketTab>('popular');
+  const [active, setActive] = useState<MobileHomeMarketTab>('crypto');
   const [rows, setRows] = useState<MobileHomeInstrumentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [sparklineBySymbol, setSparklineBySymbol] = useState<Record<string, number[]>>({});
+  /** True while chunked /api/bars fetches run for the current visible list (sparkline area only). */
+  const [sparklinesLoading, setSparklinesLoading] = useState(false);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
 
   const tabBarInnerRef = useRef<HTMLDivElement>(null);
@@ -51,30 +97,28 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
   const tabs = useMemo(
     () =>
       [
-        { id: 'popular' as const, label: 'Popular' },
         { id: 'crypto' as const, label: t.categories?.crypto ?? 'Crypto' },
         { id: 'forex' as const, label: t.categories?.currencies ?? 'Forex' },
+        { id: 'commodity' as const, label: t.categories?.commodity ?? 'Commodities' },
         { id: 'stocks' as const, label: t.stocksCategory ?? 'Stocks' },
       ] as const,
-    [t.categories?.crypto, t.categories?.currencies, t.stocksCategory],
+    [t.categories?.crypto, t.categories?.currencies, t.categories?.commodity, t.stocksCategory],
   );
 
   const syncIndicator = useCallback(() => {
     const row = tabBarInnerRef.current;
     const btn = tabButtonRefs.current[active];
     if (!row || !btn) {
-      setIndicator({ left: 0, width: 0 });
+      setIndicator((prev) => (prev.left === 0 && prev.width === 0 ? prev : { left: 0, width: 0 }));
       return;
     }
-    setIndicator({
-      left: btn.offsetLeft,
-      width: btn.offsetWidth,
-    });
+    const next = { left: btn.offsetLeft, width: btn.offsetWidth };
+    setIndicator((prev) => (prev.left === next.left && prev.width === next.width ? prev : next));
   }, [active]);
 
   useLayoutEffect(() => {
     syncIndicator();
-  }, [syncIndicator, tabs]);
+  }, [syncIndicator, tabs, language]);
 
   useEffect(() => {
     const row = tabBarInnerRef.current;
@@ -82,7 +126,7 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
     const ro = new ResizeObserver(() => syncIndicator());
     ro.observe(row);
     return () => ro.disconnect();
-  }, [syncIndicator]);
+  }, [syncIndicator, tabs]);
 
   useEffect(() => {
     const onResize = () => syncIndicator();
@@ -99,6 +143,7 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
       params.set('offset', '0');
       if (tab === 'crypto') params.set('category', 'crypto');
       else if (tab === 'forex') params.set('category', 'forex');
+      else if (tab === 'commodity') params.set('category', 'commodity');
       else if (tab === 'stocks') params.set('category', 'stock');
 
       const instRes = await authFetch(`/api/instruments?${params.toString()}`, { signal });
@@ -108,7 +153,7 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
       const instData = await instRes.json();
       const list = (instData.instruments || []) as Record<string, unknown>[];
 
-      let built: MobileHomeInstrumentRow[] = list.map((inst) => {
+      const built: MobileHomeInstrumentRow[] = list.map((inst) => {
         const symbol = String(inst.symbol ?? '');
         const displayName = String(inst.name ?? symbol);
         const category = String(inst.category ?? 'commodity');
@@ -126,17 +171,6 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
         };
       });
 
-      if (tab === 'popular') {
-        const hasAnyPct = built.some((r) => r.changePercent != null);
-        if (hasAnyPct) {
-          built = [...built].sort((a, b) => {
-            const av = a.changePercent != null ? Math.abs(a.changePercent) : -1;
-            const bv = b.changePercent != null ? Math.abs(b.changePercent) : -1;
-            return bv - av;
-          });
-        }
-      }
-
       setRows(built.slice(0, LIST_CAP));
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') return;
@@ -153,64 +187,54 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
     return () => controller.abort();
   }, [active, load]);
 
-  const top3Key = useMemo(() => {
+  /** Stable key for all visible symbols (each gets a bars fetch, chunked). */
+  const visibleSparklineKey = useMemo(() => {
     const visible = filter247 ? rows.filter((r) => r.is247) : rows;
-    return visible
-      .slice(0, 3)
-      .map((r) => r.symbol)
-      .join('|');
+    return visible.map((r) => r.symbol).join('|');
   }, [rows, filter247]);
 
   useEffect(() => {
-    if (loading || error) return;
-    const symbols = top3Key ? top3Key.split('|').filter(Boolean) : [];
+    if (loading || error) {
+      setSparklinesLoading(false);
+      return;
+    }
+    const symbols = visibleSparklineKey ? visibleSparklineKey.split('|').filter(Boolean) : [];
     if (symbols.length === 0) {
       setSparklineBySymbol({});
+      setSparklinesLoading(false);
       return;
     }
 
+    setSparklinesLoading(true);
     const controller = new AbortController();
 
     void (async () => {
-      if (controller.signal.aborted) return;
-
-      const results = await Promise.all(
-        symbols.map(async (sym) => {
-          try {
-            const closes = await fetchBarsCloses(sym, 12, controller.signal);
-            return { sym, closes };
-          } catch (err) {
-            if ((err as Error)?.name === 'AbortError') return null;
-            return null;
-          }
-        }),
-      );
-
-      if (controller.signal.aborted) return;
-
-      const next: Record<string, number[]> = {};
-      for (const item of results) {
-        if (!item) continue;
-        const { sym, closes } = item;
-        if (closes != null && closes.length > 0) {
-          next[sym] = closes;
+      try {
+        const next = await fetchSparklinesInChunks(symbols, controller.signal);
+        if (controller.signal.aborted) return;
+        setSparklineBySymbol(next);
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') return;
+        if (import.meta.env.DEV) console.debug('MobileHomeMarketTabs sparklines:', err);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSparklinesLoading(false);
         }
       }
-      setSparklineBySymbol(next);
     })();
 
     return () => controller.abort();
-  }, [loading, error, top3Key]);
+  }, [loading, error, visibleSparklineKey]);
 
   const visibleRows = filter247 ? rows.filter((r) => r.is247) : rows;
 
   return (
-    <div className="space-y-3">
-      <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500 px-0.5">
+    <div className="relative space-y-3 border-t border-gray-200/55 pt-4 dark:border-white/[0.07]">
+      <p className="px-0.5 text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
         Markets
       </p>
-      <div className="overflow-x-auto scrollbar-hide pb-1 -mx-1 px-1">
-        <div ref={tabBarInnerRef} className="relative flex gap-5 min-w-max">
+      <div className="overflow-x-auto scrollbar-hide -mx-1 border-b border-gray-200/45 px-1 pb-1 dark:border-white/[0.06]">
+        <div ref={tabBarInnerRef} className="relative flex min-w-max gap-5">
           <div
             className="tt-mobile-tab-indicator"
             style={{
@@ -226,15 +250,19 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
                 key={tab.id}
                 ref={(el) => {
                   tabButtonRefs.current[tab.id] = el;
+                  if (el && tab.id === active) syncIndicator();
                 }}
                 type="button"
                 onClick={() => setActive(tab.id)}
-                className={`shrink-0 px-2 py-1.5 text-[13px] font-medium transition-colors outline-none
-                  focus-visible:ring-2 focus-visible:ring-gray-400/50 dark:focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-md
+                className={`shrink-0 rounded-lg px-2.5 py-2 text-[13px] font-medium outline-none transition-colors
+                  hover:bg-gray-100/70 dark:hover:bg-[var(--tt-hover-bg)]
+                  active:scale-[var(--tt-press-scale,0.985)] active:opacity-90
+                  focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)]
+                  focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base
                   ${
                     isActive
                       ? 'text-gray-900 dark:text-white'
-                      : 'text-gray-500 dark:text-white/40'
+                      : 'text-gray-600 dark:text-white/55'
                   }`}
               >
                 {tab.label}
@@ -244,26 +272,25 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 min-h-[120px]">
+      <div className="flex min-h-[120px] flex-col gap-2.5">
         {/* Skeleton only on initial load when no rows exist yet */}
-        {loading && rows.length === 0 &&
+        {loading &&
+          rows.length === 0 &&
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="w-full h-14 rounded-xl bg-gray-100 dark:bg-white/[0.06] animate-pulse"
+              className="h-14 w-full animate-pulse rounded-xl border border-gray-200/50 bg-gray-100/90 dark:border-white/[0.06] dark:bg-white/[0.05]"
             />
           ))}
 
         {/* Error state — only when not loading */}
         {!loading && error && (
-          <p className="text-sm text-center text-gray-500 dark:text-gray-400 py-6">
-            Could not load markets.
-          </p>
+          <p className="py-6 text-center text-sm text-gray-500 dark:text-white/45">Could not load markets.</p>
         )}
 
         {/* Empty state — only after load completes with no results */}
         {!loading && !error && visibleRows.length === 0 && (
-          <p className="text-sm text-center text-gray-500 dark:text-gray-400 py-6">
+          <p className="py-6 text-center text-sm text-gray-500 dark:text-white/45">
             {filter247 ? 'No 24/7 instruments in this category.' : 'No instruments in this list.'}
           </p>
         )}
@@ -273,7 +300,7 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
           visibleRows.map((row) => (
             <div
               key={row.symbol}
-              className={`transition-opacity duration-200 ${loading ? 'opacity-40 pointer-events-none' : 'opacity-100'}`}
+              className={`transition-opacity duration-200 ${loading ? 'pointer-events-none opacity-40' : 'opacity-100'}`}
             >
               <MobileHomeInstrumentCard
                 symbol={row.symbol}
@@ -283,10 +310,26 @@ export function MobileHomeMarketTabs({ language, onInstrumentClick, filter247 = 
                 changePercent={row.changePercent}
                 is247={row.is247}
                 sparkline={sparklineBySymbol[row.symbol]}
+                sparklineLoading={
+                  sparklinesLoading &&
+                  !(
+                    sparklineBySymbol[row.symbol] != null && sparklineBySymbol[row.symbol]!.length > 1
+                  )
+                }
                 onClick={() => onInstrumentClick(row.symbol)}
               />
             </div>
           ))}
+
+        {!loading && !error && visibleRows.length > 0 && onViewMoreMarkets ? (
+          <button
+            type="button"
+            onClick={onViewMoreMarkets}
+            className="mx-auto mt-1 flex items-center justify-center gap-1 rounded-xl border border-gray-200/75 bg-white/70 px-4 py-2.5 text-center text-[13px] font-medium text-gray-700 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:border-gray-300/85 hover:bg-gray-50/95 hover:text-gray-900 active:scale-[var(--tt-press-scale,0.985)] dark:border-white/[0.09] dark:bg-white/[0.03] dark:text-white/70 dark:shadow-none dark:hover:border-white/[0.12] dark:hover:bg-[var(--tt-hover-bg)] dark:hover:text-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base"
+          >
+            {t.viewMoreMarkets ?? 'View more'} →
+          </button>
+        ) : null}
       </div>
     </div>
   );

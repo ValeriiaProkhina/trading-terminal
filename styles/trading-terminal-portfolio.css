@@ -65,7 +65,8 @@
     max-md:inline-flex max-md:flex-none max-md:shrink-0 max-md:items-center max-md:justify-center
     max-md:gap-1.5 max-md:px-1 max-md:py-2 max-md:font-normal
     max-md:text-sm max-md:text-gray-500 max-md:dark:text-gray-400
-    max-md:transition-colors max-md:duration-200;
+    max-md:transition-colors max-md:duration-200
+    max-md:active:opacity-75;
   }
 
   .tt-portfolio-tab--active {

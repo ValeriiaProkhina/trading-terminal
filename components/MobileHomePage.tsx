@@ -8,6 +8,7 @@ import { MobileHomeMarketTabs } from './MobileHomeMarketTabs';
 import { MobileHomeFeaturedRow } from './MobileHomeFeaturedRow';
 import { MobileHomeFavoriteRow } from './MobileHomeFavoriteRow';
 import { MobileHomePositionsBlock } from './MobileHomePositionsBlock';
+import { MobileHomePortfolioPreview } from './MobileHomePortfolioPreview';
 import { MobileHomeOnboardingCard } from './MobileHomeOnboardingCard';
 import { translations } from '../translations';
 import {
@@ -73,6 +74,10 @@ interface MobileHomePageProps {
   ) => void;
   /** Open terminal trade tab with chart focused on this symbol (session + chart). */
   onOpenTradeForSymbol: (symbol: string) => void;
+  /**
+   * Mobile only: hand off search query to TradingTerminal watchlist search (existing debounce/API).
+   */
+  onDelegateMobileSearch: (query: string) => void;
   /** Same unread badge source as TradingTerminal (synced while home overlay is open). */
   unreadCount?: number;
 }
@@ -83,12 +88,18 @@ export function MobileHomePage({
   language = 'en',
   onGoToTerminal,
   onOpenTradeForSymbol,
+  onDelegateMobileSearch,
   unreadCount = 0,
 }: MobileHomePageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
   const [showDeposit, setShowDeposit] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter247, setFilter247] = useState(false);
+
+  const handOffSearchToTerminal = (query: string) => {
+    onDelegateMobileSearch(query);
+    setSearchQuery('');
+  };
 
   const token = localStorage.getItem('auth_token') ?? '';
 
@@ -120,11 +131,11 @@ export function MobileHomePage({
         data-home-root="true"
         className="flex-1 min-h-0 overflow-y-auto bg-base"
       >
-        <div className="px-4 pt-3 pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] space-y-4">
+        <div className="px-4 pt-3 pb-[calc(3.5rem_+_env(safe-area-inset-bottom)_+_1.5rem)] space-y-4">
 
         {/* 2 ── Segmented filter + search */}
         <div className="space-y-2">
-  <div className="w-full max-w-[220px] rounded-full p-[2px] bg-base">
+  <div className="w-full max-w-[220px] rounded-full bg-base">
   <div
     className="hidden flex w-full rounded-full
       bg-base md:bg-glass
@@ -175,9 +186,14 @@ export function MobileHomePage({
     <input
       type="search"
       value={searchQuery}
-      onChange={(e) => setSearchQuery(e.target.value)}
+      onChange={(e) => {
+        const v = e.target.value;
+        setSearchQuery(v);
+        handOffSearchToTerminal(v);
+      }}
+      onFocus={(e) => handOffSearchToTerminal(e.currentTarget.value)}
       placeholder="Search markets"
-      className="tt-search-input-home"
+      className="tt-search-input-home tt-search-input-home--compact"
     />
   </div>
 </div>
@@ -190,6 +206,9 @@ export function MobileHomePage({
 
         {/* 4 ── Balance card */}
         <MobileHomeBalanceCard language={language} />
+
+        {/* 4b ── Portfolio preview (compact; context + tap → portfolio) */}
+        <MobileHomePortfolioPreview language={language} onOpenPortfolio={() => onGoToTerminal('portfolio')} />
 
         {/* 5 ── Featured instruments (horizontal scroll) */}
         <MobileHomeFeaturedRow onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
@@ -230,7 +249,12 @@ export function MobileHomePage({
         />
 
         {/* 9 ── Market tabs (existing) */}
-        <MobileHomeMarketTabs language={language} onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
+        <MobileHomeMarketTabs
+          language={language}
+          onInstrumentClick={onOpenTradeForSymbol}
+          filter247={filter247}
+          onViewMoreMarkets={() => onGoToTerminal('trade')}
+        />
         </div>
       </main>
 

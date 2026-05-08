@@ -130,16 +130,13 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500 px-0.5">
+      <p className="tt-modal-section-label px-0.5">
         Featured
       </p>
       <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="w-[160px] shrink-0 h-[120px] rounded-xl bg-gray-100 dark:bg-white/[0.06] animate-pulse"
-              />
+              <div key={i} className="tt-mobile-home-skeleton-card animate-pulse" aria-hidden />
             ))
           : items.map((item) => (
               <FeaturedCard
@@ -161,24 +158,10 @@ function FeaturedCard({ item, onClick }: { item: FeaturedItem; onClick: () => vo
     <button
       type="button"
       onClick={onClick}
-      className="w-[160px] shrink-0 rounded-xl p-3 text-left
-        bg-white/[0.7] dark:bg-white/[0.03]
-        border border-gray-200/60 dark:border-white/[0.06]
-        shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]
-        outline-none transition-all duration-200
-        hover:bg-gray-100/70
-        dark:hover:bg-[var(--tt-hover-accent-bg)]
-        dark:hover:border-[var(--tt-hover-accent-border)]
-        active:scale-[var(--tt-press-scale,0.985)]
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)]
-        focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base
-        focus-visible:border-gray-300/60 dark:focus-visible:border-[var(--tt-hover-accent-border)]"
+      className="tt-mobile-home-market-card"
     >
-      <div className="flex items-start gap-2 w-full min-w-0">
-        <div
-          className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center bg-white/[0.12] dark:bg-white/[0.08]"
-          aria-hidden
-        >
+      <div className="tt-mobile-home-card-top">
+        <div className="tt-mobile-home-card-icon-wrap" aria-hidden>
           <InstrumentLogo
             symbol={item.symbol}
             category={item.category}
@@ -188,39 +171,30 @@ function FeaturedCard({ item, onClick }: { item: FeaturedItem; onClick: () => vo
           />
         </div>
 
-        <div className="flex-1 min-w-0 overflow-hidden">
-          <p
-            className="text-[13px] font-medium text-gray-900 dark:text-white leading-tight truncate break-all"
-            title={item.name}
-          >
+        <div className="tt-mobile-home-card-text-col">
+          <p className="tt-mobile-home-card-title tt-mobile-home-card-title--ellipsis" title={item.name}>
             {item.name}
           </p>
+          {item.is247 ? (
+            <span className="tt-market-badge tt-market-badge--247" aria-label="24/7 market">
+              24/7
+            </span>
+          ) : null}
         </div>
       </div>
 
-      <div className="mt-2 flex items-center gap-2 flex-wrap">
-        <span className="text-[15px] font-semibold text-gray-900 dark:text-white tabular-nums">
+      <div className="tt-mobile-home-card-price-row">
+        <span className="tt-mobile-home-card-value">
           {item.price != null ? formatPrice(item.price, item.category) : '—'}
         </span>
         {pctLabel != null ? (
-          <span
-            className={`text-[12px] font-medium tabular-nums ${
-              up ? 'text-emerald-500 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
-            }`}
-          >
+          <span className={`tt-mobile-home-card-pct ${up ? 'tt-mobile-home-card-pct--up' : 'tt-mobile-home-card-pct--down'}`}>
             {pctLabel}
           </span>
         ) : (
-          <span className="text-[12px] font-medium text-gray-400 dark:text-white/40">—</span>
+          <span className="tt-mobile-home-card-pct tt-mobile-home-card-pct--muted">—</span>
         )}
       </div>
-
-      {item.is247 ? (
-        <div className="mt-2 flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-violet-500 dark:bg-violet-400 shrink-0" aria-hidden />
-          <span className="text-[11px] text-gray-500 dark:text-white/50">24/7 Trading</span>
-        </div>
-      ) : null}
     </button>
   );
 }

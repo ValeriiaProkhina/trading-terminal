@@ -213,6 +213,21 @@ export default {
           '0%': { top: '-100%' },
           '100%': { top: '100%' },
         },
+
+        /** Mobile Home — sparkline slot: micro drift (loading) + enter fade (real chart). */
+        'mh-spark-live-drift': {
+          '0%, 100%': { transform: 'translate3d(-0.75px, 0, 0)' },
+          '38%': { transform: 'translate3d(0.85px, -0.35px, 0)' },
+          '68%': { transform: 'translate3d(0.4px, 0.2px, 0)' },
+        },
+        'mh-spark-veil-breathe': {
+          '0%, 100%': { opacity: '0.45' },
+          '50%': { opacity: '0.78' },
+        },
+        'mh-spark-enter': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
       },
       
       animation: {
@@ -224,6 +239,10 @@ export default {
 
         /** Liquidity Block 8 — vertical “flow” line on accent cards */
         'pillar-line-scan': 'scan 5s ease-in-out infinite',
+
+        'mh-spark-live-drift': 'mh-spark-live-drift 3.4s ease-in-out infinite',
+        'mh-spark-veil-breathe': 'mh-spark-veil-breathe 3.1s ease-in-out infinite',
+        'mh-spark-enter': 'mh-spark-enter 220ms ease-out forwards',
 
         /** TradeInstrumentPage — crypto Block 1 globe */
         'crypto-intro-globe-drift': 'crypto-intro-globe-drift 7s ease-in-out infinite',

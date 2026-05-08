@@ -71,6 +71,9 @@ function App() {
   const [instrumentSelectTrigger, setInstrumentSelectTrigger] = useState<
     { symbol: string; seq: number } | undefined
   >(undefined);
+  const [homeSearchDelegateTrigger, setHomeSearchDelegateTrigger] = useState<
+    { query: string; seq: number } | undefined
+  >(undefined);
   /** Notification badge on Mobile Home header (TradingTerminal stays mounted underneath and pushes updates). */
   const [mobileHeaderUnreadCount, setMobileHeaderUnreadCount] = useState(0);
 
@@ -391,6 +394,7 @@ function App() {
               notificationsOpenTrigger={notificationsOpenTrigger}
               mobileTabTrigger={mobileTabTrigger}
               instrumentSelectTrigger={instrumentSelectTrigger}
+              homeSearchDelegateTrigger={homeSearchDelegateTrigger}
               onGoHome={() => updateCurrentPage('mobile-home')}
               mobileHomeOverlayActive={currentPage === 'mobile-home'}
               onUnreadCountChange={setMobileHeaderUnreadCount}
@@ -420,6 +424,12 @@ function App() {
                 language={language}
                 setLanguage={handleSetLanguage}
                 unreadCount={mobileHeaderUnreadCount}
+                onDelegateMobileSearch={(query) => {
+                  const seq = Date.now();
+                  setHomeSearchDelegateTrigger({ query, seq });
+                  setMobileTabTrigger({ tab: 'trade', seq });
+                  updateCurrentPage('terminal');
+                }}
                 onOpenTradeForSymbol={(symbol) => {
                   setInstrumentSelectTrigger({ symbol, seq: Date.now() });
                   setMobileTabTrigger({ tab: 'trade', seq: Date.now() });

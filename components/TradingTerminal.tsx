@@ -1,9 +1,10 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Heart, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock, FileText, HelpCircle } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock, FileText, HelpCircle } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
+import { WatchlistSparklineCell } from './trading/WatchlistSparklineCell';
 import { ConfirmDialog } from './trading/ConfirmDialog';
 import { Language } from '../App';
 import { translations, TradingTranslations } from '../translations';
@@ -35,6 +36,7 @@ import { FavoriteStarButton } from './TradingTerminal/FavoriteStarButton';
 import { MobileBottomNav } from './trading/MobileBottomNav';
 import { MobileTopBar } from './trading/MobileTopBar';
 import { MobileAssetPage } from './trading/MobileAssetPage';
+import { useInstrumentProfile } from '../hooks/trading/useInstrumentProfile';
 import {
   getPortfolioStyleMockAlerts,
   getPortfolioStyleMockClosedOrders,
@@ -127,32 +129,29 @@ interface WatchlistProfileModalProps {
 
 function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistProfileModalProps) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
-  const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { profile, available, loading, loadError } = useInstrumentProfile(symbol);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
-    const encoded = encodeURIComponent(symbol);
-    const token = localStorage.getItem('auth_token');
-    fetch(`${getServerUrl()}/api/instruments/${encoded}/profile`, {
-      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-    })
-      .then((r) => r.json().then((body) => ({ ok: r.ok, body })).catch(() => ({ ok: r.ok, body: null })))
-      .then(({ ok, body }: { ok: boolean; body: { profile?: Record<string, unknown>; available?: boolean } | null }) => {
-        const data = ok ? body : null;
-        setProfile(data?.profile ?? null);
-        if (!data?.profile) {
-          const msg = data?.available === false
-            ? (t.instStocksOnly || 'Detailed profile is only available for stocks.')
-            : (t.instNotAvailable || 'Profile not available for this instrument');
-          setError(msg);
-        }
-      })
-      .catch(() => setError(t.instLoadError || 'Failed to load'))
-      .finally(() => setLoading(false));
-  }, [symbol, language]);
+    const tr = translations[language]?.trading || translations['en'].trading;
+    if (loading) {
+      setError(null);
+      return;
+    }
+    if (loadError) {
+      setError(tr.instLoadError || 'Failed to load');
+      return;
+    }
+    if (!profile) {
+      setError(
+        available === false
+          ? (tr.instStocksOnly || 'Detailed profile is only available for stocks.')
+          : (tr.instNotAvailable || 'Profile not available for this instrument'),
+      );
+    } else {
+      setError(null);
+    }
+  }, [loading, profile, available, loadError, language]);
 
   const ip = {
     title: t.instProfileTitle || 'Instrument profile', name: t.instName || 'Name', sector: t.instSector || 'Sector',
@@ -382,6 +381,106 @@ function WatchlistProfileModal({ symbol, onClose, language = 'en' }: WatchlistPr
   );
 }
 
+function profileFieldString(v: unknown): string | null {
+  if (v == null) return null;
+  const s = String(v).trim();
+  return s.length > 0 ? s : null;
+}
+
+/** STEP J — Mobile-only Asset Info; same /profile contract as WatchlistProfileModal; no modal UX. */
+function MobileAssetInfoInline({ symbol, language }: { symbol: string; language: Language }) {
+  const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
+  const { profile, available, loading, loadError } = useInstrumentProfile(symbol);
+  const [descExpanded, setDescExpanded] = useState(false);
+
+  useEffect(() => {
+    setDescExpanded(false);
+  }, [symbol]);
+
+  if (loading || loadError) return null;
+  if (available === false) return null;
+  if (!profile) return null;
+
+  const desc = profileFieldString(profile.description);
+  const sector = profileFieldString(profile.sector);
+  const industry = profileFieldString(profile.industry);
+  const exchange = profileFieldString(profile.exchange);
+
+  if (!desc && !sector && !industry && !exchange) return null;
+
+  const descLong = Boolean(desc && desc.length > 220);
+  const ip = {
+    sector: t.instSector || 'Sector',
+    industry: t.instIndustry || 'Industry',
+    exchange: t.instExchange || 'Exchange',
+    description: t.instDescription || 'Description',
+  };
+
+  return (
+    <div className="tt-mobile-trade-info-stack">
+      <div className="tt-surface-divided">
+        <div className="px-3 pt-3 pb-2">
+          <h3 className="tt-modal-section-label">{t.assetInfoTitle}</h3>
+          <p className="tt-modal-body-muted text-[11px] mt-1 leading-snug">{t.assetInfoSubtitle}</p>
+        </div>
+
+        {desc ? (
+          <div className="px-3 py-2.5">
+            <span className="tt-order-dialog-label block mb-1.5">{ip.description}</span>
+            <div
+              className={cn(
+                'tt-mobile-asset-desc-box',
+                descLong &&
+                  (descExpanded
+                    ? 'tt-mobile-asset-desc-box--expanded'
+                    : 'tt-mobile-asset-desc-box--collapsed tt-mobile-asset-desc-box--fade'),
+              )}
+            >
+              <p
+                className={cn(
+                  'tt-modal-body-muted text-[13px] leading-relaxed',
+                  descLong && !descExpanded && 'line-clamp-4',
+                )}
+              >
+                {desc}
+              </p>
+            </div>
+            {descLong ? (
+              <button
+                type="button"
+                className="tt-mobile-asset-read-more"
+                onClick={() => setDescExpanded((v) => !v)}
+                aria-expanded={descExpanded}
+              >
+                {descExpanded ? t.showLess : t.readMore}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {sector ? (
+          <div className="px-3 tt-order-dialog-row">
+            <span className="tt-order-dialog-label">{ip.sector}</span>
+            <span className="tt-order-dialog-value break-words">{sector}</span>
+          </div>
+        ) : null}
+        {industry ? (
+          <div className="px-3 tt-order-dialog-row">
+            <span className="tt-order-dialog-label">{ip.industry}</span>
+            <span className="tt-order-dialog-value break-words">{industry}</span>
+          </div>
+        ) : null}
+        {exchange ? (
+          <div className="px-3 tt-order-dialog-row">
+            <span className="tt-order-dialog-label">{ip.exchange}</span>
+            <span className="tt-order-dialog-value break-words">{exchange}</span>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 interface TradingTerminalProps {
   user?: any;
   onLogout?: () => void;
@@ -399,6 +498,11 @@ interface TradingTerminalProps {
   mobileTabTrigger?: { tab: 'trade' | 'portfolio' | 'asset'; seq: number };
   /** Open trade tab with this symbol (e.g. Mobile Home market list). */
   instrumentSelectTrigger?: { symbol: string; seq: number };
+  /**
+   * Mobile Home search field: hand off query into existing watchlist search (single debounce/API path).
+   * Increment seq per delegate; viewport-guarded inside TradingTerminal.
+   */
+  homeSearchDelegateTrigger?: { query: string; seq: number };
   /** When true, MobileHomePage owns the mobile top bar; terminal must not render a second one. */
   mobileHomeOverlayActive?: boolean;
   /** Mirrors `unreadCount` for UI outside the terminal (e.g. Mobile Home header) while terminal stays mounted. */
@@ -1695,12 +1799,7 @@ async function fetchBarsInitialHistory(symbol: string): Promise<number[]> {
   }
 }
 
-/** Presentational only: subtle wave when histSeries is flat (UX fallback). */
-function generateFlatWavePath(): string {
-  return 'M 0,30 Q 25,28 50,30 T 100,30';
-}
-
-export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, mobileHomeOverlayActive = false, onUnreadCountChange }: TradingTerminalProps) {
+export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, homeSearchDelegateTrigger, mobileHomeOverlayActive = false, onUnreadCountChange }: TradingTerminalProps) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
@@ -3452,6 +3551,25 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mobileTabTrigger?.seq]);
 
+  /**
+   * Mobile Home → reuse watchlist search only (no second API/debounce pipeline).
+   * Runs after mobileTabTrigger layout effect when both fire in one gesture (declaration order).
+   */
+  useLayoutEffect(() => {
+    if (!homeSearchDelegateTrigger) return;
+    if (!isTerminalMobileViewport) return;
+    setShowPortfolioPanel(false);
+    setShowMobileAssetPage(false);
+    setShowMobileWatchlist(true);
+    setShowWatchlistSearch(true);
+    setWatchlistSearch(homeSearchDelegateTrigger.query);
+    const focusTimer = window.setTimeout(() => {
+      watchlistSearchInputRef.current?.focus();
+    }, 50);
+    return () => window.clearTimeout(focusTimer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeSearchDelegateTrigger?.seq]);
+
   /** Select instrument from Mobile Home (or similar) before showing chart */
   useEffect(() => {
     if (!instrumentSelectTrigger?.symbol?.trim()) return;
@@ -4456,6 +4574,92 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       category,
     };
   }, [selectedInstrument, instruments]);
+
+  /** Mobile Trade: data-only rows for lightweight Trading conditions (STEP H). */
+  const mobileTradingConditionsRows = useMemo(() => {
+    if (!selectedData) return [] as { key: string; label: string; value: string }[];
+    const rows: { key: string; label: string; value: string }[] = [];
+
+    const ms =
+      selectedData.marketStatus ??
+      (() => {
+        const raw = getMarketStatus(selectedData.category, selectedData.exchange);
+        return {
+          isOpen: raw.isOpen,
+          statusText: raw.isOpen ? t.marketStatus.open : t.marketStatus.closed,
+        };
+      })();
+    rows.push({
+      key: 'market',
+      label: t.tradingConditionsMarketStatus,
+      value: ms.statusText,
+    });
+
+    const sym = selectedData.name?.trim();
+    if (sym) {
+      rows.push({
+        key: 'symbol',
+        label: t.tradingConditionsSymbol,
+        value: sym,
+      });
+    }
+
+    const dn = selectedData.companyName?.trim();
+    if (dn && dn !== sym) {
+      rows.push({
+        key: 'displayName',
+        label: t.instName,
+        value: dn,
+      });
+    }
+
+    const cat = selectedData.category?.trim();
+    if (cat) {
+      const categoryMap: Record<string, string> = {
+        crypto: t.categoryCrypto || 'Crypto',
+        forex: t.categoryForex || 'Forex',
+        stock: t.categoryStock || 'Stocks',
+        etf: t.categoryEtf || 'ETF',
+        commodity: t.categoryCommodity || 'Commodities',
+        indices: t.categoryIndices || 'Indices',
+        bonds: t.categoryBonds || 'Bonds',
+      };
+      rows.push({
+        key: 'category',
+        label: t.tradingConditionsCategory,
+        value: categoryMap[cat] ?? cat,
+      });
+    }
+
+    const ex = selectedData.exchange?.trim();
+    if (ex) {
+      rows.push({
+        key: 'exchange',
+        label: t.tradingConditionsExchange,
+        value: ex,
+      });
+    }
+
+    const minQ = selectedData.minQuantity;
+    if (minQ != null && Number.isFinite(Number(minQ))) {
+      rows.push({
+        key: 'minQty',
+        label: t.tradingConditionsMinSize,
+        value: String(minQ),
+      });
+    }
+
+    const sess = selectedData.session?.trim();
+    if (sess) {
+      rows.push({
+        key: 'session',
+        label: t.tradingConditionsSession,
+        value: sess,
+      });
+    }
+
+    return rows;
+  }, [selectedData, t]);
 
   /** Цена выбранного инструмента для отображения (с учётом крипто/малых значений) */
   const selectedPriceNum = useMemo(() => {
@@ -6146,6 +6350,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     !showMobileAssetPage &&
     selectedData != null;
 
+  /** STEP I: true when chart+inline layout is visible but instrument list not hydrated yet (skeleton). */
+  const mobileTradePageInitialLoad =
+    showMobileTradeChartHeader && loadingInstruments && instruments.length === 0;
+
   const _mobileTradeHeaderBg = isDarkMode ? '#0f1419' : '#f8fafc';
 
   return (
@@ -6804,28 +7012,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               const statusText = marketStatus.isOpen ? t.marketStatus.open : t.marketStatus.closed;
               const histSeries = priceHistory.get(instrument.name);
 
-              const isFlat =
-                !!histSeries &&
-                histSeries.length > 1 &&
-                Math.abs(Math.max(...histSeries) - Math.min(...histSeries)) < 1e-8;
-
-              // isFlat = no real bar variation (placeholder or unsupported category)
-              // Show flat gray wave as fallback for all categories when real bars are unavailable
-              const sparkPath =
-                histSeries && histSeries.length > 1 && !isFlat
-                  ? generateChartPath(histSeries)
-                  : generateFlatWavePath();
-
-              const pctForSpark = parseFloat(instrument.changePercent);
-              const isPositiveTrend = Number.isFinite(pctForSpark) ? pctForSpark >= 0 : true;
-              const sparkColorClass = isFlat
-                ? 'text-gray-400'
-                : isPositiveTrend
-                  ? 'text-green-400'
-                  : 'text-red-400';
-
-              const sparkGradientId = `spark-${instrument.name.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-              
               // Получаем название категории для отображения
               const getCategoryLabel = (cat?: string) => {
                 if (!cat) return '';
@@ -6895,36 +7081,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         </div>
                       ) : null}
                     </div>
-                    <div className="mt-1.5 h-[28px] w-[107px] shrink-0">
-                      {sparkPath ? (
-                        <svg
-                          className={`h-[28px] w-[107px] shrink-0 ${sparkColorClass}`}
-                          viewBox="0 0 100 50"
-                          preserveAspectRatio="none"
-                          aria-hidden
-                        >
-                          <defs>
-                            <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
-                              <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
-                            </linearGradient>
-                          </defs>
-                          <path
-                            d={`${sparkPath} L 100,50 L 0,50 Z`}
-                            fill={`url(#${sparkGradientId})`}
-                          />
-                          <path
-                            d={sparkPath}
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            vectorEffect="non-scaling-stroke"
-                          />
-                        </svg>
-                      ) : null}
-                    </div>
+                    <WatchlistSparklineCell
+                      symbol={instrument.name}
+                      category={instrument.category}
+                      changePercent={instrument.changePercent}
+                      histSeries={histSeries}
+                    />
                     <div className="tt-watchlist-item-meta">
                       {instrument.high24h && instrument.low24h && (
                         <>
@@ -6951,9 +7113,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     >
                       {changeArrow}{instrument.changePercent}
                     </span>
-                    <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
-                        ● {statusText}
-                      </span>
+                          <span
+                            className={cn(
+                              'tt-market-badge',
+                              marketStatus.isOpen ? 'tt-market-badge--open' : 'tt-market-badge--closed',
+                            )}
+                          >
+                            {statusText}
+                          </span>
                   </div>
 
                   <div className="mt-0.5 flex shrink-0 flex-col items-end gap-1">
@@ -7315,7 +7482,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       aria-label={category.id === 'favorites' ? category.label : undefined}
                     >
                       {category.id === 'favorites' ? (
-                        <Heart className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} aria-hidden />
+                        <Star className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} aria-hidden />
                       ) : (
                         category.label
                       )}
@@ -7389,28 +7556,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
                     const statusText = marketStatus.isOpen ? t.marketStatus.open : t.marketStatus.closed;
                     const histSeries = priceHistory.get(instrument.name);
-
-                    const isFlat =
-                      !!histSeries &&
-                      histSeries.length > 1 &&
-                      Math.abs(Math.max(...histSeries) - Math.min(...histSeries)) < 1e-8;
-
-                    // isFlat = no real bar variation; flat wave as universal fallback
-                    const noBarsCategory = ['commodity', 'indices', 'etf'].includes((instrument.category || '').toLowerCase());
-                    const sparkPath =
-                      histSeries && histSeries.length > 1 && !isFlat
-                        ? generateChartPath(histSeries)
-                        : generateFlatWavePath();
-
-                    const pctForSpark = parseFloat(instrument.changePercent);
-                    const isPositiveTrend = Number.isFinite(pctForSpark) ? pctForSpark >= 0 : true;
-                    const sparkColorClass = isFlat
-                      ? 'text-gray-400'
-                      : isPositiveTrend
-                        ? 'text-green-400'
-                        : 'text-red-400';
-
-                    const sparkGradientId = `spark-${instrument.name.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
                     const getCategoryLabel = (cat?: string) => {
                       if (!cat) return '';
@@ -7494,36 +7639,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               </div>
                             ) : null}
                           </div>
-                          <div className="mt-1.5 h-[28px] w-[107px] shrink-0">
-                            {sparkPath ? (
-                              <svg
-                                className={`h-[28px] w-[107px] shrink-0 ${sparkColorClass}`}
-                                viewBox="0 0 100 50"
-                                preserveAspectRatio="none"
-                                aria-hidden
-                              >
-                                <defs>
-                                  <linearGradient id={sparkGradientId} x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor="currentColor" stopOpacity={0.25} />
-                                    <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
-                                  </linearGradient>
-                                </defs>
-                                <path
-                                  d={`${sparkPath} L 100,50 L 0,50 Z`}
-                                  fill={`url(#${sparkGradientId})`}
-                                />
-                                <path
-                                  d={sparkPath}
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth={2}
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  vectorEffect="non-scaling-stroke"
-                                />
-                              </svg>
-                            ) : null}
-                          </div>
+                          <WatchlistSparklineCell
+                            symbol={instrument.name}
+                            category={instrument.category}
+                            changePercent={instrument.changePercent}
+                            histSeries={histSeries}
+                          />
                           <div className="tt-watchlist-item-meta">
                             {instrument.high24h && instrument.low24h && (
                               <>
@@ -7549,8 +7670,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           >
                             {changeArrowMobile}{instrument.changePercent}
                           </span>
-                          <span className={marketStatus.isOpen ? 'tt-watchlist-item-meta-status--open' : 'tt-watchlist-item-meta-status--closed'}>
-                            ● {statusText}
+                          <span
+                            className={cn(
+                              'tt-market-badge',
+                              marketStatus.isOpen ? 'tt-market-badge--open' : 'tt-market-badge--closed',
+                            )}
+                          >
+                            {statusText}
                           </span>
                         </div>
 
@@ -7688,6 +7814,44 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
           {/* Mobile trade+chart: Buy + qty/summary in document flow (order panel hides duplicate blocks on narrow viewports). */}
           {showMobileTradeChartHeader ? (
+            <>
+            {mobileTradePageInitialLoad ? (
+              <div
+                className="tt-mobile-trade-inline md:hidden shrink-0 bg-base border-t border-gray-200/55 dark:border-white/[0.06]"
+                aria-busy="true"
+              >
+                <div className="tt-mobile-trade-inline__cta">
+                  <div className="tt-mobile-trade-skeleton__cta-bar" aria-hidden />
+                </div>
+                <div className="tt-mobile-trade-inline__body">
+                  <div className="tt-mobile-trade-skeleton__shell" aria-hidden>
+                    <div className="tt-mobile-trade-skeleton__row">
+                      <div className="tt-mobile-trade-skeleton__chip" />
+                      <div className="tt-mobile-trade-skeleton__chip tt-mobile-trade-skeleton__chip--short" />
+                    </div>
+                    <div className="tt-mobile-trade-skeleton__bar" />
+                    <div className="tt-mobile-trade-skeleton__quick-row">
+                      {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="tt-mobile-trade-skeleton__pill" />
+                      ))}
+                    </div>
+                    <div className="tt-mobile-trade-skeleton__bar tt-mobile-trade-skeleton__bar--sm" />
+                  </div>
+                  <div className="tt-surface-divided" aria-hidden>
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="tt-mobile-trade-skeleton__line-row">
+                        <div className="tt-mobile-trade-skeleton__line-label" />
+                        <div className="tt-mobile-trade-skeleton__line-value" />
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    className="tt-mobile-trade-skeleton__bar tt-mobile-trade-skeleton__bar--sm max-w-full opacity-70"
+                    aria-hidden
+                  />
+                </div>
+              </div>
+            ) : (
             <div className="tt-mobile-trade-inline md:hidden shrink-0 bg-base border-t border-gray-200/55 dark:border-white/[0.06]">
               <div className="tt-mobile-trade-inline__cta">
                 {selectedData ? (
@@ -7883,6 +8047,57 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   })()
                 : null}
             </div>
+            )}
+            {mobileTradePageInitialLoad ? (
+              <div className="tt-mobile-trade-info-stack space-y-3">
+                <div className="tt-mobile-trade-skeleton__card" aria-hidden>
+                  <div className="px-3 pt-3 pb-2">
+                    <div className="tt-mobile-trade-skeleton__section-title" />
+                  </div>
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="tt-mobile-trade-skeleton__line-row">
+                      <div className="tt-mobile-trade-skeleton__line-label" />
+                      <div className="tt-mobile-trade-skeleton__line-value" />
+                    </div>
+                  ))}
+                </div>
+                <div className="tt-mobile-trade-skeleton__card" aria-hidden>
+                  <div className="px-3 pt-3 pb-2">
+                    <div className="tt-mobile-trade-skeleton__section-title tt-mobile-trade-skeleton__section-title--narrow" />
+                  </div>
+                  {[1, 2].map((i) => (
+                    <div key={i} className="tt-mobile-trade-skeleton__line-row">
+                      <div className="tt-mobile-trade-skeleton__line-label" />
+                      <div className="tt-mobile-trade-skeleton__line-value" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : selectedData && mobileTradingConditionsRows.length > 0 ? (
+              <div className="tt-mobile-trade-info-stack">
+                <div className="tt-surface-divided">
+                  <div className="px-3 pt-3 pb-1">
+                    <h3 className="tt-modal-section-label">{t.tradingConditionsTitle}</h3>
+                  </div>
+                  {mobileTradingConditionsRows.map((row) => (
+                    <div key={row.key} className="px-3 tt-order-dialog-row">
+                      <span className="tt-order-dialog-label">{row.label}</span>
+                      <span className="tt-order-dialog-value break-words">{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : selectedData && mobileTradingConditionsRows.length === 0 ? (
+              <div className="tt-mobile-trade-info-stack">
+                <p className="tt-modal-body-muted text-center text-[12px] py-1.5 px-1">
+                  {t.tradingConditionsEmptyHint}
+                </p>
+              </div>
+            ) : null}
+            {showMobileTradeChartHeader && !mobileTradePageInitialLoad && selectedInstrument ? (
+              <MobileAssetInfoInline symbol={selectedInstrument} language={language} />
+            ) : null}
+            </>
           ) : null}
         </div>
 
