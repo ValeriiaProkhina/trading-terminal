@@ -255,7 +255,6 @@ export function MobileHomeMarketTabs({
                 type="button"
                 onClick={() => setActive(tab.id)}
                 className={`shrink-0 rounded-lg px-2.5 py-2 text-[13px] font-medium outline-none transition-colors
-                  hover:bg-gray-100/70 dark:hover:bg-[var(--tt-hover-bg)]
                   active:scale-[var(--tt-press-scale,0.985)] active:opacity-90
                   focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)]
                   focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base

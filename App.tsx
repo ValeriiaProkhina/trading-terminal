@@ -369,9 +369,9 @@ function App() {
           */}
           <div
             aria-hidden={currentPage === 'mobile-home' || undefined}
-            // HTML inert — WebKit/iOS; @types/react 18 JSX omits it
-            // @ts-expect-error — inert on div
-            inert={currentPage === 'mobile-home' ? true : undefined}
+            // HTML inert — WebKit/iOS. React 18: use '' not true (avoids non-boolean attribute warning).
+            // @ts-expect-error — inert on div; @types/react 18 omits it
+            inert={currentPage === 'mobile-home' ? '' : undefined}
             style={
               currentPage === 'mobile-home'
                 ? {
@@ -404,9 +404,9 @@ function App() {
             <div
               className="tt-mobile-home-overlay fixed inset-0 z-[200] md:hidden flex flex-col"
               aria-hidden={currentPage === 'terminal' || undefined}
-              // HTML inert — WebKit/iOS; @types/react 18 JSX omits it
-              // @ts-expect-error — inert on div
-              inert={currentPage === 'terminal' ? true : undefined}
+              // HTML inert — WebKit/iOS. React 18: use '' not true (avoids non-boolean attribute warning).
+              // @ts-expect-error — inert on div; @types/react 18 omits it
+              inert={currentPage === 'terminal' ? '' : undefined}
               style={{
                 backgroundColor: isDarkMode ? '#0f1419' : '#f8fafc',
                 willChange: 'opacity',

@@ -156,7 +156,7 @@ export function InstrumentLogo({
       const [c1, c2] = symbolGradient(symbol);
       return (
         <div
-          className={`flex h-full w-full min-h-0 min-w-0 shrink-0 items-center justify-center rounded-full font-bold tracking-tight text-white ${className}`}
+          className={`flex shrink-0 items-center justify-center rounded-full font-bold tracking-tight text-white ${className}`}
           style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}
         >
           {tier3Text}
@@ -203,7 +203,7 @@ export function InstrumentLogo({
     const [c1, c2] = symbolGradient(symbol);
     return (
       <div
-        className={`flex h-full w-full min-h-0 min-w-0 shrink-0 items-center justify-center rounded-full font-bold uppercase tracking-tight text-white ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-full font-bold uppercase tracking-tight text-white ${className}`}
         style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}
       >
         {symbolTwoLetter(symbol)}

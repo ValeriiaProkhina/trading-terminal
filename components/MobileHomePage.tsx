@@ -7,7 +7,6 @@ import { MobileHomeBalanceCard } from './MobileHomeBalanceCard';
 import { MobileHomeMarketTabs } from './MobileHomeMarketTabs';
 import { MobileHomeFeaturedRow } from './MobileHomeFeaturedRow';
 import { MobileHomeFavoriteRow } from './MobileHomeFavoriteRow';
-import { MobileHomePositionsBlock } from './MobileHomePositionsBlock';
 import { MobileHomePortfolioPreview } from './MobileHomePortfolioPreview';
 import { MobileHomeOnboardingCard } from './MobileHomeOnboardingCard';
 import { translations } from '../translations';
@@ -19,48 +18,6 @@ import {
   Search,
   Flame,
 } from 'lucide-react';
-
-/** Deposit / Trade / Portfolio tiles — matches watchlist card interaction tokens. */
-const MOBILE_HOME_QUICK_ACTION_BTN =
-  'group flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px] rounded-xl ' +
-
-  /* BASE */
-  'bg-white/90 dark:bg-white/[0.03] ' +
-  'border border-gray-200/70 dark:border-white/[0.06] ' +
-
-  /* LIGHT DEPTH */
-  'shadow-[0_2px_6px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.6)] ' +
-  'dark:shadow-none ' +
-
-  'transition-all duration-200 ' +
-
-  /* HOVER — як category/watchlist */
-  'hover:bg-gray-100/80 dark:hover:bg-[var(--tt-hover-bg)] ' +
-  'hover:border-gray-300/70 dark:hover:border-white/10 ' +
-  'hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] dark:hover:shadow-none ' +
-
-  /* OPTIONAL micro-lift */
-  'hover:-translate-y-[1px] active:translate-y-0 ' +
-
-  /* PRESS */
-  'active:scale-[var(--tt-press-scale,0.985)] ' +
-
-  /* FOCUS */
-  'focus-visible:outline-none focus-visible:ring-2 ' +
-  'focus-visible:ring-[var(--interactive-focus-ring)] ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-white ' +
-  'dark:focus-visible:ring-offset-base ' +
-  'focus-visible:border-gray-300/60 dark:focus-visible:border-white/10';
-
-const MOBILE_HOME_QUICK_ACTION_ICON_WRAP =
-  'flex items-center justify-center w-9 h-9 rounded-lg ' +
-  'bg-white/[0.12] dark:bg-white/[0.06] transition-colors duration-200 ' +
-  'group-hover:bg-white/[0.18] dark:group-hover:bg-[var(--tt-hover-accent-bg)]';
-
-const MOBILE_HOME_QUICK_ACTION_LABEL =
-  'text-[12px] font-medium text-gray-700 dark:text-white/65 text-center';
-
-const MOBILE_HOME_QUICK_ACTION_ICON = 'h-[18px] w-[18px] text-gray-700 dark:text-white/80';
 
 interface MobileHomePageProps {
   /** Same as TradingTerminal / App theme — required for iOS top shell repaint. */
@@ -218,37 +175,31 @@ export function MobileHomePage({
 
         {/* 7 ── Quick actions */}
         <div className="grid grid-cols-3 gap-3">
-          <button type="button" onClick={() => setShowDeposit(true)} className={MOBILE_HOME_QUICK_ACTION_BTN}>
-            <div className={MOBILE_HOME_QUICK_ACTION_ICON_WRAP}>
-              <Wallet className={MOBILE_HOME_QUICK_ACTION_ICON} />
+          <button type="button" onClick={() => setShowDeposit(true)} className="group tt-mobile-home-quick-action-btn">
+            <div className="tt-mobile-home-quick-action-icon-wrap">
+              <Wallet className="tt-mobile-home-quick-action-icon" />
             </div>
-            <span className={MOBILE_HOME_QUICK_ACTION_LABEL}>
+            <span className="tt-mobile-home-quick-action-label">
               {t?.deposit?.depositTitle ?? 'Deposit'}
             </span>
           </button>
 
-          <button type="button" onClick={() => onGoToTerminal('trade')} className={MOBILE_HOME_QUICK_ACTION_BTN}>
-            <div className={MOBILE_HOME_QUICK_ACTION_ICON_WRAP}>
-              <LineChart className={MOBILE_HOME_QUICK_ACTION_ICON} />
+          <button type="button" onClick={() => onGoToTerminal('trade')} className="group tt-mobile-home-quick-action-btn">
+            <div className="tt-mobile-home-quick-action-icon-wrap">
+              <LineChart className="tt-mobile-home-quick-action-icon" />
             </div>
-            <span className={MOBILE_HOME_QUICK_ACTION_LABEL}>Trade</span>
+            <span className="tt-mobile-home-quick-action-label">{t.navTrade}</span>
           </button>
 
-          <button type="button" onClick={() => onGoToTerminal('portfolio')} className={MOBILE_HOME_QUICK_ACTION_BTN}>
-            <div className={MOBILE_HOME_QUICK_ACTION_ICON_WRAP}>
-              <Briefcase className={MOBILE_HOME_QUICK_ACTION_ICON} />
+          <button type="button" onClick={() => onGoToTerminal('portfolio')} className="group tt-mobile-home-quick-action-btn">
+            <div className="tt-mobile-home-quick-action-icon-wrap">
+              <Briefcase className="tt-mobile-home-quick-action-icon" />
             </div>
-            <span className={MOBILE_HOME_QUICK_ACTION_LABEL}>Portfolio</span>
+            <span className="tt-mobile-home-quick-action-label">{t.navPortfolio}</span>
           </button>
         </div>
 
-        {/* 8 ── Open Positions (renders nothing when no positions) */}
-        <MobileHomePositionsBlock
-          onInstrumentClick={onOpenTradeForSymbol}
-          onSeeAll={() => onGoToTerminal('portfolio')}
-        />
-
-        {/* 9 ── Market tabs (existing) */}
+        {/* 8 ── Market tabs (existing) */}
         <MobileHomeMarketTabs
           language={language}
           onInstrumentClick={onOpenTradeForSymbol}

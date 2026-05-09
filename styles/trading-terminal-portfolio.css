@@ -7,8 +7,8 @@
   }
   .tt-portfolio-shell {
     @apply relative isolate flex-1 min-h-0 flex flex-col overflow-hidden
-    border-l border-gray-200/80 dark:border-white/[0.08]
-    max-md:bg-base max-md:dark:bg-base
+    border-l border-l-[color:var(--border-subtle)]
+    max-md:bg-[var(--bg-base)]
     md:bg-white/[0.04] md:dark:bg-white/[0.02];
   }
 
@@ -41,66 +41,115 @@
     bg-white/[0.03] dark:bg-white/[0.02]
 
     /* Mobile: outer scroll + hairline like tt-mobile-category-tabs; row is .tt-portfolio-tabs-inner */
-    max-md:block max-md:px-3 max-md:pt-2 max-md:pb-3 max-md:overflow-x-auto
+    max-md:block max-md:px-3 max-md:pt-2.5 max-md:pb-3 max-md:overflow-x-auto
     max-md:min-w-0
     max-md:border-b-0 max-md:bg-transparent max-md:dark:bg-transparent
     max-md:after:pointer-events-none max-md:after:absolute max-md:after:left-3 max-md:after:right-3
     max-md:after:bottom-0 max-md:after:h-px
-    max-md:after:bg-black/[0.06] max-md:dark:after:bg-white/[0.08]
-    max-md:after:content-[''];
+    max-md:after:bg-[color:var(--border-subtle)]
+    max-md:after:content-['']
+    max-md:after:opacity-70;
   }
 
-  /** One row: desktop splits width; mobile min-w-max + gap like tt-mobile-category-tabs-inner */
+  /** One row: desktop splits width; mobile gap matches MobileHomeMarketTabs (gap-5). */
   .tt-portfolio-tabs-inner {
     @apply relative flex min-h-0 min-w-0 w-full flex-1 flex-row
-    max-md:inline-flex max-md:w-max max-md:min-w-max max-md:flex-nowrap max-md:gap-4 max-md:items-center;
+    max-md:inline-flex max-md:w-max max-md:min-w-max max-md:flex-nowrap max-md:items-center max-md:gap-5;
   }
 
   .tt-portfolio-tab {
-    @apply relative flex-1 px-4 py-3 text-sm
+    @apply relative flex-1 px-4 py-3 text-sm outline-none
   
     text-gray-500 dark:text-gray-400
-    transition-all duration-200
+    transition-colors duration-200 ease-out
 
     max-md:inline-flex max-md:flex-none max-md:shrink-0 max-md:items-center max-md:justify-center
-    max-md:gap-1.5 max-md:px-1 max-md:py-2 max-md:font-normal
-    max-md:text-sm max-md:text-gray-500 max-md:dark:text-gray-400
+    max-md:gap-1.5 max-md:rounded-lg max-md:px-2.5 max-md:py-2 max-md:font-medium
+    max-md:text-[13px] max-md:text-gray-600 max-md:dark:text-white/55
+    max-md:active:scale-[var(--tt-press-scale,0.985)] max-md:active:opacity-90
     max-md:transition-colors max-md:duration-200
-    max-md:active:opacity-75;
+    max-md:focus-visible:ring-2 max-md:focus-visible:ring-[var(--interactive-focus-ring)]
+    max-md:focus-visible:ring-offset-2 max-md:focus-visible:ring-offset-white max-md:dark:focus-visible:ring-offset-base;
   }
 
   .tt-portfolio-tab--active {
-    @apply text-black dark:text-white font-medium;
+    @apply text-gray-900 dark:text-white font-medium;
   }
 
   .tt-portfolio-tab--inactive {
-    @apply font-normal hover:text-black dark:hover:text-white;
+    @apply font-normal
+      max-md:text-gray-600 max-md:dark:text-white/55
+      hover:text-gray-900 dark:hover:text-white;
+  }
+
+  /* Same as global .tt-mobile-tab-indicator (TradingTerminal) — not gray border-mix. */
+  .tt-portfolio-tabs .tt-mobile-tab-indicator {
+    height: 2px;
+    border-radius: 9999px;
+    background-color: rgb(17 24 39 / 0.75);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    opacity: 1;
+  }
+
+  .dark .tt-portfolio-tabs .tt-mobile-tab-indicator {
+    background-color: rgb(255 255 255 / 0.7);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   }
 
   .tt-portfolio-tab-badge {
-    @apply ml-2 px-1.5 py-0.5 rounded-md text-[10px] font-medium
-  
-    bg-primary/15
-    text-primary
-  
-    dark:text-primary-outline
+    @apply ml-2 shrink-0 inline-flex items-center justify-center min-w-[1.125rem] min-h-[1.125rem] px-1 py-px text-[10px] font-semibold tabular-nums rounded-md
+      max-md:ml-1;
+    border: 1px solid color-mix(in srgb, var(--border-strong) 44%, var(--border-subtle));
+    background-color: color-mix(in srgb, var(--bg-elevated) 64%, var(--bg-surface));
+    color: color-mix(in srgb, var(--foreground) 94%, var(--border-strong));
+  }
 
-    max-md:ml-0;
+  .dark .tt-portfolio-tab-badge {
+    background-color: color-mix(in srgb, var(--bg-elevated) 52%, var(--bg-base));
+    border-color: color-mix(in srgb, var(--border-strong) 38%, var(--border-subtle));
+    color: color-mix(in srgb, var(--foreground) 93%, transparent);
   }
 
   .tt-portfolio-toolbar {
-    @apply px-3 py-2.5 flex flex-col gap-2 max-md:gap-3
+    @apply px-3 py-2.5 flex flex-col gap-2 max-md:gap-2 max-md:py-2 max-md:pb-2.5
   
-    md:flex-row md:items-center md:justify-between
+    md:flex-row md:flex-wrap md:items-center md:justify-start md:gap-x-3 md:gap-y-2 md:py-2.5 md:pb-2.5
   
-    border-b border-black/[0.04] dark:border-white/[0.06]
+    border-b border-b-[color:var(--border-subtle)]
   
-    max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
-    md:bg-white/80 md:dark:bg-dark-primary/80 md:backdrop-blur-sm;
+    bg-[color-mix(in_srgb,var(--bg-surface)_66%,var(--bg-base))] backdrop-blur-none
+    max-md:rounded-b-lg;
   }
 
-  .tt-portfolio-toolbar > div:first-child {
-    @apply max-md:order-2 max-md:w-full max-md:min-w-0;
+  /* Mobile: summary → expand (trades only) → label + [select | PDF]. Desktop: expand hoisted; label + select + PDF in one filter row (select-pdf md:contents). */
+  .tt-portfolio-toolbar-summary {
+    @apply w-full min-w-0
+      md:order-2 md:w-auto md:shrink-0;
+  }
+
+  .tt-portfolio-toolbar-actions {
+    @apply flex w-full min-w-0 flex-row items-center justify-start gap-3
+      md:contents;
+  }
+
+  .tt-portfolio-toolbar-expand-wrap {
+    @apply flex min-w-0 shrink-0 items-center
+      md:order-1 md:mr-auto;
+  }
+
+  .tt-portfolio-toolbar-filters {
+    @apply w-full min-w-0
+      md:order-3 md:w-auto md:shrink md:max-w-[min(100%,26rem)];
+  }
+
+  .tt-portfolio-filter-select-pdf {
+    @apply flex w-full min-w-0 flex-row items-center gap-2
+  
+      md:contents md:gap-0;
+  }
+
+  .tt-portfolio-toolbar:not(:has(.tt-portfolio-toolbar-expand-wrap)) .tt-portfolio-toolbar-filters {
+    @apply md:ml-auto;
   }
 
   .tt-portfolio-expand-label {
@@ -108,9 +157,11 @@
   
       text-sm font-medium leading-snug
   
-      text-gray-700 dark:text-gray-300
+      text-gray-600 dark:text-gray-400
   
-      hover:text-gray-900 dark:hover:text-gray-100;
+      hover:text-gray-900 dark:hover:text-gray-200
+  
+      max-md:text-[13px] max-md:font-normal max-md:text-gray-500 max-md:dark:text-gray-500;
   }
 
   .tt-portfolio-checkbox {
@@ -118,9 +169,9 @@
   
       w-[18px] h-[18px] rounded-md
   
-      border border-gray-300 dark:border-white/[0.22]
+      border border-gray-300/90 dark:border-white/[0.14]
   
-      bg-white dark:bg-white/[0.06]
+      bg-white dark:bg-white/[0.05]
   
       transition-colors duration-200
   
@@ -150,46 +201,54 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   }
 
-  .tt-portfolio-toolbar-right {
-    @apply w-full max-md:contents
-  
-      md:flex md:flex-row md:items-center md:justify-end md:gap-4 md:w-auto;
-  }
-
   .tt-portfolio-pl-summary {
-    @apply text-sm font-semibold whitespace-normal md:whitespace-nowrap
+    @apply block text-sm font-semibold whitespace-normal md:whitespace-nowrap
   
-      max-md:order-1 max-md:w-full max-md:min-w-0 max-md:leading-snug
-      max-md:pb-2.5 max-md:border-b max-md:border-black/[0.04] max-md:dark:border-white/[0.06]
+      w-full max-md:min-w-0 max-md:leading-snug max-md:text-[15px]
+      max-md:pb-2.5 max-md:mb-px max-md:border-b max-md:border-b-[color:var(--border-subtle)]
   
-      md:order-none md:border-0 md:pb-0;
+      md:inline md:w-auto md:border-0 md:pb-0 md:text-[13px] md:font-semibold md:leading-snug;
   }
 
   .tt-portfolio-pl-summary--green {
-    @apply text-green-600;
+    @apply text-emerald-800 dark:text-emerald-400;
   }
 
   .tt-portfolio-pl-summary--red {
-    @apply text-red-600;
+    @apply text-red-800 dark:text-red-400;
   }
 
   .tt-portfolio-net-pl-sub {
-    @apply ml-1 text-xs font-medium opacity-90;
+    @apply ml-1 text-xs font-medium tabular-nums opacity-90 md:ml-1.5 md:text-[11px] md:font-medium md:opacity-80;
+  }
+
+  .tt-portfolio-pl-summary--green .tt-portfolio-net-pl-sub {
+    @apply text-emerald-700 opacity-85 dark:text-emerald-400/80 dark:opacity-95;
+  }
+
+  .tt-portfolio-pl-summary--red .tt-portfolio-net-pl-sub {
+    @apply text-red-700 opacity-85 dark:text-red-400/80 dark:opacity-95;
   }
 
   .tt-portfolio-filter-row {
-    @apply flex flex-col gap-1 w-full max-md:order-3 max-md:min-w-0
+    @apply flex w-full min-w-0 flex-col gap-1
   
-    md:flex-row md:items-center md:gap-2 md:w-auto md:order-none;
+      max-md:gap-1.5
+  
+    md:flex-row md:items-center md:gap-2 md:w-auto;
   }
 
   .tt-portfolio-filter-label {
-    @apply text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap;
+    @apply text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap
+  
+      max-md:text-[11px] max-md:font-medium max-md:text-gray-500 max-md:dark:text-gray-500
+      max-md:leading-none max-md:pt-px max-md:opacity-[0.82]
+      md:text-[11px] md:font-medium md:text-gray-500 md:dark:text-gray-400 md:opacity-90;
   }
 
   /* Same stack as withdrawal: tt-wd-input → tt-profile-edit-field; select gets chevron + pr-10 */
   .tt-portfolio-filter-select {
-    @apply tt-wd-input w-full md:w-[140px];
+    @apply tt-wd-input min-w-0 max-md:flex-1 md:w-[140px];
   }
 
   select.tt-portfolio-filter-select {
@@ -205,29 +264,46 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 
+  /**
+   * Match profile menu fields (`.tt-profile-edit-section .tt-profile-edit-field:focus`):
+   * outer mint/green ring — not base `.tt-profile-input` inset focus on md.
+   */
+  select.tt-portfolio-filter-select:focus {
+    outline: none !important;
+    border-color: transparent !important;
+    background-color: #fff !important;
+    box-shadow: 0 0 0 2px rgb(3 89 74 / 0.3) !important;
+  }
+
+  .dark select.tt-portfolio-filter-select:focus {
+    background-color: rgb(255 255 255 / 0.05) !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 2px rgb(100 241 187 / 0.7) !important;
+  }
+
   /* Align with trading-terminal outline controls (e.g. tt-order-panel-step-btn, tt-sub-card borders, watchlist focus ring). */
   /* Match tt-wd-input / tt-profile-input: py-2 px-3 text-[11px] rounded-lg so height matches .tt-portfolio-filter-select. */
   .tt-portfolio-pdf-btn {
-    @apply flex items-center w-full justify-center gap-1.5 max-md:order-4
+    @apply flex max-md:inline-flex max-md:min-h-[2.25rem] max-md:min-w-9 max-md:shrink-0 max-md:px-2 max-md:py-0
+    min-h-9 w-auto shrink-0 items-center justify-center gap-1.5
 
-    md:order-none md:w-auto md:justify-start px-3 py-2 text-[11px] font-medium rounded-lg
+    md:w-auto md:justify-start px-2.5 py-1.5 md:px-3 md:py-2 text-[11px] font-medium rounded-lg
 
-    text-gray-700 dark:text-gray-300
+    text-gray-500 dark:text-gray-400
 
-    max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
-    md:bg-white/80 md:dark:bg-white/[0.04] md:backdrop-blur-sm
+    bg-transparent backdrop-blur-none
 
-    border border-black/[0.06] dark:border-white/[0.08]
+    border border-transparent max-md:border-transparent md:border-[color:var(--border-subtle)]
 
-    hover:bg-primary/[0.05] dark:hover:bg-primary-outline/[0.08]
-    hover:text-gray-900 dark:hover:text-gray-100
+    hover:bg-[var(--interactive-hover)] hover:border-[color:var(--border-subtle)]
+    hover:text-gray-800 dark:hover:text-gray-200
 
     focus-visible:outline-none
     focus-visible:ring-2
     focus-visible:ring-primary/40
     dark:focus-visible:ring-primary-outline/50
 
-    transition-all duration-200
+    transition-[background-color,border-color,color] duration-200 ease-out
 
     disabled:opacity-50 disabled:pointer-events-none;
   }
@@ -241,48 +317,157 @@
   }
 
   .tt-portfolio-scroll {
-    @apply flex-1 min-h-0 overflow-y-auto;
+    @apply flex-1 min-h-0 overflow-y-auto max-md:pt-2.5;
   }
 
   .tt-portfolio-empty {
-    @apply px-4 py-8 text-center text-gray-500 dark:text-gray-500;
+    @apply px-4 py-8 max-md:py-10 text-center text-gray-500 dark:text-gray-500;
+  }
+
+  .tt-portfolio-empty p {
+    @apply mx-auto max-w-[20rem] text-sm max-md:text-[13px] leading-relaxed text-gray-600 dark:text-gray-400
+      max-md:opacity-[0.88];
   }
 
   .tt-portfolio-section-pad {
-    @apply px-3 py-2 md:px-4;
+    @apply px-3 py-2 md:px-4 max-md:py-2.5;
   }
 
+  /* Mobile groups: softer shell, clearer separation between instruments (Trades list).
+   * Expanded state: :has(.tt-portfolio-summary-band) — summary only renders when expanded. */
   .tt-portfolio-instrument-block {
-    @apply border-b border-black/[0.04] dark:border-white/[0.06];
+    @apply max-md:mb-2.5 max-md:overflow-hidden max-md:rounded-xl
+      max-md:bg-[color-mix(in_srgb,var(--bg-surface)_9%,var(--bg-base))]
+      md:mb-2;
+  }
+
+  .tt-portfolio-instrument-block:last-child {
+    @apply max-md:mb-0 max-md:pb-3 md:mb-0;
+  }
+
+  /** Calmer hairline on mobile; desktop unchanged via md: override below */
+  @media (max-width: 767px) {
+    .tt-portfolio-instrument-header {
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 72%, transparent);
+    }
+
+    .tt-portfolio-summary-band {
+      border-top-color: color-mix(in srgb, var(--border-subtle) 55%, transparent);
+    }
+
+    .dark .tt-portfolio-instrument-header {
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 85%, transparent);
+    }
+
+    .dark .tt-portfolio-summary-band {
+      border-top-color: color-mix(in srgb, var(--border-subtle) 65%, transparent);
+    }
+
+    .tt-portfolio-instrument-header:hover {
+      border-bottom-color: color-mix(in srgb, var(--border-strong) 36%, var(--border-subtle));
+    }
+  }
+
+  /* Collapsed: flatter “section row”; expanded: slightly lifted active context (mobile). */
+  .tt-portfolio-instrument-block:not(:has(.tt-portfolio-summary-band)) .tt-portfolio-instrument-header {
+    @apply max-md:bg-[color-mix(in_srgb,var(--bg-surface)_6%,var(--bg-base))]
+      max-md:hover:bg-[color-mix(in_srgb,var(--bg-surface)_11%,var(--bg-base))];
+  }
+
+  .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-instrument-header {
+    @apply max-md:bg-[color-mix(in_srgb,var(--bg-surface)_16%,var(--bg-base))]
+      max-md:border-b-[color:color-mix(in_srgb,var(--border-subtle)_88%,transparent)]
+      max-md:hover:bg-[color-mix(in_srgb,var(--bg-surface)_20%,var(--bg-base))];
   }
 
   .tt-portfolio-instrument-header {
-    @apply px-3 py-3 md:px-4 cursor-pointer flex items-center justify-between flex-wrap gap-2
+    @apply px-3 py-2.5 md:py-[0.7rem] md:px-4 cursor-pointer
   
-      max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
-      md:bg-white/75 md:dark:bg-white/[0.03] md:backdrop-blur-sm
+      max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto_auto] max-md:items-center
+      max-md:gap-x-2.5 max-md:gap-y-0 max-md:py-[0.7rem]
   
-      border-b border-black/[0.04] dark:border-white/[0.06]
+      md:flex md:items-center md:justify-between md:flex-wrap md:gap-x-2 md:gap-y-1.5
   
-      hover:bg-primary/[0.03] dark:hover:bg-primary-outline/[0.06]
+      bg-[var(--bg-surface)] max-md:backdrop-blur-none
+      md:backdrop-blur-none
   
-      transition-colors duration-200;
+      border-b border-b-[color:var(--border-subtle)]
+  
+      hover:bg-[var(--bg-hover)]
+      hover:border-b-[color:var(--border-strong)]
+  
+      transition-[background-color,border-color] duration-200 md:duration-300 ease-out;
+  }
+
+  .dark .tt-portfolio-instrument-block:not(:has(.tt-portfolio-summary-band)) .tt-portfolio-instrument-header {
+    @apply max-md:hover:bg-[color-mix(in_srgb,var(--bg-elevated)_42%,var(--bg-base))];
+  }
+
+  .dark .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-instrument-header {
+    @apply max-md:hover:bg-[color-mix(in_srgb,var(--bg-surface)_22%,var(--bg-base))];
+  }
+
+  .tt-portfolio-instrument-header > div:first-child {
+    @apply max-md:min-w-0 max-md:row-start-1 max-md:col-start-1;
+  }
+
+  .tt-portfolio-instrument-header > .tt-portfolio-instrument-stats {
+    @apply max-md:row-start-1 max-md:col-start-2 max-md:flex-none max-md:shrink-0 max-md:min-w-0
+      max-md:justify-end max-md:gap-x-0 max-md:gap-y-0 max-md:pt-0 max-md:border-t-0;
+  }
+
+  .tt-portfolio-instrument-header > .tt-portfolio-new-trade-btn {
+    @apply max-md:row-start-1 max-md:col-start-3 max-md:self-center;
+  }
+
+  .tt-portfolio-instrument-header .tt-portfolio-instrument-header-pl {
+    @apply max-md:text-[13px] max-md:font-semibold max-md:tabular-nums max-md:leading-none max-md:whitespace-nowrap;
   }
 
   .tt-portfolio-chevron {
-    @apply w-4 h-4 text-gray-400 dark:text-gray-500 transition-transform shrink-0;
+    @apply w-3.5 h-3.5 text-gray-400/75 dark:text-gray-500 shrink-0 transition-transform duration-200
+  
+      max-md:w-3 max-md:h-3 max-md:text-gray-400/55 max-md:dark:text-gray-500/80
+      max-md:translate-y-px
+      md:text-gray-400 md:dark:text-gray-500;
   }
 
   .tt-portfolio-instrument-title {
-    @apply font-semibold text-[13px] text-gray-900 dark:text-gray-100;
+    @apply font-semibold text-[15px] leading-tight tracking-tight text-gray-900 dark:text-gray-100
+      md:text-[13px] md:leading-snug md:tracking-tight md:font-semibold
+      max-md:min-w-0 max-md:truncate;
   }
 
   .tt-portfolio-instrument-stats {
-    @apply flex items-center flex-wrap gap-x-4 gap-y-1 text-[11px] md:text-sm flex-1 min-w-0 justify-end;
+    @apply flex items-center flex-wrap gap-x-3 gap-y-0.5 text-[11px] md:text-[13px] flex-1 min-w-0 justify-end
+      md:gap-x-3.5 md:gap-y-0
+  
+      max-md:text-[11px];
+  }
+
+  .tt-portfolio-instrument-header .tt-portfolio-stat-val {
+    @apply font-medium text-gray-800 dark:text-gray-200 tabular-nums
+      md:font-semibold md:text-gray-900 md:dark:text-gray-100;
+  }
+
+  .tt-portfolio-instrument-header .tt-portfolio-pl-pos {
+    @apply font-medium text-[11px] md:text-[13px] whitespace-nowrap tabular-nums tracking-tight text-emerald-800 dark:text-emerald-400
+      md:font-semibold;
+  }
+
+  .tt-portfolio-instrument-header .tt-portfolio-pl-neg {
+    @apply font-medium text-[11px] md:text-[13px] whitespace-nowrap tabular-nums tracking-tight text-red-800 dark:text-red-400
+      md:font-semibold;
+  }
+
+  .tt-portfolio-instrument-header .tt-portfolio-pl-muted {
+    @apply font-medium text-[11px] md:text-[13px] whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-500
+      md:font-medium md:text-gray-500 md:dark:text-gray-400;
   }
 
   .tt-portfolio-stat-muted {
-    @apply text-gray-500 dark:text-gray-400 whitespace-nowrap;
+    @apply text-gray-500 dark:text-gray-400 whitespace-nowrap
+      md:text-gray-500 md:dark:text-gray-400 md:opacity-95;
   }
 
   .tt-portfolio-stat-val {
@@ -290,11 +475,11 @@
   }
 
   .tt-portfolio-pl-pos {
-    @apply font-semibold whitespace-nowrap tabular-nums text-green-600 dark:text-green-400;
+    @apply font-semibold whitespace-nowrap tabular-nums tracking-tight text-emerald-800 dark:text-emerald-400;
   }
 
   .tt-portfolio-pl-neg {
-    @apply font-semibold whitespace-nowrap tabular-nums text-red-600 dark:text-red-400;
+    @apply font-semibold whitespace-nowrap tabular-nums tracking-tight text-red-800 dark:text-red-400;
   }
 
   .tt-portfolio-pl-muted {
@@ -302,112 +487,196 @@
   }
 
   .tt-portfolio-new-trade-btn {
-    @apply tt-btn shrink-0 px-2.5 py-1 rounded-md
-
+    @apply tt-btn shrink-0 px-2.5 py-1 rounded-lg max-md:px-2 max-md:py-1 max-md:text-[11px] max-md:font-medium
+ 
     text-primary dark:text-primary-outline
-
-    bg-primary/[0.12] dark:bg-primary/[0.16]
-
-    border border-primary/[0.30] dark:border-primary-outline/[0.40]
-
-    hover:bg-primary/[0.18] dark:hover:bg-primary/[0.22]
-
+ 
+    bg-primary/[0.08] dark:bg-primary/[0.12]
+ 
+    border border-primary/[0.22] dark:border-primary-outline/[0.32]
+    max-md:border-primary/[0.14] max-md:dark:border-primary-outline/[0.22]
+ 
+    hover:bg-primary/[0.14] dark:hover:bg-primary/[0.18]
+ 
+    max-md:shadow-none max-md:dark:shadow-none
     shadow-[0_1px_4px_rgba(3,89,74,0.12)]
     dark:shadow-[0_1px_8px_rgba(0,0,0,0.25)]
-
+ 
     focus-visible:ring-primary/[0.30] dark:focus-visible:ring-primary-outline/[0.40];
   }
 
   .tt-portfolio-new-trade-btn :is(svg) {
-    @apply shrink-0 text-current;
+    @apply shrink-0 text-current max-md:w-2.5 max-md:h-2.5;
   }
 
   .tt-portfolio-summary-band {
-    @apply px-3 py-2.5 md:px-4 text-[11px] md:text-sm
+    @apply px-3 py-2 text-[11px] md:px-4 md:py-3 md:text-[13px] md:leading-[1.55]
   
-      bg-primary/[0.04] dark:bg-primary-outline/[0.06]
+      border-t border-t-[color:var(--border-subtle)]
   
-      border-t border-primary/[0.08] dark:border-primary-outline/[0.12];
+      max-md:px-3 max-md:pt-3 max-md:pb-2.5
+      max-md:bg-[color-mix(in_srgb,var(--bg-surface)_11%,var(--bg-base))]
+  
+      md:bg-[color-mix(in_srgb,var(--bg-surface)_20%,var(--bg-base))];
+  }
+
+  /* Mobile: one surface from summary → cards — predictable stack rhythm */
+  .tt-portfolio-mobile-trades-expanded {
+    @apply min-w-0;
+  }
+
+  .tt-portfolio-mobile-cards-stack {
+    @apply flex min-w-0 flex-col gap-2 max-md:gap-[0.6rem] max-md:px-3 max-md:pt-3 max-md:pb-1;
+  }
+
+  .tt-portfolio-mobile-trades-expanded .tt-portfolio-pl-note {
+    @apply max-md:mx-3 max-md:mt-2 max-md:mb-0 max-md:px-0;
+  }
+
+  .tt-portfolio-mobile-trades-expanded .tt-portfolio-close-all-row {
+    @apply max-md:mx-3 max-md:mt-1.5 max-md:mb-0 max-md:px-0;
   }
 
   .tt-portfolio-summary-grid {
-    @apply flex flex-wrap items-center gap-x-6 gap-y-2;
+    @apply flex flex-wrap items-baseline gap-x-4 gap-y-1.5 md:gap-x-10 md:gap-y-2.5 md:items-start
+  
+      max-md:flex-col max-md:items-stretch max-md:gap-x-0 max-md:gap-y-2;
+  }
+
+  .tt-portfolio-summary-grid > div:nth-child(2) {
+    @apply max-md:order-first;
   }
 
   .tt-portfolio-summary-label {
-    @apply text-gray-600 dark:text-gray-400;
+    @apply text-gray-600 dark:text-gray-400 font-medium max-md:text-[10px]
+      max-md:uppercase max-md:tracking-[0.06em] max-md:text-gray-500 max-md:dark:text-gray-500
+      max-md:leading-none max-md:opacity-[0.76]
+      md:block md:text-[10px] md:font-medium md:uppercase md:tracking-[0.04em]
+      md:text-gray-500 md:dark:text-gray-500 md:opacity-[0.82];
   }
 
   .tt-portfolio-summary-pl-pos {
-    @apply font-semibold tabular-nums text-green-600 dark:text-green-400;
+    @apply font-medium tabular-nums tracking-tight text-emerald-800 dark:text-emerald-400
+      max-md:text-[14px] max-md:font-semibold
+      md:text-[15px] md:font-semibold md:leading-tight;
   }
 
   .tt-portfolio-summary-pl-neg {
-    @apply font-semibold tabular-nums text-red-600 dark:text-red-400;
+    @apply font-medium tabular-nums tracking-tight text-red-800 dark:text-red-400
+      max-md:text-[14px] max-md:font-semibold
+      md:text-[15px] md:font-semibold md:leading-tight;
+  }
+
+  .tt-portfolio-summary-grid > div:not(:nth-child(2)) .tt-portfolio-stat-val {
+    @apply max-md:font-medium max-md:text-[12px] max-md:text-gray-700 max-md:dark:text-gray-300
+      md:font-semibold md:text-[13px] md:leading-snug md:text-gray-900 md:dark:text-gray-100;
+  }
+
+  .tt-portfolio-summary-grid > div:last-child .tt-portfolio-stat-val {
+    @apply max-md:text-gray-500 max-md:dark:text-gray-500 max-md:font-normal
+      md:text-[13px] md:font-medium md:leading-snug md:text-gray-600 md:dark:text-gray-400;
   }
 
   .tt-portfolio-table-wrap {
-    @apply px-3 py-2 md:px-4 overflow-x-auto;
+    @apply px-3 py-2 md:px-4 md:py-2 md:pt-2.5 overflow-x-auto;
   }
 
   .tt-portfolio-table {
-    @apply w-full text-[11px] md:text-sm border-separate border-spacing-0 min-w-[640px] md:min-w-0;
+    @apply min-w-[640px] w-full border-separate border-spacing-0 text-[11px] md:min-w-0 md:px-2 md:text-[13px] md:leading-[1.45];
   }
 
   .tt-portfolio-thead-row {
-    @apply border-b border-black/[0.08] dark:border-white/[0.08] text-gray-500 dark:text-gray-400 text-[10px] md:text-xs uppercase tracking-wide;
+    @apply border-b border-black/[0.08] text-[10px] uppercase tracking-wide text-gray-500
+      dark:border-white/[0.06] dark:text-gray-500
+      md:border-b-[color:color-mix(in_srgb,var(--border-subtle)_88%,transparent)]
+      md:text-[10px] md:font-medium md:tracking-[0.06em] md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-th {
-    @apply text-left py-2 pr-2 font-medium;
+    @apply py-2 pr-2 text-left font-medium md:py-2.5 md:pr-2.5 md:pl-0.5 md:font-medium md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-th-right {
-    @apply text-right py-2 pl-2 font-medium;
+    @apply py-2 pl-2 text-right font-medium md:py-2.5 md:pl-2.5 md:pr-0.5 md:font-medium md:text-gray-500 md:dark:text-gray-500;
+  }
+
+  /* Thead: align first/last column padding with tbody; inset from table md:px-2 */
+  .tt-portfolio-table thead .tt-portfolio-thead-row .tt-portfolio-th:first-child {
+    @apply md:pl-2;
+  }
+
+  .tt-portfolio-table thead .tt-portfolio-thead-row .tt-portfolio-th-right:last-child {
+    @apply md:pr-2;
   }
 
   .tt-portfolio-tr {
-    @apply border-b border-black/[0.04] dark:border-white/[0.06]
-  
-      hover:bg-primary/[0.03] dark:hover:bg-primary-outline/[0.05]
-  
-      transition-colors duration-150;
+    @apply border-b border-b-[color:var(--border-subtle)]
+      md:border-b-[color:color-mix(in_srgb,var(--border-subtle)_68%,transparent)];
+  }
+
+  .tt-portfolio-table tbody .tt-portfolio-tr > td {
+    @apply transition-[background-color] duration-200 ease-out md:duration-[240ms];
+  }
+
+  .tt-portfolio-table tbody .tt-portfolio-tr:hover > td {
+    @apply bg-[var(--bg-hover)];
+  }
+
+  .tt-portfolio-table tbody .tt-portfolio-tr:hover > td:first-child {
+    border-top-left-radius: 0.375rem;
+    border-bottom-left-radius: 0.375rem;
+  }
+
+  .tt-portfolio-table tbody .tt-portfolio-tr:hover > td:last-child {
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+  }
+
+  .dark .tt-portfolio-table tbody .tt-portfolio-tr:hover > td {
+    @apply bg-[var(--interactive-hover)];
   }
 
   .tt-portfolio-td {
-    @apply py-2 align-middle;
+    @apply py-2 align-middle md:py-2.5;
   }
 
   .tt-portfolio-td-muted {
-    @apply py-2 align-middle text-gray-700 dark:text-gray-300;
+    @apply py-2 align-middle text-gray-700 md:py-2.5 md:text-[12px] md:leading-snug md:font-normal md:text-gray-500
+      dark:text-gray-300 md:dark:text-gray-400;
   }
 
   .tt-portfolio-td-date {
-    @apply py-2 align-middle text-gray-600 dark:text-gray-400 text-[10px] md:text-xs whitespace-nowrap;
+    @apply py-2 align-middle text-[10px] text-gray-600 whitespace-nowrap md:py-2.5 md:text-[11px] md:tabular-nums md:leading-normal md:text-gray-500
+      dark:text-gray-400 md:dark:text-gray-500;
   }
 
   .tt-portfolio-td-xs {
-    @apply py-2 align-middle text-gray-700 dark:text-gray-300 text-[10px] md:text-xs tabular-nums;
+    @apply py-2 align-middle text-[10px] tabular-nums text-gray-700 md:py-2.5 md:text-[11px] md:leading-snug md:font-medium md:text-gray-500
+      dark:text-gray-300 md:dark:text-gray-500;
   }
 
   .tt-portfolio-chg-zero {
-    @apply py-2 tabular-nums text-gray-500 dark:text-gray-500;
+    @apply py-2 tabular-nums text-gray-500 dark:text-gray-500 md:py-2.5 md:text-[12px] md:font-medium md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-chg-pos {
-    @apply py-2 tabular-nums text-green-600 dark:text-green-400;
+    @apply py-2 tabular-nums tracking-tight text-emerald-800 dark:text-emerald-400
+      md:py-2.5 md:text-[12px] md:font-medium;
   }
 
   .tt-portfolio-chg-neg {
-    @apply py-2 tabular-nums text-red-600 dark:text-red-400;
+    @apply py-2 tabular-nums tracking-tight text-red-800 dark:text-red-400
+      md:py-2.5 md:text-[12px] md:font-medium;
   }
 
   .tt-portfolio-pl-cell-pos {
-    @apply py-2 font-semibold tabular-nums text-green-600 dark:text-green-400;
+    @apply py-2 font-semibold tabular-nums tracking-tight text-emerald-800 dark:text-emerald-400
+      md:py-2.5 md:text-[13px] md:leading-snug;
   }
 
   .tt-portfolio-pl-cell-neg {
-    @apply py-2 font-semibold tabular-nums text-red-600 dark:text-red-400;
+    @apply py-2 font-semibold tabular-nums tracking-tight text-red-800 dark:text-red-400
+      md:py-2.5 md:text-[13px] md:leading-snug;
   }
 
   .tt-portfolio-qty-badge {
@@ -415,13 +684,15 @@
   
       bg-primary/[0.12] text-primary border border-primary/[0.25]
   
-      dark:bg-primary-outline/[0.12] dark:text-primary-outline dark:border-primary-outline/[0.28];
+      dark:bg-primary-outline/[0.12] dark:text-primary-outline dark:border-primary-outline/[0.28]
+  
+      md:px-1.5 md:py-px md:text-[10px] md:font-semibold;
   }
 
   .tt-portfolio-icon-btn-share {
     @apply p-1.5 rounded-md text-gray-500 dark:text-gray-400
   
-      transition-colors duration-200
+      transition-[color,background-color] duration-200 md:duration-[260ms] ease-out
   
       hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
   
@@ -433,7 +704,7 @@
   .tt-portfolio-icon-btn-edit {
     @apply p-1.5 rounded-md text-gray-500 dark:text-gray-400
   
-      transition-colors duration-200
+      transition-[color,background-color] duration-200 md:duration-[260ms] ease-out
   
       hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
   
@@ -471,23 +742,23 @@
   }
 
   .tt-portfolio-actions-cell {
-    @apply py-2 pr-1.5 align-middle whitespace-nowrap;
+    @apply py-2 pr-1.5 align-middle whitespace-nowrap md:py-2.5 md:pl-0.5 md:pr-2;
   }
 
   .tt-portfolio-table > tbody > tr > td:first-child {
-    @apply pl-1.5;
+    @apply pl-1.5 md:pl-2;
   }
 
   .tt-portfolio-actions-row {
-    @apply flex items-center justify-end gap-0.5;
+    @apply flex items-center justify-end gap-0.5 md:items-center md:justify-end md:gap-1;
   }
 
   .tt-portfolio-pl-note {
-    @apply mt-2 text-[10px] md:text-xs text-gray-500 dark:text-gray-500;
+    @apply mt-2 text-[10px] text-gray-500 dark:text-gray-500 md:mt-3 md:text-[11px] md:leading-snug md:text-gray-500 md:dark:text-gray-500 md:opacity-90;
   }
 
   .tt-portfolio-close-all-row {
-    @apply mt-2 flex justify-end;
+    @apply mt-2 flex justify-end md:mt-2.5;
   }
 
   .tt-portfolio-close-all-btn {
@@ -507,91 +778,310 @@
   }
 
   .tt-portfolio-closed-stack {
-    @apply space-y-3;
+    @apply max-md:space-y-[0.6rem] space-y-3;
   }
 
   .tt-portfolio-closed-card {
-    @apply py-3 px-3 rounded-xl
-  
-      max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
-      md:bg-white/80 md:dark:bg-white/[0.04] md:backdrop-blur-sm
-  
-      border border-black/[0.06] dark:border-white/[0.08]
-  
-      shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none;
+    @apply min-w-0 rounded-xl border border-[color:var(--border-subtle)] bg-[var(--bg-elevated)] backdrop-blur-none
+      px-3 py-3 max-md:px-4 max-md:py-4
+      transition-[background-color,border-color,box-shadow] duration-200 ease-out;
+
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--border-strong) 10%, transparent);
+  }
+
+  .dark .tt-portfolio-closed-card {
+    box-shadow: none;
+  }
+
+  @media (max-width: 767px) {
+    .tt-portfolio-closed-card {
+      box-shadow:
+        0 0.5px 2px color-mix(in srgb, var(--border-strong) 10%, transparent),
+        inset 0 1px 0 0 color-mix(in srgb, var(--border-strong) 7%, transparent);
+    }
+
+    .dark .tt-portfolio-closed-card {
+      box-shadow: none;
+    }
   }
 
   .tt-portfolio-closed-card-head {
-    @apply flex justify-between items-start gap-2 mb-2;
+    @apply mb-2 flex items-start justify-between gap-2 max-md:mb-3 max-md:gap-3;
+  }
+
+  .tt-portfolio-closed-card-head > div:first-child {
+    @apply flex min-w-0 flex-1 flex-col gap-1.5 pr-1 max-md:gap-1.5 max-md:pr-2;
   }
 
   .tt-portfolio-closed-symbol {
-    @apply font-semibold text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1.5;
+    @apply flex items-center gap-1.5 text-sm font-semibold leading-normal tracking-tight text-gray-900 dark:text-gray-100
+      max-md:gap-2 max-md:text-[15px] max-md:leading-snug max-md:font-semibold
+      md:text-[13px] md:font-semibold md:leading-snug md:tracking-tight md:text-gray-900 md:dark:text-gray-100;
   }
 
   .tt-portfolio-closed-meta {
-    @apply text-xs text-gray-500 dark:text-gray-400 mt-0.5;
+    @apply text-xs leading-relaxed text-gray-500 dark:text-gray-500
+      max-md:text-[10px] max-md:leading-snug max-md:opacity-85 max-md:tabular-nums
+      md:text-[10px] md:font-normal md:leading-snug md:tracking-normal md:tabular-nums
+      md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-closed-actions {
-    @apply flex items-center gap-2 shrink-0;
+    @apply flex shrink-0 flex-col-reverse items-end justify-start gap-2 self-start
+      max-md:gap-2
+      md:flex-row md:items-center md:gap-2;
   }
 
   .tt-portfolio-share-btn-closed {
-    @apply p-1.5 rounded-md text-gray-500 dark:text-gray-400 border border-transparent
-  
-      transition-colors duration-200
-  
-      hover:bg-primary/[0.06] dark:hover:bg-primary-outline/[0.1]
-  
-      hover:text-primary dark:hover:text-primary-outline
-  
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:focus-visible:ring-primary-outline/45;
+    @apply rounded-lg border border-transparent p-1.5 text-gray-500 transition-colors duration-200
+      dark:text-gray-400
+      hover:bg-primary/[0.06] hover:text-primary
+      dark:hover:bg-primary-outline/[0.1] dark:hover:text-primary-outline
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30
+      dark:focus-visible:ring-primary-outline/45
+      max-md:border max-md:border-[color:var(--border-subtle)]
+      max-md:bg-[color-mix(in_srgb,var(--bg-surface)_40%,var(--bg-elevated))];
   }
 
   .tt-portfolio-pl-inline-pos {
-    @apply text-sm font-semibold tabular-nums text-green-600 dark:text-green-400;
+    @apply text-sm font-semibold tabular-nums tracking-tight text-emerald-800 dark:text-emerald-400
+      md:text-[13px];
   }
 
   .tt-portfolio-pl-inline-neg {
-    @apply text-sm font-semibold tabular-nums text-red-600 dark:text-red-400;
+    @apply text-sm font-semibold tabular-nums tracking-tight text-red-800 dark:text-red-400
+      md:text-[13px];
+  }
+
+  .tt-portfolio-closed-card .tt-portfolio-pl-inline-pos,
+  .tt-portfolio-closed-card .tt-portfolio-pl-inline-neg {
+    @apply max-md:text-[1.0625rem] max-md:font-semibold max-md:leading-none max-md:tracking-tight;
+  }
+
+  .tt-portfolio-closed-card .tt-portfolio-pl-inline-pos {
+    @apply max-md:text-emerald-800 max-md:dark:text-emerald-400
+      md:text-[13px] md:font-semibold md:leading-none md:tracking-tight md:tabular-nums
+      md:text-emerald-800 md:dark:text-emerald-400;
+  }
+
+  .tt-portfolio-closed-card .tt-portfolio-pl-inline-neg {
+    @apply max-md:text-red-800 max-md:dark:text-red-400
+      md:text-[13px] md:font-semibold md:leading-none md:tracking-tight md:tabular-nums
+      md:text-red-800 md:dark:text-red-400;
+  }
+
+  /* Mobile open trades — premium density: P/L dominant, clear metric scan, solid dark contrast */
+  .tt-portfolio-mobile-card-pl.tt-portfolio-pl-inline-pos,
+  .tt-portfolio-mobile-card-pl.tt-portfolio-pl-inline-neg {
+    @apply !text-[1.625rem] !font-semibold !leading-none tracking-tight max-[380px]:!text-[1.5rem];
+  }
+
+  .tt-portfolio-mobile-card {
+    @apply py-4 px-4 rounded-xl min-w-0 transition-[background-color,border-color,box-shadow] duration-200 ease-out;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+      0 0.5px 2px color-mix(in srgb, var(--border-strong) 10%, transparent),
+      inset 0 1px 0 0 color-mix(in srgb, var(--border-strong) 7%, transparent);
+  }
+
+  .dark .tt-portfolio-mobile-card {
+    box-shadow: none;
+  }
+
+  .tt-portfolio-mobile-card-header {
+    @apply min-w-0 pb-0.5;
+  }
+
+  /* Informational surface (hero + metrics) — non-interactive; Sell only via explicit footer CTA */
+  .tt-portfolio-mobile-card-body {
+    @apply mt-3 min-w-0;
+  }
+
+  .tt-portfolio-mobile-card-header-top {
+    @apply flex items-center justify-between gap-2.5 min-w-0;
+  }
+
+  .tt-portfolio-mobile-card-symbol {
+    @apply font-semibold text-base leading-snug tracking-tight text-gray-900 dark:text-gray-100
+      text-left min-w-0 flex-1 truncate
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30
+      focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-elevated)] rounded-sm;
+  }
+
+  .tt-portfolio-mobile-card-badges {
+    @apply flex flex-shrink-0 items-center gap-1;
+  }
+
+  .tt-portfolio-mobile-card-badges .tt-portfolio-qty-badge {
+    @apply px-1.5 py-px text-[10px];
+  }
+
+  .tt-portfolio-mobile-card-dir-badge {
+    @apply inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums leading-none
+      text-gray-600 dark:text-gray-400 bg-[color-mix(in_srgb,var(--bg-surface)_55%,var(--bg-elevated))];
+  }
+
+  .tt-portfolio-mobile-card-hero {
+    @apply flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 min-w-0;
+  }
+
+  .tt-portfolio-mobile-card-pct.tt-portfolio-chg-zero,
+  .tt-portfolio-mobile-card-pct.tt-portfolio-chg-pos,
+  .tt-portfolio-mobile-card-pct.tt-portfolio-chg-neg {
+    @apply !py-0 !leading-none text-[13px] font-medium tabular-nums tracking-tight shrink-0 opacity-95 dark:opacity-90;
+  }
+
+  .tt-portfolio-mobile-card-metrics {
+    @apply mt-3 pt-2.5 border-t border-t-[color:var(--border-subtle)] space-y-1.5 min-w-0;
+  }
+
+  .tt-portfolio-mobile-card-metric-row {
+    @apply flex justify-between items-baseline gap-2 min-w-0 leading-snug;
+  }
+
+  .tt-portfolio-mobile-card-metric-row .tt-portfolio-muted-k {
+    @apply normal-case tracking-normal text-[11px] font-medium text-gray-600 dark:text-gray-400;
+  }
+
+  .tt-portfolio-mobile-card-metric-val {
+    @apply font-medium tabular-nums text-gray-900 dark:text-gray-200 shrink-0 text-right text-[12px] leading-snug;
+  }
+
+  /* DOM order: row 1 open, row 2 current — emphasize current for fast scan */
+  .tt-portfolio-mobile-card-metrics .tt-portfolio-mobile-card-metric-row:nth-child(1) .tt-portfolio-mobile-card-metric-val {
+    @apply text-gray-800 dark:text-gray-300 font-medium;
+  }
+
+  .tt-portfolio-mobile-card-metrics .tt-portfolio-mobile-card-metric-row:nth-child(2) .tt-portfolio-mobile-card-metric-val {
+    @apply font-semibold text-gray-900 dark:text-gray-100;
+  }
+
+  .tt-portfolio-mobile-card-metrics .tt-portfolio-mobile-card-metric-row:nth-child(3) .tt-portfolio-mobile-card-metric-val {
+    @apply text-gray-800 dark:text-gray-300 font-medium;
+  }
+
+  @media (max-width: 380px) {
+    .tt-portfolio-mobile-card-metric-val {
+      @apply text-[11px];
+    }
+
+    .tt-portfolio-mobile-card-metrics .tt-portfolio-mobile-card-metric-row:nth-child(2) .tt-portfolio-mobile-card-metric-val {
+      @apply text-[12px];
+    }
+
+    .tt-portfolio-mobile-card-metric-row .tt-portfolio-muted-k {
+      @apply text-[10px];
+    }
+  }
+
+  .tt-portfolio-mobile-card-footer {
+    @apply mt-3.5 pt-3 border-t border-t-[color:var(--border-subtle)];
+  }
+
+  /* Full-width bar: utilities vs primary CTA — spacing + thumb-friendly targets */
+  .tt-portfolio-mobile-card-footer-actions {
+    @apply flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2;
+  }
+
+  /* Utility icon actions — quieter than Sell CTA (same elements, scoped styles) */
+  .tt-portfolio-mobile-card-footer .tt-portfolio-icon-btn-share,
+  .tt-portfolio-mobile-card-footer .tt-portfolio-icon-btn-edit {
+    @apply inline-flex items-center justify-center min-h-9 min-w-9 p-0 rounded-lg
+      text-gray-500 dark:text-gray-400
+      border border-[color:var(--border-subtle)]
+      bg-[color-mix(in_srgb,var(--bg-surface)_40%,var(--bg-elevated))];
+  }
+
+  .tt-portfolio-mobile-card-footer .tt-portfolio-icon-btn-share :is(svg),
+  .tt-portfolio-mobile-card-footer .tt-portfolio-icon-btn-edit :is(svg) {
+    @apply h-4 w-4 shrink-0;
+  }
+
+  .tt-portfolio-mobile-card-footer .tt-portfolio-icon-btn-share:hover,
+  .tt-portfolio-mobile-card-footer .tt-portfolio-icon-btn-edit:hover {
+    @apply text-gray-700 dark:text-gray-200 bg-[var(--interactive-hover)];
+  }
+
+  .tt-portfolio-mobile-card-footer-actions .tt-portfolio-sell-row-btn {
+    @apply px-3.5 py-2 text-xs font-semibold rounded-lg;
   }
 
   .tt-portfolio-closed-grid {
-    @apply grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5 text-xs text-gray-600 dark:text-gray-400;
+    @apply grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4
+      max-md:border-t max-md:border-t-[color:var(--border-subtle)] max-md:pt-3.5 max-md:gap-y-2.5
+      md:gap-x-4 md:gap-y-2.5 md:text-[12px];
+  }
+
+  /* Primary field values (prices, qty, type text) — label muted via .tt-portfolio-muted-k */
+  .tt-portfolio-closed-grid > span {
+    @apply font-semibold tabular-nums leading-snug text-gray-900 dark:text-gray-100
+      max-md:text-[12px] max-md:leading-[1.4]
+      md:text-[12px] md:font-semibold md:tracking-tight md:leading-snug;
+  }
+
+  .tt-portfolio-closed-grid .tt-portfolio-muted-k {
+    @apply inline text-[10px] font-medium leading-snug tracking-normal text-gray-500 opacity-95 dark:text-gray-500
+      max-md:text-[10px] max-md:opacity-90 max-md:dark:text-gray-500
+      md:text-[10px] md:font-medium md:text-gray-500 md:dark:text-gray-400 md:opacity-90;
   }
 
   .tt-portfolio-closed-extra {
-    @apply mt-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]
-  
-      grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-gray-500;
+    @apply mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-t-[color:color-mix(in_srgb,var(--border-subtle)_62%,transparent)]
+      pt-3 sm:grid-cols-4
+      max-md:mt-3.5 max-md:gap-y-2 max-md:pt-3 max-md:text-[10px]
+      md:mt-3 md:gap-y-2 md:pt-3 md:text-[10px];
+  }
+
+  .tt-portfolio-closed-extra > span {
+    @apply font-normal tabular-nums leading-snug text-gray-600 dark:text-gray-400
+      max-md:leading-relaxed
+      md:leading-snug md:text-gray-600 md:dark:text-gray-400;
+  }
+
+  .tt-portfolio-closed-extra .tt-portfolio-meta-k {
+    @apply inline font-medium text-gray-500 opacity-90 dark:text-gray-500
+      max-md:text-[10px] max-md:opacity-80 max-md:dark:text-gray-500
+      md:text-[10px] md:font-medium md:opacity-85 md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-muted-k {
-    @apply text-gray-500 dark:text-gray-500;
+    @apply text-gray-500 dark:text-gray-500
+      md:text-gray-500 md:dark:text-gray-400;
   }
 
   .tt-portfolio-meta-k {
-    @apply text-gray-400 dark:text-gray-500;
+    @apply text-gray-400 dark:text-gray-500
+      md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-pending-stack {
-    @apply space-y-2;
+    @apply space-y-2 max-md:space-y-[0.6rem];
   }
 
   .tt-portfolio-pending-hint {
-    @apply text-xs text-gray-500 dark:text-gray-400 mb-2 leading-relaxed;
+    @apply text-[11px] text-gray-600 dark:text-gray-500 mb-2 max-md:mb-2.5 leading-relaxed
+      max-md:opacity-90
+      md:mb-2 md:text-[12px] md:leading-snug md:text-gray-500 md:dark:text-gray-500;
   }
 
+  /* Pending: same shell language as open-trade mobile cards — no amber “warning” frame */
   .tt-portfolio-pending-card {
-    @apply text-sm text-gray-700 dark:text-gray-300 p-3 rounded-xl flex justify-between items-center gap-3
-  
-      max-md:bg-base max-md:dark:bg-base max-md:backdrop-blur-none
-      md:bg-white/80 md:dark:bg-white/[0.04] md:backdrop-blur-sm
-  
-      border border-amber-300/40 dark:border-amber-700/40
-  
-      shadow-[0_1px_8px_rgba(0,0,0,0.05)] dark:shadow-none;
+    @apply flex min-w-0 items-center justify-between gap-3 rounded-xl
+      py-3.5 px-3.5 max-md:py-4 max-md:px-4
+      text-sm text-gray-800 dark:text-gray-200
+      md:text-[13px] md:leading-snug
+      bg-[var(--bg-elevated)] backdrop-blur-none
+      border border-[color:var(--border-subtle)]
+      transition-[background-color,border-color] duration-200 ease-out;
+
+    box-shadow:
+      0 0.5px 2px color-mix(in srgb, var(--border-strong) 10%, transparent),
+      inset 0 1px 0 0 color-mix(in srgb, var(--border-strong) 7%, transparent);
+  }
+
+  .dark .tt-portfolio-pending-card {
+    box-shadow: none;
   }
 
   .tt-portfolio-pending-body {
@@ -599,61 +1089,82 @@
   }
 
   .tt-portfolio-pending-symbol {
-    @apply font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1;
+    @apply flex items-center gap-1.5 font-semibold text-[15px] leading-snug tracking-tight text-gray-900 dark:text-gray-100
+      md:text-[13px] md:leading-tight md:tracking-tight;
   }
 
   .tt-portfolio-pending-detail {
-    @apply text-xs text-gray-500 dark:text-gray-400 mt-1 font-mono tabular-nums;
+    @apply mt-1 font-mono text-xs tabular-nums leading-snug text-gray-600 dark:text-gray-400
+      max-md:opacity-95
+      md:mt-1 md:text-[11px] md:leading-snug md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-cancel-pending-btn {
-    @apply flex-shrink-0 px-3 py-1.5 text-[11px] font-medium rounded-lg
-  
-      text-red-600 dark:text-red-400
-  
-      border border-red-200 dark:border-red-900
-  
-      bg-red-50/80 dark:bg-red-950/25
-  
-      hover:bg-red-100 dark:hover:bg-red-950/45
-  
+    @apply flex-shrink-0 rounded-lg border border-[color:var(--border-subtle)] bg-transparent px-3 py-1.5
+      text-[11px] font-medium text-gray-600 dark:text-gray-400
+      md:text-[11px] md:font-medium
       transition-colors duration-200
-  
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/35;
+      hover:bg-[var(--interactive-hover)] hover:text-red-600 dark:hover:text-red-400
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30
+      dark:focus-visible:ring-primary-outline/45;
   }
 
   .tt-portfolio-alerts-section {
-    @apply px-3 py-4 md:px-4;
+    @apply px-3 py-3 max-md:py-3.5 md:px-4 md:py-4;
   }
 
   .tt-portfolio-alerts-intro {
-    @apply text-sm text-gray-500 dark:text-gray-400 mb-3 leading-relaxed;
+    @apply mb-2.5 max-md:mb-3 text-[13px] md:text-[12px] leading-snug text-gray-600 dark:text-gray-500
+      max-md:opacity-90
+      md:mb-2.5 md:leading-snug md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-alerts-empty {
-    @apply py-8 text-center text-gray-500 dark:text-gray-500;
+    @apply px-4 py-9 max-md:py-10 text-center text-gray-500 dark:text-gray-500;
+  }
+
+  .tt-portfolio-alerts-empty p {
+    @apply mx-auto max-w-[22rem] text-sm max-md:text-[13px] leading-relaxed text-gray-600 dark:text-gray-400
+      max-md:opacity-[0.88];
   }
 
   .tt-portfolio-alerts-stack {
-    @apply space-y-3;
+    @apply space-y-2.5 max-md:space-y-[0.6rem];
   }
 
   .tt-portfolio-alert-card {
-    @apply rounded-xl border p-3 text-sm max-md:backdrop-blur-none md:backdrop-blur-sm
-  
-      transition-colors duration-200;
+    @apply min-w-0 rounded-xl border border-[color:var(--border-subtle)] p-3.5 max-md:p-4 text-sm
+      max-md:backdrop-blur-none md:backdrop-blur-sm
+      md:p-3.5 md:text-[13px] md:leading-snug
+      bg-[var(--bg-elevated)]
+      transition-[background-color,border-color] duration-200 ease-out;
+
+    box-shadow:
+      0 0.5px 2px color-mix(in srgb, var(--border-strong) 10%, transparent),
+      inset 0 1px 0 0 color-mix(in srgb, var(--border-strong) 7%, transparent);
+  }
+
+  .dark .tt-portfolio-alert-card {
+    box-shadow: none;
   }
 
   .tt-portfolio-alert-card--active {
-    @apply border-amber-400/80 bg-amber-50/90 dark:bg-amber-950/25 dark:border-amber-600/80;
+    background-color: color-mix(in srgb, var(--bg-elevated) 93%, var(--primary) 7%);
+    border-color: color-mix(in srgb, var(--primary) 20%, var(--border-subtle));
+  }
+
+  .dark .tt-portfolio-alert-card--active {
+    background-color: color-mix(in srgb, var(--bg-elevated) 91%, var(--primary-outline) 9%);
+    border-color: color-mix(in srgb, var(--primary-outline) 16%, var(--border-subtle));
   }
 
   .tt-portfolio-alert-card--inactive {
-    @apply border-black/[0.06] dark:border-white/[0.08] bg-gray-50/80 dark:bg-white/[0.03];
+    background-color: color-mix(in srgb, var(--bg-elevated) 86%, var(--bg-base));
+    border-color: color-mix(in srgb, var(--border-subtle) 78%, transparent);
   }
 
   .tt-portfolio-alert-inner {
-    @apply flex items-start justify-between gap-2;
+    @apply flex items-start justify-between gap-2.5;
   }
 
   .tt-portfolio-alert-body {
@@ -661,27 +1172,178 @@
   }
 
   .tt-portfolio-alert-symbol {
-    @apply text-xs font-medium text-gray-600 dark:text-gray-400;
+    @apply mb-0.5 text-[11px] font-medium text-gray-600 dark:text-gray-400 max-md:opacity-90
+      md:mb-0.5 md:text-[10px] md:font-medium md:tracking-wide md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-alert-title-active {
-    @apply font-medium text-amber-900 dark:text-amber-100;
+    @apply font-semibold tracking-tight text-gray-900 dark:text-gray-100
+      md:text-[13px] md:font-semibold md:leading-snug md:tracking-tight;
   }
 
   .tt-portfolio-alert-title-inactive {
-    @apply font-medium text-gray-600 dark:text-gray-400;
+    @apply font-medium text-gray-600 dark:text-gray-400
+      md:text-[13px] md:font-medium md:leading-snug md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-alert-msg {
-    @apply mt-1 text-gray-600 dark:text-gray-400 text-[13px] leading-snug;
+    @apply mt-1.5 text-[13px] leading-snug text-gray-600 dark:text-gray-400 max-md:opacity-95
+      md:mt-1.5 md:text-xs md:leading-relaxed md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-alert-metrics {
-    @apply mt-2 text-xs text-gray-600 dark:text-gray-500 tabular-nums;
+    @apply mt-2.5 border-t border-t-[color:var(--border-subtle)] pt-2 text-xs tabular-nums leading-snug
+      text-gray-600 dark:text-gray-500
+      md:mt-2.5 md:pt-2 md:text-[11px] md:leading-snug md:text-gray-500 md:dark:text-gray-500;
   }
 
   .tt-portfolio-alert-resolved {
-    @apply mt-1 text-xs text-gray-400 dark:text-gray-500;
+    @apply mt-2 text-[11px] text-gray-500 dark:text-gray-500 max-md:opacity-80
+      md:text-[10px] md:leading-snug md:text-gray-500 md:dark:text-gray-500;
+  }
+
+  /**
+   * Desktop (md+): portfolio open-positions table + instrument chrome — calmer hovers,
+   * softer hairlines, clearer layering vs mobile-only polish above.
+   */
+  @media (min-width: 768px) {
+    .tt-portfolio-instrument-block:not(:has(.tt-portfolio-summary-band)) .tt-portfolio-instrument-header {
+      background-color: color-mix(in srgb, var(--bg-surface) 96%, var(--bg-base));
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 86%, transparent);
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) {
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .tt-portfolio-instrument-header:hover {
+      background-color: color-mix(in srgb, var(--bg-hover) 58%, var(--bg-surface));
+      border-bottom-color: color-mix(in srgb, var(--border-strong) 30%, var(--border-subtle));
+    }
+
+    .dark .tt-portfolio-instrument-header:hover {
+      background-color: var(--interactive-hover);
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 88%, transparent);
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-instrument-header {
+      background-color: color-mix(in srgb, var(--bg-surface) 76%, var(--bg-elevated));
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 74%, transparent);
+    }
+
+    html:not(.dark) .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-instrument-header {
+      background-color: color-mix(in srgb, var(--bg-surface) 91%, var(--bg-base));
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 72%, transparent);
+    }
+
+    .tt-portfolio-summary-band {
+      border-top-color: color-mix(in srgb, var(--border-subtle) 72%, transparent);
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-summary-band {
+      background-color: color-mix(in srgb, var(--bg-base) 12%, var(--bg-surface));
+      border-top-color: color-mix(in srgb, var(--border-subtle) 66%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
+    }
+
+    html:not(.dark) .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-summary-band {
+      background-color: color-mix(in srgb, var(--bg-base) 7%, var(--bg-surface));
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 64%, transparent);
+    }
+
+    .dark .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-summary-band {
+      background-color: color-mix(in srgb, var(--bg-surface) 48%, var(--bg-base));
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 58%, transparent);
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-table-wrap {
+      background-color: color-mix(in srgb, var(--bg-surface) 93%, var(--bg-base));
+      padding-top: 0.75rem;
+      padding-bottom: 0.625rem;
+    }
+
+    html:not(.dark) .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-table-wrap {
+      background-color: color-mix(in srgb, var(--bg-surface) 86%, var(--bg-base));
+    }
+
+    .dark .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-table-wrap {
+      background-color: color-mix(in srgb, var(--bg-base) 44%, var(--bg-surface));
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-thead-row {
+      background-color: transparent;
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 84%, transparent);
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-thead-row th {
+      background-color: color-mix(in srgb, var(--bg-base) 5%, var(--bg-surface));
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-thead-row th:first-child {
+      border-top-left-radius: 0.375rem;
+      border-bottom-left-radius: 0.375rem;
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-thead-row th:last-child {
+      border-top-right-radius: 0.375rem;
+      border-bottom-right-radius: 0.375rem;
+    }
+
+    .dark .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-thead-row {
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 50%, transparent);
+    }
+
+    .dark .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-thead-row th {
+      background-color: color-mix(in srgb, var(--bg-surface) 38%, var(--bg-base));
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-tr {
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 54%, transparent);
+    }
+
+    .dark .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-tr {
+      border-bottom-color: color-mix(in srgb, var(--border-subtle) 42%, transparent);
+    }
+
+    .tt-portfolio-table tbody .tt-portfolio-tr:hover > td {
+      background-color: color-mix(in srgb, var(--bg-hover) 52%, var(--bg-surface));
+    }
+
+    .dark .tt-portfolio-table tbody .tt-portfolio-tr:hover > td {
+      background-color: var(--interactive-hover);
+    }
+
+    .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-table tbody .tt-portfolio-tr:hover > td {
+      background-color: color-mix(in srgb, var(--bg-hover) 44%, var(--bg-surface));
+    }
+
+    .dark .tt-portfolio-instrument-block:has(.tt-portfolio-summary-band) .tt-portfolio-table tbody .tt-portfolio-tr:hover > td {
+      background-color: color-mix(in srgb, var(--interactive-hover) 74%, var(--bg-surface));
+    }
+
+    .tt-portfolio-instrument-header .tt-portfolio-stat-muted {
+      opacity: 0.88;
+      font-weight: 400;
+    }
+
+    /* Summary: label-above-value scan rhythm (desktop only) */
+    .tt-portfolio-summary-grid > div {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.125rem;
+    }
+
+    .tt-portfolio-icon-btn-share,
+    .tt-portfolio-icon-btn-edit {
+      opacity: 0.9;
+    }
+
+    .tt-portfolio-icon-btn-share:hover,
+    .tt-portfolio-icon-btn-edit:hover {
+      opacity: 1;
+    }
   }
 }
 
@@ -700,6 +1362,7 @@
 .drawer-open .tt-portfolio-pdf-btn,
 .drawer-open .tt-portfolio-instrument-header,
 .drawer-open .tt-portfolio-closed-card,
+.drawer-open .tt-portfolio-mobile-card,
 .drawer-open .tt-portfolio-pending-card,
 .drawer-open .tt-portfolio-alert-card {
   backdrop-filter: none !important;

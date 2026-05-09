@@ -34,15 +34,23 @@ function resolvePaymentMethodIconFile(currency: string): string | null {
 }
 
 function PaymentMethodLogo({ file }: { file: string }) {
-  return (
+  const img = (
     <img
       src={`${PAYMENT_METHOD_ICONS_BASE}/${file}`}
       alt=""
-      className="tt-deposit-payment-img"
+      className={
+        file === 'americanexpress.svg'
+          ? 'tt-deposit-payment-img tt-deposit-payment-img--amex'
+          : 'tt-deposit-payment-img'
+      }
       decoding="async"
       draggable={false}
     />
   );
+  if (file === 'americanexpress.svg') {
+    return <span className="tt-deposit-payment-amex-wrap">{img}</span>;
+  }
+  return img;
 }
 
 export function DepositPaymentMethodIcon({ currency }: { currency: string }) {

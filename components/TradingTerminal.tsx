@@ -1,7 +1,8 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type MouseEvent, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
 import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock, FileText, HelpCircle } from 'lucide-react';
+import { SunMoon } from './icons/SunMoon';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
 import { WatchlistSparklineCell } from './trading/WatchlistSparklineCell';
@@ -9,6 +10,7 @@ import { ConfirmDialog } from './trading/ConfirmDialog';
 import { Language } from '../App';
 import { translations, TradingTranslations } from '../translations';
 import { getServerUrl } from '../config';
+import { downloadTradesStatisticsPdf } from '../utils/downloadTradesStatisticsPdf';
 import { cn } from './ui/utils';
 import { useTradingViewWidget } from './trading/useTradingViewWidget';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -1699,7 +1701,7 @@ function ProfilePanelTabs({
                   setIsMenuView(false);
                 }}
               >
-                <Sun className="tt-profile-menu-icon" aria-hidden />
+                <SunMoon className="tt-profile-menu-icon" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-left">Theme</span>
               </button>
             </div>
@@ -1797,6 +1799,212 @@ async function fetchBarsInitialHistory(symbol: string): Promise<number[]> {
   } catch {
     return [];
   }
+}
+
+/** Portfolio trades table — one open-position row (presentation only; no hooks). */
+interface PortfolioOpenOrderRowProps {
+  order: any;
+  formattedDate: string;
+  orderPrice: number;
+  effectivePrice: number;
+  isSellOrder: boolean;
+  orderChangePercent: number;
+  orderChangePercentStr: string;
+  displayPl: number;
+  instCategory: string | undefined;
+  leverageEnabled: boolean;
+  formatPrice: (value: number, category?: string | undefined) => string;
+  formatPL: (pl: number) => string;
+  directionLabelSell: string;
+  directionLabelBought: string;
+  shareTradeTitle: string;
+  editSlTpTitle: string | undefined;
+  sellButtonLabel: string;
+  onShareClick: (e: MouseEvent<HTMLButtonElement>) => void;
+  onEditSlTpClick: (e: MouseEvent<HTMLButtonElement>) => void;
+  onSellClick: (e: MouseEvent<HTMLButtonElement>) => void;
+}
+
+function PortfolioOpenOrderRow({
+  order,
+  formattedDate,
+  orderPrice,
+  effectivePrice,
+  isSellOrder,
+  orderChangePercent,
+  orderChangePercentStr,
+  displayPl,
+  instCategory,
+  leverageEnabled,
+  formatPrice,
+  formatPL,
+  directionLabelSell,
+  directionLabelBought,
+  shareTradeTitle,
+  editSlTpTitle,
+  sellButtonLabel,
+  onShareClick,
+  onEditSlTpClick,
+  onSellClick,
+}: PortfolioOpenOrderRowProps) {
+  return (
+    <tr className="tt-portfolio-tr">
+      <td className="tt-portfolio-td">
+        <button className="tt-portfolio-qty-badge" type="button">
+          +{(Number(order.quantity) || 0).toFixed(0)}
+        </button>
+      </td>
+      {leverageEnabled && <td className="tt-portfolio-td-muted">{(order.leverage ?? 1)}x</td>}
+      <td className="tt-portfolio-td-muted">{isSellOrder ? directionLabelSell : directionLabelBought}</td>
+      <td className="tt-portfolio-td-date">{formattedDate}</td>
+      <td className="tt-portfolio-td-muted">${formatPrice(orderPrice, instCategory)}</td>
+      <td className="tt-portfolio-td-muted">${formatPrice(effectivePrice, instCategory)}</td>
+      <td className={orderChangePercent === 0 ? 'tt-portfolio-chg-zero' : orderChangePercent > 0 ? 'tt-portfolio-chg-pos' : 'tt-portfolio-chg-neg'}>
+        {orderChangePercentStr}
+      </td>
+      <td className={displayPl >= 0 ? 'tt-portfolio-pl-cell-pos' : 'tt-portfolio-pl-cell-neg'}>
+        {formatPL(displayPl)}
+      </td>
+      <td className="tt-portfolio-td-xs">
+        {order.stop_loss != null ? `$${formatPrice(Number(order.stop_loss), instCategory)}` : '-'}
+      </td>
+      <td className="tt-portfolio-td-xs">
+        {order.take_profit != null ? `$${formatPrice(Number(order.take_profit), instCategory)}` : '-'}
+      </td>
+      <td className="tt-portfolio-actions-cell">
+        <div className="tt-portfolio-actions-row">
+          <button
+            type="button"
+            onClick={onShareClick}
+            className="tt-portfolio-icon-btn-share"
+            title={shareTradeTitle}
+          >
+            <Share2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onEditSlTpClick}
+            className="tt-portfolio-icon-btn-edit"
+            title={editSlTpTitle}
+          >
+            <Pencil className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onSellClick}
+            className="tt-portfolio-sell-row-btn"
+          >
+            {sellButtonLabel}
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+/** Portfolio trades tab — mobile open-position card (presentation; row props + symbol nav; metric labels from same translations as thead). */
+type PortfolioMobileTradeCardProps = PortfolioOpenOrderRowProps & {
+  onSymbolClick: (e: MouseEvent<HTMLButtonElement>) => void;
+  language: Language;
+};
+
+function PortfolioMobileTradeCard({
+  order,
+  orderPrice,
+  effectivePrice,
+  isSellOrder,
+  orderChangePercent,
+  orderChangePercentStr,
+  displayPl,
+  instCategory,
+  leverageEnabled,
+  formatPrice,
+  formatPL,
+  directionLabelSell,
+  directionLabelBought,
+  shareTradeTitle,
+  editSlTpTitle,
+  sellButtonLabel,
+  onShareClick,
+  onEditSlTpClick,
+  onSellClick,
+  onSymbolClick,
+  language,
+}: PortfolioMobileTradeCardProps) {
+  const tCard = translations[language]?.trading || translations['en'].trading;
+  const openPriceLabel = tCard.tableHeaders.openPrice;
+  const currentPriceLabel = tCard.tableHeaders.currentPrice;
+  const leverageLabel = tCard.tableHeaders.leverage || 'Leverage';
+  const qtyStr = (Number(order.quantity) || 0).toFixed(0);
+  const pctClass =
+    orderChangePercent === 0
+      ? 'tt-portfolio-chg-zero'
+      : orderChangePercent > 0
+        ? 'tt-portfolio-chg-pos'
+        : 'tt-portfolio-chg-neg';
+
+  return (
+    <div className="tt-portfolio-mobile-card">
+      <div className="tt-portfolio-mobile-card-header">
+        <div className="tt-portfolio-mobile-card-header-top">
+          <button type="button" onClick={onSymbolClick} className="tt-portfolio-mobile-card-symbol">
+            {order.instrument_symbol}
+          </button>
+          <div className="tt-portfolio-mobile-card-badges">
+            <span className="tt-portfolio-mobile-card-dir-badge">{isSellOrder ? directionLabelSell : directionLabelBought}</span>
+            <span className="tt-portfolio-qty-badge">+{qtyStr}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="tt-portfolio-mobile-card-body">
+        <div className="tt-portfolio-mobile-card-hero">
+          <span
+            className={cn(
+              'tt-portfolio-mobile-card-pl',
+              displayPl >= 0 ? 'tt-portfolio-pl-inline-pos' : 'tt-portfolio-pl-inline-neg',
+            )}
+          >
+            {formatPL(displayPl)}
+          </span>
+          <span className={cn('tt-portfolio-mobile-card-pct', pctClass)}>{orderChangePercentStr}</span>
+        </div>
+
+        <div className="tt-portfolio-mobile-card-metrics">
+          <div className="tt-portfolio-mobile-card-metric-row">
+            <span className="tt-portfolio-muted-k">{openPriceLabel}</span>
+            <span className="tt-portfolio-mobile-card-metric-val">${formatPrice(orderPrice, instCategory)}</span>
+          </div>
+          <div className="tt-portfolio-mobile-card-metric-row">
+            <span className="tt-portfolio-muted-k">{currentPriceLabel}</span>
+            <span className="tt-portfolio-mobile-card-metric-val">${formatPrice(effectivePrice, instCategory)}</span>
+          </div>
+          {leverageEnabled && (
+            <div className="tt-portfolio-mobile-card-metric-row">
+              <span className="tt-portfolio-muted-k">{leverageLabel}</span>
+              <span className="tt-portfolio-mobile-card-metric-val">{(order.leverage ?? 1)}x</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="tt-portfolio-mobile-card-footer">
+        <div className="tt-portfolio-mobile-card-footer-actions">
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={onShareClick} className="tt-portfolio-icon-btn-share" title={shareTradeTitle}>
+              <Share2 className="w-3.5 h-3.5" />
+            </button>
+            <button type="button" onClick={onEditSlTpClick} className="tt-portfolio-icon-btn-edit" title={editSlTpTitle}>
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <button type="button" onClick={onSellClick} className="tt-portfolio-sell-row-btn shrink-0">
+            {sellButtonLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, homeSearchDelegateTrigger, mobileHomeOverlayActive = false, onUnreadCountChange }: TradingTerminalProps) {
@@ -3811,6 +4019,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     const interval = setInterval(loadAlerts, 10000);
     return () => clearInterval(interval);
   }, [showPortfolioPanel]);
+
+  // Closed trades: load once when portfolio opens if list still empty (desktop rail / bottom nav).
+  // mobileTabTrigger also calls loadClosedOrders — noop here when length already > 0 after that path.
+  useEffect(() => {
+    if (!showPortfolioPanel) return;
+    if (closedOrders.length > 0) return;
+    void loadClosedOrders();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- loadClosedOrders is file-local async; adding it would re-run every render (unstable identity)
+  }, [showPortfolioPanel, closedOrders.length]);
 
   // Обновлять алерты после закрытия позиций (продажа / закрыть все)
   useEffect(() => {
@@ -6356,6 +6573,610 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   const _mobileTradeHeaderBg = isDarkMode ? '#0f1419' : '#f8fafc';
 
+  /* Portfolio panel — local render helpers (closure over state/refs; no behavior change). */
+  function renderPortfolioTabs() {
+    return (
+            <div className="tt-portfolio-tabs scrollbar-hide">
+              <div ref={portfolioTabsInnerRef} className="tt-portfolio-tabs-inner">
+                <div
+                  className="tt-mobile-tab-indicator"
+                  style={{
+                    width: Math.max(0, portfolioTabIndicator.width),
+                    transform: `translateX(${portfolioTabIndicator.left}px)`,
+                  }}
+                  aria-hidden
+                />
+                {([
+                  { id: 'trades' as const, label: t.portfolioTabs.trades, count: orders.filter((o: any) => o.status === 'open').length },
+                  { id: 'orders' as const, label: t.portfolioTabs.orders, count: orders.filter((o: any) => o.status === 'pending').length },
+                  { id: 'alerts' as const, label: t.portfolioTabs.alerts, count: activeAlertsCount },
+                  { id: 'closed' as const, label: t.portfolioTabs.closedTrades, count: closedOrders.length }
+                ]).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    ref={(el) => {
+                      portfolioTabButtonRefs.current[tab.id] = el;
+                    }}
+                    onClick={() => setPortfolioTab(tab.id)}
+                    className={`tt-portfolio-tab ${portfolioTab === tab.id ? 'tt-portfolio-tab--active' : 'tt-portfolio-tab--inactive'}`}
+                  >
+                    {tab.label}
+                    {tab.count > 0 && (
+                      <span className="tt-portfolio-tab-badge">
+                        {tab.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+    );
+  }
+
+  function renderPortfolioToolbar() {
+    return (
+            <div className="tt-portfolio-toolbar">
+              <div className="tt-portfolio-toolbar-summary">
+                {portfolioTab === 'closed' ? (
+                  <span className={`tt-portfolio-pl-summary ${totalClosedPL != null ? (totalClosedPL >= 0 ? 'tt-portfolio-pl-summary--green' : 'tt-portfolio-pl-summary--red') : ''}`}>
+                    {t.totalClosedPL || 'Total closed deals P/L:'}{' '}
+                    {totalClosedPL != null ? formatPL(totalClosedPL) : '—'}
+                  </span>
+                ) : (
+                  <span className={`tt-portfolio-pl-summary ${netPL >= 0 ? 'tt-portfolio-pl-summary--green' : 'tt-portfolio-pl-summary--red'}`}>
+                    Net P/L: {formatPL(netPL)}
+                    {netPLPct != null && (
+                      <span className="tt-portfolio-net-pl-sub">
+                        ({netPLPct >= 0 ? '+' : ''}{netPLPct.toFixed(2)}%)
+                      </span>
+                    )}
+                  </span>
+                )}
+              </div>
+              {portfolioTab === 'trades' && (
+              <div className="tt-portfolio-toolbar-actions">
+                <div className="tt-portfolio-toolbar-expand-wrap">
+                  <label className="tt-portfolio-expand-label">
+                    <input
+                      type="checkbox"
+                      checked={expandAll}
+                      onChange={(e) => {
+                        setExpandAll(e.target.checked);
+                        if (e.target.checked) {
+                          const allInstruments = new Set(orders.map(o => o.instrument_symbol));
+                          setExpandedInstruments(allInstruments);
+                        } else {
+                          setExpandedInstruments(new Set());
+                        }
+                      }}
+                      className="tt-portfolio-checkbox"
+                    />
+                    <span>{t.expandAll}</span>
+                  </label>
+                </div>
+              </div>
+              )}
+              <div className="tt-portfolio-toolbar-filters">
+                <div className="tt-portfolio-filter-row">
+                  <span className="tt-portfolio-filter-label">
+                    {t.categoryInstrumentFilter ?? t.categoryFilter}:
+                  </span>
+                  <div className="tt-portfolio-filter-select-pdf">
+                  <select
+                    value={portfolioCategoryFilter ?? ''}
+                    onChange={(e) => setPortfolioCategoryFilter(e.target.value || null)}
+                    className="tt-portfolio-filter-select"
+                    title={t.categoryInstrumentFilter ?? t.categoryFilter}
+                  >
+                    <option value="">{t.allCategories}</option>
+                    {(() => {
+                      const getCat = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
+                      const categoryLabelMap: Record<string, string> = { crypto: t.categoryCrypto || 'Crypto', forex: t.categoryForex || 'Forex', stock: t.categoryStock || 'Stocks', etf: t.categoryEtf || 'ETF', commodity: t.categoryCommodity || 'Commodities', indices: t.categoryIndices || 'Indices', bonds: t.categoryBonds || 'Bonds' };
+                      const symbols = new Set<string>();
+                      orders.forEach((o: any) => symbols.add(o.instrument_symbol));
+                      closedOrders.forEach((o: any) => symbols.add(o.instrument_symbol));
+                      const cats = new Set<string>();
+                      symbols.forEach((sym) => { const c = getCat(sym); if (c) cats.add(c); });
+                      return Array.from(cats).sort().map((cat) => (
+                        <option key={cat} value={cat}>{categoryLabelMap[cat] ?? cat}</option>
+                      ));
+                    })()}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const token = localStorage.getItem('auth_token');
+                      if (!token) return;
+                      try {
+                        await downloadTradesStatisticsPdf({ language: language ?? 'en', token });
+                      } catch (_) {}
+                    }}
+                    className="tt-portfolio-pdf-btn"
+                    title={t.downloadTradesPdf || 'Download trades PDF'}
+                  >
+                    <FileDown className="w-4 h-4" />
+                    <span className="tt-portfolio-pdf-btn-label">{t.downloadPdfShort || 'Download PDF'}</span>
+                  </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+    );
+  }
+
+  function renderPortfolioTradesTab() {
+    return (
+                <div>
+                  {loadingOrders ? (
+                    <div className="tt-portfolio-empty">
+                      <p>{t.loading}</p>
+                    </div>
+                  ) : orders.length === 0 ? (
+                    <div className="tt-portfolio-empty">
+                      <p>{t.noOpenOrders}</p>
+                    </div>
+                  ) : (() => {
+                    const getCategoryForSymbol = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
+                    const matchesCategory = (sym: string) => !portfolioCategoryFilter || getCategoryForSymbol(sym) === portfolioCategoryFilter;
+                    const openOrdersAll = orders.filter((o: any) => o.status === 'open');
+                    const openOrders = openOrdersAll.filter((o: any) => matchesCategory(o.instrument_symbol));
+                    if (openOrders.length === 0) {
+                      return (
+                        <div className="tt-portfolio-empty">
+                          <p>{t.noOpenOrders}</p>
+                        </div>
+                      );
+                    }
+                    const groupedOrders = openOrders.reduce((acc: any, order: any) => {
+                      if (!acc[order.instrument_symbol]) {
+                        acc[order.instrument_symbol] = [];
+                      }
+                      acc[order.instrument_symbol].push(order);
+                      return acc;
+                    }, {});
+
+                    return (
+                      <>
+                        {Object.entries(groupedOrders).map(([instrument, instrumentOrders]: [string, any]) => {
+                          const isExpanded = expandedInstruments.has(instrument);
+                          const stats = byInstrument[instrument];
+                          const instCategory = instruments.find((i: Instrument) => i.name === instrument)?.category;
+
+                      return (
+                        <div key={instrument} className="tt-portfolio-instrument-block">
+                          {/* Instrument Header */}
+                          <div
+                            className="tt-portfolio-instrument-header"
+                            onClick={() => {
+                              const newExpanded = new Set(expandedInstruments);
+                              if (isExpanded) {
+                                newExpanded.delete(instrument);
+                              } else {
+                                newExpanded.add(instrument);
+                              }
+                              setExpandedInstruments(newExpanded);
+                            }}
+                          >
+                            <div className="flex items-center space-x-2">
+                              <ChevronRight className={`tt-portfolio-chevron ${isExpanded ? 'rotate-90' : ''}`} />
+                              <InstrumentLogo
+                                symbol={instrument}
+                                category={instCategory}
+                                className="h-5 w-5"
+                                imgClassName="h-5 w-5 object-cover rounded-full"
+                              />
+                              <span className="tt-portfolio-instrument-title">{instrument}</span>
+                            </div>
+                            <div className="tt-portfolio-instrument-stats">
+                              <span className="tt-portfolio-stat-muted hidden md:inline">
+                                {t.netAmount} <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
+                              </span>
+                              <span
+                                className={cn(
+                                  stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-pl-pos' : 'tt-portfolio-pl-neg') : 'tt-portfolio-pl-muted',
+                                  'tt-portfolio-instrument-header-pl',
+                                )}
+                              >
+                                <span className="md:hidden">{stats != null ? formatPL(stats.net_pl) : '—'}</span>
+                                <span className="hidden md:inline">
+                                  {t.totalNetPL} {stats != null ? formatPL(stats.net_pl) : '—'}
+                                </span>
+                              </span>
+                              <span className="tt-portfolio-stat-muted hidden md:inline">
+                                {t.avgEntryPrice} <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
+                              </span>
+                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                closeFloatingPanels();
+                                mobileChartBackIntentRef.current = 'portfolio';
+                                setSelectedInstrument(instrument);
+                                closeSellPanel(true);
+                                setShowOrderPanel(true);
+                                setShowPortfolioPanel(false);
+                                setIsSidebarCollapsed(true);
+                              }}
+                              className="tt-portfolio-new-trade-btn"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>{t.newTrade}</span>
+                            </button>
+                          </div>
+
+                          {/* Instrument Summary — только при развёрнутом виде */}
+                          {isExpanded && (
+                          <div className="tt-portfolio-summary-band">
+                            <div className="tt-portfolio-summary-grid">
+                              <div>
+                                <span className="tt-portfolio-summary-label">{t.netAmount} </span>
+                                <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
+                              </div>
+                              <div>
+                                <span className="tt-portfolio-summary-label">{t.totalNetPL} </span>
+                                <span className={stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-summary-pl-pos' : 'tt-portfolio-summary-pl-neg') : ''}>
+                                  {stats != null ? formatPL(stats.net_pl) : '—'}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="tt-portfolio-summary-label">{t.avgEntryPrice} </span>
+                                <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
+                              </div>
+                            </div>
+                          </div>
+                          )}
+
+                          {/* Trades: mobile cards + desktop table (one pass over orders) */}
+                          {isExpanded && (() => {
+                            const openTradeRows: { key: string | number; rowProps: PortfolioOpenOrderRowProps }[] = instrumentOrders.map((order: any) => {
+                              const orderDate = order.opened_at ? new Date(order.opened_at) : new Date();
+                              const formattedDate = `${String(orderDate.getDate()).padStart(2, '0')}/${String(orderDate.getMonth() + 1).padStart(2, '0')}/${orderDate.getFullYear()} ${String(orderDate.getHours()).padStart(2, '0')}:${String(orderDate.getMinutes()).padStart(2, '0')}`;
+                              const orderPrice = parseFloat(String(order.price));
+                              // Приоритет: order.current_price (orders_update WS, 2с, = get_site_current_price) > instrumentData.sellPrice > цена входа
+                              const currentOrderPrice = (order.current_price != null ? parseFloat(String(order.current_price)) : NaN);
+                              const instData = instruments.find((i: Instrument) => i.name === order.instrument_symbol);
+                              const instLivePrice = instData?.sellPrice != null && instData.sellPrice !== '' && instData.sellPrice !== '—'
+                                ? parseFloat(String(instData.sellPrice)) : NaN;
+                              const effectivePrice = (Number.isFinite(currentOrderPrice) && currentOrderPrice > 0) ? currentOrderPrice
+                                : (Number.isFinite(instLivePrice) && instLivePrice > 0) ? instLivePrice : orderPrice;
+                              const isSellOrder = (order.order_type || '').toLowerCase() === 'sell';
+                              const displayPl = (Number.isFinite(effectivePrice) && effectivePrice > 0)
+                                ? (isSellOrder ? (orderPrice - effectivePrice) : (effectivePrice - orderPrice)) * (Number(order.quantity) || 0)
+                                : (typeof order.pl === 'number' ? order.pl : (order.pl != null ? parseFloat(String(order.pl)) : 0));
+                              const orderChangePercent = orderPrice > 0 && effectivePrice != null
+                                ? ((isSellOrder ? (orderPrice - effectivePrice) : (effectivePrice - orderPrice)) / orderPrice) * 100
+                                : 0;
+                              const orderChangePercentStr = orderChangePercent >= 0
+                                ? `+${orderChangePercent.toFixed(2)}%`
+                                : `${orderChangePercent.toFixed(2)}%`;
+
+                              const rowProps: PortfolioOpenOrderRowProps = {
+                                order,
+                                formattedDate,
+                                orderPrice,
+                                effectivePrice,
+                                isSellOrder,
+                                orderChangePercent,
+                                orderChangePercentStr,
+                                displayPl,
+                                instCategory,
+                                leverageEnabled,
+                                formatPrice,
+                                formatPL,
+                                directionLabelSell: t.sell || 'Sell',
+                                directionLabelBought: t.bought,
+                                shareTradeTitle: t.shareTrade || 'Share trade',
+                                editSlTpTitle: t.editSlTp,
+                                sellButtonLabel: t.sell,
+                                onShareClick: (e) => {
+                                  e.stopPropagation();
+                                  setShareOrder(order);
+                                  setShareOrderClosed(false);
+                                },
+                                onEditSlTpClick: (e) => {
+                                  e.stopPropagation();
+                                  setEditSlTpOrderId(order.id);
+                                  setEditSlTpSl(order.stop_loss != null ? String(order.stop_loss) : '');
+                                  setEditSlTpTp(order.take_profit != null ? String(order.take_profit) : '');
+                                },
+                                onSellClick: (e) => {
+                                  e.stopPropagation();
+                                  closeFloatingPanels();
+                                  const symbol = order.instrument_symbol;
+                                  if (symbol) setSelectedInstrument(symbol);
+                                  setSellOrderId(order.id);
+                                  setSellQuantity(Math.min(order.quantity, 1));
+                                  setShowSellPanel(true);
+                                  closeOrderPanel(true);
+                                  setShowPortfolioPanel(false);
+                                  // Цена берётся с 1-минутного графика — переключаем интервал сразу
+                                  const setIntervalFn = setChartIntervalRef.current || setChartInterval;
+                                  if (typeof setIntervalFn === 'function') setIntervalFn('1');
+                                },
+                              };
+                              return { key: order.id, rowProps };
+                            });
+
+                            return (
+                              <>
+                                <div className="tt-portfolio-mobile-trades-expanded md:hidden">
+                                  <div className="tt-portfolio-mobile-cards-stack">
+                                    {openTradeRows.map(({ key, rowProps }) => (
+                                      <PortfolioMobileTradeCard
+                                        key={key}
+                                        {...rowProps}
+                                        onSymbolClick={(e) => {
+                                          e.stopPropagation();
+                                          closeFloatingPanels();
+                                          mobileChartBackIntentRef.current = 'portfolio';
+                                          setSelectedInstrument(instrument);
+                                          closeSellPanel(true);
+                                          closeOrderPanel(true);
+                                          setShowPortfolioPanel(false);
+                                          setIsSidebarCollapsed(true);
+                                        }}
+                                        language={language}
+                                      />
+                                    ))}
+                                  </div>
+                                  <p className="tt-portfolio-pl-note">{t.plNote}</p>
+                                  <div className="tt-portfolio-close-all-row">
+                                    <button
+                                      type="button"
+                                      onClick={() => setCloseAllInstrument(instrument)}
+                                      className="tt-portfolio-close-all-btn"
+                                    >
+                                      {t.closeAll}
+                                    </button>
+                                  </div>
+                                </div>
+                                <div className="hidden md:block">
+                                  <div className="tt-portfolio-table-wrap">
+                                    <table className="tt-portfolio-table">
+                                      <thead>
+                                        <tr className="tt-portfolio-thead-row">
+                                          <th className="tt-portfolio-th">{t.tableHeaders.amount}</th>
+                                          {leverageEnabled && <th className="tt-portfolio-th">{t.tableHeaders.leverage || 'Leverage'}</th>}
+                                          <th className="tt-portfolio-th">{t.tableHeaders.direction}</th>
+                                          <th className="tt-portfolio-th">{t.tableHeaders.openTime}</th>
+                                          <th className="tt-portfolio-th">{t.tableHeaders.openPrice}</th>
+                                          <th className="tt-portfolio-th">{t.tableHeaders.currentPrice}</th>
+                                          <th className="tt-portfolio-th">{t.tableHeaders.dayChg}</th>
+                                          <th className="tt-portfolio-th">{t.tableHeaders.pl}</th>
+                                          <th className="tt-portfolio-th">{t.tableHeaders.stopLoss}</th>
+                                          <th className="tt-portfolio-th">{t.tableHeaders.takeProfit}</th>
+                                          <th className="tt-portfolio-th-right"></th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {openTradeRows.map(({ key, rowProps }) => (
+                                          <PortfolioOpenOrderRow key={key} {...rowProps} />
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                    <p className="tt-portfolio-pl-note">{t.plNote}</p>
+                                    <div className="tt-portfolio-close-all-row">
+                                      <button
+                                        type="button"
+                                        onClick={() => setCloseAllInstrument(instrument)}
+                                        className="tt-portfolio-close-all-btn"
+                                      >
+                                        {t.closeAll}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </>
+                            );
+                          })()}
+                        </div>
+                      );
+                    })}
+                      </>
+                    );
+                  })()}
+                </div>
+    );
+  }
+
+  function renderPortfolioClosedTab() {
+    return (
+                <div className="tt-portfolio-section-pad">
+                  {loadingClosedOrders ? (
+                    <div className="tt-portfolio-empty">
+                      <p>{t.loading}</p>
+                    </div>
+                  ) : (() => {
+                    const getCat = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
+                    const closedFiltered = !portfolioCategoryFilter ? closedOrders : closedOrders.filter((o: any) => getCat(o.instrument_symbol) === portfolioCategoryFilter);
+                    return closedFiltered.length === 0 ? (
+                      <div className="tt-portfolio-empty">
+                        <p>{t.noClosedTrades}</p>
+                      </div>
+                    ) : (
+                    <div className="tt-portfolio-closed-stack">
+                      {closedFiltered.map((order) => {
+                        const closedDate = order.closed_at ? new Date(order.closed_at) : null;
+                        const openedDate = order.opened_at ? new Date(order.opened_at) : null;
+                        const typeLabel = (order.order_type || '').toLowerCase() === 'sell' ? (t.sell || 'Sell') : (t.bought || t.buy || 'Buy');
+                        const qty = Number(order.quantity ?? order.qty) || 1;
+                        const entryPrice = Number(order.entry_price ?? order.price) || 0;
+                        const pl = order.pl != null ? Number(order.pl) : 0;
+                        const closePrice = order.close_price != null ? Number(order.close_price) : (order.price != null ? Number(order.price) : (qty ? entryPrice + pl / qty : entryPrice));
+                        return (
+                          <div key={order.id} className="tt-portfolio-closed-card">
+                            <div className="tt-portfolio-closed-card-head">
+                              <div>
+                                <div className="tt-portfolio-closed-symbol">
+                                  <InstrumentLogo
+                                    symbol={order.instrument_symbol}
+                                    category={getCat(order.instrument_symbol)}
+                                    className="h-5 w-5"
+                                    imgClassName="h-5 w-5 object-cover rounded-full"
+                                  />
+                                  {order.instrument_symbol}
+                                </div>
+                                <div className="tt-portfolio-closed-meta">
+                                  {t.orderId ?? 'ID'}: {order.id}
+                                  {closedDate && ` · ${closedDate.toLocaleDateString()} ${closedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+                                </div>
+                              </div>
+                              <div className="tt-portfolio-closed-actions">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setShareOrder(order);
+                                    setShareOrderClosed(true);
+                                  }}
+                                  className="tt-portfolio-share-btn-closed"
+                                  title={t.shareTrade || 'Share trade'}
+                                >
+                                  <Share2 className="w-4 h-4" />
+                                </button>
+                                <div className={order.pl >= 0 ? 'tt-portfolio-pl-inline-pos' : 'tt-portfolio-pl-inline-neg'}>
+                                  {formatPL(order.pl != null ? Number(order.pl) : 0)}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="tt-portfolio-closed-grid">
+                              <span><span className="tt-portfolio-muted-k">{t.orderType ?? 'Type'}:</span> {typeLabel}</span>
+                              {openedDate && (
+                                <span><span className="tt-portfolio-muted-k">{t.openedAt ?? 'Opened'}:</span> {openedDate.toLocaleDateString()} {openedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                              )}
+                              <span><span className="tt-portfolio-muted-k">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {qty.toFixed(0)}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.statusLabel || 'Status'}:</span> {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}</span>
+                            </div>
+                            {(order.trade_date != null || order.settle_date != null || order.exchange != null || order.commission != null || order.fees != null || order.exec_id != null) && (
+                              <div className="tt-portfolio-closed-extra">
+                                {order.trade_date != null && <span><span className="tt-portfolio-meta-k">Trade date:</span> {String(order.trade_date)}</span>}
+                                {order.settle_date != null && <span><span className="tt-portfolio-meta-k">Settle date:</span> {String(order.settle_date)}</span>}
+                                {order.exchange != null && <span><span className="tt-portfolio-meta-k">Exchange:</span> {String(order.exchange)}</span>}
+                                {order.commission != null && <span><span className="tt-portfolio-meta-k">Commission:</span> ${Number(order.commission).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
+                                {order.fees != null && <span><span className="tt-portfolio-meta-k">Fees:</span> ${Number(order.fees).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
+                                {order.exec_id != null && <span><span className="tt-portfolio-meta-k">Exec ID:</span> {String(order.exec_id)}</span>}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                  })()}
+                </div>
+    );
+  }
+
+  function renderPortfolioOrdersTab() {
+    return (
+                <div className="tt-portfolio-section-pad">
+                  {loadingOrders ? (
+                    <div className="tt-portfolio-empty">
+                      <p>{t.loading}</p>
+                    </div>
+                  ) : (() => {
+                    const getCat = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
+                    const pendingAll = orders.filter((o: any) => o.status === 'pending');
+                    const pendingOrders = !portfolioCategoryFilter ? pendingAll : pendingAll.filter((o: any) => getCat(o.instrument_symbol) === portfolioCategoryFilter);
+                    return pendingOrders.length === 0 ? (
+                      <div className="tt-portfolio-empty">
+                        <p>{t.noPendingOrders}</p>
+                      </div>
+                    ) : (
+                      <div className="tt-portfolio-pending-stack">
+                        <p className="tt-portfolio-pending-hint">
+                          {t.pendingOrdersDescription}
+                        </p>
+                        {pendingOrders.map((order: any) => (
+                          <div
+                            key={order.id}
+                            className="tt-portfolio-pending-card"
+                          >
+                            <div className="tt-portfolio-pending-body">
+                              <div className="tt-portfolio-pending-symbol">
+                                <InstrumentLogo
+                                  symbol={order.instrument_symbol}
+                                  category={instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category}
+                                  className="h-4 w-4"
+                                  imgClassName="h-4 w-4 object-cover rounded-full"
+                                />
+                                {order.instrument_symbol}
+                              </div>
+                              <div className="tt-portfolio-pending-detail">
+                                {t.qtyLabel || 'Qty'}: {Number(order.quantity).toFixed(0)} | {t.buyWhenPrice}: {order.buy_when_price != null ? formatPrice(Number(order.buy_when_price), instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category) : '—'}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleCancelPending(order.id)}
+                              className="tt-portfolio-cancel-pending-btn"
+                              title={t.cancelPendingOrder || 'Cancel'}
+                            >
+                              {t.cancelPendingOrder || 'Cancel'}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+    );
+  }
+
+  function renderPortfolioAlertsTab() {
+    return (
+                <div className="tt-portfolio-alerts-section">
+                  <p className="tt-portfolio-alerts-intro">
+                    {t.liquidationAlertsDesc || 'Trades close to liquidation (low free margin) are shown here. When margin recovers, the alert is removed.'}
+                  </p>
+                  {liquidationAlerts.length === 0 ? (
+                    <div className="tt-portfolio-alerts-empty">
+                      <p>{t.noAlerts || 'No alerts'}</p>
+                    </div>
+                  ) : (
+                    <div className="tt-portfolio-alerts-stack">
+                      {liquidationAlerts.map((alert: any) => {
+                        const isSl = alert.alert_type === 'stop_loss_warning';
+                        const title = isSl
+                          ? (alert.active ? (t.approachingStopLoss || 'Approaching stop loss') : (t.approachingStopLossResolved || 'Stop loss: risk cleared'))
+                          : (alert.active ? (t.liquidationRisk || 'Liquidation risk') : (t.liquidationRiskResolved || 'Risk cleared'));
+                        return (
+                          <div
+                            key={alert.id}
+                            className={`tt-portfolio-alert-card ${alert.active ? 'tt-portfolio-alert-card--active' : 'tt-portfolio-alert-card--inactive'}`}
+                          >
+                            <div className="tt-portfolio-alert-inner">
+                              <div className="tt-portfolio-alert-body">
+                                {isSl && alert.instrument_symbol && (
+                                  <div className="tt-portfolio-alert-symbol">{alert.instrument_symbol}</div>
+                                )}
+                                <div className={alert.active ? 'tt-portfolio-alert-title-active' : 'tt-portfolio-alert-title-inactive'}>
+                                  {title}
+                                </div>
+                                {alert.message && <p className="tt-portfolio-alert-msg">{alert.message}</p>}
+                                {(alert.free_margin != null || alert.margin != null) && (
+                                  <div className="tt-portfolio-alert-metrics">
+                                    {alert.free_margin != null && <span>{t.freeMargin || 'Free margin'}: ${Number(alert.free_margin).toFixed(2)}</span>}
+                                    {alert.free_margin != null && alert.margin != null && ' · '}
+                                    {alert.margin != null && <span>{t.marginLabel || 'Margin'}: ${Number(alert.margin).toFixed(2)}</span>}
+                                  </div>
+                                )}
+                                {alert.resolved_at && (
+                                  <div className="tt-portfolio-alert-resolved">{t.resolvedAt || 'Resolved'}: {new Date(alert.resolved_at).toLocaleString()}</div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+    );
+  }
+
   return (
     <>
     <div
@@ -6393,7 +7214,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <InstrumentLogo
                   symbol={selectedData.name}
                   category={selectedData.category}
-                  className="h-7 w-7 flex-shrink-0"
+                  letterBadgeVariant="featuredCard"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center text-[11px] leading-none"
                   imgClassName="h-7 w-7 object-cover rounded-full"
                 />
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -6408,10 +7230,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
                 <span
                   className={cn(
-                    'shrink-0 text-[12px] font-medium whitespace-nowrap',
-                    selectedData.changePercent.startsWith('-')
-                      ? 'text-red-500 dark:text-red-400'
-                      : 'text-emerald-500 dark:text-emerald-400',
+                    'shrink-0 text-[12px] whitespace-nowrap',
+                    selectedData.changePercent.startsWith('-') ? 'tt-terminal-chg-down' : 'tt-terminal-chg-up',
                   )}
                 >
                   {selectedData.changePercent.startsWith('-') ? '▼' : '▲'}{' '}
@@ -6763,9 +7583,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     {/* PNL */}
     <div>
       <div className="text-gray-400">PnL</div>
-      <div className={`font-semibold ${netPL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+      <div className={netPL >= 0 ? 'tt-margin-panel-pl--pos' : 'tt-margin-panel-pl--neg'}>
         {netPL >= 0 ? '+' : ''}${netPL.toFixed(2)}
-        <span className="ml-1 opacity-70">
+        <span className="tt-margin-panel-pl-pct">
           ({netPLPct != null ? `${netPLPct >= 0 ? '+' : ''}${netPLPct.toFixed(2)}%` : '—'})
         </span>
       </div>
@@ -7219,7 +8039,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
         )}
 
-        {/* Instrument Header — hidden below md in mobile trade+chart (custom top bar + Buy under chart). */}
+        {/* Instrument Header — omitted while portfolio panel is open (separate UX). Hidden below md in mobile trade+chart (custom top bar + Buy under chart). */}
+        {!showPortfolioPanel && (
         <div
           className={cn(
             'tt-instrument-header bg-transparent border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 py-2 md:py-3 flex flex-col gap-2',
@@ -7268,8 +8089,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <InstrumentLogo
                     symbol={selectedData.name}
                     category={selectedData.category}
-                    className="h-7 w-7 md:w-8 md:h-8 flex-shrink-0"
-                    imgClassName="h-7 w-7 md:w-8 md:h-8 object-cover rounded-full"
+                    letterBadgeVariant="featuredCard"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center text-[11px] leading-none md:h-8 md:w-8"
+                    imgClassName="h-7 w-7 object-cover rounded-full md:h-8 md:w-8"
                   />
 
                   <div className="flex flex-col min-w-0">
@@ -7284,11 +8106,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     )}
                   </div>
 
-                  <span className={`ml-auto shrink-0 lg:ml-2 text-[12px] font-medium
-  ${selectedData.changePercent.startsWith('-')
-    ? 'text-red-500 dark:text-red-400'
-    : 'text-emerald-500 dark:text-emerald-400'
-  }`}>
+                  <span
+                    className={cn(
+                      'ml-auto shrink-0 lg:ml-2 text-[12px] whitespace-nowrap',
+                      selectedData.changePercent.startsWith('-') ? 'tt-terminal-chg-down' : 'tt-terminal-chg-up',
+                    )}
+                  >
                     {selectedData.changePercent.startsWith('-') ? '▼' : '▲'}{' '}
                     {selectedData.changePercent}
                   </span>
@@ -7349,6 +8172,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
           </div>
         </div>
+        )}
 
         {/* Mobile Watchlist Overlay */}
         {showMobileWatchlist && (
@@ -8104,577 +8928,25 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         {/* Portfolio Panel - Full Width */}
         <div className={showPortfolioPanel ? 'tt-portfolio-root' : 'hidden'}>
           <div className="tt-portfolio-shell">
-            {/* Tabs */}
-            <div className="tt-portfolio-tabs scrollbar-hide">
-              <div ref={portfolioTabsInnerRef} className="tt-portfolio-tabs-inner">
-                <div
-                  className="tt-mobile-tab-indicator"
-                  style={{
-                    width: Math.max(0, portfolioTabIndicator.width),
-                    transform: `translateX(${portfolioTabIndicator.left}px)`,
-                  }}
-                  aria-hidden
-                />
-                {([
-                  { id: 'trades' as const, label: t.portfolioTabs.trades, count: orders.filter((o: any) => o.status === 'open').length },
-                  { id: 'orders' as const, label: t.portfolioTabs.orders, count: orders.filter((o: any) => o.status === 'pending').length },
-                  { id: 'alerts' as const, label: t.portfolioTabs.alerts, count: activeAlertsCount },
-                  { id: 'closed' as const, label: t.portfolioTabs.closedTrades, count: closedOrders.length }
-                ]).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    ref={(el) => {
-                      portfolioTabButtonRefs.current[tab.id] = el;
-                    }}
-                    onClick={() => setPortfolioTab(tab.id)}
-                    className={`tt-portfolio-tab ${portfolioTab === tab.id ? 'tt-portfolio-tab--active' : 'tt-portfolio-tab--inactive'}`}
-                  >
-                    {tab.label}
-                    {tab.count > 0 && (
-                      <span className="tt-portfolio-tab-badge">
-                        {tab.count}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
+            {/* Portfolio: tabs */}
+            {renderPortfolioTabs()}
 
-            {/* Global Controls */}
-            <div className="tt-portfolio-toolbar">
-              <div className="flex items-center space-x-2">
-                <label className="tt-portfolio-expand-label">
-                  <input
-                    type="checkbox"
-                    checked={expandAll}
-                    onChange={(e) => {
-                      setExpandAll(e.target.checked);
-                      if (e.target.checked) {
-                        const allInstruments = new Set(orders.map(o => o.instrument_symbol));
-                        setExpandedInstruments(allInstruments);
-                      } else {
-                        setExpandedInstruments(new Set());
-                      }
-                    }}
-                    className="tt-portfolio-checkbox"
-                  />
-                  <span>{t.expandAll}</span>
-                </label>
-              </div>
-              <div className="tt-portfolio-toolbar-right">
-                {portfolioTab === 'closed' ? (
-                  <span className={`tt-portfolio-pl-summary ${totalClosedPL != null ? (totalClosedPL >= 0 ? 'tt-portfolio-pl-summary--green' : 'tt-portfolio-pl-summary--red') : ''}`}>
-                    {t.totalClosedPL || 'Total closed deals P/L:'}{' '}
-                    {totalClosedPL != null ? formatPL(totalClosedPL) : '—'}
-                  </span>
-                ) : (
-                  <span className={`tt-portfolio-pl-summary ${netPL >= 0 ? 'tt-portfolio-pl-summary--green' : 'tt-portfolio-pl-summary--red'}`}>
-                    Net P/L: {formatPL(netPL)}
-                    {netPLPct != null && (
-                      <span className="tt-portfolio-net-pl-sub">
-                        ({netPLPct >= 0 ? '+' : ''}{netPLPct.toFixed(2)}%)
-                      </span>
-                    )}
-                  </span>
-                )}
-                <div className="tt-portfolio-filter-row">
-                  <span className="tt-portfolio-filter-label">
-                    {t.categoryInstrumentFilter ?? t.categoryFilter}:
-                  </span>
-                  <select
-                    value={portfolioCategoryFilter ?? ''}
-                    onChange={(e) => setPortfolioCategoryFilter(e.target.value || null)}
-                    className="tt-portfolio-filter-select"
-                    title={t.categoryInstrumentFilter ?? t.categoryFilter}
-                  >
-                    <option value="">{t.allCategories}</option>
-                    {(() => {
-                      const getCat = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
-                      const categoryLabelMap: Record<string, string> = { crypto: t.categoryCrypto || 'Crypto', forex: t.categoryForex || 'Forex', stock: t.categoryStock || 'Stocks', etf: t.categoryEtf || 'ETF', commodity: t.categoryCommodity || 'Commodities', indices: t.categoryIndices || 'Indices', bonds: t.categoryBonds || 'Bonds' };
-                      const symbols = new Set<string>();
-                      orders.forEach((o: any) => symbols.add(o.instrument_symbol));
-                      closedOrders.forEach((o: any) => symbols.add(o.instrument_symbol));
-                      const cats = new Set<string>();
-                      symbols.forEach((sym) => { const c = getCat(sym); if (c) cats.add(c); });
-                      return Array.from(cats).sort().map((cat) => (
-                        <option key={cat} value={cat}>{categoryLabelMap[cat] ?? cat}</option>
-                      ));
-                    })()}
-                  </select>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const token = localStorage.getItem('auth_token');
-                    if (!token) return;
-                    try {
-                      const res = await fetch(`${getServerUrl()}/api/user/trades-statistics/pdf?lang=${language || 'en'}`, { headers: { 'Authorization': `Bearer ${token}` } });
-                      if (!res.ok) return;
-                      const blob = await res.blob();
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `trades_statistics_${new Date().toISOString().slice(0, 10)}.pdf`;
-                      a.click();
-                      URL.revokeObjectURL(url);
-                    } catch (_) {}
-                  }}
-                  className="tt-portfolio-pdf-btn"
-                  title={t.downloadTradesPdf || 'Download trades PDF'}
-                >
-                  <FileDown className="w-4 h-4" />
-                  <span className="tt-portfolio-pdf-btn-label">{t.downloadPdfShort || 'Download PDF'}</span>
-                </button>
-              </div>
-            </div>
+            {/* Portfolio: toolbar */}
+            {renderPortfolioToolbar()}
 
             {/* Content */}
             <div className="tt-portfolio-scroll tt-scrollbar-glass">
-              {portfolioTab === 'trades' && (
-                <div>
-                  {loadingOrders ? (
-                    <div className="tt-portfolio-empty">
-                      <p>{t.loading}</p>
-                    </div>
-                  ) : orders.length === 0 ? (
-                    <div className="tt-portfolio-empty">
-                      <p>{t.noOpenOrders}</p>
-                    </div>
-                  ) : (() => {
-                    const getCategoryForSymbol = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
-                    const matchesCategory = (sym: string) => !portfolioCategoryFilter || getCategoryForSymbol(sym) === portfolioCategoryFilter;
-                    const openOrdersAll = orders.filter((o: any) => o.status === 'open');
-                    const openOrders = openOrdersAll.filter((o: any) => matchesCategory(o.instrument_symbol));
-                    if (openOrders.length === 0) {
-                      return (
-                        <div className="tt-portfolio-empty">
-                          <p>{t.noOpenOrders}</p>
-                        </div>
-                      );
-                    }
-                    const groupedOrders = openOrders.reduce((acc: any, order: any) => {
-                      if (!acc[order.instrument_symbol]) {
-                        acc[order.instrument_symbol] = [];
-                      }
-                      acc[order.instrument_symbol].push(order);
-                      return acc;
-                    }, {});
+              {/* Portfolio: trades tab */}
+              {portfolioTab === 'trades' && renderPortfolioTradesTab()}
 
-                    return (
-                      <>
-                        {Object.entries(groupedOrders).map(([instrument, instrumentOrders]: [string, any]) => {
-                          const isExpanded = expandedInstruments.has(instrument);
-                          const stats = byInstrument[instrument];
-                          const instCategory = instruments.find((i: Instrument) => i.name === instrument)?.category;
+              {/* Portfolio: closed tab */}
+              {portfolioTab === 'closed' && renderPortfolioClosedTab()}
 
-                      return (
-                        <div key={instrument} className="tt-portfolio-instrument-block">
-                          {/* Instrument Header */}
-                          <div
-                            className="tt-portfolio-instrument-header"
-                            onClick={() => {
-                              const newExpanded = new Set(expandedInstruments);
-                              if (isExpanded) {
-                                newExpanded.delete(instrument);
-                              } else {
-                                newExpanded.add(instrument);
-                              }
-                              setExpandedInstruments(newExpanded);
-                            }}
-                          >
-                            <div className="flex items-center space-x-2">
-                              <ChevronRight className={`tt-portfolio-chevron ${isExpanded ? 'rotate-90' : ''}`} />
-                              <InstrumentLogo
-                                symbol={instrument}
-                                category={instCategory}
-                                className="h-5 w-5"
-                                imgClassName="h-5 w-5 object-cover rounded-full"
-                              />
-                              <span className="tt-portfolio-instrument-title">{instrument}</span>
-                            </div>
-                            <div className="tt-portfolio-instrument-stats">
-                              <span className="tt-portfolio-stat-muted">
-                                {t.netAmount} <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
-                              </span>
-                              <span className={stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-pl-pos' : 'tt-portfolio-pl-neg') : 'tt-portfolio-pl-muted'}>
-                                {t.totalNetPL} {stats != null ? formatPL(stats.net_pl) : '—'}
-                              </span>
-                              <span className="tt-portfolio-stat-muted">
-                                {t.avgEntryPrice} <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
-                              </span>
-                            </div>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                closeFloatingPanels();
-                                mobileChartBackIntentRef.current = 'portfolio';
-                                setSelectedInstrument(instrument);
-                                closeSellPanel(true);
-                                setShowOrderPanel(true);
-                                setShowPortfolioPanel(false);
-                                setIsSidebarCollapsed(true);
-                              }}
-                              className="tt-portfolio-new-trade-btn"
-                            >
-                              <Plus className="w-3 h-3" />
-                              <span>{t.newTrade}</span>
-                            </button>
-                          </div>
+              {/* Portfolio: orders tab */}
+              {portfolioTab === 'orders' && renderPortfolioOrdersTab()}
 
-                          {/* Instrument Summary — только при развёрнутом виде */}
-                          {isExpanded && (
-                          <div className="tt-portfolio-summary-band">
-                            <div className="tt-portfolio-summary-grid">
-                              <div>
-                                <span className="tt-portfolio-summary-label">{t.netAmount} </span>
-                                <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
-                              </div>
-                              <div>
-                                <span className="tt-portfolio-summary-label">{t.totalNetPL} </span>
-                                <span className={stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-summary-pl-pos' : 'tt-portfolio-summary-pl-neg') : ''}>
-                                  {stats != null ? formatPL(stats.net_pl) : '—'}
-                                </span>
-                              </div>
-                              <div>
-                                <span className="tt-portfolio-summary-label">{t.avgEntryPrice} </span>
-                                <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
-                              </div>
-                            </div>
-                          </div>
-                          )}
-
-                          {/* Trades Table */}
-                          {isExpanded && (
-                            <div className="tt-portfolio-table-wrap">
-                              <table className="tt-portfolio-table">
-                                <thead>
-                                  <tr className="tt-portfolio-thead-row">
-                                    <th className="tt-portfolio-th">{t.tableHeaders.amount}</th>
-                                    {leverageEnabled && <th className="tt-portfolio-th">{t.tableHeaders.leverage || 'Leverage'}</th>}
-                                    <th className="tt-portfolio-th">{t.tableHeaders.direction}</th>
-                                    <th className="tt-portfolio-th">{t.tableHeaders.openTime}</th>
-                                    <th className="tt-portfolio-th">{t.tableHeaders.openPrice}</th>
-                                    <th className="tt-portfolio-th">{t.tableHeaders.currentPrice}</th>
-                                    <th className="tt-portfolio-th">{t.tableHeaders.dayChg}</th>
-                                    <th className="tt-portfolio-th">{t.tableHeaders.pl}</th>
-                                    <th className="tt-portfolio-th">{t.tableHeaders.stopLoss}</th>
-                                    <th className="tt-portfolio-th">{t.tableHeaders.takeProfit}</th>
-                                    <th className="tt-portfolio-th-right"></th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {instrumentOrders.map((order: any) => {
-                                    const orderDate = order.opened_at ? new Date(order.opened_at) : new Date();
-                                    const formattedDate = `${String(orderDate.getDate()).padStart(2, '0')}/${String(orderDate.getMonth() + 1).padStart(2, '0')}/${orderDate.getFullYear()} ${String(orderDate.getHours()).padStart(2, '0')}:${String(orderDate.getMinutes()).padStart(2, '0')}`;
-                                    const orderPrice = parseFloat(String(order.price));
-                                    // Приоритет: order.current_price (orders_update WS, 2с, = get_site_current_price) > instrumentData.sellPrice > цена входа
-                                    const currentOrderPrice = (order.current_price != null ? parseFloat(String(order.current_price)) : NaN);
-                                    const instData = instruments.find((i: Instrument) => i.name === order.instrument_symbol);
-                                    const instLivePrice = instData?.sellPrice != null && instData.sellPrice !== '' && instData.sellPrice !== '—'
-                                      ? parseFloat(String(instData.sellPrice)) : NaN;
-                                    const effectivePrice = (Number.isFinite(currentOrderPrice) && currentOrderPrice > 0) ? currentOrderPrice
-                                      : (Number.isFinite(instLivePrice) && instLivePrice > 0) ? instLivePrice : orderPrice;
-                                    const isSellOrder = (order.order_type || '').toLowerCase() === 'sell';
-                                    const displayPl = (Number.isFinite(effectivePrice) && effectivePrice > 0)
-                                      ? (isSellOrder ? (orderPrice - effectivePrice) : (effectivePrice - orderPrice)) * (Number(order.quantity) || 0)
-                                      : (typeof order.pl === 'number' ? order.pl : (order.pl != null ? parseFloat(String(order.pl)) : 0));
-                                    const orderChangePercent = orderPrice > 0 && effectivePrice != null
-                                      ? ((isSellOrder ? (orderPrice - effectivePrice) : (effectivePrice - orderPrice)) / orderPrice) * 100
-                                      : 0;
-                                    const orderChangePercentStr = orderChangePercent >= 0
-                                      ? `+${orderChangePercent.toFixed(2)}%`
-                                      : `${orderChangePercent.toFixed(2)}%`;
-                                    
-                                    return (
-                                      <tr key={order.id} className="tt-portfolio-tr">
-                                        <td className="tt-portfolio-td">
-                                          <button className="tt-portfolio-qty-badge" type="button">
-                                            +{(Number(order.quantity) || 0).toFixed(0)}
-                                          </button>
-                                        </td>
-                                        {leverageEnabled && <td className="tt-portfolio-td-muted">{(order.leverage ?? 1)}x</td>}
-                                        <td className="tt-portfolio-td-muted">{isSellOrder ? (t.sell || 'Sell') : t.bought}</td>
-                                        <td className="tt-portfolio-td-date">{formattedDate}</td>
-                                        <td className="tt-portfolio-td-muted">${formatPrice(orderPrice, instCategory)}</td>
-                                        <td className="tt-portfolio-td-muted">${formatPrice(effectivePrice, instCategory)}</td>
-                                        <td className={orderChangePercent === 0 ? 'tt-portfolio-chg-zero' : orderChangePercent > 0 ? 'tt-portfolio-chg-pos' : 'tt-portfolio-chg-neg'}>
-                                          {orderChangePercentStr}
-                                        </td>
-                                        <td className={displayPl >= 0 ? 'tt-portfolio-pl-cell-pos' : 'tt-portfolio-pl-cell-neg'}>
-                                          {formatPL(displayPl)}
-                                        </td>
-                                        <td className="tt-portfolio-td-xs">
-                                          {order.stop_loss != null ? `$${formatPrice(Number(order.stop_loss), instCategory)}` : '-'}
-                                        </td>
-                                        <td className="tt-portfolio-td-xs">
-                                          {order.take_profit != null ? `$${formatPrice(Number(order.take_profit), instCategory)}` : '-'}
-                                        </td>
-                                            <td className="tt-portfolio-actions-cell">
-                                          <div className="tt-portfolio-actions-row">
-                                            <button
-                                              type="button"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                setShareOrder(order);
-                                                setShareOrderClosed(false);
-                                              }}
-                                              className="tt-portfolio-icon-btn-share"
-                                              title={t.shareTrade || 'Share trade'}
-                                            >
-                                              <Share2 className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                setEditSlTpOrderId(order.id);
-                                                setEditSlTpSl(order.stop_loss != null ? String(order.stop_loss) : '');
-                                                setEditSlTpTp(order.take_profit != null ? String(order.take_profit) : '');
-                                              }}
-                                              className="tt-portfolio-icon-btn-edit"
-                                              title={t.editSlTp}
-                                            >
-                                              <Pencil className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button 
-                                              type="button"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                closeFloatingPanels();
-                                                const symbol = order.instrument_symbol;
-                                                if (symbol) setSelectedInstrument(symbol);
-                                                setSellOrderId(order.id);
-                                                setSellQuantity(Math.min(order.quantity, 1));
-                                                setShowSellPanel(true);
-                                                closeOrderPanel(true);
-                                                setShowPortfolioPanel(false);
-                                                // Цена берётся с 1-минутного графика — переключаем интервал сразу
-                                                const setIntervalFn = setChartIntervalRef.current || setChartInterval;
-                                                if (typeof setIntervalFn === 'function') setIntervalFn('1');
-                                              }}
-                                              className="tt-portfolio-sell-row-btn"
-                                            >
-                                              {t.sell}
-                                            </button>
-                                          </div>
-                                        </td>
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                              </table>
-                              <p className="tt-portfolio-pl-note">{t.plNote}</p>
-                              <div className="tt-portfolio-close-all-row">
-                                <button 
-                                  type="button"
-                                  onClick={() => setCloseAllInstrument(instrument)}
-                                  className="tt-portfolio-close-all-btn"
-                                >
-                                  {t.closeAll}
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-
-              {portfolioTab === 'closed' && (
-                <div className="tt-portfolio-section-pad">
-                  {loadingClosedOrders ? (
-                    <div className="tt-portfolio-empty">
-                      <p>{t.loading}</p>
-                    </div>
-                  ) : (() => {
-                    const getCat = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
-                    const closedFiltered = !portfolioCategoryFilter ? closedOrders : closedOrders.filter((o: any) => getCat(o.instrument_symbol) === portfolioCategoryFilter);
-                    return closedFiltered.length === 0 ? (
-                      <div className="tt-portfolio-empty">
-                        <p>{t.noClosedTrades}</p>
-                      </div>
-                    ) : (
-                    <div className="tt-portfolio-closed-stack">
-                      {closedFiltered.map((order) => {
-                        const closedDate = order.closed_at ? new Date(order.closed_at) : null;
-                        const openedDate = order.opened_at ? new Date(order.opened_at) : null;
-                        const typeLabel = (order.order_type || '').toLowerCase() === 'sell' ? (t.sell || 'Sell') : (t.bought || t.buy || 'Buy');
-                        const qty = Number(order.quantity ?? order.qty) || 1;
-                        const entryPrice = Number(order.entry_price ?? order.price) || 0;
-                        const pl = order.pl != null ? Number(order.pl) : 0;
-                        const closePrice = order.close_price != null ? Number(order.close_price) : (order.price != null ? Number(order.price) : (qty ? entryPrice + pl / qty : entryPrice));
-                        return (
-                          <div key={order.id} className="tt-portfolio-closed-card">
-                            <div className="tt-portfolio-closed-card-head">
-                              <div>
-                                <div className="tt-portfolio-closed-symbol">
-                                  <InstrumentLogo
-                                    symbol={order.instrument_symbol}
-                                    category={getCat(order.instrument_symbol)}
-                                    className="h-5 w-5"
-                                    imgClassName="h-5 w-5 object-cover rounded-full"
-                                  />
-                                  {order.instrument_symbol}
-                                </div>
-                                <div className="tt-portfolio-closed-meta">
-                                  {t.orderId ?? 'ID'}: {order.id}
-                                  {closedDate && ` · ${closedDate.toLocaleDateString()} ${closedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
-                                </div>
-                              </div>
-                              <div className="tt-portfolio-closed-actions">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setShareOrder(order);
-                                    setShareOrderClosed(true);
-                                  }}
-                                  className="tt-portfolio-share-btn-closed"
-                                  title={t.shareTrade || 'Share trade'}
-                                >
-                                  <Share2 className="w-4 h-4" />
-                                </button>
-                                <div className={order.pl >= 0 ? 'tt-portfolio-pl-inline-pos' : 'tt-portfolio-pl-inline-neg'}>
-                                  {formatPL(order.pl != null ? Number(order.pl) : 0)}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="tt-portfolio-closed-grid">
-                              <span><span className="tt-portfolio-muted-k">{t.orderType ?? 'Type'}:</span> {typeLabel}</span>
-                              {openedDate && (
-                                <span><span className="tt-portfolio-muted-k">{t.openedAt ?? 'Opened'}:</span> {openedDate.toLocaleDateString()} {openedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                              )}
-                              <span><span className="tt-portfolio-muted-k">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}</span>
-                              <span><span className="tt-portfolio-muted-k">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}</span>
-                              <span><span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {qty.toFixed(0)}</span>
-                              <span><span className="tt-portfolio-muted-k">{t.statusLabel || 'Status'}:</span> {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}</span>
-                            </div>
-                            {(order.trade_date != null || order.settle_date != null || order.exchange != null || order.commission != null || order.fees != null || order.exec_id != null) && (
-                              <div className="tt-portfolio-closed-extra">
-                                {order.trade_date != null && <span><span className="tt-portfolio-meta-k">Trade date:</span> {String(order.trade_date)}</span>}
-                                {order.settle_date != null && <span><span className="tt-portfolio-meta-k">Settle date:</span> {String(order.settle_date)}</span>}
-                                {order.exchange != null && <span><span className="tt-portfolio-meta-k">Exchange:</span> {String(order.exchange)}</span>}
-                                {order.commission != null && <span><span className="tt-portfolio-meta-k">Commission:</span> ${Number(order.commission).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
-                                {order.fees != null && <span><span className="tt-portfolio-meta-k">Fees:</span> ${Number(order.fees).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
-                                {order.exec_id != null && <span><span className="tt-portfolio-meta-k">Exec ID:</span> {String(order.exec_id)}</span>}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                  })()}
-                </div>
-              )}
-
-              {portfolioTab === 'orders' && (
-                <div className="tt-portfolio-section-pad">
-                  {loadingOrders ? (
-                    <div className="tt-portfolio-empty">
-                      <p>{t.loading}</p>
-                    </div>
-                  ) : (() => {
-                    const getCat = (sym: string) => instruments.find((i: Instrument) => i.name === sym)?.category;
-                    const pendingAll = orders.filter((o: any) => o.status === 'pending');
-                    const pendingOrders = !portfolioCategoryFilter ? pendingAll : pendingAll.filter((o: any) => getCat(o.instrument_symbol) === portfolioCategoryFilter);
-                    return pendingOrders.length === 0 ? (
-                      <div className="tt-portfolio-empty">
-                        <p>{t.noPendingOrders}</p>
-                      </div>
-                    ) : (
-                      <div className="tt-portfolio-pending-stack">
-                        <p className="tt-portfolio-pending-hint">
-                          {t.pendingOrdersDescription}
-                        </p>
-                        {pendingOrders.map((order: any) => (
-                          <div
-                            key={order.id}
-                            className="tt-portfolio-pending-card"
-                          >
-                            <div className="tt-portfolio-pending-body">
-                              <div className="tt-portfolio-pending-symbol">
-                                <InstrumentLogo
-                                  symbol={order.instrument_symbol}
-                                  category={instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category}
-                                  className="h-4 w-4"
-                                  imgClassName="h-4 w-4 object-cover rounded-full"
-                                />
-                                {order.instrument_symbol}
-                              </div>
-                              <div className="tt-portfolio-pending-detail">
-                                {t.qtyLabel || 'Qty'}: {Number(order.quantity).toFixed(0)} | {t.buyWhenPrice}: {order.buy_when_price != null ? formatPrice(Number(order.buy_when_price), instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category) : '—'}
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleCancelPending(order.id)}
-                              className="tt-portfolio-cancel-pending-btn"
-                              title={t.cancelPendingOrder || 'Cancel'}
-                            >
-                              {t.cancelPendingOrder || 'Cancel'}
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
-
-              {portfolioTab === 'alerts' && (
-                <div className="tt-portfolio-alerts-section">
-                  <p className="tt-portfolio-alerts-intro">
-                    {t.liquidationAlertsDesc || 'Trades close to liquidation (low free margin) are shown here. When margin recovers, the alert is removed.'}
-                  </p>
-                  {liquidationAlerts.length === 0 ? (
-                    <div className="tt-portfolio-alerts-empty">
-                      <p>{t.noAlerts || 'No alerts'}</p>
-                    </div>
-                  ) : (
-                    <div className="tt-portfolio-alerts-stack">
-                      {liquidationAlerts.map((alert: any) => {
-                        const isSl = alert.alert_type === 'stop_loss_warning';
-                        const title = isSl
-                          ? (alert.active ? (t.approachingStopLoss || 'Approaching stop loss') : (t.approachingStopLossResolved || 'Stop loss: risk cleared'))
-                          : (alert.active ? (t.liquidationRisk || 'Liquidation risk') : (t.liquidationRiskResolved || 'Risk cleared'));
-                        return (
-                          <div
-                            key={alert.id}
-                            className={`tt-portfolio-alert-card ${alert.active ? 'tt-portfolio-alert-card--active' : 'tt-portfolio-alert-card--inactive'}`}
-                          >
-                            <div className="tt-portfolio-alert-inner">
-                              <div className="tt-portfolio-alert-body">
-                                {isSl && alert.instrument_symbol && (
-                                  <div className="tt-portfolio-alert-symbol">{alert.instrument_symbol}</div>
-                                )}
-                                <div className={alert.active ? 'tt-portfolio-alert-title-active' : 'tt-portfolio-alert-title-inactive'}>
-                                  {title}
-                                </div>
-                                {alert.message && <p className="tt-portfolio-alert-msg">{alert.message}</p>}
-                                {(alert.free_margin != null || alert.margin != null) && (
-                                  <div className="tt-portfolio-alert-metrics">
-                                    {alert.free_margin != null && <span>{t.freeMargin || 'Free margin'}: ${Number(alert.free_margin).toFixed(2)}</span>}
-                                    {alert.free_margin != null && alert.margin != null && ' · '}
-                                    {alert.margin != null && <span>{t.marginLabel || 'Margin'}: ${Number(alert.margin).toFixed(2)}</span>}
-                                  </div>
-                                )}
-                                {alert.resolved_at && (
-                                  <div className="tt-portfolio-alert-resolved">{t.resolvedAt || 'Resolved'}: {new Date(alert.resolved_at).toLocaleString()}</div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
+              {/* Portfolio: alerts tab */}
+              {portfolioTab === 'alerts' && renderPortfolioAlertsTab()}
             </div>
           </div>
         </div>
@@ -10642,6 +10914,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {showMobileAssetPage && (
         <MobileAssetPage
           language={language ?? 'en'}
+          user={displayUser}
           onClose={() => setShowMobileAssetPage(false)}
           onTrade={() => {
             setShowMobileAssetPage(false);

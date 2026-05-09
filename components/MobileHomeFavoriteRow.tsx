@@ -133,7 +133,7 @@ export function MobileHomeFavoriteRow({ onInstrumentClick }: MobileHomeFavoriteR
 
   return (
     <div className="space-y-2">
-      <p className="tt-modal-section-label px-0.5">
+      <p className="tt-mobile-home-section-label px-0.5">
         Watchlist
       </p>
       <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4">

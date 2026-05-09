@@ -30,7 +30,7 @@
   /** Mobile trade/order: soft inset panel (qty shell, leverage row). */
   .tt-surface-inline-muted {
     @apply rounded-2xl
-      bg-gray-50/85 dark:bg-white/[0.03]
+      bg-gray-50/[0.85] dark:bg-white/[0.03]
       border border-black/[0.05] dark:border-white/[0.07];
   }
 
@@ -52,21 +52,47 @@
   /**
    * STEP K.1 — Mobile Home horizontal market cards (Featured / Watchlist favorites).
    * Surface rhythm matches `.tt-surface-inline-muted` + trade focus/press tokens.
+   * STEP 13.1 — soft ambient depth + inset highlight (Home only; does not touch modals).
    */
   .tt-mobile-home-market-card {
     @apply w-[160px] shrink-0 rounded-2xl px-3.5 py-3.5 text-left
-      bg-gray-50/85 dark:bg-white/[0.03]
-      border border-black/[0.05] dark:border-white/[0.07]
+      bg-gray-50/[0.85] dark:bg-white/[0.03]
+      border border-black/[0.06] dark:border-white/[0.085]
       text-gray-900 dark:text-gray-100
-      transition-[background-color,border-color,opacity,transform] duration-200
+      transition-[background-color,border-color,opacity,transform,box-shadow] duration-200 ease-out
       outline-none
-      hover:bg-gray-100/90 dark:hover:bg-white/[0.05]
-      hover:border-black/[0.08] dark:hover:border-white/[0.1]
+      hover:bg-gray-100/90 dark:hover:bg-[var(--tt-hover-bg)]
+      hover:border-black/[0.09] dark:hover:border-white/[0.11]
       active:scale-[var(--tt-press-scale,0.985)]
       active:opacity-[0.96]
       focus-visible:outline-none focus-visible:ring-2
       focus-visible:ring-primary/25 dark:focus-visible:ring-primary-outline/35
       focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 1px 2px rgba(15, 23, 42, 0.045),
+      0 5px 16px rgba(15, 23, 42, 0.045);
+  }
+
+  .tt-mobile-home-market-card:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 1px 3px rgba(15, 23, 42, 0.055),
+      0 8px 20px rgba(15, 23, 42, 0.055);
+  }
+
+  .dark .tt-mobile-home-market-card {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 1px 0 rgba(0, 0, 0, 0.38),
+      0 2px 10px rgba(0, 0, 0, 0.13);
+  }
+
+  .dark .tt-mobile-home-market-card:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.055),
+      0 1px 0 rgba(0, 0, 0, 0.44),
+      0 3px 12px rgba(0, 0, 0, 0.16);
   }
 
   /* Featured + Favorites horizontal cards: shared top block & price row rhythm */
@@ -84,12 +110,13 @@
 
   .tt-mobile-home-card-icon-wrap {
     @apply mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full
-      bg-white/90 dark:bg-white/[0.06]
-      border border-black/[0.06] dark:border-white/[0.09];
+      bg-white/[0.94] dark:bg-white/[0.055]
+      border border-black/[0.065] dark:border-white/[0.11]
+      shadow-[0_1px_1px_rgba(15,23,42,0.035)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_1px_0_rgba(0,0,0,0.3)];
   }
 
   .tt-mobile-home-card-title {
-    @apply min-w-0 text-[14px] font-semibold leading-snug tracking-tight text-gray-900 dark:text-gray-100;
+    @apply min-w-0 text-[15px] font-semibold leading-tight tracking-[-0.01em] text-gray-900 dark:text-white;
   }
 
   .tt-mobile-home-card-title--ellipsis {
@@ -97,29 +124,187 @@
   }
 
   .tt-mobile-home-card-value {
-    @apply text-[12px] font-medium tabular-nums text-gray-700 dark:text-gray-200/90;
+    @apply text-[13px] font-semibold tabular-nums leading-snug text-gray-800 dark:text-gray-100;
   }
 
   .tt-mobile-home-card-pct {
-    @apply text-[12px] font-semibold tabular-nums;
+    @apply text-[13px] font-semibold tabular-nums tracking-tight leading-snug;
   }
 
   .tt-mobile-home-card-pct--up {
-    @apply text-emerald-600 dark:text-emerald-400;
+    @apply text-emerald-700 dark:text-emerald-400;
   }
 
   .tt-mobile-home-card-pct--down {
-    @apply text-red-600 dark:text-red-400;
+    @apply text-red-700 dark:text-red-400;
   }
 
   .tt-mobile-home-card-pct--muted {
-    @apply text-gray-400 dark:text-gray-500;
+    @apply text-gray-600 dark:text-gray-300;
+  }
+
+  /**
+   * STEP 11.5 — Instrument % change (header / mobile trade bar): quieter than $ P/L;
+   * subdued emerald/red, same rhythm as home market card %.
+   */
+  .tt-terminal-chg-up {
+    @apply font-medium tabular-nums tracking-tight text-emerald-700 dark:text-emerald-400
+      opacity-95 dark:opacity-90;
+  }
+
+  .tt-terminal-chg-down {
+    @apply font-medium tabular-nums tracking-tight text-red-700 dark:text-red-400
+      opacity-95 dark:opacity-90;
+  }
+
+  /** STEP 11.5 — Home / Asset balance card: open P/L next to equity (inline metric, not hero). */
+  .tt-balance-pl-row {
+    @apply flex items-center gap-1 font-semibold tabular-nums tracking-tight leading-none text-[13px];
+  }
+
+  .tt-balance-pl-row--pos {
+    @apply text-emerald-800 dark:text-emerald-400;
+  }
+
+  .tt-balance-pl-row--neg {
+    @apply text-red-800 dark:text-red-400;
+  }
+
+  .tt-balance-pl-pct {
+    @apply ml-0.5 font-medium tabular-nums text-[11px] opacity-80;
+  }
+
+  /** STEP 11.5 — Desktop margin popover $ P/L block */
+  .tt-margin-panel-pl--pos {
+    @apply font-semibold tabular-nums tracking-tight text-emerald-800 dark:text-emerald-400;
+  }
+
+  .tt-margin-panel-pl--neg {
+    @apply font-semibold tabular-nums tracking-tight text-red-800 dark:text-red-400;
+  }
+
+  .tt-margin-panel-pl-pct {
+    @apply ml-1 text-xs font-medium tabular-nums opacity-75;
   }
 
   /** Skeleton geometry aligned with market cards (optional pulse from markup). */
   .tt-mobile-home-skeleton-card {
     @apply h-[126px] w-[160px] shrink-0 rounded-2xl
       bg-black/[0.06] dark:bg-white/[0.08] opacity-60;
+  }
+
+  /**
+   * STEP 13.1 — Home section titles (Featured / Watchlist only). Stricter than `.tt-modal-section-label`
+   * so TradingTerminal modals stay unchanged.
+   */
+  .tt-mobile-home-section-label {
+    @apply text-[10px] font-medium uppercase tracking-[0.075em] text-gray-600 dark:text-gray-300;
+  }
+
+  /**
+   * STEP 13.2 — Mobile Home quick actions (Deposit / Trade / Portfolio). Calmer dark elevation; iOS-like icon wells.
+   */
+  .tt-mobile-home-quick-action-btn {
+    @apply flex flex-col items-center justify-center gap-1.5 py-3 px-2 min-h-[72px] rounded-xl
+      bg-white/[0.9] dark:bg-white/[0.028]
+      border border-gray-200/75 dark:border-white/[0.075]
+      outline-none
+      transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out
+      hover:bg-gray-100/80 dark:hover:bg-[var(--tt-hover-bg)]
+      hover:border-gray-300/75 dark:hover:border-white/[0.1]
+      active:scale-[var(--tt-press-scale,0.985)]
+      focus-visible:outline-none focus-visible:ring-2
+      focus-visible:ring-primary/25 dark:focus-visible:ring-primary-outline/35
+      focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base
+      focus-visible:border-gray-300/60 dark:focus-visible:border-white/10;
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.048),
+      0 3px 10px rgba(15, 23, 42, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.64);
+  }
+
+  .tt-mobile-home-quick-action-btn:hover {
+    box-shadow:
+      0 1px 3px rgba(15, 23, 42, 0.055),
+      0 6px 14px rgba(15, 23, 42, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+
+  .dark .tt-mobile-home-quick-action-btn {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 1px 0 rgba(0, 0, 0, 0.5),
+      0 2px 8px rgba(0, 0, 0, 0.11);
+  }
+
+  .dark .tt-mobile-home-quick-action-btn:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.052),
+      0 1px 0 rgba(0, 0, 0, 0.55),
+      0 3px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .tt-mobile-home-quick-action-icon-wrap {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]
+      border border-black/[0.055] dark:border-white/[0.09]
+      bg-white/[0.52] dark:bg-white/[0.042]
+      shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]
+      transition-[background-color,border-color,box-shadow] duration-200 ease-out
+      group-hover:bg-white/[0.78] dark:group-hover:bg-[var(--tt-hover-accent-bg)]
+      group-hover:border-black/[0.065] dark:group-hover:border-white/[0.12];
+  }
+
+  .tt-mobile-home-quick-action-label {
+    @apply text-center text-[12px] font-semibold leading-tight tracking-[-0.012em] text-gray-800 dark:text-white/[0.88];
+  }
+
+  .tt-mobile-home-quick-action-icon {
+    @apply h-[18px] w-[18px] shrink-0 text-gray-800 dark:text-white/[0.9];
+  }
+
+  /** Portfolio preview (mobile Home): STEP 13.1 surface; STEP 13.2 calmer dark depth + unified hover/focus. */
+  .tt-mobile-home-portfolio-preview-btn {
+    @apply flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left
+      border border-gray-200/[0.88] dark:border-white/[0.09]
+      bg-gray-50/[0.92] dark:bg-white/[0.035]
+      outline-none
+      transition-[background-color,border-color,box-shadow,transform,opacity] duration-200 ease-out
+      hover:bg-gray-100/[0.93] dark:hover:bg-[var(--tt-hover-bg)]
+      hover:border-gray-300/80 dark:hover:border-white/[0.1]
+      active:scale-[var(--tt-press-scale,0.985)]
+      active:opacity-[0.97]
+      focus-visible:outline-none focus-visible:ring-2
+      focus-visible:ring-primary/25 dark:focus-visible:ring-primary-outline/35
+      focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.48),
+      0 1px 2px rgba(15, 23, 42, 0.055),
+      0 3px 12px rgba(15, 23, 42, 0.048);
+  }
+
+  .dark .tt-mobile-home-portfolio-preview-btn {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.042),
+      0 1px 0 rgba(0, 0, 0, 0.38),
+      0 2px 10px rgba(0, 0, 0, 0.12);
+  }
+
+  .tt-mobile-home-portfolio-preview-btn:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.52),
+      0 1px 3px rgba(15, 23, 42, 0.06),
+      0 5px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  .dark .tt-mobile-home-portfolio-preview-btn:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.055),
+      0 1px 0 rgba(0, 0, 0, 0.42),
+      0 3px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .tt-mobile-home-portfolio-preview-label {
+    @apply text-[11px] font-medium uppercase tracking-[0.078em] text-gray-600 dark:text-gray-300;
   }
 
   /** Narrow left rail — menu / trade / portfolio / notifications (desktop only). */
@@ -1236,11 +1421,12 @@
   }
 
   .tt-mobile-trade-inline__body {
-    @apply px-4 pt-1 pb-[calc(1.1rem+env(safe-area-inset-bottom,0px))] space-y-4;
+    @apply px-4 pt-1 pb-[calc(1.1rem+env(safe-area-inset-bottom,0px))] space-y-5;
   }
 
   .tt-mobile-trade-inline__qty-shell {
-    @apply tt-surface-inline-muted px-3 py-3;
+    @apply tt-surface-inline-muted px-3 py-3
+      border-black/[0.05] dark:border-white/[0.09];
   }
 
   .tt-mobile-trade-inline__qty-head {
@@ -1248,11 +1434,11 @@
   }
 
   .tt-mobile-trade-inline__qty-label {
-    @apply text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400;
+    @apply text-[11px] font-medium uppercase tracking-[0.065em] text-gray-500 dark:text-gray-400;
   }
 
   .tt-mobile-trade-inline__qty-hint {
-    @apply text-[10px] font-medium text-gray-400 dark:text-gray-500 tabular-nums;
+    @apply text-[11px] font-normal text-gray-500 dark:text-gray-400 tabular-nums leading-snug;
   }
 
   .tt-mobile-trade-inline .tt-order-panel-row-flex {
@@ -1264,7 +1450,8 @@
   }
 
   .tt-mobile-trade-inline .tt-order-panel-step-btn {
-    @apply h-9 w-9 shrink-0 rounded-lg;
+    @apply h-9 w-9 shrink-0 rounded-lg
+      border-black/[0.055] dark:border-white/[0.09] text-gray-600 dark:text-gray-200;
   }
 
   .tt-mobile-trade-inline .tt-order-panel-qty-input {
@@ -1276,29 +1463,46 @@
     @apply py-1.5 min-h-[2.25rem];
   }
 
+  /** STEP 13.3 / 13.4 — inline quick quantity (mobile trade only). */
+  .tt-mobile-trade-inline .tt-order-panel-qty-quick {
+    @apply text-[12px] font-medium tracking-tight text-gray-600 dark:text-gray-300
+      border-black/[0.055] dark:border-white/[0.09];
+  }
+
+  .tt-mobile-trade-inline .tt-order-panel-qty-quick-max {
+    @apply text-[12px] font-medium tracking-tight;
+  }
+
+  .tt-mobile-trade-inline .tt-order-panel-select {
+    @apply font-medium tracking-tight text-gray-800 dark:text-gray-100;
+  }
+
   .tt-mobile-trade-inline__leverage {
     @apply tt-surface-inline-muted px-3 py-2.5
-    flex items-center justify-between gap-3;
+    flex items-center justify-between gap-3
+    border-black/[0.05] dark:border-white/[0.09];
   }
 
   .tt-mobile-trade-inline__leverage-label {
-    @apply text-xs font-medium text-gray-600 dark:text-gray-400 shrink-0;
+    @apply text-[12px] font-medium text-gray-600 dark:text-gray-300 shrink-0 tracking-tight;
   }
 
   .tt-mobile-trade-inline__info {
-    @apply tt-surface-divided;
+    @apply tt-surface-divided
+      divide-black/[0.035] dark:divide-white/[0.065]
+      border-black/[0.05] dark:border-white/[0.08];
   }
 
   .tt-mobile-trade-inline__info-row {
-    @apply flex items-baseline justify-between gap-4 px-3 py-2.5;
+    @apply flex items-baseline justify-between gap-3 px-3 py-2.5;
   }
 
   .tt-mobile-trade-inline__info-label {
-    @apply text-[11px] font-medium text-gray-500 dark:text-gray-400 leading-snug shrink-0;
+    @apply text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400 leading-snug shrink-0;
   }
 
   .tt-mobile-trade-inline__info-value {
-    @apply text-[13px] font-semibold tabular-nums text-gray-900 dark:text-gray-100 text-right tracking-tight;
+    @apply text-[13px] font-medium tabular-nums text-gray-800 dark:text-white/[0.92] text-right tracking-tight leading-snug;
   }
 
   .tt-mobile-trade-inline__info-value--ok {
@@ -1309,19 +1513,21 @@
     @apply text-red-600 dark:text-red-400;
   }
 
-  /** Secondary action — opens full order panel on mobile (matches panel chrome, not primary CTA). */
+  /**
+   * STEP 13.4 — Advanced orders: grouped secondary utility (not primary CTA weight).
+   */
   .tt-mobile-trade-inline__adv {
-    @apply w-full rounded-xl py-2.5 px-3 text-[13px] font-medium
+    @apply w-full rounded-xl py-2 px-3 min-h-0 text-[13px] font-medium tracking-tight
     text-gray-600 dark:text-gray-300
-    bg-gray-50/70 dark:bg-white/[0.03]
-    border border-gray-200/75 dark:border-white/[0.09]
-    cursor-pointer opacity-95
-    transition-[color,opacity,background-color] duration-150
-    active:opacity-100
-    hover:bg-gray-100/80 dark:hover:bg-white/[0.06]
+    bg-gray-50/45 dark:bg-white/[0.028]
+    border border-black/[0.05] dark:border-white/[0.07]
+    cursor-pointer
+    transition-[color,background-color,opacity] duration-150
+    active:opacity-[0.88]
+    hover:bg-gray-100/55 dark:hover:bg-white/[0.045]
     focus-visible:outline-none
-    focus-visible:ring-2 focus-visible:ring-primary/25
-    dark:focus-visible:ring-primary-outline/35;
+    focus-visible:ring-2 focus-visible:ring-primary/20
+    dark:focus-visible:ring-primary-outline/30;
   }
 
   /**
@@ -1398,6 +1604,55 @@
   .tt-mobile-trade-info-stack {
     @apply md:hidden shrink-0 tt-border-top-subtle bg-base
     px-[clamp(0.75rem,2.5vw,1rem)] pb-[clamp(0.65rem,2vh,1rem)] pt-[clamp(0.65rem,2.5vw,1rem)];
+  }
+
+  /**
+   * STEP 13.3 / 13.4 — mobile trade info stack: readable but calmer than admin-table (modals unchanged).
+   */
+  .tt-mobile-trade-info-stack .tt-surface-divided {
+    @apply divide-black/[0.035] dark:divide-white/[0.065]
+      border-black/[0.05] dark:border-white/[0.08];
+  }
+
+  /** Section chrome: extra air above titles, clearer separation before first row (no markup change). */
+  .tt-mobile-trade-info-stack .tt-surface-divided > div:first-child:not(:only-child) {
+    @apply px-3 pt-4 pb-3;
+  }
+
+  .tt-mobile-trade-info-stack .tt-modal-section-label {
+    @apply text-[10px] font-normal uppercase tracking-[0.085em] text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-mobile-trade-info-stack .tt-order-dialog-row {
+    @apply py-2.5;
+  }
+
+  .tt-mobile-trade-info-stack .tt-order-dialog-label {
+    @apply text-[11px] font-normal uppercase leading-snug tracking-[0.055em] text-gray-500 dark:text-gray-400;
+  }
+
+  .tt-mobile-trade-info-stack .tt-order-dialog-value,
+  .tt-mobile-trade-info-stack .tt-order-dialog-value-num {
+    @apply text-[13px] font-medium tracking-tight text-gray-800 dark:text-white/[0.92];
+  }
+
+  /** Asset card subtitle — first body line under section title (no TSX change). */
+  .tt-mobile-trade-info-stack .tt-surface-divided > div:first-child p.tt-modal-body-muted {
+    @apply text-[12px] leading-snug font-normal text-gray-500 dark:text-gray-400 mt-1.5;
+  }
+
+  /** Description body — airy light theme, still legible on dark. */
+  .tt-mobile-trade-info-stack .tt-mobile-asset-desc-box p.tt-modal-body-muted {
+    @apply text-[13px] leading-relaxed text-gray-600 dark:text-gray-300/95;
+  }
+
+  .tt-mobile-trade-info-stack .tt-mobile-asset-read-more {
+    @apply text-[13px] font-medium tracking-tight;
+  }
+
+  /** Empty-state hint row (trading conditions). */
+  .tt-mobile-trade-info-stack > p.tt-modal-body-muted {
+    @apply text-[13px] leading-snug font-normal text-gray-500 dark:text-gray-300;
   }
 
   /**
@@ -1661,7 +1916,7 @@
   .tt-order-panel-sell-entry {
     @apply px-4 py-3 shrink-0
     border-b border-black/[0.05] dark:border-white/[0.07]
-    bg-gray-50/85 dark:bg-white/[0.03];
+    bg-gray-50/[0.85] dark:bg-white/[0.03];
   }
 
   .tt-order-panel-sell-entry-label {
@@ -2057,7 +2312,7 @@
 
   .tt-mobile-quick-trade-hint {
     @apply mt-5 text-center text-[13px] leading-snug font-medium
-    text-red-600/80 dark:text-red-400/85 px-2;
+    text-red-600/80 dark:text-red-400/[0.85] px-2;
   }
 
   .tt-mobile-quick-trade-footer {
@@ -3007,13 +3262,15 @@
     border-radius: 10px !important;
     padding: 10px 12px !important;
 
-    background: rgba(100, 241, 187, 0.06) !important;
+    background: rgba(100, 241, 187, 0.042) !important;
 
-    border: 1px solid rgba(100, 241, 187, 0.35) !important;
+    border: 1px solid rgba(100, 241, 187, 0.26) !important;
 
-    color: rgba(255, 255, 255, 0.94);
+    color: rgba(255, 255, 255, 0.96);
 
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.045),
+      0 1px 0 rgba(0, 0, 0, 0.28);
   }
 
   .tt-deposit-wallet-list .tt-deposit-wallet-row--selected {
@@ -3021,13 +3278,15 @@
     border-radius: 9px !important;
     padding: 7px 10px !important;
 
-    background: rgba(100, 241, 187, 0.055) !important;
+    background: rgba(100, 241, 187, 0.04) !important;
 
-    border: 1px solid rgba(100, 241, 187, 0.4) !important;
+    border: 1px solid rgba(100, 241, 187, 0.3) !important;
 
-    color: rgba(255, 255, 255, 0.95);
+    color: rgba(255, 255, 255, 0.96);
 
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 1px 0 rgba(0, 0, 0, 0.28);
   }
 
   .tt-deposit-wallet-row--selected::before {
@@ -3039,21 +3298,21 @@
     bottom: 24%;
     width: 2px;
 
-    background: rgba(100, 241, 187, 0.6);
+    background: rgba(100, 241, 187, 0.5);
     border-radius: 3px;
-    opacity: 0.95;
+    opacity: 0.9;
   }
 
   .tt-deposit-method-groups .tt-deposit-wallet-row--selected:hover {
-    background: rgba(100, 241, 187, 0.075) !important;
+    background: rgba(100, 241, 187, 0.055) !important;
 
-    border-color: rgba(100, 241, 187, 0.42) !important;
+    border-color: rgba(100, 241, 187, 0.32) !important;
   }
 
   .tt-deposit-wallet-list .tt-deposit-wallet-row--selected:hover {
-    background: rgba(100, 241, 187, 0.07) !important;
+    background: rgba(100, 241, 187, 0.052) !important;
 
-    border-color: rgba(100, 241, 187, 0.45) !important;
+    border-color: rgba(100, 241, 187, 0.36) !important;
   }
 
   .tt-deposit-wallet-row--selected:active {
@@ -3061,15 +3320,15 @@
   }
 
   .tt-deposit-wallet-row--selected .tt-deposit-wallet-currency {
-    color: rgba(255, 255, 255, 0.96) !important;
+    color: rgba(255, 255, 255, 0.98) !important;
   }
 
   .tt-deposit-wallet-row--selected .tt-deposit-wallet-network {
-    color: rgba(205, 232, 220, 0.82) !important;
+    color: rgba(226, 232, 240, 0.78) !important;
   }
 
   .tt-deposit-wallet-row--selected .tt-deposit-wallet-check {
-    color: rgba(130, 245, 200, 0.92) !important;
+    color: rgba(130, 245, 200, 0.9) !important;
   }
 
   @media (max-width: 767px) {
@@ -3084,13 +3343,13 @@
     }
 
     .tt-deposit-wallet-list .tt-deposit-wallet-row--selected {
-      background: rgba(100, 241, 187, 0.045) !important;
-      border-color: rgba(100, 241, 187, 0.42) !important;
+      background: rgba(100, 241, 187, 0.042) !important;
+      border-color: rgba(100, 241, 187, 0.32) !important;
     }
 
     .tt-deposit-method-groups .tt-deposit-wallet-row--selected {
-      background: rgba(100, 241, 187, 0.05) !important;
-      border-color: rgba(100, 241, 187, 0.36) !important;
+      background: rgba(100, 241, 187, 0.048) !important;
+      border-color: rgba(100, 241, 187, 0.3) !important;
     }
   }
 

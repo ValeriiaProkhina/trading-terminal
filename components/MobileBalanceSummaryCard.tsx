@@ -44,16 +44,12 @@ export function MobileBalanceSummaryCard({ variant, language }: MobileBalanceSum
         </span>
       ) : (
         <span
-          className={`flex items-center gap-1 text-[14px] font-semibold leading-none ${
-            plPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
-          }`}
+          className={`tt-balance-pl-row ${plPositive ? 'tt-balance-pl-row--pos' : 'tt-balance-pl-row--neg'}`}
         >
           {plPositive ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
           {plPositive ? '+' : ''}
           {fmt(netPL)}
-          {netPLPct != null && (
-            <span className="text-[11px] opacity-75 ml-0.5">{fmtPct(netPLPct)}</span>
-          )}
+          {netPLPct != null && <span className="tt-balance-pl-pct">{fmtPct(netPLPct)}</span>}
         </span>
       )
     ) : null;
@@ -66,16 +62,12 @@ export function MobileBalanceSummaryCard({ variant, language }: MobileBalanceSum
         </span>
       ) : (
         <span
-          className={`flex items-center gap-1 text-[15px] font-semibold leading-none ${
-            plPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
-          }`}
+          className={`tt-balance-pl-row ${plPositive ? 'tt-balance-pl-row--pos' : 'tt-balance-pl-row--neg'}`}
         >
           {plPositive ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
           {plPositive ? '+' : ''}
           {fmt(netPL)}
-          {netPLPct != null && (
-            <span className="text-[12px] opacity-75 ml-0.5">{fmtPct(netPLPct)}</span>
-          )}
+          {netPLPct != null && <span className="tt-balance-pl-pct">{fmtPct(netPLPct)}</span>}
         </span>
       )
     ) : null;

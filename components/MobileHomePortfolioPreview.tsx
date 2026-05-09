@@ -105,17 +105,11 @@ export function MobileHomePortfolioPreview({ language = 'en', onOpenPortfolio }:
     <button
       type="button"
       onClick={onOpenPortfolio}
-      className="flex w-full items-center gap-3 rounded-xl border border-gray-200/80 dark:border-white/[0.08]
-        bg-gray-50/90 px-4 py-3 text-left shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-colors
-        dark:bg-white/[0.03] dark:shadow-none
-        active:scale-[var(--tt-press-scale,0.985)]
-        hover:bg-gray-100/90 dark:hover:bg-white/[0.05]
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)]
-        focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-base"
+      className="tt-mobile-home-portfolio-preview-btn"
       aria-label={t.sidebar?.portfolio ?? 'Portfolio'}
     >
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
+        <p className="tt-mobile-home-portfolio-preview-label">
           {t.myPortfolio ?? 'My Portfolio'}
         </p>
         <div className="mt-3 flex items-center">
@@ -146,7 +140,7 @@ export function MobileHomePortfolioPreview({ language = 'en', onOpenPortfolio }:
         >
           {plLabel}
         </p>
-        <ChevronRight className="h-5 w-5 shrink-0 text-gray-400 dark:text-white/35" aria-hidden />
+        <ChevronRight className="h-5 w-5 shrink-0 text-gray-500 dark:text-white/45" aria-hidden />
       </div>
     </button>
   );

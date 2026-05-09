@@ -20,6 +20,9 @@ export default defineConfig(({ mode }) => {
   console.log('[vite.config] proxy target:', backendUrl);
 
   return {
+  optimizeDeps: {
+    include: ['lucide-react'],
+  },
   plugins: [
     react(),
     {

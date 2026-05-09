@@ -5,6 +5,7 @@ import { translations, TradingTranslations } from '../../translations';
 import { Language } from '../../App';
 import { useTradingContext } from '../../contexts/TradingContext';
 import { getServerUrl } from '../../config';
+import { downloadTradesStatisticsPdf } from '../../utils/downloadTradesStatisticsPdf';
 import { toast } from 'sonner';
 import { ShareTradeCard } from './ShareTradeCard';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -307,23 +308,10 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                 return;
               }
               try {
-                const res = await fetch(`${getServerUrl()}/api/user/trades-statistics/pdf?lang=${language || 'en'}`, {
-                  headers: { 'Authorization': `Bearer ${token}` },
-                });
-                if (!res.ok) {
-                  toast.error(t.orderError, { duration: 4000 });
-                  return;
-                }
-                const blob = await res.blob();
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `trades_statistics_${new Date().toISOString().slice(0, 10)}.pdf`;
-                a.click();
-                URL.revokeObjectURL(url);
+                await downloadTradesStatisticsPdf({ language: language || 'en', token });
                 toast.success(t.downloadPdf);
-              } catch (e: any) {
-                toast.error(e?.message || t.error, { duration: 4000 });
+              } catch {
+                toast.error(t.orderError, { duration: 4000 });
               }
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700"

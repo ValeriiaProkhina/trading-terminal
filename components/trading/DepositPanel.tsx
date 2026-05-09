@@ -9,7 +9,8 @@ import {
   XCircle,
   ArrowRight,
   History,
-  DollarSign
+  DollarSign,
+  CreditCard,
 } from 'lucide-react';
 import { Language } from '../../App';
 import { translations } from '../../translations';
@@ -43,7 +44,7 @@ const QUICK_DEPOSIT_AMOUNTS = [100, 250, 500, 1000] as const;
 const depositCategoryGlyph = (id: DepositCategoryId) => {
   switch (id) {
     case 'cards':
-      return '💳';
+      return null;
     case 'crypto':
       return '₿';
     case 'bank':
@@ -442,7 +443,7 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                         key={amt}
                         type="button"
                         onClick={() => setAmount(String(amt))}
-                        className={`tt-deposit-hero-chip tt-deposit-tab ${active ? 'tt-deposit-tab--active-create' : 'tt-deposit-tab--inactive'}`}
+                        className={`tt-deposit-hero-chip ${active ? 'tt-deposit-hero-chip--active' : 'tt-deposit-hero-chip--idle'}`}
                       >
                         ${amt}
                       </button>
@@ -493,7 +494,17 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                         }`}
                       >
                         <div className="tt-deposit-wallet-row-inner">
-                          <div className="tt-deposit-wallet-icon">{depositCategoryGlyph(cat.id)}</div>
+                          <div className="tt-deposit-wallet-icon">
+                            {cat.id === 'cards' ? (
+                              <CreditCard
+                                className="tt-deposit-category-icon-cards"
+                                strokeWidth={1.5}
+                                aria-hidden
+                              />
+                            ) : (
+                              depositCategoryGlyph(cat.id)
+                            )}
+                          </div>
                           <div className="tt-deposit-wallet-text">
                             <div className="tt-deposit-wallet-currency">{cat.label}</div>
                             <div className="tt-deposit-wallet-network">

@@ -18,6 +18,9 @@ export default defineConfig(function (_a) {
     var backendUrl = env.BACKEND_URL || 'http://localhost:3001';
     console.log('[vite.config] proxy target:', backendUrl);
     return {
+        optimizeDeps: {
+            include: ['lucide-react'],
+        },
         plugins: [
             react(),
             {
