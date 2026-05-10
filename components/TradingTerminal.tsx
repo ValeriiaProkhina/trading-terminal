@@ -1452,6 +1452,30 @@ function ProfileAvatarImage({
   );
 }
 
+/** Corner pill on icon buttons — same look as main header Bell (parent must be `relative`). */
+function UnreadCornerBadge({
+  count,
+  kind,
+}: {
+  count: number;
+  kind: 'notifications' | 'chat';
+}) {
+  if (count <= 0) return null;
+  const ariaLabel =
+    kind === 'notifications'
+      ? count > 99
+        ? '99+ unread notifications'
+        : `${count} unread notifications`
+      : count > 99
+        ? '99+ unread messages'
+        : `${count} unread messages`;
+  return (
+    <span className="tt-unread-badge" aria-label={ariaLabel}>
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
+
 /** Menu → profile panel tab (sidebar list above icon tabs). */
 type ProfileMenuItem = {
   id: string;
@@ -1477,9 +1501,24 @@ function getProfileMenuGroups(t: Record<string, any>): ProfileMenuGroup[] {
       label: t?.menuGroupFinance || 'Finance',
       items: [
         { id: 'deposit-new', label: t?.deposit?.depositTitle || 'Deposit', tab: 'deposit', icon: ArrowDownLeft },
-        { id: 'deposit-history', label: t?.deposit?.depositHistory || 'Deposit History', tab: 'deposit', icon: History },
-        { id: 'withdrawal', label: t?.wdTitle || 'Withdrawal', tab: 'withdrawal', icon: ArrowUpRight },
-        { id: 'withdrawal-history', label: t?.wdHistory || 'Withdrawal History', tab: 'withdrawal', icon: History },
+        {
+          id: 'deposit-history',
+          label: t?.deposit?.depositHistorySectionTitle ?? t?.deposit?.depositHistory ?? 'Deposit History',
+          tab: 'deposit',
+          icon: History,
+        },
+        {
+          id: 'withdrawal',
+          label: t?.profile?.withdrawalMenuLabel ?? t?.wdTitle ?? 'Withdrawal',
+          tab: 'withdrawal',
+          icon: ArrowUpRight,
+        },
+        {
+          id: 'withdrawal-history',
+          label: t?.profile?.withdrawalHistorySectionTitle ?? t?.wdHistory ?? 'Withdrawal History',
+          tab: 'withdrawal',
+          icon: History,
+        },
       ],
     },
     {
@@ -1500,6 +1539,75 @@ function getProfileMenuGroups(t: Record<string, any>): ProfileMenuGroup[] {
       ],
     },
   ];
+}
+
+type ProfilePanelSection =
+  | 'account'
+  | 'verification'
+  | 'referral'
+  | 'rewards'
+  | 'withdrawal'
+  | 'withdrawal-history'
+  | 'withdrawal-management'
+  | 'deposit'
+  | 'deposit-history'
+  | 'language'
+  | 'theme'
+  | 'settings'
+  | 'support-menu'
+  | 'support-chat'
+  | 'leverage'
+  | null;
+
+function getProfileInnerTitle(
+  profileTab: 'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support',
+  profileSection: ProfilePanelSection,
+  t: TradingTranslations,
+): string {
+  const p = t.profile;
+  if (profileSection === 'support-menu') {
+    return p?.supportMenuTitle ?? t.supportChat ?? 'Support';
+  }
+  if (profileSection === 'support-chat') {
+    return p?.supportLiveChat ?? t.supportChat ?? 'Live Chat';
+  }
+  if (profileSection != null) {
+    switch (profileSection) {
+      case 'account':
+        return t.menuMyAccount ?? 'My Account';
+      case 'verification':
+        return t.menuVerification ?? 'Verification Center';
+      case 'settings':
+      case 'language':
+        return p?.profileSettings ?? 'Settings';
+      case 'theme':
+        return p?.menuTheme ?? 'Theme';
+      case 'deposit':
+        return t.deposit?.depositTitle ?? 'Deposit';
+      case 'deposit-history':
+        return t.deposit?.depositHistorySectionTitle ?? t.deposit?.depositHistory ?? 'Deposit History';
+      case 'withdrawal':
+      case 'withdrawal-management':
+        return p?.withdrawalMenuLabel ?? t.wdTitle ?? 'Withdrawal';
+      case 'withdrawal-history':
+        return p?.withdrawalHistorySectionTitle ?? t.wdHistory ?? 'Withdrawal History';
+      case 'referral':
+        return p?.referralTab ?? 'Referral';
+      case 'rewards':
+        return p?.rewardsHubTitle ?? 'Rewards Hub';
+      case 'leverage':
+        return t.leverage ?? 'Leverage';
+      default:
+        return p?.profileOverviewTitle ?? 'Profile';
+    }
+  }
+  if (profileTab === 'settings') return p?.profileSettings ?? 'Settings';
+  if (profileTab === 'support') {
+    return p?.supportMenuTitle ?? t.supportChat ?? 'Support';
+  }
+  if (profileTab === 'deposit') return t.deposit?.depositTitle ?? 'Deposit';
+  if (profileTab === 'withdrawal') return p?.withdrawalMenuLabel ?? t.wdTitle ?? 'Withdrawal';
+  return p?.profileOverviewTitle ?? 'Profile';
 }
 
 /** Support submenu: navigation rows only (section title lives in profile header `currentTitle`). */
@@ -1571,25 +1679,6 @@ function ProfileSupportMenuHub({
     </div>
   );
 }
-
-/** Mobile profile inner header — titles by section (fallback «Настройки профиля»). */
-const PROFILE_SECTION_TITLES: Record<string, string> = {
-  main: 'Настройки профиля',
-  account: 'My Account',
-  verification: 'Verification Center',
-  settings: 'Settings',
-  language: 'Settings',
-  theme: 'Theme',
-  deposit: 'Deposit',
-  'deposit-history': 'Deposit History',
-  withdrawal: 'Withdrawal',
-  'withdrawal-history': 'Withdrawal History',
-  'withdrawal-management': 'Withdrawal',
-  leverage: 'Leverage',
-  rewards: 'Rewards Hub',
-  referral: 'Referral',
-  support: 'Support',
-};
 
 function ProfilePanelTabs({
   profileTab,
@@ -1704,7 +1793,7 @@ function ProfilePanelTabs({
                 }}
               >
                 <SunMoon className="tt-profile-menu-icon" aria-hidden />
-                <span className="min-w-0 flex-1 truncate text-left">Theme</span>
+                <span className="min-w-0 flex-1 truncate text-left">{t.profile?.menuTheme ?? 'Theme'}</span>
               </button>
             </div>
             {onLogoutClick ? (
@@ -1750,9 +1839,7 @@ function ProfilePanelTabs({
                 className={`tt-profile-tab-icon ${rotate ? 'is-rotated' : ''}`}
               />
               {badge != null && badge > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none">
-                  {badge}
-                </span>
+                <UnreadCornerBadge count={badge} kind="chat" />
               )}
               {label && (
                 <span className="tt-profile-tab-label">
@@ -5233,24 +5320,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   };
 
-  const currentTitle = (() => {
-    if (profileSection === 'support-menu') {
-      return t.profile?.supportMenuTitle ?? t.supportChat ?? PROFILE_SECTION_TITLES.support;
-    }
-    if (profileSection === 'support-chat') {
-      return t.profile?.supportLiveChat ?? t.supportChat;
-    }
-    if (profileSection != null) {
-      return PROFILE_SECTION_TITLES[profileSection] ?? 'Настройки профиля';
-    }
-    if (profileTab === 'settings') return PROFILE_SECTION_TITLES.settings;
-    if (profileTab === 'support') {
-      return t.profile?.supportMenuTitle ?? PROFILE_SECTION_TITLES.support;
-    }
-    if (profileTab === 'deposit') return PROFILE_SECTION_TITLES.deposit;
-    if (profileTab === 'withdrawal') return PROFILE_SECTION_TITLES.withdrawal;
-    return PROFILE_SECTION_TITLES.main;
-  })();
+  const currentTitle = getProfileInnerTitle(profileTab, profileSection, t);
+  const showProfileOverviewSubtitle = profileSection === null && profileTab === 'profile';
 
   const showProfileHeaderChatShortcut = !(
     profileTab === 'support' && profileSection === 'support-chat'
@@ -5299,6 +5370,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         aria-label={t.supportChat || 'Support Chat'}
                       >
                         <Headphones className="h-5 w-5 shrink-0" />
+                        <UnreadCornerBadge count={unreadChatCount} kind="chat" />
                       </button>
                     )}
                     <button
@@ -5323,7 +5395,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </button>
                     <div className="tt-profile-header-inner-text">
                       <h2 className="tt-profile-header-title">{currentTitle}</h2>
-                      {currentTitle === PROFILE_SECTION_TITLES.main && (
+                      {showProfileOverviewSubtitle && (
                         <p className="tt-profile-header-subtitle">
                           {t.accountManagement || 'Управление аккаунтом'}
                         </p>
@@ -5340,6 +5412,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         aria-label={t.supportChat || 'Support Chat'}
                       >
                         <Headphones className="h-5 w-5 shrink-0" />
+                        <UnreadCornerBadge count={unreadChatCount} kind="chat" />
                       </button>
                     )}
                     <button
@@ -5390,11 +5463,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       <button
                         type="button"
                         onClick={openMobileProfileSupportChat}
-                        className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-primary-outline md:hidden"
+                        className="tt-profile-chat-btn md:hidden"
                         title={t.supportChat || 'Support Chat'}
                         aria-label={t.supportChat || 'Support Chat'}
                       >
                         <Headphones className="h-5 w-5 shrink-0" />
+                        <UnreadCornerBadge count={unreadChatCount} kind="chat" />
                       </button>
                     )}
                     <button
@@ -5419,7 +5493,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </button>
                     <div className="tt-profile-header-inner-text">
                       <h2 className="tt-profile-header-title">{currentTitle}</h2>
-                      {currentTitle === PROFILE_SECTION_TITLES.main && (
+                      {showProfileOverviewSubtitle && (
                         <p className="tt-profile-header-subtitle">
                           {t.accountManagement || 'Управление аккаунтом'}
                         </p>
@@ -5437,6 +5511,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         aria-label={t.supportChat || 'Support Chat'}
                       >
                         <Headphones className="h-5 w-5 shrink-0" />
+                        <UnreadCornerBadge count={unreadChatCount} kind="chat" />
                       </button>
                     )}
                     <button
@@ -5936,7 +6011,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         role="button"
                         tabIndex={uploadingId ? -1 : 0}
                         aria-disabled={uploadingId}
-                        aria-label="Upload document"
+                        aria-label={t.profile?.verificationUploadDocument ?? 'Upload document'}
                         className={`tt-profile-id-dropzone ${idVerificationDropActive ? 'tt-profile-id-dropzone--active' : ''} ${uploadingId ? 'tt-profile-id-dropzone--disabled pointer-events-none cursor-not-allowed opacity-60' : ''}`}
                         onClick={() => {
                           if (!uploadingId) idVerificationFileInputRef.current?.click();
@@ -5982,8 +6057,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         ) : (
                           <Upload className="tt-profile-id-dropzone-icon" aria-hidden />
                         )}
-                        <span className="tt-profile-id-dropzone-text">Upload document</span>
-                        <span className="tt-profile-id-dropzone-hint">JPG, PNG, PDF • max 10MB • drag or click</span>
+                        <span className="tt-profile-id-dropzone-text">
+                          {t.profile?.verificationUploadDocument ?? 'Upload document'}
+                        </span>
+                        <span className="tt-profile-id-dropzone-hint">
+                          {t.profile?.verificationFileHint ??
+                            'JPG, PNG, PDF • max 10MB • drag or click'}
+                        </span>
                       </div>
                       {idVerificationSelectedLabel && (
                         <p className="tt-profile-id-file-name">{idVerificationSelectedLabel}</p>
@@ -6005,7 +6085,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         role="button"
                         tabIndex={uploadingId ? -1 : 0}
                         aria-disabled={uploadingId}
-                        aria-label="Upload document"
+                        aria-label={t.profile?.verificationUploadDocument ?? 'Upload document'}
                         className={`tt-profile-id-dropzone ${idVerificationDropActive ? 'tt-profile-id-dropzone--active' : ''} ${uploadingId ? 'tt-profile-id-dropzone--disabled pointer-events-none cursor-not-allowed opacity-60' : ''}`}
                         onClick={() => {
                           if (!uploadingId) idVerificationFileInputRef.current?.click();
@@ -6051,8 +6131,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         ) : (
                           <Upload className="tt-profile-id-dropzone-icon" aria-hidden />
                         )}
-                        <span className="tt-profile-id-dropzone-text">Upload document</span>
-                        <span className="tt-profile-id-dropzone-hint">JPG, PNG, PDF • max 10MB • drag or click</span>
+                        <span className="tt-profile-id-dropzone-text">
+                          {t.profile?.verificationUploadDocument ?? 'Upload document'}
+                        </span>
+                        <span className="tt-profile-id-dropzone-hint">
+                          {t.profile?.verificationFileHint ??
+                            'JPG, PNG, PDF • max 10MB • drag or click'}
+                        </span>
                       </div>
                       {idVerificationSelectedLabel && (
                         <p className="tt-profile-id-file-name">{idVerificationSelectedLabel}</p>
@@ -6119,10 +6204,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           <Users className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
                         </div>
                         <p className="text-[12px] font-medium text-gray-800 dark:text-white/80">
-                          Referral program is not available yet
+                          {t.profile?.referralUnavailableTitle ??
+                            'Referral program is not available yet'}
                         </p>
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                          Invite friends and earn rewards once the program is enabled
+                          {t.profile?.referralUnavailableHint ??
+                            'Invite friends and earn rewards once the program is enabled'}
                         </p>
                       </div>
                     )}
@@ -6284,7 +6371,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       id="settings-language-heading"
                       className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500"
                     >
-                      Language
+                      {t.profile?.settingsLanguage ?? 'Language'}
                     </h2>
                     <LanguageSelectorCard
                       language={language}
@@ -6299,12 +6386,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </section>
                   <section
                     className="border-t border-gray-200 pt-5 dark:border-white/[0.06]"
-                    aria-label="Additional settings"
+                    aria-label={t.profile?.additionalSettingsAria ?? 'Additional settings'}
                   >
                     <div className="flex flex-col gap-5">
                       <div>
                         <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                          Notifications
+                          {t.profile?.settingsNotifications ?? 'Notifications'}
                         </h2>
                         <div
                           className="tt-profile-language-card pointer-events-none select-none opacity-60"
@@ -6316,11 +6403,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 <Bell className="tt-profile-info-card-icon--accent-amber" aria-hidden />
                               </div>
                               <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
-                                Alerts & messages
+                                {t.profile?.settingsAlertsAndMessages ?? 'Alerts & messages'}
                               </span>
                             </div>
                             <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                              Coming soon
+                              {t.profile?.settingsComingSoon ?? 'Coming soon'}
                             </span>
                           </div>
                         </div>
@@ -6328,7 +6415,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                       <div>
                         <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                          Time zone
+                          {t.profile?.settingsTimezone ?? 'Time zone'}
                         </h2>
                         <div className="tt-profile-language-card cursor-default">
                           <div className="flex items-center justify-between gap-3">
@@ -6337,7 +6424,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 <Clock className="tt-profile-info-card-icon--accent-blue" aria-hidden />
                               </div>
                               <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
-                                Display time zone
+                                {t.profile?.settingsDisplayTimezone ?? 'Display time zone'}
                               </span>
                             </div>
                             <span className="shrink-0 text-sm font-medium tabular-nums text-gray-700 dark:text-gray-200">
@@ -6374,9 +6461,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       <span className="tt-chat-header-section-icon" aria-hidden>
                         <Headphones className="h-[18px] w-[18px]" />
                       </span>
-                      <span className="tt-chat-title">
-                        {t.profile?.supportLiveChat ?? t.supportChat}
-                      </span>
+                      <div className="tt-notifications-header-titles">
+                        <span className="tt-notifications-title">
+                          {t.profile?.supportLiveChat ?? t.supportChat ?? 'Live Chat'}
+                        </span>
+                        {unreadChatCount > 0 && (
+                          <span className="tt-notifications-count">{unreadChatCount}</span>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">
@@ -6474,39 +6566,33 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         setIsMenuView(false);
         if (!isTerminalMobileViewport) forceRepaint();
       }}
-      className="flex items-center gap-2 pl-2.5 pr-2.5 py-1.5 rounded-xl relative w-full
-        bg-primary/10 dark:bg-primary-outline/10
-        border border-primary/20 dark:border-primary-outline/20
-        hover:bg-primary/15 dark:hover:bg-primary-outline/15
-        transition-colors duration-200 group"
+      className="group relative flex w-full items-center gap-2 rounded-xl border border-borderSubtle bg-white/75 py-1.5 pl-2.5 pr-2.5 shadow-xs backdrop-blur-sm transition-colors duration-200 dark:border-white/[0.08] dark:bg-white/[0.04] dark:shadow-none hover:bg-white/90 dark:hover:bg-white/[0.07]"
     >
       {/* Icon */}
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg
-        bg-primary/15 dark:bg-primary-outline/15">
-        <ShieldCheck className="w-4 h-4 text-primary dark:text-primary-outline" />
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-borderSubtle bg-base dark:border-white/[0.07] dark:bg-white/[0.05]">
+        <ShieldCheck className="h-4 w-4 text-primary dark:text-primary-outline" />
       </span>
       {/* Text */}
-      <span className="flex flex-col items-start min-w-0 flex-1">
-        <span className="text-[11px] font-semibold text-primary dark:text-primary-outline whitespace-nowrap leading-tight">
+      <span className="flex min-w-0 flex-1 flex-col items-start">
+        <span className="whitespace-nowrap text-[11px] font-semibold leading-tight text-gray-900 dark:text-gray-100">
           {t.banner?.uploadId || 'Please upload your ID'}
         </span>
-        <span className="text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap leading-tight">
+        <span className="whitespace-nowrap text-[10px] leading-tight text-gray-500 dark:text-gray-400">
           {daysLeft} {t.banner?.daysLeft || 'days left'}
         </span>
       </span>
       {/* Chevron — desktop */}
-      <ChevronRight className="hidden md:block w-3.5 h-3.5 text-primary/60 dark:text-primary-outline/60 shrink-0 group-hover:translate-x-0.5 transition-transform duration-150" />
+      <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary dark:text-gray-500 dark:group-hover:text-primary-outline md:block" />
       {/* Close — mobile only, stops propagation so chip click doesn't also open panel */}
       <span
         role="button"
         aria-label="Close"
         tabIndex={0}
-        className="md:hidden p-1 rounded-md text-primary/50 dark:text-primary-outline/50
-          hover:text-primary dark:hover:text-primary-outline transition-colors"
+        className="rounded-md p-1 text-gray-400 transition-colors hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 md:hidden"
         onClick={(e) => { e.stopPropagation(); setShowBanner(false); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); setShowBanner(false); } }}
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="h-3.5 w-3.5" />
       </span>
     </button>
   );
@@ -7325,11 +7411,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     title={t.supportChat || 'Support Chat'}
   >
     <Headphones className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
-    {unreadChatCount > 0 && (
-      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none">
-        {unreadChatCount}
-      </span>
-    )}
+    <UnreadCornerBadge count={unreadChatCount} kind="chat" />
   </button>
 
   <div className="flex w-full flex-col items-center gap-4 pt-2">
@@ -7410,12 +7492,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </a>
           </div>
 
-          {/* Banner — desktop only, near logo */}
-          {showBanner && idVerificationStatus !== 'approved' && (
-            <div className="hidden md:block">
+          {/* Banner - desktop only, near logo */}
+          {showBanner && idVerificationStatus !== 'approved' ? (
+            <div className="hidden min-w-0 max-w-[min(100%,20rem)] shrink md:block md:pl-1">
               <VerificationBannerChip />
             </div>
-          )}
+          ) : null}
 
             {/* Mobile: Show instrument name */}
             {selectedInstrument && (
@@ -7570,46 +7652,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           title="Notifications"
         >
           <Bell className="w-6 h-6 transition-transform duration-200 group-hover:scale-105" />
-          {unreadCount > 0 && (
-              <span
-                className="
-                  pointer-events-none
-                  absolute -right-0.5 top-0
-                  z-10
-
-                  inline-flex
-                  h-[18px]
-                  min-w-[18px]
-                  shrink-0
-                  items-center
-                  justify-center
-
-                  rounded-full
-                  px-1
-
-                  bg-red-500 dark:bg-[linear-gradient(180deg,#ff5c5c_0%,#ef4444_100%)]
-                  text-[10px]
-                  font-semibold
-                  leading-none
-                  tracking-[-0.01em]
-                  text-white
-                  tabular-nums
-
-                  border border-white/80 dark:border-black/40
-
-                  shadow-[0_2px_8px_rgba(239,68,68,0.35)]
-
-                  backdrop-blur-sm
-                "
-                aria-label={
-                  unreadCount > 99
-                    ? '99+ unread notifications'
-                    : `${unreadCount} unread notifications`
-                }
-              >
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </span>
-            )}
+          <UnreadCornerBadge count={unreadCount} kind="notifications" />
         </button>
       </div>
       </div>
@@ -7989,7 +8032,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
         {/* Banner — mobile only (desktop banner is in the header near logo) */}
         {showBanner && idVerificationStatus !== 'approved' && (
-          <div className="md:hidden px-3 py-2 border-b border-primary/15 dark:border-primary-outline/15 bg-primary/5 dark:bg-primary-outline/5">
+          <div className="md:hidden shrink-0 border-b border-borderSubtle bg-white/[0.04] px-3 py-2.5 backdrop-blur-md dark:bg-glass">
             <VerificationBannerChip />
           </div>
         )}
@@ -10493,7 +10536,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <div className="tt-notifications-header-leading">
                   <button
                     type="button"
-                    className="tt-profile-back-btn shrink-0"
+                    className="tt-profile-back-btn shrink-0 md:hidden"
                     onClick={() => setShowNotificationsPanel(false)}
                     aria-label={t.backButton || 'Back'}
                   >
@@ -10586,11 +10629,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           ) : (
             /* Чат підтримки */
             <div className="tt-chat">
-              <div className="tt-chat-header">
+              <div className="tt-chat-header" aria-label={t.supportChat || 'Support chat'}>
                 <div className="tt-chat-header-leading">
                   <button
                     type="button"
-                    className="tt-profile-back-btn shrink-0"
+                    className="tt-profile-back-btn shrink-0 md:hidden"
                     onClick={hideFloatingSupport}
                     aria-label={t.backButton || 'Back'}
                   >
@@ -10599,7 +10642,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <span className="tt-chat-header-section-icon" aria-hidden>
                     <Headphones className="h-[18px] w-[18px]" />
                   </span>
-                  <span className="tt-chat-title">{t.supportChat || 'Support chat'}</span>
+                  <div className="tt-notifications-header-titles">
+                    <span className="tt-notifications-title">
+                      {t.profile?.supportLiveChat ?? t.supportChat ?? 'Live Chat'}
+                    </span>
+                    {unreadChatCount > 0 && (
+                      <span className="tt-notifications-count">{unreadChatCount}</span>
+                    )}
+                  </div>
                 </div>
                 <button
                   type="button"

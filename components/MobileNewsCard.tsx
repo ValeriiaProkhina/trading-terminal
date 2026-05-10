@@ -18,13 +18,13 @@ export function MobileNewsCard({
     >
       {/* Left: meta + title */}
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] font-medium text-gray-400 dark:text-white/40 uppercase tracking-wide mb-1">
+        <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-gray-600 dark:text-gray-300">
           {article.category}
         </p>
-        <p className="text-[14px] font-semibold leading-snug text-foreground line-clamp-2 mb-1.5">
+        <p className="mb-1.5 line-clamp-2 text-[14px] font-semibold leading-snug tracking-[-0.012em] text-gray-900 dark:text-white/[0.92]">
           {title}
         </p>
-        <p className="text-[12px] text-gray-400 dark:text-white/40">
+        <p className="text-[12px] text-gray-500 dark:text-white/50">
           {article.date}
         </p>
       </div>

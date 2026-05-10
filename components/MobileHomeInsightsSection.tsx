@@ -63,7 +63,7 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
             <button
               type="button"
               onClick={() => window.location.assign('/news')}
-              className="ml-auto pb-2 text-[13px] font-medium text-primary"
+              className="ml-auto pb-2 text-[13px] font-medium text-primary dark:text-primary-outline"
             >
               {tInsights.viewAll}
             </button>
@@ -97,7 +97,7 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
           {/* News list */}
           <div>
             {filteredNews.length === 0 ? (
-              <p className="text-[13px] text-gray-400 dark:text-white/40 py-4 text-center">
+              <p className="text-[13px] text-gray-500 dark:text-white/50 py-4 text-center">
                 No articles
               </p>
             ) : (

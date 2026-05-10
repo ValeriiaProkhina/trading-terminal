@@ -300,7 +300,7 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
     >
       {/* ── Header ── */}
       <div
-        className="relative z-10 flex items-center justify-end border-b border-gray-200/70 dark:border-white/5 bg-base px-4 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
+        className="relative z-10 flex items-center justify-end border-b border-gray-200/60 dark:border-white/[0.06] bg-base px-4 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
         style={{ height: 'calc(60px + env(safe-area-inset-top))', paddingTop: 'env(safe-area-inset-top)' }}
       >
         <button
@@ -412,7 +412,7 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
           aria-labelledby="mobile-asset-utility-panel-title"
         >
           <div
-            className="relative z-10 flex w-full min-h-[calc(60px+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 bg-base px-4 py-0 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
+            className="relative z-10 flex w-full min-h-[calc(60px+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-gray-200/60 dark:border-white/[0.06] bg-base px-4 py-0 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
           >
             <div className="tt-profile-header-inner-leading min-w-0 flex-1">
@@ -430,7 +430,16 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
                 </h2>
               </div>
             </div>
-            <div className="w-10 shrink-0" aria-hidden />
+            <div className="flex shrink-0 items-center justify-end gap-1">
+              <button
+                type="button"
+                onClick={closeAssetUtilityFlow}
+                className="tt-profile-header-close"
+                aria-label={t.cancel || 'Close'}
+              >
+                <X className="h-5 w-5 shrink-0" aria-hidden />
+              </button>
+            </div>
           </div>
           <div className="relative z-0 flex min-h-0 flex-1 flex-col overflow-y-auto tt-scrollbar-glass">
             <div className="tt-profile-menu-groups flex flex-col gap-1 py-3 pb-6 max-md:gap-1.5 max-md:py-4 max-md:pb-6">
@@ -481,7 +490,7 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
           aria-labelledby="mobile-asset-statement-title"
         >
           <div
-            className="relative z-10 flex w-full min-h-[calc(60px+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 bg-base px-4 py-0 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
+            className="relative z-10 flex w-full min-h-[calc(60px+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-gray-200/60 dark:border-white/[0.06] bg-base px-4 py-0 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
           >
             <div className="tt-profile-header-inner-leading min-w-0 flex-1">
@@ -559,7 +568,7 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
           aria-labelledby="mobile-asset-fund-history-title"
         >
           <div
-            className="relative z-10 flex w-full min-h-[calc(60px+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 bg-base px-4 py-0 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
+            className="relative z-10 flex w-full min-h-[calc(60px+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-gray-200/60 dark:border-white/[0.06] bg-base px-4 py-0 shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
           >
             <div className="tt-profile-header-inner-leading min-w-0 flex-1">
@@ -670,7 +679,7 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
           style={{ bottom: 'calc(3.5rem + env(safe-area-inset-bottom))' }}
         >
           <div
-            className="relative z-10 flex items-center border-b border-gray-200 dark:border-gray-800 px-2 shrink-0 gap-2 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
+            className="relative z-10 flex items-center border-b border-gray-200/60 dark:border-white/[0.06] px-2 shrink-0 gap-2 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none"
             style={{ height: 'calc(60px + env(safe-area-inset-top))', paddingTop: 'env(safe-area-inset-top)' }}
           >
             <button
