@@ -170,17 +170,12 @@
   --tt-tv-wizard-tooltip-text: #ffffff;
 
   /**
-   * Dark shell: frosted chip from elevated + glass (light frost, dark type).
-   * Icons/actions still use --normal-* from sonner.tsx (= these tokens).
+   * Dark shell: light frosted HUD (white translucent + blur); reads bright, not gray.
    */
   --toast-blur: blur(18px) saturate(1.18);
-  --toast-bg: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--bg-elevated) 65%, white) 80%,
-    var(--bg-glass)
-  );
+  --toast-bg: color-mix(in srgb, white 80%, transparent);
   --toast-text: color-mix(in srgb, var(--color-dark-primary) 93%, white);
-  --toast-border: color-mix(in srgb, white 42%, transparent);
+  --toast-border: color-mix(in srgb, white 52%, transparent);
   --toast-shadow:
     0 12px 40px color-mix(in srgb, black 48%, transparent),
     0 2px 10px color-mix(in srgb, black 26%, transparent);

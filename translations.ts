@@ -878,6 +878,14 @@ export const translations = {
         calendar: 'Calendar',
         design: 'Design'
       },
+      mobileHomeInsights: {
+        tabNews: 'News',
+        tabCalendar: 'Calendar',
+        catAll: 'All',
+        catMarkets: 'Markets',
+        catInsights: 'Insights',
+        viewAll: 'View all',
+      },
       categories: {
         favorites: 'Favorites',
         primary: 'Primary',
@@ -2428,6 +2436,14 @@ export const translations = {
         calendar: 'Календарь',
         design: 'Дизайн'
       },
+      mobileHomeInsights: {
+        tabNews: 'Новости',
+        tabCalendar: 'Календарь',
+        catAll: 'Все',
+        catMarkets: 'Рынки',
+        catInsights: 'Аналитика',
+        viewAll: 'Смотреть все',
+      },
       categories: {
         favorites: 'Избранное',
         primary: 'Основные',
@@ -3970,6 +3986,14 @@ export const translations = {
         calendar: 'Calendario',
         design: 'Diseño'
       },
+      mobileHomeInsights: {
+        tabNews: 'Noticias',
+        tabCalendar: 'Calendario',
+        catAll: 'Todo',
+        catMarkets: 'Mercados',
+        catInsights: 'Análisis',
+        viewAll: 'Ver todo',
+      },
       categories: {
         favorites: 'Favoritos',
         primary: 'Principal',
@@ -5511,6 +5535,14 @@ export const translations = {
         portfolio: 'Portfel',
         calendar: 'Kalendarz',
         design: 'Projekt'
+      },
+      mobileHomeInsights: {
+        tabNews: 'Aktualności',
+        tabCalendar: 'Kalendarz',
+        catAll: 'Wszystko',
+        catMarkets: 'Rynki',
+        catInsights: 'Analizy',
+        viewAll: 'Zobacz wszystko',
       },
       categories: {
         favorites: 'Ulubione',

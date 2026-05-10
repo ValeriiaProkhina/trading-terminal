@@ -303,14 +303,14 @@ export function NewsPage({
                   {/* mobile — grid */}
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:hidden">
                     {marketPosts.map((post) => (
-                      <PostCard key={post.slug} post={post} />
+                      <PostCard key={post.slug} post={post} lang={language} />
                     ))}
                   </div>
   
                   {/* desktop */}
                   <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     {marketPosts.map((post) => (
-                      <PostCard key={post.slug} post={post} />
+                      <PostCard key={post.slug} post={post} lang={language} />
                     ))}
                   </div>
                 </>

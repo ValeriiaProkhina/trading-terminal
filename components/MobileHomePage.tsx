@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { Language } from '../App';
+import { MobileHomeInsightsSection } from './MobileHomeInsightsSection';
 import { MobileBottomNav } from './trading/MobileBottomNav';
 import { MobileTopBar } from './trading/MobileTopBar';
 import { DepositPanel } from './trading/DepositPanel';
@@ -206,6 +207,8 @@ export function MobileHomePage({
           filter247={filter247}
           onViewMoreMarkets={() => onGoToTerminal('trade')}
         />
+
+        <MobileHomeInsightsSection language={language} isDarkMode={isDarkMode} />
         </div>
       </main>
 

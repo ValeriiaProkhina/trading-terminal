@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
-import type { NewsArticle } from '../../data/newsArticles';
+import { getLocalizedArticle, type NewsArticle } from '../../data/newsArticles';
 
 export function PostCard({
   post,
   variant = 'default',
+  lang = 'en',
 }: {
   post: NewsArticle;
   variant?: 'default' | 'event';
+  lang?: string;
 }) {
   const showSchedule = variant === 'event';
+  const { title, description } = getLocalizedArticle(post, lang);
 
   return (
     <article className="group flex h-full w-[85vw] min-w-[280px] flex-shrink-0 snap-center overflow-visible md:min-h-0 md:w-auto md:min-w-0">
@@ -39,7 +42,7 @@ export function PostCard({
             </p>
           ) : null}
           <p className="mb-2 min-h-0 flex-1 text-[15px] font-normal leading-body text-gray-500 line-clamp-2">
-            {post.description}
+            {description}
           </p>
           <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12px] text-gray-500">
             <span className="inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">

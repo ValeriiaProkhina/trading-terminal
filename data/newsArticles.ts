@@ -32,7 +32,7 @@ export interface EconomicCalendarRow {
   actual?: string;
 }
 
-/** Categories: Markets | Insights | Risk | Fintech | Events */
+/** Categories use trading-style labels (e.g. Crypto, Currencies, Commodities, Stocks & ETFs). */
 export interface NewsArticle {
   slug: string;
   /** Display: "Mar 9, 2026" */
@@ -45,12 +45,43 @@ export interface NewsArticle {
   eventSchedule?: string;
   title: string;
   description: string;
+  title_ru?: string;
+  title_es?: string;
+  title_pl?: string;
+  description_ru?: string;
+  description_es?: string;
+  description_pl?: string;
   lead: string;
   blocks: ArticleBlock[];
   readingTime: string;
   author: string;
   /** Short body intro for article page (before structured blocks). */
   content: string;
+}
+
+export function getLocalizedArticle(
+  article: NewsArticle,
+  lang: string,
+): { title: string; description: string } {
+  switch (lang) {
+    case 'ru':
+      return {
+        title: article.title_ru ?? article.title,
+        description: article.description_ru ?? article.description,
+      };
+    case 'es':
+      return {
+        title: article.title_es ?? article.title,
+        description: article.description_es ?? article.description,
+      };
+    case 'pl':
+      return {
+        title: article.title_pl ?? article.title,
+        description: article.description_pl ?? article.description,
+      };
+    default:
+      return { title: article.title, description: article.description };
+  }
 }
 
 export const ECONOMIC_CALENDAR_ROWS: EconomicCalendarRow[] = [
@@ -151,7 +182,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2025-12-11',
     image:
       'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Insights',
+    category: 'Stocks & ETFs',
     pulseTab: 'market',
     title: 'Middle East Stocks Pull In Global Capital',
     description:
@@ -198,7 +229,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-03-09',
     image:
       'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Markets',
+    category: 'Crypto',
     pulseTab: 'market',
     title: 'Calm Volatility Masks Hidden Liquidity Risk',
     description:
@@ -237,7 +268,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-03-06',
     image:
       'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Markets',
+    category: 'Commodities',
     pulseTab: 'market',
     title: 'Europe Still Prices Energy Shocks Into Curves',
     description:
@@ -276,7 +307,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-03-05',
     image:
       'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Events',
+    category: 'Currencies',
     pulseTab: 'events',
     eventSchedule: '17 Mar, 19:00 CST',
     title: 'Mexico City: LatAm Rates Briefing for Institutions',
@@ -316,7 +347,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-02-28',
     image:
       'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Markets',
+    category: 'Stocks & ETFs',
     pulseTab: 'market',
     title: 'ETF Flows Move Dealer Inventory and Factor Tilts',
     description:
@@ -355,7 +386,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-02-19',
     image:
       'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Risk',
+    category: 'Currencies',
     pulseTab: 'market',
     title: 'One Risk Book, One Set of Limits and Stress Tests',
     description:
@@ -394,7 +425,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-02-07',
     image:
       'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Fintech',
+    category: 'Currencies',
     pulseTab: 'market',
     title: 'Cloud and APIs Trim FX Cost and Latency',
     description:
@@ -433,7 +464,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-01-22',
     image:
       'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Markets',
+    category: 'Currencies',
     pulseTab: 'market',
     title: 'Asia Session: Size Trades When Liquidity Overlaps',
     description:
@@ -472,7 +503,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     dateIso: '2026-04-02',
     image:
       'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&h=900&q=80',
-    category: 'Events',
+    category: 'Stocks & ETFs',
     pulseTab: 'events',
     eventSchedule: '2 Apr, 18:30 SGT',
     title: 'Singapore: Derivatives Workflow and Cross-Asset Risk',
