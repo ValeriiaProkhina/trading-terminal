@@ -7809,11 +7809,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
         {/* Instruments List - Компактный дизайн */}
         <div className="tt-desktop-watchlist-instruments-scroll">
-          {loadingInstruments && instruments.length === 0 ? (
+          {loadingInstruments && filteredInstruments.length === 0 ? (
             <div className="tt-watchlist-loading-wrap">
               <div className="tt-watchlist-loading-text">{t.loadingInstruments}</div>
             </div>
-          ) : filteredInstruments.length === 0 ? (
+          ) : !loadingInstruments && filteredInstruments.length === 0 ? (
             <div className="tt-watchlist-empty-wrap">
               <div className="tt-watchlist-empty-text">{t.noInstrumentsFound}</div>
             </div>
@@ -8001,6 +8001,26 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
               );
             })}
+            {(loadingInstruments || loadingMoreInstruments) && filteredInstruments.length > 0 && (
+              <div className="flex flex-col gap-0">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-3 px-3 py-2.5 animate-pulse"
+                  >
+                    <div className="h-8 w-8 rounded-full bg-gray-200/60 dark:bg-white/[0.06] shrink-0" />
+                    <div className="flex flex-col gap-1.5 flex-1">
+                      <div className="h-3 w-24 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                      <div className="h-2.5 w-16 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                    </div>
+                    <div className="flex flex-col gap-1.5 items-end">
+                      <div className="h-3 w-14 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                      <div className="h-2.5 w-10 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             <div ref={loadMoreRef} className="h-4 shrink-0" aria-hidden />
             </div>
           )}
@@ -8359,11 +8379,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
               )}
               <div ref={mobileWatchlistListScrollRef} className="tt-desktop-watchlist-instruments-scroll">
-                {loadingInstruments && instruments.length === 0 ? (
+                {loadingInstruments && filteredInstruments.length === 0 ? (
                   <div className="tt-watchlist-loading-wrap">
                     <div className="tt-watchlist-loading-text">{t.loadingInstruments}</div>
                   </div>
-                ) : filteredInstruments.length === 0 ? (
+                ) : !loadingInstruments && filteredInstruments.length === 0 ? (
                   <div className="tt-watchlist-empty-wrap">
                     <div className="tt-watchlist-empty-text">{t.noInstrumentsFound}</div>
                   </div>
@@ -8564,6 +8584,26 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                     );
                   })}
+                  {(loadingInstruments || loadingMoreInstruments) && filteredInstruments.length > 0 && (
+                    <div className="flex flex-col gap-0">
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center gap-3 px-3 py-2.5 animate-pulse"
+                        >
+                          <div className="h-8 w-8 rounded-full bg-gray-200/60 dark:bg-white/[0.06] shrink-0" />
+                          <div className="flex flex-col gap-1.5 flex-1">
+                            <div className="h-3 w-24 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                            <div className="h-2.5 w-16 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                          </div>
+                          <div className="flex flex-col gap-1.5 items-end">
+                            <div className="h-3 w-14 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                            <div className="h-2.5 w-10 rounded bg-gray-200/60 dark:bg-white/[0.06]" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div ref={loadMoreMobileRef} className="h-4 shrink-0" aria-hidden />
                   </div>
                 )}

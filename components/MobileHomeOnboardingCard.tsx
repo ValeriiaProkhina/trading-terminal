@@ -11,6 +11,8 @@
  */
 import React from 'react';
 import { CheckCircle, Upload, Clock, AlertTriangle } from 'lucide-react';
+import type { Language } from '../App';
+import { translations } from '../translations';
 import { useTradingContext } from '../contexts/TradingContext';
 
 // ---------------------------------------------------------------------------
@@ -40,14 +42,18 @@ interface MobileHomeOnboardingCardProps {
   user?: unknown;
   /** Opens profile panel for ID upload. */
   onUploadId: () => void;
+  language?: Language;
 }
 
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
-export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboardingCardProps) {
+export function MobileHomeOnboardingCard({ user, onUploadId, language = 'en' }: MobileHomeOnboardingCardProps) {
   const { balance, orders } = useTradingContext();
+  const t =
+    translations[language]?.trading?.mobileHomeOnboarding ??
+    translations.en.trading.mobileHomeOnboarding;
 
   // Safely cast user — it arrives as `unknown` from App.tsx
   const u = (user != null && typeof user === 'object' ? user : {}) as Record<string, unknown>;
@@ -56,20 +62,24 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
   // --- Dynamic step completion ---
   const steps = [
     {
-      label: 'Registration',
-      done: true,                                    // always done (user is logged in)
+      key: 'registration',
+      label: t.stepRegistration,
+      done: true, // always done (user is logged in)
     },
     {
-      label: 'Verification',
+      key: 'verification',
+      label: t.stepVerification,
       done: verState === 'approved',
     },
     {
-      label: 'Deposit',
+      key: 'deposit',
+      label: t.stepDeposit,
       done: balance != null && balance > 0,
     },
     {
-      label: 'Trade',
-      done: Array.isArray(orders) && orders.length > 0,
+      key: 'trade',
+      label: t.stepTrade,
+      done: Array.isArray(orders) && orders.filter((o) => o.status === 'open').length > 0,
     },
   ];
 
@@ -85,31 +95,31 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
     switch (verState) {
       case 'approved':
         return {
-          title: 'Identity verified — complete your setup',
-          subtitle: 'Make a deposit and place your first trade to get started.',
+          title: t.approvedTitle,
+          subtitle: t.approvedSubtitle,
           badge: null,
           action: null,
         };
       case 'pending':
         return {
-          title: 'Verification in progress',
-          subtitle: "We're reviewing your document. This usually takes 1-2 business days.",
-          badge: { label: 'Under review', color: 'amber' } as const,
+          title: t.pendingTitle,
+          subtitle: t.pendingSubtitle,
+          badge: { label: t.pendingBadge, color: 'amber' } as const,
           action: null,
         };
       case 'rejected':
         return {
-          title: 'Verification failed',
-          subtitle: 'Your document was rejected. Please upload a new one to continue.',
-          badge: { label: 'Rejected', color: 'red' } as const,
-          action: { label: 'Upload again', onClick: onUploadId },
+          title: t.rejectedTitle,
+          subtitle: t.rejectedSubtitle,
+          badge: { label: t.rejectedBadge, color: 'red' } as const,
+          action: { label: t.uploadAgain, onClick: onUploadId },
         };
       default: // 'none'
         return {
-          title: 'Upload your ID and start trading',
-          subtitle: 'Complete verification to unlock all features.',
+          title: t.noneTitle,
+          subtitle: t.noneSubtitle,
           badge: null,
-          action: { label: 'Upload now', onClick: onUploadId },
+          action: { label: t.uploadNow, onClick: onUploadId },
         };
     }
   })();
@@ -180,7 +190,7 @@ export function MobileHomeOnboardingCard({ user, onUploadId }: MobileHomeOnboard
         {/* Step indicators */}
         <div className="mt-2.5 grid grid-cols-4 gap-1">
           {steps.map((step) => (
-            <div key={step.label} className="flex flex-col items-center gap-0.5">
+            <div key={step.key} className="flex flex-col items-center gap-0.5">
               {step.done ? (
                 <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />
               ) : (

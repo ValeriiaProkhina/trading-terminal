@@ -159,6 +159,7 @@ export function MobileHomePage({
         {/* 3 ── Onboarding CTA (dynamic, hides when all steps complete) */}
         <MobileHomeOnboardingCard
           user={user}
+          language={language}
           onUploadId={() => onGoToTerminal('profile')}
         />
 
