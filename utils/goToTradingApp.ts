@@ -16,6 +16,15 @@
 export function goToTradingApp(): void {
   if (typeof window === 'undefined') return;
 
+  /*
+   * iOS Safari: marketing page can leave a non-zero document scroll while the URL bar state
+   * is expanded. If we add `tt-terminal-mode` (body overflow:hidden) first, scroll/window
+   * offsets are preserved or restored on the next frame, so `position:fixed` bottom UI lands
+   * under the browser chrome. Reset scroll *before* locking overflow so the terminal shell
+   * starts with scrollY / visualViewport origin aligned.
+   */
+  window.scrollTo({ top: 0, behavior: 'auto' });
+
   // Pre-apply theme synchronously to prevent iOS Safari white-flash in the macrotask gap.
   try {
     const savedTheme = localStorage.getItem('theme');

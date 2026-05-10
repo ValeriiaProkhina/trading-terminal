@@ -19,7 +19,7 @@ export function LanguageSelectorCard({
         </div>
         <div>
           <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.languageLabel || 'Language'}</h3>
-          <p className="text-[10px] text-gray-500 dark:text-gray-400">{t.languageOf || 'Interface'}</p>
+          <p className="tt-text-meta">{t.languageOf || 'Interface'}</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -39,7 +39,7 @@ export function LanguageSelectorCard({
             }`}
           >
             <span className="text-xl">{lang.flag}</span>
-            <span className={`text-[10px] font-semibold ${language === lang.code ? 'text-white' : 'text-gray-700 dark:text-gray-300'}`}>
+            <span className={`text-[11px] font-semibold ${language === lang.code ? 'text-white' : 'text-gray-700 dark:text-gray-300'}`}>
               {lang.name}
             </span>
             {language === lang.code && (

@@ -3,7 +3,6 @@ import { Outlet } from 'react-router-dom';
 import type { Language } from '../../App';
 import { Header } from '../Header';
 import { Footer } from '../Footer';
-import { Toaster } from '../ui/sonner';
 import { TradeInstrumentsSidebar } from './TradeInstrumentsSidebar';
 
 type HeaderProps = ComponentProps<typeof Header>;
@@ -23,7 +22,6 @@ export function TradeSectionLayout({
 }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-light-section">
-      <Toaster />
       <Header {...headerProps} />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <TradeInstrumentsSidebar language={language} />

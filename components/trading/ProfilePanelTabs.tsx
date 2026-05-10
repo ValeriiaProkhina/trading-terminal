@@ -15,7 +15,7 @@ export function ProfilePanelTabs({
       <div className="flex space-x-0.5 px-2 py-1.5">
         <button
           onClick={() => setProfileTab('profile')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+          className={`flex-1 px-1.5 py-1.5 text-[11px] font-semibold transition-all rounded-md relative group ${
             profileTab === 'profile'
               ? 'bg-blue-500 text-white shadow-sm'
               : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
@@ -27,7 +27,7 @@ export function ProfilePanelTabs({
         </button>
         <button
           onClick={() => setProfileTab('deposit')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+          className={`flex-1 px-1.5 py-1.5 text-[11px] font-semibold transition-all rounded-md relative group ${
             profileTab === 'deposit'
               ? 'bg-green-500 text-white shadow-sm'
               : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
@@ -39,7 +39,7 @@ export function ProfilePanelTabs({
         </button>
         <button
           onClick={() => setProfileTab('withdrawal')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+          className={`flex-1 px-1.5 py-1.5 text-[11px] font-semibold transition-all rounded-md relative group ${
             profileTab === 'withdrawal'
               ? 'bg-orange-500 text-white shadow-sm'
               : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
@@ -51,7 +51,7 @@ export function ProfilePanelTabs({
         </button>
         <button
           onClick={() => setProfileTab('settings')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group ${
+          className={`flex-1 px-1.5 py-1.5 text-[11px] font-semibold transition-all rounded-md relative group ${
             profileTab === 'settings'
               ? 'bg-purple-500 text-white shadow-sm'
               : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'
@@ -63,7 +63,7 @@ export function ProfilePanelTabs({
         </button>
         <button
           onClick={() => setProfileTab('support')}
-          className={`flex-1 px-1.5 py-1.5 text-[10px] font-semibold transition-all rounded-md relative group flex flex-col items-center justify-center gap-0.5 ${
+          className={`flex-1 px-1.5 py-1.5 text-[11px] font-semibold transition-all rounded-md relative group flex flex-col items-center justify-center gap-0.5 ${
             profileTab === 'support'
               ? 'bg-teal-500 text-white shadow-sm'
               : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'

@@ -95,6 +95,18 @@
   /** TV drawing wizard bottom hint: bg + text only (no border/shadow overrides) */
   --tt-tv-wizard-tooltip-bg: #64748b;
   --tt-tv-wizard-tooltip-text: var(--foreground);
+
+  /**
+   * Sonner toasts only — HUD / glass chip (markets.com-style).
+   * Do not reuse for Radix/shadcn popovers; --popover stays unchanged.
+   */
+  --toast-blur: blur(16px) saturate(1.15);
+  --toast-bg: color-mix(in srgb, var(--color-dark-primary) 74%, transparent);
+  --toast-text: var(--primary-foreground);
+  --toast-border: color-mix(in srgb, white 28%, transparent);
+  --toast-shadow:
+    0 10px 36px color-mix(in srgb, var(--color-dark-primary) 52%, transparent),
+    0 2px 8px color-mix(in srgb, var(--color-dark-primary) 20%, transparent);
 }
 
 .dark {
@@ -156,6 +168,22 @@
   /** TV drawing wizard bottom hint */
   --tt-tv-wizard-tooltip-bg: var(--bg-surface);
   --tt-tv-wizard-tooltip-text: #ffffff;
+
+  /**
+   * Dark shell: frosted chip from elevated + glass (light frost, dark type).
+   * Icons/actions still use --normal-* from sonner.tsx (= these tokens).
+   */
+  --toast-blur: blur(18px) saturate(1.18);
+  --toast-bg: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--bg-elevated) 65%, white) 80%,
+    var(--bg-glass)
+  );
+  --toast-text: color-mix(in srgb, var(--color-dark-primary) 93%, white);
+  --toast-border: color-mix(in srgb, white 42%, transparent);
+  --toast-shadow:
+    0 12px 40px color-mix(in srgb, black 48%, transparent),
+    0 2px 10px color-mix(in srgb, black 26%, transparent);
 }
 
 /* Mobile dark shell: must come AFTER .dark { --bg-base } or the wide rule wins. */
@@ -320,10 +348,8 @@
 
   /*
    * iOS Safari zooms the page when a focused input has font-size < 16px.
-   * This override forces 16px on mobile without affecting desktop layouts
-   * that rely on smaller text (e.g. .tt-profile-input uses text-[11px]).
-   * The visual size is preserved via a compensating scale transform that
-   * only affects the text rendering, not the element box model.
+   * This override forces 16px on mobile for input/textarea/select so focus
+   * does not zoom (see also profile `.tt-profile-input` baseline sizing).
    */
   @media (max-width: 767px) {
     input:not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not([type='checkbox']):not([type='radio']):not([type='range']),
@@ -339,10 +365,14 @@
 
   /* Prevent horizontal scroll triggered by input focus on mobile */
   @media (max-width: 767px) {
-    html,
     body {
       overflow-x: hidden;
       max-width: 100%;
+    }
+    /* overflow-x on html only in terminal mode to avoid breaking position:sticky
+       on marketing pages — Safari uses html as scroll container when overflow is set */
+    html.tt-terminal-mode {
+      overflow-x: hidden;
     }
   }
 
@@ -460,16 +490,6 @@ html {
     animation: none;
     transform: translateX(0);
   }
-}
-
-/* Hero background: slow zoom 6–8s (luxury fintech) */
-@keyframes heroZoom {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.12); }
-}
-
-.hero-zoom {
-  animation: heroZoom 8s ease-out infinite alternate;
 }
 
 /* Eyebrow: letter-spacing reveal */
@@ -808,81 +828,8 @@ html {
   }
 }
 
-/* Hero banner gradient: more depth on left, softer transition (top fintech) */
-.hero-banner-overlay {
-  background: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 30%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 75%);
-}
-@media (max-width: 767px) {
-  .hero-banner-overlay {
-    background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 28%, rgba(0,0,0,0.3) 52%, rgba(0,0,0,0) 72%);
-  }
-}
-
-/* ─── Hero: city skyline variant (HeroBanner.tsx) ─── */
-@keyframes heroZoomCity {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(1.04);
-  }
-}
-
-.hero-zoom--city {
-  filter: brightness(1.05) contrast(1.05);
-  animation: heroZoomCity 20s ease-in-out infinite alternate;
-  transform-origin: center center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-zoom--city {
-    animation: none;
-    transform: scale(1);
-  }
-}
-
 .hero-banner-brand-tint {
   background: rgba(3, 89, 74, 0.05);
-}
-
-/* Airy left→readable overlay; use with .hero-banner-overlay for specificity */
-.hero-banner-overlay.hero-banner-overlay--city {
-  background: linear-gradient(
-    to right,
-    rgba(5, 7, 10, 0.75) 0%,
-    rgba(5, 7, 10, 0.55) 30%,
-    rgba(5, 7, 10, 0.25) 55%,
-    rgba(5, 7, 10, 0.05) 75%,
-    transparent 100%
-  );
-}
-
-@media (max-width: 767px) {
-  .hero-banner-overlay.hero-banner-overlay--city {
-    background: linear-gradient(
-      to right,
-      rgba(5, 7, 10, 0.82) 0%,
-      rgba(5, 7, 10, 0.58) 35%,
-      rgba(5, 7, 10, 0.22) 62%,
-      transparent 88%
-    );
-  }
-}
-
-.hero-banner-right-glow {
-  background: linear-gradient(to left, rgba(255, 255, 255, 0.08), transparent 40%);
-}
-
-.hero-banner-right-glow.hero-banner-right-glow--city {
-  background: linear-gradient(to left, rgba(255, 255, 255, 0.08), transparent 40%);
-}
-
-.hero-banner-vignette {
-  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.28) 100%);
-}
-
-.hero-banner-vignette.hero-banner-vignette--city {
-  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.28) 100%);
 }
 
 /* ─── Exchanges map section — reusable overlays (light map + readability) ─── */
@@ -1342,6 +1289,42 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
 }
 
 /*
+ * Sonner (components/ui/sonner.tsx): glass HUD chip — uses --toast-* tokens only.
+ * Overrides default Sonner:
+ *   [data-sonner-toast][data-styled="true"] — padding, radius, shadow, border
+ *   [data-description] — #3f3f3f in light theme breaks dark HUD; force token-based
+ * Anatomy / positioning / transform animations stay from injected Sonner CSS.
+ * Attributes: data-sonner-toaster, data-sonner-theme, data-sonner-toast, data-styled, data-type, etc.
+ */
+[data-sonner-toaster].toaster [data-sonner-toast][data-styled='true'] {
+  isolation: isolate;
+  border-radius: 0.875rem;
+  -webkit-backdrop-filter: var(--toast-blur);
+  backdrop-filter: var(--toast-blur);
+  box-shadow: var(--toast-shadow);
+  border-color: var(--toast-border) !important;
+}
+
+[data-sonner-toaster].toaster [data-sonner-toast][data-styled='true'] [data-description] {
+  color: color-mix(in srgb, var(--toast-text) 74%, transparent);
+}
+
+[data-sonner-toaster].toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
+  color: var(--toast-text);
+  border-color: var(--toast-border);
+  background: color-mix(in srgb, var(--toast-bg) 58%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-sonner-toaster].toaster
+    [data-sonner-toast][data-styled='true']:hover
+    [data-close-button]:hover {
+    background: color-mix(in srgb, var(--toast-text) 14%, var(--toast-bg));
+    border-color: var(--toast-border);
+  }
+}
+
+/*
  * Mobile (max-width: 767px): disable backdrop-filter ONLY inside the trading
  * terminal root. Marketing site pages must keep their glass/blur effects.
  * Scoped to .trading-terminal-root and html.tt-terminal-mode to avoid
@@ -1378,6 +1361,15 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   .exchanges-overlay-soft {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+
+  /**
+   * App.tsx mounts <Toaster /> outside .trading-terminal-root, so blur is not stripped.
+   * If Toaster is ever nested inside .trading-terminal-root, restore glass (higher specificity than * rule above).
+   */
+  .trading-terminal-root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+    -webkit-backdrop-filter: var(--toast-blur) !important;
+    backdrop-filter: var(--toast-blur) !important;
   }
 }
 

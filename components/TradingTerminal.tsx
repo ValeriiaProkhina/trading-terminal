@@ -23,7 +23,8 @@ import { deriveIs247 } from '../utils/priceMapUtils';
 import { getIconForSymbol } from '../utils/getIconForSymbol';
 import { savePreferencesToServer } from '../utils/savePreferences';
 import { syncThemeColorMeta } from '../utils/syncThemeColorMeta';
-import { forceRepaint, forceRepaintAfterProfilePortalRemoved, forceDocumentElementRepaint, forceRepaintAddressBar } from '../utils/forceRepaint';
+import { stabilizeIOSViewportAfterTerminalEnter } from '../utils/stabilizeIOSViewport';
+import { forceRepaint, forceRepaintAfterProfilePortalRemoved, forceDocumentElementRepaint } from '../utils/forceRepaint';
 import { isDebugMobileTheme, logMobileThemeSnapshot } from '../utils/debugMobileTheme';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
@@ -1219,10 +1220,10 @@ function ReferralCard({
   return (
     <div className="tt-profile-referral-card flex flex-col gap-2">
       <div className="flex items-center space-x-2 mb-2">
-        <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-          <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+        <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-emerald flex-shrink-0">
+          <Users className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
         </div>
-        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+        <p className="tt-text-section-label font-medium tracking-wide mb-0">
           {t.referralYourCode || 'Your referral code'}
         </p>
       </div>
@@ -1241,7 +1242,7 @@ function ReferralCard({
         </button>
       </div>
       <div className="pt-1 border-t border-gray-200 dark:border-gray-600">
-        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+        <p className="tt-text-section-label font-medium tracking-wide mb-1">
           {t.referralYourLink || 'Your referral link'}
         </p>
         <div className="flex items-center gap-2 flex-wrap">
@@ -1304,11 +1305,12 @@ function ThemeToggleCard({
     <div className="tt-profile-card tt-profile-card--theme">
       <div className="tt-profile-card-theme-row flex min-h-[48px] items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="tt-profile-icon-box tt-profile-icon-box--theme">
+          {/* Accent: settings / display — existing `--accent-blue` well (calm, not decorative). */}
+          <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-blue shrink-0">
             {isDarkMode ? (
-              <Moon className="tt-profile-icon" />
+              <Moon className="tt-profile-info-card-icon--accent-blue" aria-hidden />
             ) : (
-              <Sun className="tt-profile-icon" />
+              <Sun className="tt-profile-info-card-icon--accent-blue" aria-hidden />
             )}
           </div>
 
@@ -1356,8 +1358,8 @@ function LanguageSelectorCard({
   return (
     <div className="tt-profile-language-card">
       <div className="tt-profile-language-header">
-        <div className="tt-profile-language-icon-box">
-          <Globe className="tt-profile-language-icon" />
+        <div className="tt-profile-language-icon-box tt-profile-info-card-icon-wrap--accent-cyan">
+          <Globe className="tt-profile-info-card-icon--accent-cyan" aria-hidden />
         </div>
 
         <div>
@@ -1634,7 +1636,7 @@ function ProfilePanelTabs({
             key={menuGroup.id}
             className="flex flex-col gap-2 max-md:gap-3"
           >
-            <div className="tt-profile-menu-group px-4 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+            <div className="tt-profile-menu-group px-4 tt-text-section-label font-medium">
               {menuGroup.label}
             </div>
             <div className="flex min-h-0 flex-col gap-1.5">
@@ -2051,6 +2053,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     onUnreadCountChange?.(unreadCount);
   }, [unreadCount, onUnreadCountChange]);
 
+  // TEMP DEBUG — iOS viewport lifecycle (delete with utils/ttViewportDebug.ts)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    void import('../utils/ttViewportDebug').then((m) => {
+      m.ttViewportDebugOnTradingTerminalMount();
+    });
+  }, []);
+
+  // iOS Safari: stabilize layout/visual viewport after SPA enter so fixed bottom nav aligns with chrome.
+  useEffect(() => {
+    return stabilizeIOSViewportAfterTerminalEnter();
+  }, []);
+
   /** Время последнего обновления цены по /ws — для пересчёта позиции на графике */
   const [lastPriceBlinkAt, setLastPriceBlinkAt] = useState(0);
   /** Позиция последней цены по вертикали (0–100%), по видимому диапазону графика */
@@ -2075,18 +2090,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       document.documentElement.classList.remove('dark');
     }
     syncThemeColorMeta();
-    // ─── THEME DEBUG ───────────────────────────────────────────────────────────
-    if (window.matchMedia('(max-width: 767px)').matches) {
-      const cs = getComputedStyle(document.documentElement);
-      console.log('[THEME DBG] ⚡ useLayoutEffect[isDarkMode] (React committed)', {
-        isDarkMode,
-        hasDark: document.documentElement.classList.contains('dark'),
-        bgBase: cs.getPropertyValue('--bg-base').trim(),
-        gpuLayer: cs.getPropertyValue('--tt-gpu-layer').trim(),
-        htmlBg: document.documentElement.style.backgroundColor,
-      });
-    }
-    // ──────────────────────────────────────────────────────────────────────────
     if (isDebugMobileTheme()) {
       logMobileThemeSnapshot('TradingTerminal useLayoutEffect[isDarkMode]', { reactIsDarkMode: isDarkMode });
     }
@@ -3671,6 +3674,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         profileFromHomeRef.current = false;
         onGoHome?.();
       }
+      // Neutralize WebKit ghost :hover after portal unmount
+      const _notifBtn = document.querySelector<HTMLElement>('[data-tt-debug-notif-btn]');
+      if (_notifBtn) {
+        _notifBtn.style.pointerEvents = 'none';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            _notifBtn.style.pointerEvents = '';
+          });
+        });
+      }
       forceRepaintAfterProfilePortalRemoved();
     }, 300);
     return () => clearTimeout(tid);
@@ -5174,23 +5187,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     // chrome (status bar / safe-area extension) switches before any document paint.
     document.documentElement.style.colorScheme = newDark ? 'dark' : 'light';
 
-    // ─── THEME DEBUG (always on mobile, remove before prod) ───────────────────
-    const _dbg = window.matchMedia('(max-width: 767px)').matches;
-    const _t0 = performance.now();
-    const _snap = () => {
-      const cs = getComputedStyle(document.documentElement);
-      return {
-        hasDark: document.documentElement.classList.contains('dark'),
-        bgBase: cs.getPropertyValue('--bg-base').trim(),
-        gpuLayer: cs.getPropertyValue('--tt-gpu-layer').trim(),
-        metaTheme: document.querySelector<HTMLMetaElement>('#meta-theme-color')?.content ?? document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content ?? 'none',
-        htmlBg: document.documentElement.style.backgroundColor,
-        bodyBg: document.body.style.backgroundColor,
-      };
-    };
-    if (_dbg) console.log(`[THEME DBG] ▶ onToggleTheme → ${newDark ? 'DARK' : 'LIGHT'} | t=0ms`, _snap());
-    // ──────────────────────────────────────────────────────────────────────────
-
     localStorage.setItem('theme', newDark ? 'dark' : 'light');
 
     if (newDark) {
@@ -5218,61 +5214,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         // Update background-color on all GPU-promoted overlay elements synchronously.
         const _selector = '.trading-terminal-root, .tt-safe-area-strip, .tt-terminal-mobile-topbar, .tt-mobile-watchlist-header, .tt-mobile-home-overlay, .tt-profile-header, .tt-mobile-profile-drawer, .tt-profile-panel';
         const _els = Array.from(document.querySelectorAll<HTMLElement>(_selector));
-        if (_dbg) console.log(`[THEME DBG] querySelectorAll found ${_els.length} elements:`,
-          _els.map(el => ({
-            tag: el.tagName,
-            cls: el.className.split(' ').filter((c: string) => c.startsWith('tt-')).join(' '),
-            computedBgBefore: getComputedStyle(el).backgroundColor,
-            inlineBgBefore: el.style.backgroundColor || '(unset)',
-            rectTop: el.getBoundingClientRect().top.toFixed(0),
-          }))
-        );
         _els.forEach(el => {
           el.style.setProperty('background-color', _immBg, 'important');
           void el.offsetHeight;
         });
-        if (_dbg) console.log('[THEME DBG] after forEach set:',
-          _els.map(el => ({
-            cls: el.className.split(' ').filter((c: string) => c.startsWith('tt-')).join(' '),
-            computedBgAfter: getComputedStyle(el).backgroundColor,
-            inlineBgAfter: el.style.backgroundColor,
-          }))
-        );
       }
     }
 
-    if (_dbg) console.log(`[THEME DBG] after classList + pre-sync | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
-
     syncThemeColorMeta();
-
-    if (_dbg) console.log(`[THEME DBG] after syncThemeColorMeta | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
-
-    // Force iOS Safari to repaint the native address-bar chrome with the new
-    // theme-color value.  A brief full-screen overlay appearing then disappearing
-    // is the exact same mechanism that makes the toggle work from the profile
-    // panel (where the drawer closing triggers the same repaint).
-    forceRepaintAddressBar(_immBg);
 
     forceDocumentElementRepaint();
 
-    // rAF chain — log what iOS sees at each paint frame
-    if (_dbg) {
-      requestAnimationFrame(() => {
-        console.log(`[THEME DBG] rAF-1 (first paint frame) | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
-        requestAnimationFrame(() => {
-          console.log(`[THEME DBG] rAF-2 (after repaint clear) | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
-        });
-      });
-    }
-
     setIsDarkMode(newDark);
-
-    if (_dbg) {
-      // useLayoutEffect fires synchronously after React commit — log from there via rAF
-      Promise.resolve().then(() => {
-        console.log(`[THEME DBG] microtask (after setState, before React commit) | t=${(performance.now()-_t0).toFixed(1)}ms`, _snap());
-      });
-    }
 
     void savePreferencesToServer({ preferred_theme: newDark ? 'dark' : 'light' });
     if (closeProfileDrawer) {
@@ -5885,8 +5838,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 {/* ID Verification Section */}
                 <div className="tt-profile-id-card">
                   <div className="tt-profile-id-header">
-                    <div className="tt-profile-id-icon-wrap">
-                      <Info className="tt-profile-id-info-icon" />
+                    <div className="tt-profile-id-icon-wrap tt-profile-info-card-icon-wrap--accent-indigo">
+                      <Info className="tt-profile-info-card-icon--accent-indigo" aria-hidden />
                     </div>
                     <div className="tt-profile-id-heading">
                       <p className="tt-profile-id-label">
@@ -6162,7 +6115,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center py-10 text-center">
-                        <Users className="mb-3 h-10 w-10 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden />
+                        <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-emerald mb-3 shrink-0">
+                          <Users className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
+                        </div>
                         <p className="text-[12px] font-medium text-gray-800 dark:text-white/80">
                           Referral program is not available yet
                         </p>
@@ -6179,8 +6134,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 {/* Personal Information */}
                 <div className="tt-profile-personal-card">
                   <div className="tt-profile-personal-header">
-                    <div className="tt-profile-personal-icon-wrap">
-                      <Globe className="tt-profile-personal-icon" />
+                    <div className="tt-profile-personal-icon-wrap tt-profile-info-card-icon-wrap--accent-emerald">
+                      <Globe className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
                     </div>
                     <p className="tt-profile-personal-title">
                       {t.profile?.personalInfo || 'Personal Information'}
@@ -6357,8 +6312,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         >
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <div className="tt-profile-language-icon-box">
-                                <Bell className="tt-profile-language-icon" aria-hidden />
+                              <div className="tt-profile-language-icon-box tt-profile-info-card-icon-wrap--accent-amber">
+                                <Bell className="tt-profile-info-card-icon--accent-amber" aria-hidden />
                               </div>
                               <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
                                 Alerts & messages
@@ -6378,8 +6333,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         <div className="tt-profile-language-card cursor-default">
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <div className="tt-profile-language-icon-box">
-                                <Clock className="tt-profile-language-icon" aria-hidden />
+                              <div className="tt-profile-language-icon-box tt-profile-info-card-icon-wrap--accent-blue">
+                                <Clock className="tt-profile-info-card-icon--accent-blue" aria-hidden />
                               </div>
                               <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
                                 Display time zone
@@ -9221,7 +9176,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   ) : (effectiveUser?.referral_code != null && effectiveUser?.referral_code !== '') ? (
                     <>
                       <div className="mb-4">
-                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+                        <p className="tt-text-section-label font-medium tracking-wide mb-1">
                           {t.referralYourCode || 'Your referral code'}
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -9242,7 +9197,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         </div>
                       </div>
                       <div className="mb-4">
-                        <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+                        <p className="tt-text-section-label font-medium tracking-wide mb-1">
                           {t.referralYourLink || 'Your referral link'}
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -9265,13 +9220,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </div>
                       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-black/[0.04] dark:border-white/[0.06]">
                         <div className="tt-sub-card p-3">
-                          <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                          <p className="tt-text-section-label font-medium tracking-wide">
                             {t.referralTotalRefs || 'Referrals'}
                           </p>
                           <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{effectiveUser?.referral_count ?? 0}</p>
                         </div>
                         <div className="tt-sub-card p-3">
-                          <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                          <p className="tt-text-section-label font-medium tracking-wide">
                             {t.referralTotalEarned || 'Earned'}
                           </p>
                           <p className="text-lg font-bold text-green-600 dark:text-green-400">${Number(effectiveUser?.referral_earnings ?? 0).toFixed(2)}</p>
@@ -10509,8 +10464,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         <button
           type="button"
           aria-label={t.cancel || 'Close'}
-          className="md:hidden fixed inset-0 z-[250] m-0 cursor-pointer appearance-none border-0 bg-transparent p-0"
-          style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
+          className="tt-terminal-transparent-scrim md:hidden fixed inset-0 z-[250] m-0 cursor-pointer appearance-none border-0 p-0"
           onClick={() => {
             setShowNotificationsPanel(false);
             setShowFloatingChatPanel(false);
@@ -10893,8 +10847,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <button
                   type="button"
                   aria-label={t.cancel || 'Close'}
-                  className="tt-profile-portal-scrim absolute inset-0 z-0 m-0 cursor-pointer appearance-none border-0 bg-transparent p-0"
-                  style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
+                  className="tt-profile-portal-scrim tt-terminal-transparent-scrim absolute inset-0 z-0 m-0 cursor-pointer appearance-none border-0 bg-transparent p-0"
                   onClick={() => requestCloseDesktopProfilePanel()}
                 />
                 <div

@@ -27,7 +27,7 @@ export function ThemeToggleCard({
           </div>
           <div>
             <h3 className="text-xs font-bold text-gray-900 dark:text-gray-100">{t.themeLabel || 'Theme'}</h3>
-            <p className="text-[10px] text-gray-500 dark:text-gray-400">{isDarkMode ? (t.themeDark || 'Dark') : (t.themeLight || 'Light')}</p>
+            <p className="tt-text-meta">{isDarkMode ? (t.themeDark || 'Dark') : (t.themeLight || 'Light')}</p>
           </div>
         </div>
         <div className={`relative w-12 h-6 rounded-full transition-all duration-300 shadow-inner ${

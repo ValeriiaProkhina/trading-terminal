@@ -87,5 +87,3 @@ export function syncThemeColorMeta(): void {
   logMobileThemeSnapshot('syncThemeColorMeta: end (sync)');
   scheduleMobileThemePaintLogs('syncThemeColorMeta');
 }
-
-export { forceRepaintHard } from './forceRepaint';

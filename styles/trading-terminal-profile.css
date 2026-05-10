@@ -1,5 +1,24 @@
 @layer components {
 
+  /**
+   * Profile / sliding-panel typography — Phase 1A shared utilities.
+   * Min 11px for critical readable UI on mobile; use --foreground / grays only (no new palette).
+   */
+  .tt-text-section-label {
+    @apply text-[11px] uppercase tracking-[0.05em] text-gray-400 dark:text-gray-500;
+  }
+
+  /** Captions, subtitles, tab captions — default gray (override color when needed). */
+  .tt-text-meta {
+    @apply text-[11px] leading-tight text-gray-500 dark:text-gray-400;
+  }
+
+  /** Nested profile stack titles (toolbar / inner header). */
+  .tt-text-nav-title {
+    @apply max-w-full truncate text-left text-[15px] font-medium leading-snug max-md:text-base;
+    color: var(--foreground);
+  }
+
     /* ── Header shell — flat structural bar (tokens only; no glass / decorative pseudos) ── */
     .tt-profile-header {
         @apply relative
@@ -52,19 +71,16 @@
     }
 
     .tt-profile-header-text p {
-        @apply text-[11px]
-        text-gray-500 dark:text-gray-400
-        truncate;
+        @apply tt-text-meta truncate;
     }
 
     /** Inner screen titles — use semantic foreground so light theme never inherits wrong contrast. */
     .tt-profile-header-title {
-        @apply max-w-full truncate text-left text-[15px] font-medium leading-snug max-md:text-base;
-        color: var(--foreground);
+        @apply tt-text-nav-title;
     }
 
     .tt-profile-header-subtitle {
-        @apply mt-0.5 max-w-full truncate text-left text-[11px] leading-tight;
+        @apply tt-text-meta mt-0.5 max-w-full truncate text-left;
         color: color-mix(in srgb, var(--foreground) 55%, transparent);
     }
 
@@ -205,7 +221,7 @@
      * LABEL (optional)
      * ───────────────────────────── */
     .tt-profile-tab-label {
-      @apply leading-tight text-[10px];
+      @apply tt-text-meta leading-tight;
     }
   
   
@@ -344,7 +360,11 @@
 
   /**
    * Account surfaces — one system with tiered elevation (wd-form baseline: blur + hairline).
-   * Standard group cards: flatter; `.tt-profile-card-inner` (identity): slightly richer only.
+   * Standard group cards: flatter; `.tt-profile-card-inner` (identity): slightly richer only
+   * (shadow/tint), same corner radius as siblings so nested shells don’t read “inverted”.
+   *
+   * Proposed radius tokens (not defined yet): --tt-radius-card, --tt-radius-field,
+   * --tt-radius-primary, --tt-radius-pill — map to 12px / 8–12px field tier / 12px CTA / full.
    */
   .tt-profile-info-card,
   .tt-profile-edit-section,
@@ -364,7 +384,7 @@
   }
 
   .tt-profile-card-inner {
-    @apply relative z-0 overflow-hidden rounded-2xl border;
+    @apply relative z-0 overflow-hidden rounded-xl border;
 
     transition:
       background-color 160ms ease,
@@ -474,7 +494,7 @@
   }
 
   .tt-profile-card-inner {
-    @apply z-[1] p-3.5 md:p-4;
+    @apply z-[1] p-4;
   }
 
   .tt-profile-card {
@@ -504,24 +524,79 @@
     border-color: var(--border-subtle);
   }
 
-  .tt-profile-info-card-icon-wrap--blue {
-    background-color: color-mix(in srgb, var(--primary) 10%, var(--bg-elevated));
-    border-color: color-mix(in srgb, var(--primary) 22%, var(--border-subtle));
+  /**
+   * Phase 2.5 — Soft accent wells (profile cards only). Unified luminance:
+   * light: 9% hue → bg-elevated, 20% hue → border-subtle;
+   * dark: 11% / 22%. Glyphs: ~64% / ~70% hue in foreground (muted, OLED-safe).
+   *
+   * Future :root (proposal only): --tt-accent-emerald-soft, --tt-accent-blue-soft,
+   * --tt-accent-indigo-soft, --tt-accent-amber-soft, --tt-accent-rose-soft, --tt-accent-cyan-soft
+   * (each encodes the hue used in color-mix below).
+   *
+   * Legacy: `--blue` === brand emerald (primary tokens), not RGB blue — use `--accent-blue` for sky.
+   */
+  .tt-profile-info-card-icon-wrap--blue,
+  .tt-profile-info-card-icon-wrap--accent-emerald {
+    background-color: color-mix(in srgb, var(--primary) 9%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--primary) 20%, var(--border-subtle));
   }
 
-  .dark .tt-profile-info-card-icon-wrap--blue {
-    background-color: color-mix(in srgb, var(--primary-outline) 12%, var(--bg-elevated));
-    border-color: color-mix(in srgb, var(--primary-outline) 24%, var(--border-subtle));
+  .dark .tt-profile-info-card-icon-wrap--blue,
+  .dark .tt-profile-info-card-icon-wrap--accent-emerald {
+    background-color: color-mix(in srgb, var(--primary-outline) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--primary-outline) 22%, var(--border-subtle));
   }
 
-  .tt-profile-info-card-icon-wrap--indigo {
+  .tt-profile-info-card-icon-wrap--indigo,
+  .tt-profile-info-card-icon-wrap--accent-indigo {
     background-color: color-mix(in srgb, rgb(99 102 241) 9%, var(--bg-elevated));
-    border-color: color-mix(in srgb, rgb(99 102 241) 18%, var(--border-subtle));
+    border-color: color-mix(in srgb, rgb(99 102 241) 20%, var(--border-subtle));
   }
 
-  .dark .tt-profile-info-card-icon-wrap--indigo {
-    background-color: color-mix(in srgb, rgb(129 140 248) 11%, var(--bg-elevated));
-    border-color: color-mix(in srgb, rgb(129 140 248) 20%, var(--border-subtle));
+  .dark .tt-profile-info-card-icon-wrap--indigo,
+  .dark .tt-profile-info-card-icon-wrap--accent-indigo {
+    background-color: color-mix(in srgb, rgb(165 180 252) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(165 180 252) 22%, var(--border-subtle));
+  }
+
+  .tt-profile-info-card-icon-wrap--accent-blue {
+    background-color: color-mix(in srgb, rgb(47 109 201) 9%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(47 109 201) 20%, var(--border-subtle));
+  }
+
+  .dark .tt-profile-info-card-icon-wrap--accent-blue {
+    background-color: color-mix(in srgb, rgb(125 175 247) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(125 175 247) 22%, var(--border-subtle));
+  }
+
+  .tt-profile-info-card-icon-wrap--accent-amber {
+    background-color: color-mix(in srgb, rgb(176 98 9) 9%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(176 98 9) 20%, var(--border-subtle));
+  }
+
+  .dark .tt-profile-info-card-icon-wrap--accent-amber {
+    background-color: color-mix(in srgb, rgb(251 191 36) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(251 191 36) 22%, var(--border-subtle));
+  }
+
+  .tt-profile-info-card-icon-wrap--accent-rose {
+    background-color: color-mix(in srgb, rgb(190 24 70) 9%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(190 24 70) 20%, var(--border-subtle));
+  }
+
+  .dark .tt-profile-info-card-icon-wrap--accent-rose {
+    background-color: color-mix(in srgb, rgb(253 164 175) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(253 164 175) 22%, var(--border-subtle));
+  }
+
+  .tt-profile-info-card-icon-wrap--accent-cyan {
+    background-color: color-mix(in srgb, rgb(8 120 150) 9%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(8 120 150) 20%, var(--border-subtle));
+  }
+
+  .dark .tt-profile-info-card-icon-wrap--accent-cyan {
+    background-color: color-mix(in srgb, rgb(103 227 221) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, rgb(103 227 221) 22%, var(--border-subtle));
   }
 
   /* ── Avatar ── */
@@ -568,15 +643,15 @@
 
   .tt-avatar--placeholder {
     @apply flex items-center justify-center border object-none text-sm font-semibold opacity-100;
-    border-color: color-mix(in srgb, var(--primary) 22%, var(--border-subtle));
-    background-color: color-mix(in srgb, var(--primary) 7%, var(--bg-surface));
-    color: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+    border-color: color-mix(in srgb, var(--primary) 20%, var(--border-subtle));
+    background-color: color-mix(in srgb, var(--primary) 9%, var(--bg-surface));
+    color: color-mix(in srgb, var(--primary) 72%, var(--foreground));
   }
 
   .dark .tt-avatar--placeholder {
-    border-color: color-mix(in srgb, var(--primary-outline) 18%, var(--border-subtle));
-    background-color: color-mix(in srgb, var(--primary-outline) 7%, var(--bg-surface));
-    color: var(--primary-outline);
+    border-color: color-mix(in srgb, var(--primary-outline) 22%, var(--border-subtle));
+    background-color: color-mix(in srgb, var(--primary-outline) 9%, var(--bg-surface));
+    color: color-mix(in srgb, var(--primary-outline) 78%, var(--foreground));
   }
 
   .tt-avatar-edit,
@@ -623,9 +698,14 @@
   .tt-profile-avatar {
     @apply w-12 h-12 rounded-full
     flex items-center justify-center
-    overflow-hidden
-    bg-primary/10 dark:bg-primary/[0.15]
-    border border-primary/20 dark:border-primary-outline/30;
+    overflow-hidden;
+    background-color: color-mix(in srgb, var(--primary) 9%, var(--bg-elevated));
+    border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border-subtle));
+  }
+
+  .dark .tt-profile-avatar {
+    background-color: color-mix(in srgb, var(--primary-outline) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--primary-outline) 22%, var(--border-subtle));
   }
 
   .tt-profile-avatar-img {
@@ -633,8 +713,12 @@
   }
 
   .tt-profile-avatar-fallback {
-    @apply text-sm font-semibold
-    text-primary dark:text-primary-outline;
+    @apply text-sm font-semibold;
+    color: color-mix(in srgb, var(--primary) 64%, var(--foreground));
+  }
+
+  .dark .tt-profile-avatar-fallback {
+    color: color-mix(in srgb, var(--primary-outline) 70%, var(--foreground));
   }
 
   /* hover overlay */
@@ -697,6 +781,12 @@
     @apply w-3 h-3 flex-shrink-0;
   }
   /**
+   * Phase 3 — semantic density tiers (spacing only; no typography/radius/color changes here):
+   *  D1 dense rows — profile menu `.tt-profile-menu-item` (12×14px), deposit wallet rows (unchanged).
+   *  D2 compact tiles — language grid cells, history list rows, WD `.tt-wd-item`, inset meta slabs.
+   *  D3 standard cards — glass stack: info/edit/personal/id/language shells, `.tt-profile-card-inner` (p-4).
+   *  D4 hero/panel — deposit `.tt-deposit-card`, WD form/history shells (p-4).
+   *
    * `.tt-panel-stack` — vertical rhythm only (surfaces = global account tiers / wd-aligned).
    */
   .tt-panel-stack {
@@ -803,7 +893,40 @@
   }
 
   .tt-panel-stack .tt-profile-edit-open-btn {
-    min-height: 42px;
+    min-height: 44px;
+  }
+
+  /**
+   * STEP P2 — mobile profile stack primary CTAs: match Deposit/Withdraw min-height, radius, type (scoped to `.tt-panel-stack` + max-width).
+   * Base `.tt-panel-primary-submit` carries shared `rounded-xl` with deposit/withdraw CTAs; scoped rules add elevation only.
+   */
+  @media (max-width: 767px) {
+    .tt-panel-stack .tt-panel-accent-cta.tt-profile-edit-submit,
+    .tt-panel-stack .tt-panel-accent-cta.tt-profile-personal-save-btn {
+      @apply min-h-[48px] rounded-xl py-3 text-[14px] font-semibold tracking-tight;
+      box-shadow:
+        0 1px 2px rgb(15 23 42 / 0.06),
+        inset 0 1px 0 rgb(255 255 255 / 0.22);
+    }
+
+    .dark .tt-panel-stack .tt-panel-accent-cta.tt-profile-edit-submit,
+    .dark .tt-panel-stack .tt-panel-accent-cta.tt-profile-personal-save-btn {
+      border-color: rgb(100 241 187 / 0.32);
+      box-shadow:
+        0 1px 0 rgb(0 0 0 / 0.45),
+        inset 0 1px 0 rgb(255 255 255 / 0.06);
+    }
+
+    .tt-panel-stack .tt-panel-accent-cta.tt-profile-edit-open-btn {
+      min-height: 48px;
+      @apply py-3 text-[13px] font-semibold tracking-tight;
+    }
+
+    .tt-panel-stack .tt-panel-accent-cta.tt-profile-edit-submit :is(svg),
+    .tt-panel-stack .tt-panel-accent-cta.tt-profile-personal-save-btn :is(svg),
+    .tt-panel-stack .tt-panel-accent-cta.tt-profile-edit-open-btn :is(svg) {
+      @apply w-5 h-5;
+    }
   }
   
   .tt-profile-edit-open-icon {
@@ -817,9 +940,7 @@
   }
   
   .tt-profile-edit-form-title {
-    @apply text-[10px] font-normal
-    text-gray-400 dark:text-gray-500
-    uppercase tracking-[0.05em];
+    @apply tt-text-section-label font-normal;
   }
   
   .tt-profile-edit-form-dismiss {
@@ -842,7 +963,10 @@
   }
   
   
-  /* ── Shared: текстові інпути — recessed into card; soft focus ── */
+  /**
+   * Shared profile text fields. Mobile `font-size` in class is a baseline; under 767px,
+   * `globals.css` forces `input/textarea/select` to 16px for iOS Safari (prevents focus zoom).
+   */
   .tt-profile-input {
     @apply w-full px-3 py-2 text-[11px] rounded-lg
 
@@ -943,9 +1067,9 @@
    * (deposit / withdrawal / profile save buttons).
    */
   .tt-panel-primary-submit {
-    @apply w-full py-2.5 text-[13px] font-semibold;
+    @apply w-full rounded-xl py-2.5 text-[13px] font-semibold;
 
-    min-height: 42px;
+    min-height: 44px;
     letter-spacing: -0.01em;
     line-height: 1;
   }
@@ -981,8 +1105,7 @@
   }
   
   .tt-profile-id-label {
-    @apply mb-1 text-[10px] font-normal uppercase tracking-[0.05em]
-    text-gray-400 dark:text-gray-500;
+    @apply tt-text-section-label mb-1 font-normal;
   }
   
   
@@ -1014,11 +1137,11 @@
   
   /* ── Text ── */
   .tt-profile-id-hint {
-    @apply text-[11px] text-gray-500 dark:text-gray-400 mb-2;
+    @apply tt-text-meta mb-2 text-gray-500 dark:text-gray-400;
   }
   
   .tt-profile-id-copy {
-    @apply text-[11px] text-gray-500 dark:text-gray-400;
+    @apply tt-text-meta text-gray-500 dark:text-gray-400;
   }
   
   
@@ -1096,9 +1219,7 @@
   }
 
   .tt-profile-id-dropzone-hint {
-    @apply text-[10px] leading-snug
-
-    text-gray-500 dark:text-gray-500;
+    @apply tt-text-meta leading-snug text-gray-500 dark:text-gray-500;
   }
 
   .tt-profile-id-file-name {
@@ -1147,23 +1268,63 @@
   
   
   
-  /* ── Icon (glyphs in tinted / neutral wells) ── */
-  .tt-profile-info-card-icon--blue {
+  /* ── Icon (glyphs in tinted / neutral wells) — Phase 2.5 shared contrast ── */
+  .tt-profile-info-card-icon--blue,
+  .tt-profile-info-card-icon--accent-emerald {
     @apply h-3.5 w-3.5;
-    color: color-mix(in srgb, var(--primary) 68%, var(--foreground));
+    color: color-mix(in srgb, var(--primary) 64%, var(--foreground));
   }
 
-  .dark .tt-profile-info-card-icon--blue {
-    color: color-mix(in srgb, var(--primary-outline) 72%, var(--foreground));
+  .dark .tt-profile-info-card-icon--blue,
+  .dark .tt-profile-info-card-icon--accent-emerald {
+    color: color-mix(in srgb, var(--primary-outline) 70%, var(--foreground));
   }
 
-  .tt-profile-info-card-icon--indigo {
+  .tt-profile-info-card-icon--indigo,
+  .tt-profile-info-card-icon--accent-indigo {
     @apply h-3.5 w-3.5;
-    color: color-mix(in srgb, rgb(79 70 229) 58%, var(--foreground));
+    color: color-mix(in srgb, rgb(79 70 229) 64%, var(--foreground));
   }
 
-  .dark .tt-profile-info-card-icon--indigo {
-    color: color-mix(in srgb, rgb(165 180 252) 52%, var(--foreground));
+  .dark .tt-profile-info-card-icon--indigo,
+  .dark .tt-profile-info-card-icon--accent-indigo {
+    color: color-mix(in srgb, rgb(165 180 252) 70%, var(--foreground));
+  }
+
+  .tt-profile-info-card-icon--accent-blue {
+    @apply h-3.5 w-3.5;
+    color: color-mix(in srgb, rgb(37 99 235) 64%, var(--foreground));
+  }
+
+  .dark .tt-profile-info-card-icon--accent-blue {
+    color: color-mix(in srgb, rgb(147 197 253) 70%, var(--foreground));
+  }
+
+  .tt-profile-info-card-icon--accent-amber {
+    @apply h-3.5 w-3.5;
+    color: color-mix(in srgb, rgb(146 64 14) 64%, var(--foreground));
+  }
+
+  .dark .tt-profile-info-card-icon--accent-amber {
+    color: color-mix(in srgb, rgb(252 211 77) 70%, var(--foreground));
+  }
+
+  .tt-profile-info-card-icon--accent-rose {
+    @apply h-3.5 w-3.5;
+    color: color-mix(in srgb, rgb(190 18 60) 64%, var(--foreground));
+  }
+
+  .dark .tt-profile-info-card-icon--accent-rose {
+    color: color-mix(in srgb, rgb(253 164 175) 70%, var(--foreground));
+  }
+
+  .tt-profile-info-card-icon--accent-cyan {
+    @apply h-3.5 w-3.5;
+    color: color-mix(in srgb, rgb(14 116 144) 64%, var(--foreground));
+  }
+
+  .dark .tt-profile-info-card-icon--accent-cyan {
+    color: color-mix(in srgb, rgb(103 232 249) 70%, var(--foreground));
   }
   
   
@@ -1175,8 +1336,7 @@
   
   /* ── Label ── */
   .tt-profile-info-card-label {
-    @apply mb-1 text-[10px] font-normal uppercase tracking-[0.05em]
-    text-gray-400 dark:text-gray-500;
+    @apply tt-text-section-label mb-1 font-normal;
   }
   
   
@@ -1210,8 +1370,7 @@
 }
 
 .tt-profile-personal-title {
-  @apply text-[10px] font-normal uppercase tracking-[0.05em]
-  text-gray-400 dark:text-gray-500;
+  @apply tt-text-section-label font-normal;
 }
 
 
@@ -1229,10 +1388,7 @@
 
 /* ── Label ── */
 .tt-profile-personal-label {
-  @apply flex items-center gap-1.5 mb-1
-
-  text-[10px] font-normal tracking-[0.02em]
-  text-gray-400 dark:text-gray-500;
+  @apply tt-text-section-label flex items-center gap-1.5 mb-1 font-normal;
 }
 
 .tt-profile-personal-label-icon {
@@ -1271,9 +1427,7 @@
   }
   /* Micro title vs value (e.g. “Theme” / “Dark”) — clear hierarchy */
   .tt-profile-label {
-    @apply block m-0
-    text-[11px] font-medium uppercase tracking-wide
-    leading-tight
+    @apply tt-text-section-label block m-0 font-medium tracking-wide leading-tight
     text-gray-500 dark:text-gray-400;
   }
 
@@ -1499,13 +1653,16 @@
   }
 }
   
-  /* icon box — same brand glass as .tt-profile-language-icon-box */
+  /* icon box — same soft-accent recipe as tinted info-card wells (Phase 2.5). */
   .tt-profile-icon-box {
-    @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+    @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0;
+    background-color: color-mix(in srgb, var(--primary) 9%, var(--bg-elevated));
+    border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border-subtle));
+  }
 
-    bg-primary/10 dark:bg-primary/[0.15]
-
-    border border-primary/20 dark:border-primary-outline/30;
+  .dark .tt-profile-icon-box {
+    background-color: color-mix(in srgb, var(--primary-outline) 11%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--primary-outline) 22%, var(--border-subtle));
   }
   
   /* icon — size base; theme row uses `.tt-profile-icon-box--theme` overrides below */
@@ -1514,7 +1671,11 @@
   }
 
   .tt-profile-icon-box .tt-profile-icon {
-    @apply text-primary dark:text-primary-outline;
+    color: color-mix(in srgb, var(--primary) 64%, var(--foreground));
+  }
+
+  .dark .tt-profile-icon-box .tt-profile-icon {
+    color: color-mix(in srgb, var(--primary-outline) 70%, var(--foreground));
   }
 
   /* Theme settings row — neutral well overrides brand `.tt-profile-icon-box` (must follow base). */
@@ -1545,7 +1706,7 @@
 
   /* Language card */
   .tt-profile-language-card {
-    @apply rounded-xl p-3 relative z-0;
+    @apply rounded-xl p-4 relative z-0;
   }
   /* header */
   .tt-profile-language-header {
@@ -1568,8 +1729,7 @@
   }
   
   .tt-profile-language-sub {
-    @apply text-[10px] leading-snug
-    text-gray-400 dark:text-gray-500;
+    @apply tt-text-meta leading-snug text-gray-400 dark:text-gray-500;
   }
   
   /* grid */
@@ -1581,9 +1741,9 @@
   .tt-profile-language-item {
     @apply relative flex flex-col items-center justify-center gap-1
 
-    px-2 py-2 rounded-lg
+    px-2 py-2 rounded-xl
 
-    text-[10px] font-medium
+    text-[11px] font-medium
 
     border border-[var(--border-subtle)]
 
@@ -1777,8 +1937,7 @@
   }
 
   .tt-notifications-stack {
-    @apply flex flex-col;
-    gap: 10px;
+    @apply flex flex-col gap-2.5;
   }
 
   .tt-notification {
@@ -1901,7 +2060,7 @@
   }
 
   .tt-notification-meta {
-    @apply mt-2 text-[10px] leading-snug text-gray-600 dark:text-gray-400;
+    @apply tt-text-meta mt-2 leading-snug text-gray-600 dark:text-gray-400;
     opacity: 0.82;
   }
 
@@ -1924,7 +2083,7 @@
   }
 
   .tt-notification-type {
-    @apply rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide;
+    @apply rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide;
     letter-spacing: 0.04em;
     opacity: 1;
     color: color-mix(in srgb, var(--foreground) 78%, var(--muted-foreground));
@@ -1977,7 +2136,7 @@
     }
 
     .tt-notification-type {
-      @apply px-1.5 py-0.5 text-[9px];
+      @apply px-1.5 py-0.5 text-[11px];
     }
 
     .tt-notifications-empty {
@@ -2003,7 +2162,7 @@
   }
 
   .tt-chat-stack {
-    @apply flex flex-col gap-2;
+    @apply flex flex-col gap-2.5;
   }
 
   /**
@@ -2040,7 +2199,7 @@
   }
 
   .tt-chat-meta {
-    @apply mb-1 text-[10px] text-gray-600 dark:text-gray-400;
+    @apply tt-text-meta mb-1 text-gray-600 dark:text-gray-400;
     opacity: 0.6;
   }
 

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Home, BarChart3, Briefcase, Wallet } from 'lucide-react';
 import { Language } from '../../App';
 import { translations } from '../../translations';
@@ -17,6 +18,14 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const t = translations[language]?.trading || translations['en'].trading;
 
+  // TEMP DEBUG — iOS viewport lifecycle (delete with utils/ttViewportDebug.ts)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    void import('../../utils/ttViewportDebug').then((m) => {
+      m.ttViewportDebugOnMobileBottomNavMount();
+    });
+  }, []);
+
   const TABS = [
     { key: 'home' as const, icon: Home, label: (t as any).navHome || 'Home' },
     { key: 'trade' as const, icon: BarChart3, label: (t as any).navTrade || 'Trade' },
@@ -26,6 +35,7 @@ export function MobileBottomNav({
 
   return (
     <div
+      data-tt-debug-mobile-bottom-nav
       className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-base"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >

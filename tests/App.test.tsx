@@ -17,8 +17,8 @@ vi.mock('../components/Header', () => ({
   ),
 }));
 
-vi.mock('../components/Hero', () => ({
-  Hero: () => <div data-testid="hero" />,
+vi.mock('../components/HeroBannerSwitcher', () => ({
+  HeroBannerSwitcher: () => <div data-testid="hero" />,
 }));
 
 vi.mock('../components/ClientCategories', () => ({

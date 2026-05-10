@@ -300,7 +300,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
                     </button>
                   )}
                 </div>
-                <p className="text-[10px] text-gray-400">{t.avatarMaxSize || 'Max file size: 5 MB'}</p>
+                <p className="tt-text-meta text-gray-400 dark:text-gray-500">{t.avatarMaxSize || 'Max file size: 5 MB'}</p>
               </div>
 
               <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-5 border border-blue-100 shadow-sm">

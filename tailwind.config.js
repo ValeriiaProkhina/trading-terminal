@@ -1,6 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   /**
+   * Touch devices report `hover: none`. Wrapping `hover:` utilities avoids iOS Safari
+   * "ghost :hover" after a fixed overlay unmounts (e.g. profile scrim above header icons).
+   */
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
+  /**
    * Use variant strategy so `dark:*` compiles to `.dark .dark\:utility` (two classes).
    * Default `darkMode: 'class'` uses `&:is(.dark *)`, which can tie on specificity with
    * always-on utilities like `bg-white/80`; whichever rule appears last in CSS wins,

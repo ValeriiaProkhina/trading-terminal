@@ -2,19 +2,22 @@
 
   /* ── Root ── */
   .tt-wd-root {
-    @apply space-y-5;
+    @apply space-y-3;
   }
 
-  /* ── Card (same glass as profile/deposit) ── */
+  /* ── Card — STEP P2: same surface family as Deposit P1 / profile stack ── */
   .tt-wd-form-card,
   .tt-wd-confirm-card,
   .tt-wd-history-card {
-    @apply rounded-xl p-4
+    @apply rounded-2xl p-4
 
-    bg-white/[0.03] dark:bg-white/[0.02]
-    backdrop-blur-xl
+    bg-white/[0.94] dark:bg-white/[0.022]
+    backdrop-blur-md
 
-    border border-black/[0.06] dark:border-white/[0.08];
+    border border-black/[0.08] dark:border-white/[0.085]
+
+    shadow-[0_1px_3px_rgba(15,23,42,0.06),0_8px_20px_rgba(15,23,42,0.04)]
+    dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)];
   }
 
   /* ── Header ── */
@@ -26,25 +29,20 @@
     @apply flex flex-wrap items-center justify-between gap-3 mb-4;
   }
 
-  /* Menu-aligned section titles (profile sidebar group rhythm) */
+  /* Section titles — match `.tt-deposit-label` rhythm */
   .tt-wd-form-title,
   .tt-wd-history-title,
   .tt-wd-confirm-title {
-    @apply m-0 flex-1 min-w-0
-    text-[11px] font-medium uppercase tracking-wide
-    text-gray-400 dark:text-gray-500;
+    @apply m-0 flex-1 min-w-0 tt-text-section-label font-medium text-gray-600 dark:text-gray-400;
   }
 
   .tt-wd-form {
     @apply space-y-4;
   }
 
-  /* ── Labels — info-card / personal micro-label rhythm ── */
+  /* ── Labels — Deposit / P2 field rhythm ── */
   .tt-wd-label {
-    @apply flex items-center gap-1.5 mb-1
-
-    text-[10px] font-normal uppercase tracking-[0.05em]
-    text-gray-400 dark:text-gray-500;
+    @apply flex items-center gap-1.5 mb-2 tt-text-section-label font-medium text-gray-600 dark:text-gray-400;
   }
 
   /* ── Inputs (reuse profile style) ── */
@@ -112,43 +110,73 @@
 
   /* ── Hint ── */
   .tt-wd-hint {
-    @apply mt-1.5 text-[10px] leading-snug text-gray-500 dark:text-gray-400;
+    @apply mt-2 text-[12px] leading-relaxed font-medium text-gray-600 dark:text-gray-400;
   }
 
   .tt-wd-btn-submit,
   .tt-wd-btn-confirm {
-    /* Pair with `.tt-panel-accent-cta` on the same element in TSX */
+    /* Pair with `.tt-panel-accent-cta` on the same element in TSX; `rounded-xl` from `tt-panel-primary-submit`. */
     @apply tt-panel-primary-submit;
+  }
+
+  /**
+   * STEP P2 — Withdrawal primary CTAs: scoped layer only (mirrors Deposit `.tt-deposit-action-zone` CTA).
+   */
+  .tt-wd-form .tt-panel-accent-cta.tt-wd-btn-submit,
+  .tt-wd-confirm-card .tt-panel-accent-cta.tt-wd-btn-confirm {
+    @apply rounded-xl min-h-[48px] py-3 text-[14px] font-semibold tracking-tight border-primary/25;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.06),
+      inset 0 1px 0 rgb(255 255 255 / 0.22);
+  }
+
+  .dark .tt-wd-form .tt-panel-accent-cta.tt-wd-btn-submit,
+  .dark .tt-wd-confirm-card .tt-panel-accent-cta.tt-wd-btn-confirm {
+    border-color: rgb(100 241 187 / 0.32);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .tt-wd-form .tt-panel-accent-cta.tt-wd-btn-submit :is(svg),
+  .tt-wd-confirm-card .tt-panel-accent-cta.tt-wd-btn-confirm :is(svg) {
+    @apply w-5 h-5 opacity-95;
   }
 
   /* secondary (cancel / link) */
   .tt-wd-btn-cancel-link {
-    @apply px-2 py-1 text-[10px]
-    text-gray-400
-    hover:text-gray-300
-    transition;
+    @apply px-1 py-2 text-[12px] font-medium
+    text-gray-600 dark:text-gray-400
+    hover:text-gray-800 dark:hover:text-gray-200
+    transition-colors duration-150
+    rounded-lg min-h-[40px] inline-flex items-center justify-center;
   }
 
   .tt-wd-btn-new {
-    @apply px-2.5 py-1 text-[10px] font-medium rounded-lg
+    @apply px-3 py-2.5 min-h-[44px] text-[13px] font-semibold tracking-tight rounded-xl
 
     text-primary dark:text-primary-outline
-    bg-primary/10 dark:bg-primary/[0.12]
+    bg-primary/[0.08] dark:bg-primary/[0.1]
 
-    hover:bg-primary/15 dark:hover:bg-primary/[0.18]
+    border border-primary/[0.2] dark:border-primary-outline/[0.28]
 
-    transition-all duration-200;
+    hover:bg-primary/[0.12] dark:hover:bg-primary/[0.14]
+
+    transition-[background-color,border-color,transform] duration-150
+    active:scale-[0.99];
   }
 
   .tt-wd-btn-cancel-item {
-    @apply px-2 py-1 text-[10px] rounded-lg
+    @apply px-3 py-2 min-h-[40px] text-[12px] font-semibold rounded-xl
 
-    text-red-400
-    bg-red-500/10
+    text-red-600 dark:text-red-300
+    bg-red-500/[0.08] dark:bg-red-500/[0.1]
+    border border-red-500/[0.15] dark:border-red-400/[0.2]
 
-    hover:bg-red-500/15
+    hover:bg-red-500/[0.12] dark:hover:bg-red-500/[0.14]
 
-    transition-all duration-200;
+    transition-[background-color,border-color,transform] duration-150
+    active:scale-[0.99];
   }
 
   /* ── Loading ── */
@@ -173,7 +201,7 @@
 
   /* ── Confirm block ── */
   .tt-wd-confirm-hint {
-    @apply text-[11px] text-gray-500 dark:text-gray-400 mb-3;
+    @apply text-[13px] leading-relaxed font-medium text-gray-600 dark:text-gray-400 mb-3;
   }
 
   .tt-wd-confirm-row {
@@ -182,31 +210,31 @@
 
   /* ── Empty ── */
   .tt-wd-empty {
-    @apply flex flex-col items-center justify-center gap-2 py-6
+    @apply flex flex-col items-center justify-center gap-2.5 py-10 px-4
 
-    text-[11px]
-    text-gray-500 dark:text-gray-400;
+    text-[13px] font-medium leading-relaxed
+    text-gray-600 dark:text-gray-400;
   }
 
   .tt-wd-empty-icon {
-    @apply w-8 h-8 opacity-40;
+    @apply w-10 h-10 opacity-50 text-gray-400 dark:text-gray-500;
   }
 
   /* ── List ── */
   .tt-wd-list {
-    @apply space-y-2;
+    @apply space-y-2.5;
   }
 
   .tt-wd-item {
-    @apply rounded-lg p-3
+    @apply rounded-xl p-3.5
 
-    bg-white/[0.03] dark:bg-white/[0.02]
+    bg-gray-50/80 dark:bg-white/[0.035]
 
-    border border-black/[0.05] dark:border-white/[0.06];
+    border border-black/[0.08] dark:border-white/[0.09];
   }
 
   .tt-wd-item-top {
-    @apply flex items-start justify-between mb-2;
+    @apply flex items-start justify-between gap-2 mb-2;
   }
 
   .tt-wd-item-amount-row {
@@ -214,29 +242,29 @@
   }
 
   .tt-wd-item-amount {
-    @apply text-[13px] font-medium
+    @apply text-[14px] font-semibold tracking-tight
     text-gray-900 dark:text-white;
   }
 
   .tt-wd-item-method {
-    @apply text-[10px]
-    text-gray-500 dark:text-gray-400;
+    @apply text-[12px] font-medium leading-snug
+    text-gray-600 dark:text-gray-400;
   }
 
   .tt-wd-item-footer {
-    @apply mt-2 pt-2
-    border-t border-black/[0.05] dark:border-white/[0.06];
+    @apply mt-2.5 pt-2.5
+    border-t border-black/[0.07] dark:border-white/[0.08];
   }
 
   .tt-wd-item-details {
-    @apply text-[10px] text-gray-500 dark:text-gray-400;
+    @apply text-[12px] leading-relaxed font-medium text-gray-600 dark:text-gray-400;
   }
 
   .tt-wd-item-admin-notes {
-    @apply text-[10px] text-primary;
+    @apply text-[12px] font-semibold text-primary dark:text-primary-outline;
   }
 
   .tt-wd-item-date {
-    @apply text-[10px] text-gray-400 mt-1;
+    @apply text-[12px] font-medium text-gray-500 dark:text-gray-400 mt-1;
   }
 }

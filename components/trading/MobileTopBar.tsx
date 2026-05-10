@@ -117,6 +117,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
 
         <div className="relative z-10 flex shrink-0 items-center gap-2">
           <button
+            data-tt-debug-notif-btn
             type="button"
             onClick={onNotificationsClick}
             className={`group relative touch-manipulation rounded-lg p-2.5 transition-all duration-200 active:scale-[var(--tt-press-scale)] ${

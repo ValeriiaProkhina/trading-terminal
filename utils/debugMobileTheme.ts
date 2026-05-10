@@ -23,9 +23,8 @@ export function isDebugMobileTheme(): boolean {
 export function enableDebugMobileTheme(): void {
   try {
     localStorage.setItem(LS_KEY, '1');
-    console.info('[debug_mobile_theme] enabled — reload the page');
-  } catch (e) {
-    console.warn('[debug_mobile_theme] enable failed', e);
+  } catch {
+    /* ignore */
   }
 }
 

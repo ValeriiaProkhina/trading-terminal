@@ -322,6 +322,16 @@ function App() {
       document.documentElement.style.colorScheme = 'light';
       document.documentElement.style.backgroundColor = '';
       if (document.body) document.body.style.backgroundColor = '';
+      // Ensure #root inline styles from syncThemeColorMeta are cleared on marketing pages
+      const _rootEl = document.getElementById('root');
+      if (_rootEl) {
+        _rootEl.style.backgroundColor = '';
+      }
+
+      // Safety: ensure no terminal transforms linger on documentElement
+      document.documentElement.style.transform = '';
+      document.documentElement.style.webkitTransform = '';
+      document.documentElement.style.removeProperty('will-change');
     }
 
     if (!isTerminal) return;
@@ -356,7 +366,7 @@ function App() {
         className="tt-safe-area-strip pointer-events-none fixed left-0 right-0 top-0 z-[99999] md:hidden"
         aria-hidden
         style={{
-          height: 'env(safe-area-inset-top, 0px)',
+          height: isTerminal ? 'max(1px, env(safe-area-inset-top, 1px))' : 'env(safe-area-inset-top, 0px)',
           backgroundColor: isDarkMode ? '#0f1419' : '#f8fafc',
         }}
       />

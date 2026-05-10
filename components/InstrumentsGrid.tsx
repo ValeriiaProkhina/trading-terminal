@@ -23,16 +23,16 @@ export function InstrumentsGrid({ language = 'en' }: InstrumentsGridProps) {
       <div className={`${CONTAINER_CLASS} overflow-x-visible lg:overflow-visible`}>
         {/* MOBILE: px on scroll area aligns first/last tile with container; outer only bleeds + overflow for hover scale */}
           <div className="mobile-cards lg:hidden -mx-6 overflow-visible pb-2">
-          <div className="overflow-x-auto overscroll-x-contain py-3 snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-inputBorder">
+          <div className="overflow-x-auto overscroll-x-contain py-3 snap-x snap-mandatory scroll-smooth scrollbar-hide">
           <div className="flex w-max gap-0.5 pl-6 pr-6">
             {tiles.map(({ labelKey, label, href }) => (
             <Link
               key={labelKey}
               to={href}
-              className="Instrument_instrument group relative z-0 flex min-h-[80px] w-[min(200px,calc(100vw-5rem))] shrink-0 snap-start flex-col items-center justify-center overflow-hidden rounded-[6px] bg-gray-50 px-5 py-[32px] text-center font-medium text-foreground shadow-instrumentTile transition-all duration-200 ease-in-out after:absolute after:inset-0 after:z-20 after:rounded-[6px] after:bg-primary after:opacity-0 after:invisible after:transition-all after:duration-200 after:ease-in-out after:content-[''] hover:z-[49] hover:scale-[1.16] hover:rounded-[6px] hover:after:visible hover:after:opacity-100 focus:z-[49] focus:scale-[1.16] focus:rounded-[6px] focus:after:visible focus:after:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+              className="Instrument_instrument group relative z-0 flex min-h-[80px] w-[min(200px,calc(100vw-5rem))] shrink-0 snap-start flex-col items-center justify-center overflow-hidden rounded-[6px] bg-gray-50 px-5 py-[32px] text-center font-medium text-foreground shadow-xs transition-all duration-200 ease-in-out after:absolute after:inset-0 after:z-20 after:rounded-[6px] after:bg-primary after:opacity-0 after:invisible after:transition-all after:duration-200 after:ease-in-out after:content-[''] active:z-[49] active:scale-[1.16] active:rounded-[6px] active:after:visible active:after:opacity-100 focus:outline-none focus-visible:z-[49] focus-visible:scale-[1.16] focus-visible:rounded-[6px] focus-visible:after:visible focus-visible:after:opacity-100 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
               data-sentry-component="Instrument"
             >
-              <span className="relative z-30 inline-block text-lg font-medium text-foreground transition-all duration-200 ease-in-out group-hover:scale-[0.862] group-focus:scale-[0.862] group-hover:text-white group-focus:text-white md:text-xl">
+              <span className="relative z-30 inline-block text-lg font-medium text-foreground transition-all duration-200 ease-in-out group-active:scale-[0.862] group-focus-visible:scale-[0.862] group-active:text-white group-focus-visible:text-white md:text-xl">
                 {label}
               </span>
             </Link>
@@ -72,10 +72,10 @@ export function InstrumentsGrid({ language = 'en' }: InstrumentsGridProps) {
             <Link
               key={labelKey}
               to={href}
-              className={`Instrument_instrument group relative z-0 flex min-h-[80px] flex-col items-center justify-center overflow-hidden bg-gray-50 py-[40px] px-6 text-center font-medium text-foreground shadow-instrumentTile transition-all duration-200 ease-in-out after:absolute after:inset-0 after:z-20 after:rounded-[6px] after:bg-primary after:opacity-0 after:invisible after:transition-all after:duration-200 after:ease-in-out after:content-[''] hover:z-10 hover:scale-[1.16] hover:rounded-[6px] hover:after:visible hover:after:opacity-100 focus:z-10 focus:scale-[1.16] focus:rounded-[6px] focus:after:visible focus:after:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${roundedClass}`}
+              className={`Instrument_instrument group relative z-0 flex min-h-[80px] flex-col items-center justify-center overflow-hidden bg-gray-50 py-[40px] px-6 text-center font-medium text-foreground shadow-instrumentTile transition-all duration-200 ease-in-out after:absolute after:inset-0 after:z-20 after:rounded-[6px] after:bg-primary after:opacity-0 after:invisible after:transition-all after:duration-200 after:ease-in-out after:content-[''] hover:z-10 hover:scale-[1.16] hover:rounded-[6px] hover:after:visible hover:after:opacity-100 focus:outline-none focus-visible:z-10 focus-visible:scale-[1.16] focus-visible:rounded-[6px] focus-visible:after:visible focus-visible:after:opacity-100 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${roundedClass}`}
               data-sentry-component="Instrument"
             >
-              <span className="relative z-30 inline-block text-lg font-medium text-foreground transition-all duration-200 ease-in-out group-hover:scale-[0.862] group-focus:scale-[0.862] group-hover:text-white group-focus:text-white md:text-xl">
+              <span className="relative z-30 inline-block text-lg font-medium text-foreground transition-all duration-200 ease-in-out group-hover:scale-[0.862] group-focus-visible:scale-[0.862] group-hover:text-white group-focus-visible:text-white md:text-xl">
                 {label}
               </span>
             </Link>
