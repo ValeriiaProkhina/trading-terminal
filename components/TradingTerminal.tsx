@@ -8188,7 +8188,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }
                   }}
                 >
-                  {showWatchlistSearch ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+                  <div className="relative h-5 w-5">
+                    <Search
+                      className={`absolute inset-0 h-5 w-5 transition-all duration-200 ${
+                        showWatchlistSearch
+                          ? 'scale-75 rotate-90 opacity-0'
+                          : 'scale-100 rotate-0 opacity-100'
+                      }`}
+                      aria-hidden
+                    />
+                    <X
+                      className={`absolute inset-0 h-5 w-5 transition-all duration-200 ${
+                        showWatchlistSearch
+                          ? 'scale-100 rotate-0 opacity-100'
+                          : 'scale-75 -rotate-90 opacity-0'
+                      }`}
+                      aria-hidden
+                    />
+                  </div>
                 </button>
               </div>
 
