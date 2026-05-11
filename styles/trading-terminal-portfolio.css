@@ -810,13 +810,32 @@
   }
 
   .tt-portfolio-closed-card-head > div:first-child {
-    @apply flex min-w-0 flex-1 flex-col gap-1.5 pr-1 max-md:gap-1.5 max-md:pr-2;
+    @apply flex min-w-0 flex-1 flex-col gap-2 pr-1 md:gap-2.5 max-md:gap-[0.6rem] max-md:pr-2;
   }
 
   .tt-portfolio-closed-symbol {
     @apply flex items-center gap-1.5 text-sm font-semibold leading-normal tracking-tight text-gray-900 dark:text-gray-100
       max-md:gap-2 max-md:text-[15px] max-md:leading-snug max-md:font-semibold
       md:text-[13px] md:font-semibold md:leading-snug md:tracking-tight md:text-gray-900 md:dark:text-gray-100;
+  }
+
+  /** InstrumentLogo default letter fallback — align with portfolio surfaces.
+   *  Must win over Tailwind utilities on the same node (bg-gray-200, shadows). */
+  .tt-portfolio-instrument-header .tt-instrument-logo-fallback-letter,
+  .tt-portfolio-closed-symbol .tt-instrument-logo-fallback-letter,
+  .tt-portfolio-pending-card .tt-instrument-logo-fallback-letter {
+    color: rgb(31 41 55) !important; /* gray-800 */
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent) !important;
+    background: color-mix(in srgb, var(--bg-elevated) 50%, var(--bg-base)) !important;
+    box-shadow: none !important;
+  }
+
+  .dark .tt-portfolio-instrument-header .tt-instrument-logo-fallback-letter,
+  .dark .tt-portfolio-closed-symbol .tt-instrument-logo-fallback-letter,
+  .dark .tt-portfolio-pending-card .tt-instrument-logo-fallback-letter {
+    color: rgb(229 231 235) !important; /* gray-200 */
+    border-color: color-mix(in srgb, var(--border-subtle) 88%, transparent) !important;
+    background: color-mix(in srgb, var(--bg-elevated) 38%, var(--bg-base)) !important;
   }
 
   .tt-portfolio-closed-meta {
@@ -828,7 +847,7 @@
 
   .tt-portfolio-closed-actions {
     @apply flex shrink-0 flex-col-reverse items-end justify-start gap-2 self-start
-      max-md:gap-2
+      max-md:gap-2.5
       md:flex-row md:items-center md:gap-2;
   }
 

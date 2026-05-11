@@ -211,7 +211,7 @@ export function InstrumentLogo({
     );
   }
 
-  const letterBadgeClass = `flex shrink-0 items-center justify-center rounded-full bg-gray-200 text-[10px] font-semibold
+  const letterBadgeClass = `tt-instrument-logo-fallback-letter flex shrink-0 items-center justify-center rounded-full bg-gray-200 text-[10px] font-semibold
     uppercase tracking-tight text-gray-700 dark:bg-white/[0.06] dark:text-gray-300
     shadow-[0_0_8px_rgba(0,0,0,0.08)] dark:shadow-[0_0_12px_rgba(255,255,255,0.12)] ${className}`;
 
