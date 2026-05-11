@@ -14,7 +14,7 @@ import type { Language } from '../App';
 import { translations } from '../translations';
 import { MobileHomeInstrumentCard } from './MobileHomeInstrumentCard';
 
-export type MobileHomeMarketTab = 'crypto' | 'forex' | 'commodity' | 'stocks';
+export type MobileHomeMarketTab = 'crypto' | 'forex' | 'commodity' | 'stocks' | 'etf';
 
 /** Visible rows cap (each row gets a sparkline fetch within concurrency batches). */
 const LIST_CAP = 6;
@@ -101,8 +101,9 @@ export function MobileHomeMarketTabs({
         { id: 'forex' as const, label: t.categories?.currencies ?? 'Forex' },
         { id: 'commodity' as const, label: t.categories?.commodity ?? 'Commodities' },
         { id: 'stocks' as const, label: t.stocksCategory ?? 'Stocks' },
+        { id: 'etf' as const, label: t.categoryEtf ?? 'ETF' },
       ] as const,
-    [t.categories?.crypto, t.categories?.currencies, t.categories?.commodity, t.stocksCategory],
+    [t.categories?.crypto, t.categories?.currencies, t.categories?.commodity, t.stocksCategory, t.categoryEtf],
   );
 
   const syncIndicator = useCallback(() => {
@@ -145,6 +146,7 @@ export function MobileHomeMarketTabs({
       else if (tab === 'forex') params.set('category', 'forex');
       else if (tab === 'commodity') params.set('category', 'commodity');
       else if (tab === 'stocks') params.set('category', 'stock');
+      else if (tab === 'etf') params.set('category', 'etf');
 
       const instRes = await authFetch(`/api/instruments?${params.toString()}`, { signal });
 

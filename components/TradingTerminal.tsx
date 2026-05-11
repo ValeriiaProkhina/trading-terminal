@@ -2225,10 +2225,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const mobileWatchlistScrollRestoreRef = useRef(0);
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  /** Окремої вкладки ETF більше немає — «Акції & ETF» = stock + merged API. */
-  useEffect(() => {
-    if (selectedCategory === 'etf') setSelectedCategory('stock');
-  }, [selectedCategory]);
   const [watchlistProfileSymbol, setWatchlistProfileSymbol] = useState<string | null>(null);
   const [selectedSidebar, setSelectedSidebar] = useState<string>(() => sessionStorage.getItem('trading_sidebar') || 'trades');
   const [showBanner, setShowBanner] = useState(true);
@@ -2287,15 +2283,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   exchangeFilterRef.current = exchangeFilter;
   const watchlistExchangeFilterRef = useRef<string>('');
   watchlistExchangeFilterRef.current = watchlistExchangeFilter;
-  /**
-   * Паралельні offset для GET /api/instruments при одній вкладці «Акції & ETF» (stock + etf).
-   */
-  const stockEtfMergeRef = useRef({
-    stockOffset: 0,
-    etfOffset: 0,
-    stockTotal: null as number | null,
-    etfTotal: null as number | null,
-  });
   // История цен для мини-графиков (храним последние 30 точек для каждого инструмента)
   const [priceHistory, setPriceHistory] = useState<Map<string, number[]>>(new Map());
   /** Зеркало priceHistory для чтения внутри setInstruments без устаревшего замыкания */
@@ -2926,7 +2913,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     const inst = instruments.find(i => i.name === selectedInstrument);
     const category = inst?.category;
     const cat = (category || '').toLowerCase();
-    const isStock = cat === 'stock' || cat === 'stocks';
+    const isStock = cat === 'stock' || cat === 'stocks' || cat === 'etf';
     const exchange = inst?.exchange;
     const { isOpen } = getMarketStatus(category, exchange);
     const showPrice = isStock ? false : isOpen;
@@ -3099,102 +3086,33 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       };
 
       const trimmedSearch = (searchQuery ?? '').trim();
-      const mergeStockAndEtf = category === 'stock' && !trimmedSearch;
-      const skipEtfLeg = (disabledMarkets || []).some((m) => String(m).toLowerCase() === 'etf');
 
       let list: any[] = [];
       let totalFromApi: number | null = null;
 
-      if (mergeStockAndEtf) {
-        const m = stockEtfMergeRef.current;
-        if (!append) {
-          m.stockOffset = 0;
-          m.etfOffset = 0;
-          m.stockTotal = null;
-          m.etfTotal = null;
-        }
-
-        const buildUrl = (cat: 'stock' | 'etf', off: number) => {
-          const p = new URLSearchParams();
-          p.set('limit', String(limit));
-          p.set('offset', String(off));
-          p.set('category', cat);
-          if (exchangeFilterRef.current !== 'all') {
-            p.set('exchange_status', exchangeFilterRef.current);
-          }
-          if (watchlistExchangeFilterRef.current) {
-            p.set('exchange', watchlistExchangeFilterRef.current);
-          }
-          return `${serverUrl}/api/instruments?${p.toString()}`;
-        };
-
-        const [stockRes, etfRes] = await Promise.all([
-          fetchInstrumentsUrl(buildUrl('stock', m.stockOffset)),
-          skipEtfLeg
-            ? Promise.resolve(null)
-            : fetchInstrumentsUrl(buildUrl('etf', m.etfOffset)),
-        ]);
-
-        if (!stockRes.ok) {
-          await stockRes.text();
-          throw new Error(`HTTP error! status: ${stockRes.status}`);
-        }
-        if (etfRes && !etfRes.ok) {
-          await etfRes.text();
-          throw new Error(`HTTP error! status: ${etfRes.status}`);
-        }
-
-        const stockData = await stockRes.json();
-        const etfData = etfRes ? await etfRes.json() : { instruments: [], total: 0 };
-
-        const stockList = stockData.instruments || [];
-        const etfList = etfData.instruments || [];
-
-        m.stockOffset += stockList.length;
-        m.etfOffset += etfList.length;
-
-        if (!append) {
-          m.stockTotal = typeof stockData.total === 'number' ? stockData.total : null;
-          m.etfTotal = skipEtfLeg ? 0 : typeof etfData.total === 'number' ? etfData.total : null;
-        }
-
-        if (m.stockTotal != null || m.etfTotal != null) {
-          totalFromApi = (m.stockTotal ?? 0) + (m.etfTotal ?? 0);
-        }
-
-        const merged = [...stockList, ...etfList];
-        const symSeen = new Set<string>();
-        list = merged.filter((inst: any) => {
-          const sym = String(inst.symbol ?? '');
-          if (!sym || symSeen.has(sym)) return false;
-          symSeen.add(sym);
-          return true;
-        });
-      } else {
-        const params = new URLSearchParams();
-        params.set('limit', String(limit));
-        params.set('offset', String(offset));
-        if (category && category !== 'favorites') params.set('category', category);
-        if (trimmedSearch) params.set('search', trimmedSearch);
-        if (exchangeFilterRef.current !== 'all') {
-          params.set('exchange_status', exchangeFilterRef.current);
-        }
-        if (watchlistExchangeFilterRef.current) {
-          params.set('exchange', watchlistExchangeFilterRef.current);
-        }
-
-        const url = `${serverUrl}/api/instruments?${params.toString()}`;
-        const response = await fetchInstrumentsUrl(url);
-
-        if (!response.ok) {
-          await response.text();
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        list = data.instruments || [];
-        totalFromApi = typeof data.total === 'number' ? data.total : null;
+      const params = new URLSearchParams();
+      params.set('limit', String(limit));
+      params.set('offset', String(offset));
+      if (category && category !== 'favorites') params.set('category', category);
+      if (trimmedSearch) params.set('search', trimmedSearch);
+      if (exchangeFilterRef.current !== 'all') {
+        params.set('exchange_status', exchangeFilterRef.current);
       }
+      if (watchlistExchangeFilterRef.current) {
+        params.set('exchange', watchlistExchangeFilterRef.current);
+      }
+
+      const url = `${serverUrl}/api/instruments?${params.toString()}`;
+      const response = await fetchInstrumentsUrl(url);
+
+      if (!response.ok) {
+        await response.text();
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      list = data.instruments || [];
+      totalFromApi = typeof data.total === 'number' ? data.total : null;
 
       const initialHistory = new Map<string, number[]>();
       list.forEach((inst: any) => {
@@ -3276,7 +3194,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setLoadingInstruments(false);
       setLoadingMoreInstruments(false);
     }
-  }, [mapApiInstrumentsToState, INSTRUMENTS_API_PAGE_SIZE, disabledMarkets]);
+  }, [mapApiInstrumentsToState, INSTRUMENTS_API_PAGE_SIZE]);
 
   // Загрузка инструментов для вкладки «Избранное» по каждому символу (GET /api/instruments/{symbol}), т.к. без category бэкенд может вернуть пустой список
   const loadFavoritesInstruments = useCallback(async () => {
@@ -4415,7 +4333,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   if (inst.name === selectedInstrumentRef.current && tvWidgetRef.current && widgetReadyRef.current) {
                     const rawPriceForChart = typeof priceData.price === 'number' ? priceData.price : parseFloat(String(priceData.price)) || 0;
                     const instCat = (inst.category || '').toLowerCase();
-                    const isStockInst = instCat === 'stock' || instCat === 'stocks';
+                    const isStockInst =
+                      instCat === 'stock' || instCat === 'stocks' || instCat === 'etf';
                     updateLastBarRef.current(inst.name, rawPriceForChart, isStockInst);
                     priceUpdateBlinkRequestedRef.current = true;
                   }
@@ -4600,8 +4519,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         const c = (instrument.category || '').toLowerCase();
         const sel = cat.toLowerCase();
         if (sel === 'stock') {
-          if (c === 'etf' && disabledSet.has('etf')) return false;
-          return c === 'stock' || c === 'stocks' || c === 'etf';
+          return c === 'stock' || c === 'stocks';
+        }
+        if (sel === 'etf') {
+          if (disabledSet.has('etf')) return false;
+          return c === 'etf';
         }
         if (sel === 'crypto') return c === 'crypto' || c === 'cryptocurrency';
         return c === sel;
@@ -4774,6 +4696,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       { id: 'forex', label: t.categories.currencies },
       { id: 'crypto', label: t.categories.crypto },
       { id: 'stock', label: t.stocksCategory || 'Stocks' },
+      { id: 'etf', label: t.categoryEtf || 'ETF' },
       { id: 'commodity', label: t.categories.commodity || 'Commodities' },
       { id: 'indices', label: t.categories.indices },
       { id: 'ipo', label: 'IPO' }
@@ -4782,7 +4705,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     // Показываем только те категории, в которых есть инструменты и которые не отключены для пользователя (кроме favorites)
     // Алиасы: backend может хранить "stocks"/"cryptocurrency", а frontend tab id — "stock"/"crypto"
     const categoryAliases: Record<string, string[]> = {
-      stock: ['stock', 'stocks', 'etf'],
+      stock: ['stock', 'stocks'],
       crypto: ['crypto', 'cryptocurrency'],
     };
     const hasCategory = (id: string) => {
@@ -4793,7 +4716,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return allCategories.filter(cat =>
       cat.id === 'favorites' || (hasCategory(cat.id) && !disabledSet.has(cat.id))
     );
-  }, [availableCategories, disabledMarkets, t.categories]);
+  }, [availableCategories, disabledMarkets, t.categories, t.stocksCategory, t.categoryEtf]);
 
   const syncMobileWatchlistCategoryIndicator = useCallback(() => {
     if (!selectedCategory) {
@@ -5117,7 +5040,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         // Stocks have unreliable 1m/5m data — force switch to 1H and hide disabled items
         const inst = instruments.find(i => i.name === selectedInstrument);
         const cat = (inst?.category || '').toLowerCase();
-        const isStock = cat === 'stock' || cat === 'stocks';
+        const isStock = cat === 'stock' || cat === 'stocks' || cat === 'etf';
         try {
           const w = tvWidget as any;
           if (isStock && typeof w.activeChart === 'function') {
@@ -7715,7 +7638,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     data-category={category.id}
                     onClick={() => {
                       const newCat = selectedCategory === category.id ? null : category.id;
-                      if (newCat !== 'stock' && selectedCategory === 'stock') {
+                      if (
+                        (selectedCategory === 'stock' || selectedCategory === 'etf') &&
+                        newCat !== 'stock' &&
+                        newCat !== 'etf'
+                      ) {
                         setExchangeFilter('all');
                         setWatchlistExchangeFilter('');
                       }
@@ -7762,7 +7689,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <RefreshCw className={`tt-desktop-watchlist-refresh-icon ${loadingInstruments ? 'animate-spin' : ''}`} />
                 </button>
               </div>
-              {selectedCategory === 'stock' && (
+              {(selectedCategory === 'stock' || selectedCategory === 'etf') && (
                 <>
                   {!watchlistExchangeFilter && (
                     <div className="tt-mobile-watchlist-exchange-row my-2">
@@ -8311,7 +8238,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       }}
                       onClick={() => {
                         const newCat = selectedCategory === category.id ? null : category.id;
-                        if (newCat !== 'stock' && selectedCategory === 'stock') {
+                        if (
+                          (selectedCategory === 'stock' || selectedCategory === 'etf') &&
+                          newCat !== 'stock' &&
+                          newCat !== 'etf'
+                        ) {
                           setExchangeFilter('all');
                           setWatchlistExchangeFilter('');
                         }
@@ -8333,7 +8264,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 </div>
               </div>
 
-              {selectedCategory === 'stock' && (
+              {(selectedCategory === 'stock' || selectedCategory === 'etf') && (
               <div className="tt-mobile-watchlist-filters">
                 <>
                     {!watchlistExchangeFilter && (

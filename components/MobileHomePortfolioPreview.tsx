@@ -3,11 +3,12 @@ import { ChevronRight } from 'lucide-react';
 import type { Language } from '../App';
 import { translations } from '../translations';
 import { useTradingContext } from '../contexts/TradingContext';
+import { isPortfolioStyleMockEnabled } from './TradingTerminal/portfolioPanelStyleMock';
 import { InstrumentLogo } from './trading/InstrumentLogo';
 
 const MAX_ICONS = 4;
 
-/** Local preview only. Used when `import.meta.env.DEV` and context has no open orders (after load). Production: unused. */
+/** Dev-only; requires `localStorage.setItem('tt_portfolio_style_mock','1')` (see `isPortfolioStyleMockEnabled`). */
 const DEV_PORTFOLIO_PREVIEW_MOCK_NET_PL = 4102.2; // e.g. -920.11 to test loss colors
 
 const DEV_PORTFOLIO_PREVIEW_MOCK_ORDERS: Array<{
@@ -43,7 +44,10 @@ export function MobileHomePortfolioPreview({ language = 'en', onOpenPortfolio }:
     }[];
     const realOpen = rawOrders.filter((o) => o?.status === 'open');
     const useDevPreviewMock =
-      import.meta.env.DEV && !loadingOrders && realOpen.length === 0;
+      isPortfolioStyleMockEnabled() &&
+      import.meta.env.DEV &&
+      !loadingOrders &&
+      realOpen.length === 0;
 
     const open = useDevPreviewMock
       ? (DEV_PORTFOLIO_PREVIEW_MOCK_ORDERS as typeof rawOrders)

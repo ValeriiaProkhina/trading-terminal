@@ -28,6 +28,7 @@ export const CategoriesPanel: React.FC<CategoriesPanelProps> = ({ language }) =>
       { id: 'forex', icon: '💱', label: t.categories.currencies },
       { id: 'crypto', icon: '₿', label: t.categories.crypto },
       { id: 'stock', icon: '📈', label: t.categories.shares || 'Shares' },
+      { id: 'etf', icon: '📊', label: t.categoryEtf || 'ETF' },
       { id: 'ipo', icon: '📈', label: 'IPO' },
       { id: 'indices', icon: '📊', label: t.categories.indices },
     ];
@@ -35,15 +36,14 @@ export const CategoriesPanel: React.FC<CategoriesPanelProps> = ({ language }) =>
     return allCategories.filter((cat) => {
       if (cat.id === 'favorites') return true;
       if (cat.id === 'stock') {
-        return (
-          availableCategories.has('stock') ||
-          availableCategories.has('stocks') ||
-          availableCategories.has('etf')
-        );
+        return availableCategories.has('stock') || availableCategories.has('stocks');
+      }
+      if (cat.id === 'etf') {
+        return availableCategories.has('etf');
       }
       return availableCategories.has(cat.id);
     });
-  }, [availableCategories, t.categories]);
+  }, [availableCategories, t.categories, t.categoryEtf]);
   
   return (
     <div className="w-[280px] bg-white border-r border-gray-200 flex flex-col">

@@ -228,7 +228,24 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
               <span className={`text-sm ${selectedData.change.startsWith('+') ? 'text-green-600' : 'text-red-600'}`}>
                 {selectedData.change}
               </span>
-              <span className="text-sm text-gray-500 dark:text-gray-400">{selectedData.category || 'commodity'}</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">
+                {(() => {
+                  const raw = selectedData.category?.trim();
+                  if (!raw) return t.categoryCommodity || 'Commodities';
+                  const key = raw.toLowerCase();
+                  const categoryLabelMap: Record<string, string> = {
+                    crypto: t.categoryCrypto || 'Crypto',
+                    forex: t.categoryForex || 'Forex',
+                    stock: t.categoryStock || 'Stocks',
+                    stocks: t.categoryStock || 'Stocks',
+                    etf: t.categoryEtf || 'ETF',
+                    commodity: t.categoryCommodity || 'Commodities',
+                    indices: t.categoryIndices || 'Indices',
+                    bonds: t.categoryBonds || 'Bonds',
+                  };
+                  return categoryLabelMap[key] ?? raw;
+                })()}
+              </span>
             </>
           ) : (
             <h1 className="text-xl font-semibold text-gray-900 dark:text-white">{t.noInstruments || 'No instruments available'}</h1>

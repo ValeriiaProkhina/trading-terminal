@@ -996,6 +996,7 @@ button.tt-terminal-transparent-scrim,
    * border, shadow. Left corners rounded — panel docks to the right edge.
    */
   .tt-mobile-watchlist-panel {
+    overscroll-behavior: contain;
     @apply absolute right-0 top-0 bottom-0 w-full md:w-[88%] md:max-w-sm
     min-h-0 h-full max-h-[100dvh]
     overflow-x-hidden overflow-y-auto
@@ -1183,6 +1184,8 @@ button.tt-terminal-transparent-scrim,
 
   /* scrollbar: globals.css (glass) */
   .tt-desktop-watchlist-instruments-scroll {
+    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
     @apply flex-1 overflow-y-auto min-h-0 pr-2;
   }
 
