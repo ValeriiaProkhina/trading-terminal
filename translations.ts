@@ -1082,7 +1082,9 @@ export const translations = {
       },
       banner: {
         uploadId: 'Please Upload your ID',
-        daysLeft: 'days left'
+        daysLeft: 'days left',
+        underReview: 'Document under review',
+        rejected: 'Document rejected — please re-upload',
       },
       orders: {
         closeAllConfirm: 'Close all open orders for',
@@ -2676,7 +2678,9 @@ export const translations = {
       },
       banner: {
         uploadId: 'Пожалуйста, загрузите ваш ID',
-        daysLeft: 'дней осталось'
+        daysLeft: 'дней осталось',
+        underReview: 'Документ на проверке',
+        rejected: 'Документ отклонён — загрузите снова',
       },
       orders: {
         closeAllConfirm: 'Закрыть все открытые ордера по',
@@ -4262,7 +4266,9 @@ export const translations = {
       },
       banner: {
         uploadId: 'Por favor, suba su ID',
-        daysLeft: 'días restantes'
+        daysLeft: 'días restantes',
+        underReview: 'Documento en revisión',
+        rejected: 'Documento rechazado — vuelva a subir',
       },
       orders: {
         closeAllConfirm: 'Cerrar todas las órdenes abiertas para',
@@ -5848,7 +5854,9 @@ export const translations = {
       },
       banner: {
         uploadId: 'Proszę przesłać swój ID',
-        daysLeft: 'dni pozostało'
+        daysLeft: 'dni pozostało',
+        underReview: 'Dokument w trakcie weryfikacji',
+        rejected: 'Dokument odrzucony — prześlij ponownie',
       },
       orders: {
         closeAllConfirm: 'Zamknij wszystkie otwarte zlecenia dla',

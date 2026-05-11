@@ -30,14 +30,26 @@ interface MobileHomePageProps {
   onGoToTerminal: (
     panel?: 'trade' | 'portfolio' | 'notifications' | 'chat' | 'profile' | 'asset' | 'home',
   ) => void;
+
   /** Open terminal trade tab with chart focused on this symbol (session + chart). */
   onOpenTradeForSymbol: (symbol: string) => void;
+  /** Like onOpenTradeForSymbol but pre-selects the Favorites category in the watchlist. */
+  onFavoriteItemOpen?: (symbol: string) => void;
   /**
    * Mobile only: hand off search query to TradingTerminal watchlist search (existing debounce/API).
    */
   onDelegateMobileSearch: (query: string) => void;
   /** Same unread badge source as TradingTerminal (synced while home overlay is open). */
   unreadCount?: number;
+  /** Notifies parent when user switches market tab — used to pre-select watchlist category. */
+  onCategoryChange?: (category: string) => void;
+  /** Before opening trade from a home favorite card — pre-select Favorites in watchlist. */
+  onFavoriteClick?: () => void;
+  /** Mirrored from TradingTerminal for favorite star state (undefined until sync). */
+  favoriteInstruments?: Set<string>;
+  onToggleFavorite?: (symbol: string, isFavorite: boolean) => void;
+  /** Open mobile watchlist with no category chip selected. */
+  onViewAllInstruments?: () => void;
 }
 
 export function MobileHomePage({
@@ -46,8 +58,14 @@ export function MobileHomePage({
   language = 'en',
   onGoToTerminal,
   onOpenTradeForSymbol,
+  onFavoriteItemOpen,
   onDelegateMobileSearch,
   unreadCount = 0,
+  onCategoryChange,
+  onFavoriteClick,
+  favoriteInstruments,
+  onToggleFavorite,
+  onViewAllInstruments,
 }: MobileHomePageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
   const [showDeposit, setShowDeposit] = useState(false);
@@ -172,8 +190,16 @@ export function MobileHomePage({
         {/* 5 ── Featured instruments (horizontal scroll) */}
         <MobileHomeFeaturedRow onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
 
-        {/* 6 ── Watchlist / Favorites (hidden for guests or empty watchlist) */}
-        <MobileHomeFavoriteRow onInstrumentClick={onOpenTradeForSymbol} />
+        {/* 6 ── Watchlist / Favorites */}
+        <MobileHomeFavoriteRow
+          onInstrumentClick={onOpenTradeForSymbol}
+          onFavoriteItemOpen={onFavoriteItemOpen}
+          onFavoriteClick={onFavoriteClick}
+          favoriteInstruments={favoriteInstruments}
+          onToggleFavorite={onToggleFavorite}
+          onViewAllInstruments={onViewAllInstruments}
+          language={language}
+        />
 
         {/* 7 ── Quick actions */}
         <div className="grid grid-cols-3 gap-3">
@@ -207,6 +233,7 @@ export function MobileHomePage({
           onInstrumentClick={onOpenTradeForSymbol}
           filter247={filter247}
           onViewMoreMarkets={() => onGoToTerminal('trade')}
+          onCategoryChange={onCategoryChange}
         />
 
         <MobileHomeInsightsSection language={language} isDarkMode={isDarkMode} />

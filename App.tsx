@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { TradeSectionLayout } from './components/trading/TradeSectionLayout';
 import { TradeInstrumentPage } from './components/trading/TradeInstrumentPage';
@@ -67,15 +67,21 @@ function App() {
 
   const [profileOpenTrigger, setProfileOpenTrigger] = useState(0);
   const [notificationsOpenTrigger, setNotificationsOpenTrigger] = useState(0);
-  const [mobileTabTrigger, setMobileTabTrigger] = useState<{ tab: 'trade' | 'portfolio' | 'asset'; seq: number } | undefined>(undefined);
+  const [mobileTabTrigger, setMobileTabTrigger] = useState<{ tab: 'trade' | 'portfolio' | 'asset'; seq: number; watchlistCategory?: string } | undefined>(undefined);
   const [instrumentSelectTrigger, setInstrumentSelectTrigger] = useState<
     { symbol: string; seq: number } | undefined
   >(undefined);
   const [homeSearchDelegateTrigger, setHomeSearchDelegateTrigger] = useState<
     { query: string; seq: number } | undefined
   >(undefined);
+  const [homeCategoryTrigger, setHomeCategoryTrigger] = useState<
+    { category: string; seq: number } | undefined
+  >(undefined);
   /** Notification badge on Mobile Home header (TradingTerminal stays mounted underneath and pushes updates). */
   const [mobileHeaderUnreadCount, setMobileHeaderUnreadCount] = useState(0);
+  /** Favorite symbols mirrored from TradingTerminal for Mobile Home favorite row (undefined until first sync). */
+  const [mobileHomeFavoriteInstruments, setMobileHomeFavoriteInstruments] = useState<Set<string> | undefined>(undefined);
+  const homeFavoriteToggleRef = useRef<((symbol: string, isFavorite: boolean) => Promise<void>) | null>(null);
 
   const [currentPage, setCurrentPage] = useState<'home' | 'terminal' | 'mobile-home'>(() => {
     // Initialize from URL hash or default to 'home'
@@ -405,9 +411,12 @@ function App() {
               mobileTabTrigger={mobileTabTrigger}
               instrumentSelectTrigger={instrumentSelectTrigger}
               homeSearchDelegateTrigger={homeSearchDelegateTrigger}
+              homeCategoryTrigger={homeCategoryTrigger}
               onGoHome={() => updateCurrentPage('mobile-home')}
               mobileHomeOverlayActive={currentPage === 'mobile-home'}
               onUnreadCountChange={setMobileHeaderUnreadCount}
+              onHomeFavoriteInstrumentsChange={setMobileHomeFavoriteInstruments}
+              homeFavoriteToggleRef={homeFavoriteToggleRef}
             />
           </div>
           {isTerminal && isMobileTradingViewport && (
@@ -445,7 +454,28 @@ function App() {
                   setMobileTabTrigger({ tab: 'trade', seq: Date.now() });
                   updateCurrentPage('terminal');
                 }}
-                onGoToTerminal={(panel) => {
+                onFavoriteItemOpen={(symbol) => {
+                  const seq = Date.now();
+                  setInstrumentSelectTrigger({ symbol, seq });
+                  setMobileTabTrigger({ tab: 'trade', seq, watchlistCategory: 'favorites' });
+                  updateCurrentPage('terminal');
+                }}
+                onCategoryChange={(cat) =>
+                  setHomeCategoryTrigger({ category: cat, seq: Date.now() })
+                }
+                onFavoriteClick={() =>
+                  setHomeCategoryTrigger({ category: 'favorites', seq: Date.now() })
+                }
+                favoriteInstruments={mobileHomeFavoriteInstruments}
+                onToggleFavorite={(symbol, isFavorite) => {
+                  void homeFavoriteToggleRef.current?.(symbol, isFavorite);
+                }}
+                onViewAllInstruments={() => {
+                  setHomeCategoryTrigger({ category: '__all__', seq: Date.now() });
+                  setMobileTabTrigger({ tab: 'trade', seq: Date.now() });
+                  updateCurrentPage('terminal');
+                }}
+              onGoToTerminal={(panel) => {
                   if (panel === 'profile') {
                     setProfileOpenTrigger((n) => n + 1);
                     return;

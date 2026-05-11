@@ -30,6 +30,7 @@ function resolveVerificationState(user: Record<string, unknown>): VerificationSt
   if (idVerified || status === 'approved') return 'approved';
   if (status === 'rejected') return 'rejected';
   if (status === 'pending') return 'pending';
+  if (status === 'under_review') return 'pending';
   return 'none';
 }
 

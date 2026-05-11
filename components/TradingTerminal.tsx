@@ -1,5 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type MouseEvent, type SetStateAction } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type MouseEvent, type MutableRefObject, type SetStateAction } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
 import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock, FileText, HelpCircle } from 'lucide-react';
 import { SunMoon } from './icons/SunMoon';
@@ -21,6 +21,7 @@ import { useTradingContext } from '../contexts/TradingContext';
 import { formatPrice } from '../utils/formatPrice';
 import { deriveIs247 } from '../utils/priceMapUtils';
 import { getIconForSymbol } from '../utils/getIconForSymbol';
+import { authFetch } from '../utils/authFetch';
 import { savePreferencesToServer } from '../utils/savePreferences';
 import { syncThemeColorMeta } from '../utils/syncThemeColorMeta';
 import { stabilizeIOSViewportAfterTerminalEnter } from '../utils/stabilizeIOSViewport';
@@ -498,7 +499,7 @@ interface TradingTerminalProps {
   /** Increment to open notifications panel from outside */
   notificationsOpenTrigger?: number;
   /** Change seq to switch mobile tab from outside */
-  mobileTabTrigger?: { tab: 'trade' | 'portfolio' | 'asset'; seq: number };
+  mobileTabTrigger?: { tab: 'trade' | 'portfolio' | 'asset'; seq: number; watchlistCategory?: string };
   /** Open trade tab with this symbol (e.g. Mobile Home market list). */
   instrumentSelectTrigger?: { symbol: string; seq: number };
   /**
@@ -506,10 +507,16 @@ interface TradingTerminalProps {
    * Increment seq per delegate; viewport-guarded inside TradingTerminal.
    */
   homeSearchDelegateTrigger?: { query: string; seq: number };
+  /** Pre-select watchlist category when overlay next opens (set from MobileHome market tabs). */
+  homeCategoryTrigger?: { category: string; seq: number };
   /** When true, MobileHomePage owns the mobile top bar; terminal must not render a second one. */
   mobileHomeOverlayActive?: boolean;
   /** Mirrors `unreadCount` for UI outside the terminal (e.g. Mobile Home header) while terminal stays mounted. */
   onUnreadCountChange?: (count: number) => void;
+  /** Push current favorite symbol set to Mobile Home overlay (sibling) for favorite row UI. */
+  onHomeFavoriteInstrumentsChange?: (instruments: Set<string>) => void;
+  /** Ref receives async toggle handler — same API pattern as FavoriteStarButton (POST/DELETE /api/favorites). */
+  homeFavoriteToggleRef?: MutableRefObject<((symbol: string, isFavorite: boolean) => Promise<void>) | null>;
 }
 
 // Deposit Section Component
@@ -2096,7 +2103,7 @@ function PortfolioMobileTradeCard({
   );
 }
 
-export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, homeSearchDelegateTrigger, mobileHomeOverlayActive = false, onUnreadCountChange }: TradingTerminalProps) {
+export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, homeSearchDelegateTrigger, homeCategoryTrigger, mobileHomeOverlayActive = false, onUnreadCountChange, onHomeFavoriteInstrumentsChange, homeFavoriteToggleRef }: TradingTerminalProps) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
@@ -2235,6 +2242,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Дедлайн и статус ID задаются одним вызовом /api/auth/me при монтировании (см. loadMeOnce ниже)
   
   const [showMobileWatchlist, setShowMobileWatchlist] = useState(false);
+  /** Pending category to apply next time the mobile watchlist overlay opens (set from home page tabs). */
+  const [mobileWatchlistInitialCategory, setMobileWatchlistInitialCategory] = useState<string | null>(null);
+  /** Ref mirror of mobileWatchlistInitialCategory — allows useLayoutEffect to read latest value without being added to deps. */
+  const mobileWatchlistInitialCategoryRef = useRef<string | null>(null);
   const [showMobileAssetPage, setShowMobileAssetPage] = useState(false);
   const [watchlistExiting, setWatchlistExiting] = useState(false);
   const watchlistExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2333,6 +2344,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [showSellPanel, setShowSellPanel] = useState(false);
   const [sellOrderId, setSellOrderId] = useState<number | null>(null);
   const [sellQuantity, setSellQuantity] = useState<number>(1);
+  const [sellQtyInputStr, setSellQtyInputStr] = useState<string>('1');
   const sellPanelExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sellPanelExiting, setSellPanelExiting] = useState(false);
   const closeOrderPanel = useCallback((immediate?: boolean) => {
@@ -2365,6 +2377,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setSellOrderId(null);
       setSellPanelExiting(false);
       setSellQuantity(1);
+      setSellQtyInputStr('1');
     };
     const instant =
       immediate ||
@@ -2458,6 +2471,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [activeAlertsCount, setActiveAlertsCount] = useState(0);
   const [, setOrderType] = useState<'buy' | 'sell'>('buy');
   const [quantity, setQuantity] = useState<number>(4);
+  const [qtyInputStr, setQtyInputStr] = useState<string>('4');
   const [showAdvancedOrders, setShowAdvancedOrders] = useState(false);
   const [buyWhenPrice, setBuyWhenPrice] = useState(false);
   const [buyWhenPriceValue, setBuyWhenPriceValue] = useState<string>('');
@@ -2486,6 +2500,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
     if (intent === 'portfolio') {
       setShowPortfolioPanel(true);
+      setPortfolioTab('trades');
       return;
     }
     setWatchlistExiting(false);
@@ -2714,7 +2729,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if ('credit_enabled' in d) setCreditEnabled(!!d.credit_enabled);
     if ('leverage_enabled' in d) setLeverageEnabled(!!d.leverage_enabled);
     if (Array.isArray(d.disabled_markets)) setDisabledMarkets(d.disabled_markets as string[]);
-  }, [setBalance, setCreditAmount, setCreditBalance, setCreditAccount, setFreeMargin, setMargin, setUsedCredit, setNetPL, setNetPLPct, setTotalClosedPL, setCreditEnabled, setLeverageEnabled, setDisabledMarkets]);
+    if (d.id_verification_status !== undefined) {
+      setIdVerificationStatus(String(d.id_verification_status).toLowerCase());
+    }
+  }, [setBalance, setCreditAmount, setCreditBalance, setCreditAccount, setFreeMargin, setMargin, setUsedCredit, setNetPL, setNetPLPct, setTotalClosedPL, setCreditEnabled, setLeverageEnabled, setDisabledMarkets, setIdVerificationStatus]);
 
   // Один раз при монтировании: /api/auth/me (user, баланс, кредит, дедлайн). Дальше — по WS (me_update).
   useEffect(() => {
@@ -2736,7 +2754,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         setDisplayUser(data as any);
         onUserUpdate?.(data as any);
         try { localStorage.setItem('user', JSON.stringify(data)); } catch (_) {}
-        if (data.id_verification_status != null) setIdVerificationStatus(String(data.id_verification_status));
+        setIdVerificationStatus(String(data.id_verification_status ?? '').toLowerCase());
         if (data.id_document_path != null && data.id_document_path !== '') setIdDocumentPath('uploaded');
         if (data.id_upload_deadline != null) {
           const deadline = new Date(data.id_upload_deadline as string | number);
@@ -3001,7 +3019,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       
       if (response.ok) {
         const data = await response.json();
-        setIdVerificationStatus(data.verification_status || 'pending');
+        setIdVerificationStatus(String(data.verification_status || 'pending').toLowerCase());
         setIdDocumentPath(data.has_document ? 'uploaded' : null);
       }
     } catch (error) {
@@ -3292,6 +3310,69 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     },
     [selectedCategory],
   );
+
+  const handleToggleFavoriteFromHome = useCallback(
+    async (symbol: string, isFavorite: boolean) => {
+      if (!localStorage.getItem('auth_token')) {
+        toast.error(t.authRequired || 'Authorization required');
+        return;
+      }
+      try {
+        if (isFavorite) {
+          const response = await authFetch(`/api/favorites/${encodeURIComponent(symbol)}`, {
+            method: 'DELETE',
+          });
+          if (!response || !response.ok) {
+            const errorData = response
+              ? await response.json().catch(() => ({ error: 'Unknown error' }))
+              : { error: 'Unknown error' };
+            toast.error((errorData as { error?: string }).error || (t.favoriteError || 'Favorites error'));
+            return;
+          }
+          setFavoriteInstruments((prev) => {
+            const normalized = symbol.replace('/', '');
+            const next = new Set(prev);
+            next.delete(symbol);
+            next.delete(normalized);
+            return next;
+          });
+          syncFavoriteSymbolsListRefAfterToggle('remove', symbol);
+          toast.success(t.removedFromFavorites || 'Removed from favorites');
+        } else {
+          const response = await authFetch('/api/favorites', {
+            method: 'POST',
+            body: JSON.stringify({ instrument_symbol: symbol }),
+          });
+          if (!response || !response.ok) {
+            const errorData = response
+              ? await response.json().catch(() => ({ error: 'Unknown error' }))
+              : { error: 'Unknown error' };
+            toast.error((errorData as { error?: string }).error || (t.favoriteError || 'Favorites error'));
+            return;
+          }
+          setFavoriteInstruments((prev) => new Set(prev).add(symbol));
+          syncFavoriteSymbolsListRefAfterToggle('add', symbol);
+          toast.success(t.addedToFavorites || 'Added to favorites');
+        }
+      } catch (err) {
+        if (import.meta.env.DEV) console.debug('toggleFavoriteFromHome error:', err);
+        toast.error(t.favoriteError || 'Favorites error');
+      }
+    },
+    [t, syncFavoriteSymbolsListRefAfterToggle],
+  );
+
+  useEffect(() => {
+    onHomeFavoriteInstrumentsChange?.(new Set(favoriteInstruments));
+  }, [favoriteInstruments, onHomeFavoriteInstrumentsChange]);
+
+  useEffect(() => {
+    if (!homeFavoriteToggleRef) return;
+    homeFavoriteToggleRef.current = handleToggleFavoriteFromHome;
+    return () => {
+      homeFavoriteToggleRef.current = null;
+    };
+  }, [handleToggleFavoriteFromHome, homeFavoriteToggleRef]);
 
   // Первая загрузка и при смене категории. Для «Избранное» — загрузка по каждому символу (GET /api/instruments/{symbol}), иначе по category/search.
   useEffect(() => {
@@ -3729,6 +3810,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  useEffect(() => {
+    if (showPortfolioPanel) {
+      setPortfolioTab('trades');
+    }
+  }, [showPortfolioPanel]);
+
   /** Open profile panel when triggered from outside (e.g. MobileHomePage burger) */
   useEffect(() => {
     if (!profileOpenTrigger) return;
@@ -3764,6 +3851,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setShowPortfolioPanel(false);
     } else if (tab === 'portfolio') {
       setShowPortfolioPanel(true);
+      setPortfolioTab('trades');
       setShowMobileAssetPage(false);
       setShowTradesPanel(false);
       loadOrders(true);
@@ -3772,6 +3860,30 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setShowPortfolioPanel(false);
       setShowMobileAssetPage(false);
       mobileChartBackIntentRef.current = 'watchlist';
+
+      // Resolve pending category. Two sources are checked in priority order:
+      // 1. watchlistCategory bundled directly in this trigger (set when onFavoriteItemOpen
+      //    fires from MobileHomeFavoriteRow — avoids the homeCategoryTrigger useEffect
+      //    arriving too late since layout effects fire before regular effects).
+      // 2. mobileWatchlistInitialCategoryRef set by a prior homeCategoryTrigger effect
+      //    (e.g. MobileHomeMarketTabs pre-selects a category then user taps trade).
+      const inlineCat = mobileTabTrigger.watchlistCategory;
+      const pendingCat = inlineCat !== undefined
+        ? (inlineCat === '__all__' ? null : mapHomeTabToWatchlistCategory(inlineCat))
+        : null;
+      const refCat = mobileWatchlistInitialCategoryRef.current;
+
+      if (inlineCat !== undefined || refCat !== null) {
+        flushSync(() => {
+          setSelectedCategory(
+            inlineCat !== undefined
+              ? pendingCat
+              : refCat === '__all__' ? null : refCat,
+          );
+          mobileWatchlistInitialCategoryRef.current = null;
+          setMobileWatchlistInitialCategory(null);
+        });
+      }
       setShowMobileWatchlist(true);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -3795,6 +3907,35 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => window.clearTimeout(focusTimer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeSearchDelegateTrigger?.seq]);
+
+  /** Maps MobileHomeMarketTab ids to TradingTerminal selectedCategory values. */
+  const mapHomeTabToWatchlistCategory = (tab: string): string => {
+    const map: Record<string, string> = {
+      stocks: 'stock',
+      crypto: 'crypto',
+      forex: 'forex',
+      commodity: 'commodity',
+      etf: 'etf',
+      favorites: 'favorites',
+    };
+    return map[tab] ?? tab;
+  };
+
+  /** Store the pending initial category for the next watchlist overlay open. */
+  useEffect(() => {
+    if (!homeCategoryTrigger) return;
+    if (homeCategoryTrigger.category === '__all__') {
+      setMobileWatchlistInitialCategory('__all__');
+    } else {
+      setMobileWatchlistInitialCategory(mapHomeTabToWatchlistCategory(homeCategoryTrigger.category));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeCategoryTrigger?.seq]);
+
+  /** Keep ref in sync so useLayoutEffect can read it without becoming a dep. */
+  useEffect(() => {
+    mobileWatchlistInitialCategoryRef.current = mobileWatchlistInitialCategory;
+  }, [mobileWatchlistInitialCategory]);
 
   /** Select instrument from Mobile Home (or similar) before showing chart */
   useEffect(() => {
@@ -4690,8 +4831,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => { cancelled = true; };
   }, []);
 
-  const categories = useMemo(() => {
-    const allCategories = [
+  /** Desktop sidebar: forex first (primary). Mobile overlay: crypto before forex (matches MobileHomeMarketTabs). */
+  const { watchlistCategoriesDesktop, watchlistCategoriesMobile } = useMemo(() => {
+    const desktopOrder = [
       { id: 'favorites', label: t.categories.favorites },
       { id: 'forex', label: t.categories.currencies },
       { id: 'crypto', label: t.categories.crypto },
@@ -4699,9 +4841,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       { id: 'etf', label: t.categoryEtf || 'ETF' },
       { id: 'commodity', label: t.categories.commodity || 'Commodities' },
       { id: 'indices', label: t.categories.indices },
-      { id: 'ipo', label: 'IPO' }
+      { id: 'ipo', label: 'IPO' },
     ];
-    
+    const mobileOrder = [
+      { id: 'favorites', label: t.categories.favorites },
+      { id: 'crypto', label: t.categories.crypto },
+      { id: 'forex', label: t.categories.currencies },
+      { id: 'stock', label: t.stocksCategory || 'Stocks' },
+      { id: 'etf', label: t.categoryEtf || 'ETF' },
+      { id: 'commodity', label: t.categories.commodity || 'Commodities' },
+      { id: 'indices', label: t.categories.indices },
+      { id: 'ipo', label: 'IPO' },
+    ];
+
     // Показываем только те категории, в которых есть инструменты и которые не отключены для пользователя (кроме favorites)
     // Алиасы: backend может хранить "stocks"/"cryptocurrency", а frontend tab id — "stock"/"crypto"
     const categoryAliases: Record<string, string[]> = {
@@ -4713,9 +4865,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       return aliases.some(a => availableCategories.has(a));
     };
     const disabledSet = new Set((disabledMarkets || []).map(m => m.toLowerCase()));
-    return allCategories.filter(cat =>
-      cat.id === 'favorites' || (hasCategory(cat.id) && !disabledSet.has(cat.id))
-    );
+    const filterCats = (all: typeof desktopOrder) =>
+      all.filter(cat =>
+        cat.id === 'favorites' || (hasCategory(cat.id) && !disabledSet.has(cat.id))
+      );
+    return {
+      watchlistCategoriesDesktop: filterCats(desktopOrder),
+      watchlistCategoriesMobile: filterCats(mobileOrder),
+    };
   }, [availableCategories, disabledMarkets, t.categories, t.stocksCategory, t.categoryEtf]);
 
   const syncMobileWatchlistCategoryIndicator = useCallback(() => {
@@ -4733,11 +4890,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       left: btn.offsetLeft,
       width: btn.offsetWidth,
     });
+    const activeBtn = mobileWatchlistCategoryTabRefs.current[selectedCategory ?? ''];
+    if (activeBtn) {
+      activeBtn.scrollIntoView({
+        behavior: 'instant',
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
   }, [selectedCategory]);
 
   useLayoutEffect(() => {
     syncMobileWatchlistCategoryIndicator();
-  }, [syncMobileWatchlistCategoryIndicator, categories, showMobileWatchlist]);
+  }, [syncMobileWatchlistCategoryIndicator, watchlistCategoriesMobile, showMobileWatchlist]);
 
   useEffect(() => {
     const row = mobileWatchlistCategoryTabsInnerRef.current;
@@ -4770,6 +4935,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       left: btn.offsetLeft,
       width: btn.offsetWidth,
     });
+    const activeBtn = portfolioTabButtonRefs.current[portfolioTab];
+    if (activeBtn) {
+      activeBtn.scrollIntoView({
+        behavior: 'instant',
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
   }, [portfolioTab, showPortfolioPanel]);
 
   useLayoutEffect(() => {
@@ -4912,11 +5085,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // Set default quantity to instrument's min_quantity when order panel opens
   const prevShowOrderPanelRef = useRef(false);
   useEffect(() => {
-    if (showOrderPanel && !prevShowOrderPanelRef.current && selectedData?.minQuantity) {
-      setQuantity(selectedData.minQuantity);
+    const opened = showOrderPanel && !prevShowOrderPanelRef.current;
+    if (opened && selectedData?.minQuantity) {
+      const mq = selectedData.minQuantity;
+      setQuantity(mq);
+      setQtyInputStr(String(mq));
+    } else if (opened) {
+      setQtyInputStr(String(quantity));
     }
     prevShowOrderPanelRef.current = showOrderPanel;
-  }, [showOrderPanel, selectedData?.minQuantity]);
+  }, [showOrderPanel, selectedData?.minQuantity, quantity]);
 
   // Keyboard shortcuts: Escape to close panels/dialogs
   useEffect(() => {
@@ -5831,9 +6009,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   </>
                 )}
 
-                {profileSection === 'verification' && (
+                {profileSection === 'verification' && (() => {
+                  const isPending = idVerificationStatus === 'pending' || idVerificationStatus === 'under_review';
+                  const isApproved = idVerificationStatus === 'approved';
+                  const isRejected = idVerificationStatus === 'rejected';
+                  return (
                   <>
-                {/* ID Verification Section */}
                 <div className="tt-profile-id-card">
                   <div className="tt-profile-id-header">
                     <div className="tt-profile-id-icon-wrap tt-profile-info-card-icon-wrap--accent-indigo">
@@ -5846,18 +6027,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       <p
                         className={[
                           'tt-profile-id-status',
-                          idVerificationStatus === 'approved'
+                          isApproved
                             ? 'tt-profile-id-status--approved'
-                            : idVerificationStatus === 'rejected'
+                            : isRejected
                               ? 'tt-profile-id-status--rejected'
-                              : idVerificationStatus === 'pending' || idDocumentPath
+                              : isPending || idDocumentPath
                                 ? 'tt-profile-id-status--pending'
                                 : 'tt-profile-id-status--action',
                         ].join(' ')}
                       >
-                        {idVerificationStatus === 'approved'
+                        {isApproved
                           ? `✅ ${t.idVerified || 'Account verified'}`
-                          : idVerificationStatus === 'rejected'
+                          : isRejected
                           ? `❌ ${t.idRejected || 'Rejected'}`
                           : idDocumentPath
                           ? `⏳ ${t.idPending || 'Awaiting review'}`
@@ -5866,7 +6047,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                   </div>
 
-                  {(!idDocumentPath || idVerificationStatus === 'rejected') && (
+                  {(!idDocumentPath || isRejected) && (
                     <input
                       ref={idVerificationFileInputRef}
                       type="file"
@@ -5883,7 +6064,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                         setIdVerificationSelectedLabel(file.name);
 
-                        const isRejectedFlow = idVerificationStatus === 'rejected';
+                        const isRejectedFlow = isRejected;
 
                         setUploadingId(true);
                         try {
@@ -5995,11 +6176,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         <p className="tt-profile-id-upload-status">{t.loadingProfile || 'Loading...'}</p>
                       )}
                     </div>
-                  ) : idVerificationStatus === 'approved' ? (
+                  ) : isApproved ? (
                     <p className="tt-profile-id-copy">
                       {t.verifiedAccount || 'Your account is verified.'}
                     </p>
-                  ) : idVerificationStatus === 'rejected' ? (
+                  ) : isRejected ? (
                     <div className="tt-profile-id-stack">
                       <p className="tt-profile-id-copy">
                         {t.idRejectedHint || 'Verification rejected. You can upload a new document.'}
@@ -6108,10 +6289,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                   )}
                 </div>
-                  </>
-                )}
-
-                {(profileSection === 'referral' || profileSection === 'rewards') && (
                   <div className="space-y-2">
                     {effectiveUser?.referral_program_enabled &&
                     effectiveUser.referral_code != null &&
@@ -6137,7 +6314,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </div>
                     )}
                   </div>
-                )}
+                  </>
+                  );
+                })()}
 
                 {(profileSection === 'account' || profileSection === null) && (
                   <>
@@ -6478,7 +6657,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
    * Design follows the desktop (priority) version: chip button that opens the
    * verification panel. Mobile adds a close button via stopPropagation.
    */
-  const VerificationBannerChip = () => (
+  const VerificationBannerChip = () => {
+    const bannerPrimary =
+      idVerificationStatus === 'rejected'
+        ? (t.banner?.rejected ?? 'Document rejected — please re-upload')
+        : idVerificationStatus === 'pending' && idDocumentPath
+          ? (t.banner?.underReview ?? 'Document under review')
+          : (idVerificationStatus === 'pending' && !idDocumentPath) || idVerificationStatus === 'under_review'
+            ? (t.banner?.uploadId ?? 'Please upload your ID')
+            : (t.banner?.uploadId ?? 'Please upload your ID');
+    return (
     <button
       type="button"
       onClick={() => {
@@ -6498,7 +6686,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       {/* Text */}
       <span className="flex min-w-0 flex-1 flex-col items-start">
         <span className="whitespace-nowrap text-[11px] font-semibold leading-tight text-gray-900 dark:text-gray-100">
-          {t.banner?.uploadId || 'Please upload your ID'}
+          {bannerPrimary}
         </span>
         <span className="whitespace-nowrap text-[10px] leading-tight text-gray-500 dark:text-gray-400">
           {daysLeft} {t.banner?.daysLeft || 'days left'}
@@ -6518,7 +6706,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         <X className="h-3.5 w-3.5" />
       </span>
     </button>
-  );
+    );
+  };
 
   const isDrawerOpen = showDesktopPanel || desktopProfilePanelClosing;
 
@@ -6851,7 +7040,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   const symbol = order.instrument_symbol;
                                   if (symbol) setSelectedInstrument(symbol);
                                   setSellOrderId(order.id);
-                                  setSellQuantity(Math.min(order.quantity, 1));
+                                  const initialSellQty = Math.min(order.quantity, 1);
+                                  setSellQuantity(initialSellQty);
+                                  setSellQtyInputStr(String(initialSellQty));
                                   setShowSellPanel(true);
                                   closeOrderPanel(true);
                                   setShowPortfolioPanel(false);
@@ -7314,7 +7505,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   {/* Portfolio Button */}
   <button
     type="button"
-    onClick={() => { setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); requestCloseDesktopProfilePanel(); }}
+    onClick={() => { closeOrderPanel(true); closeSellPanel(true); setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); requestCloseDesktopProfilePanel(); }}
     className={`group p-2.5 rounded-lg transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
       showPortfolioPanel
         ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
@@ -7633,7 +7824,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <h2 className="tt-categories-title">{t.watchlist}</h2>
                 </div>
                 <div className="tt-categories-scroll">
-                  {categories.map((category) => {
+                  {watchlistCategoriesDesktop.map((category) => {
                     const CategoryIcon = CATEGORY_ICONS[category.id] || BarChart3;
                     return (
                   <button
@@ -8009,7 +8200,23 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
               {/* Mobile: Watchlist */}
               <button
-                onClick={() => showMobileWatchlist ? closeWatchlist() : setShowMobileWatchlist(true)}
+                onClick={() => {
+                  if (showMobileWatchlist) {
+                    closeWatchlist();
+                  } else {
+                    if (mobileWatchlistInitialCategory !== null) {
+                      flushSync(() => {
+                        if (mobileWatchlistInitialCategory === '__all__') {
+                          setSelectedCategory(null);
+                        } else {
+                          setSelectedCategory(mobileWatchlistInitialCategory);
+                        }
+                        setMobileWatchlistInitialCategory(null);
+                      });
+                    }
+                    setShowMobileWatchlist(true);
+                  }
+                }}
                 className="lg:hidden p-2 rounded-lg transition-colors
                   text-gray-500 hover:text-gray-900 hover:bg-gray-100
                   dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/10"
@@ -8249,7 +8456,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }}
                     aria-hidden
                   />
-                  {categories.map((category) => (
+                  {watchlistCategoriesMobile.map((category) => (
                     <button
                       key={category.id}
                       type="button"
@@ -8730,7 +8937,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           <div className="tt-order-panel-row-flex">
                             <button
                               type="button"
-                              onClick={() => setQuantity(Math.max(minQty, quantity - 1))}
+                              onClick={() => {
+                                const v = Math.max(minQty, quantity - 1);
+                                setQuantity(v);
+                                setQtyInputStr(String(v));
+                              }}
                               className="tt-order-panel-step-btn"
                             >
                               <Minus className="w-4 h-4" />
@@ -8738,12 +8949,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             <input
                               id="tt-mobile-trade-qty-input"
                               type="number"
-                              value={quantity}
-                              onChange={(e) =>
-                                setQuantity(
-                                  Math.min(999999, Math.max(minQty, parseInt(e.target.value, 10) || minQty)),
-                                )
-                              }
+                              value={qtyInputStr}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                setQtyInputStr(raw);
+                                const parsed = parseInt(raw, 10);
+                                if (!Number.isNaN(parsed) && parsed >= minQty && parsed <= 999999) {
+                                  setQuantity(parsed);
+                                }
+                              }}
+                              onBlur={() => {
+                                const clamped = Math.min(999999, Math.max(minQty, parseInt(qtyInputStr, 10) || minQty));
+                                setQuantity(clamped);
+                                setQtyInputStr(String(clamped));
+                              }}
                               onWheel={(e) => e.currentTarget.blur()}
                               className="tt-order-panel-qty-input"
                               min={minQty}
@@ -8751,7 +8970,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             />
                             <button
                               type="button"
-                              onClick={() => setQuantity(Math.min(999999, quantity + 1))}
+                              onClick={() => {
+                                const v = Math.min(999999, quantity + 1);
+                                setQuantity(v);
+                                setQtyInputStr(String(v));
+                              }}
                               className="tt-order-panel-step-btn"
                             >
                               <Plus className="w-4 h-4" />
@@ -8762,7 +8985,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               <button
                                 key={mult}
                                 type="button"
-                                onClick={() => setQuantity(Math.min(999999, minQty * mult))}
+                                onClick={() => {
+                                  const v = Math.min(999999, minQty * mult);
+                                  setQuantity(v);
+                                  setQtyInputStr(String(v));
+                                }}
                                 className="tt-order-panel-qty-quick"
                               >
                                 {minQty * mult}
@@ -8774,7 +9001,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 if (Number.isFinite(selectedPriceNum) && selectedPriceNum > 0 && availableFM > 0) {
                                   const effectiveLev = leverageEnabled ? leverage : 1;
                                   const maxQ = Math.floor((availableFM * effectiveLev) / selectedPriceNum);
-                                  setQuantity(Math.max(minQty, Math.min(999999, maxQ)));
+                                  const v = Math.max(minQty, Math.min(999999, maxQ));
+                                  setQuantity(v);
+                                  setQtyInputStr(String(v));
                                 }
                               }}
                               className="tt-order-panel-qty-quick-max"
@@ -9296,7 +9525,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             aria-label={t.orderCancel || 'Close'}
             className="tt-order-panel-backdrop"
             style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
-            onClick={() => closeOrderPanel()}
+            onClick={() => {
+              closeOrderPanel();
+              if (
+                !showPortfolioPanel &&
+                !showCreditConditionsPanel &&
+                !showReferralPanel &&
+                window.matchMedia('(min-width: 768px)').matches
+              ) {
+                setIsSidebarCollapsed(false);
+              }
+            }}
           />
           <div className={`tt-order-panel tt-scrollbar-glass${orderPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
           {/* Header */}
@@ -9317,9 +9556,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             </div>
             <button
-              onClick={() => closeOrderPanel()}
-              className="tt-order-panel-close"
               type="button"
+              onClick={() => {
+                closeOrderPanel();
+                if (
+                  !showPortfolioPanel &&
+                  !showCreditConditionsPanel &&
+                  !showReferralPanel &&
+                  window.matchMedia('(min-width: 768px)').matches
+                ) {
+                  setIsSidebarCollapsed(false);
+                }
+              }}
+              className="tt-order-panel-close"
             >
               <X className="w-5 h-5" />
             </button>
@@ -9347,22 +9596,42 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
             <div className="tt-order-panel-row-flex">
               <button
-                onClick={() => setQuantity(Math.max(minQty, quantity - 1))}
+                onClick={() => {
+                  const v = Math.max(minQty, quantity - 1);
+                  setQuantity(v);
+                  setQtyInputStr(String(v));
+                }}
                 className="tt-order-panel-step-btn"
               >
                 <Minus className="w-4 h-4" />
               </button>
               <input
                 type="number"
-                value={quantity}
-                onChange={(e) => setQuantity(Math.min(999999, Math.max(minQty, parseInt(e.target.value) || minQty)))}
+                value={qtyInputStr}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setQtyInputStr(raw);
+                  const parsed = parseInt(raw, 10);
+                  if (!Number.isNaN(parsed) && parsed >= minQty && parsed <= 999999) {
+                    setQuantity(parsed);
+                  }
+                }}
+                onBlur={() => {
+                  const clamped = Math.min(999999, Math.max(minQty, parseInt(qtyInputStr, 10) || minQty));
+                  setQuantity(clamped);
+                  setQtyInputStr(String(clamped));
+                }}
                 onWheel={(e) => e.currentTarget.blur()}
                 className="tt-order-panel-qty-input"
                 min={minQty}
                 max="999999"
               />
               <button
-                onClick={() => setQuantity(Math.min(999999, quantity + 1))}
+                onClick={() => {
+                  const v = Math.min(999999, quantity + 1);
+                  setQuantity(v);
+                  setQtyInputStr(String(v));
+                }}
                 className="tt-order-panel-step-btn"
               >
                 <Plus className="w-4 h-4" />
@@ -9373,7 +9642,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               {[5, 10, 50].map((mult) => (
                 <button
                   key={mult}
-                  onClick={() => setQuantity(Math.min(999999, minQty * mult))}
+                  onClick={() => {
+                    const v = Math.min(999999, minQty * mult);
+                    setQuantity(v);
+                    setQtyInputStr(String(v));
+                  }}
                   className="tt-order-panel-qty-quick"
                 >
                   {minQty * mult}
@@ -9384,7 +9657,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   if (Number.isFinite(selectedPriceNum) && selectedPriceNum > 0 && availableFM > 0) {
                     const effectiveLev = leverageEnabled ? leverage : 1;
                     const maxQ = Math.floor((availableFM * effectiveLev) / selectedPriceNum);
-                    setQuantity(Math.max(minQty, Math.min(999999, maxQ)));
+                    const v = Math.max(minQty, Math.min(999999, maxQ));
+                    setQuantity(v);
+                    setQtyInputStr(String(v));
                   }
                 }}
                 className="tt-order-panel-qty-quick-max"
@@ -9895,6 +10170,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           closeOrderPanel(!showOrderPanelRef.current);
 
                           setQuantity(selectedData?.minQuantity || 1);
+                          setQtyInputStr(String(selectedData?.minQuantity || 1));
                           setLeverage(1);
                           setBuyWhenPrice(false);
                           setBuyWhenPriceValue('');
@@ -9960,7 +10236,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             aria-label={t.orderCancel || 'Close'}
             className="tt-order-panel-backdrop"
             style={{ backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
-            onClick={() => closeSellPanel()}
+            onClick={() => {
+              closeSellPanel();
+              if (
+                !showPortfolioPanel &&
+                !showCreditConditionsPanel &&
+                !showReferralPanel &&
+                window.matchMedia('(min-width: 768px)').matches
+              ) {
+                setIsSidebarCollapsed(false);
+              }
+            }}
           />
           <div className={`tt-order-panel tt-scrollbar-glass${sellPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
             {/* Header — same shell as buy panel */}
@@ -9979,7 +10265,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
               <button
                 type="button"
-                onClick={() => closeSellPanel()}
+                onClick={() => {
+                  closeSellPanel();
+                  if (
+                    !showPortfolioPanel &&
+                    !showCreditConditionsPanel &&
+                    !showReferralPanel &&
+                    window.matchMedia('(min-width: 768px)').matches
+                  ) {
+                    setIsSidebarCollapsed(false);
+                  }
+                }}
                 className="tt-order-panel-close"
               >
                 <X className="w-5 h-5" />
@@ -10016,17 +10312,30 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <div className="tt-order-panel-row-flex">
                 <button
                   type="button"
-                  onClick={() => setSellQuantity(Math.max(1, sellQuantity - 1))}
+                  onClick={() => {
+                    const v = Math.max(1, sellQuantity - 1);
+                    setSellQuantity(v);
+                    setSellQtyInputStr(String(v));
+                  }}
                   className="tt-order-panel-step-btn"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
                 <input
                   type="number"
-                  value={sellQuantity}
+                  value={sellQtyInputStr}
                   onChange={(e) => {
-                    const val = Math.max(1, Math.min(maxQuantity, parseInt(e.target.value) || 1));
-                    setSellQuantity(val);
+                    const raw = e.target.value;
+                    setSellQtyInputStr(raw);
+                    const parsed = parseInt(raw, 10);
+                    if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= maxQuantity) {
+                      setSellQuantity(parsed);
+                    }
+                  }}
+                  onBlur={() => {
+                    const clamped = Math.min(maxQuantity, Math.max(1, parseInt(sellQtyInputStr, 10) || 1));
+                    setSellQuantity(clamped);
+                    setSellQtyInputStr(String(clamped));
                   }}
                   onWheel={(e) => e.currentTarget.blur()}
                   className="tt-order-panel-qty-input"
@@ -10035,7 +10344,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 />
                 <button
                   type="button"
-                  onClick={() => setSellQuantity(Math.min(maxQuantity, sellQuantity + 1))}
+                  onClick={() => {
+                    const v = Math.min(maxQuantity, sellQuantity + 1);
+                    setSellQuantity(v);
+                    setSellQtyInputStr(String(v));
+                  }}
                   className="tt-order-panel-step-btn"
                 >
                   <Plus className="w-4 h-4" />
@@ -10048,7 +10361,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     <button
                       key={pct}
                       type="button"
-                      onClick={() => setSellQuantity(qty)}
+                      onClick={() => {
+                        setSellQuantity(qty);
+                        setSellQtyInputStr(String(qty));
+                      }}
                       className="tt-order-panel-qty-quick"
                     >
                       {Math.round(pct * 100)}%
@@ -10057,7 +10373,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 })}
                 <button
                   type="button"
-                  onClick={() => setSellQuantity(maxQuantity)}
+                  onClick={() => {
+                    setSellQuantity(maxQuantity);
+                    setSellQtyInputStr(String(maxQuantity));
+                  }}
                   className="tt-order-panel-qty-quick-max--sell"
                 >
                   {t.quickQtyMax || 'Max'}
@@ -10914,6 +11233,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           onTrade={() => {
             setShowMobileAssetPage(false);
             setShowPortfolioPanel(true);
+            setPortfolioTab('trades');
           }}
         />
       )}
@@ -10950,6 +11270,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             setShowMobileWatchlist(true);
           } else if (tab === 'portfolio') {
             setShowPortfolioPanel(true);
+            setPortfolioTab('trades');
             setShowNotificationsPanel(false);
             setShowFloatingChatPanel(false);
             setShowTradesPanel(false);

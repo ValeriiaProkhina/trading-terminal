@@ -73,6 +73,8 @@ interface MobileHomeMarketTabsProps {
   filter247?: boolean;
   /** Opens Trade / watchlist (existing home → terminal flow). */
   onViewMoreMarkets?: () => void;
+  /** Called whenever the user switches market tabs — used to pre-select the watchlist category. */
+  onCategoryChange?: (category: MobileHomeMarketTab) => void;
 }
 
 export function MobileHomeMarketTabs({
@@ -80,6 +82,7 @@ export function MobileHomeMarketTabs({
   onInstrumentClick,
   filter247 = false,
   onViewMoreMarkets,
+  onCategoryChange,
 }: MobileHomeMarketTabsProps) {
   const t = translations[language]?.trading || translations['en'].trading;
   const [active, setActive] = useState<MobileHomeMarketTab>('crypto');
@@ -99,9 +102,9 @@ export function MobileHomeMarketTabs({
       [
         { id: 'crypto' as const, label: t.categories?.crypto ?? 'Crypto' },
         { id: 'forex' as const, label: t.categories?.currencies ?? 'Forex' },
-        { id: 'commodity' as const, label: t.categories?.commodity ?? 'Commodities' },
         { id: 'stocks' as const, label: t.stocksCategory ?? 'Stocks' },
         { id: 'etf' as const, label: t.categoryEtf ?? 'ETF' },
+        { id: 'commodity' as const, label: t.categories?.commodity ?? 'Commodities' },
       ] as const,
     [t.categories?.crypto, t.categories?.currencies, t.categories?.commodity, t.stocksCategory, t.categoryEtf],
   );
@@ -115,6 +118,14 @@ export function MobileHomeMarketTabs({
     }
     const next = { left: btn.offsetLeft, width: btn.offsetWidth };
     setIndicator((prev) => (prev.left === next.left && prev.width === next.width ? prev : next));
+    const activeBtn = tabButtonRefs.current[active];
+    if (activeBtn) {
+      activeBtn.scrollIntoView({
+        behavior: 'instant',
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
   }, [active]);
 
   useLayoutEffect(() => {
@@ -189,6 +200,11 @@ export function MobileHomeMarketTabs({
     return () => controller.abort();
   }, [active, load]);
 
+  useEffect(() => {
+    onCategoryChange?.(active);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /** Stable key for all visible symbols (each gets a bars fetch, chunked). */
   const visibleSparklineKey = useMemo(() => {
     const visible = filter247 ? rows.filter((r) => r.is247) : rows;
@@ -255,7 +271,10 @@ export function MobileHomeMarketTabs({
                   if (el && tab.id === active) syncIndicator();
                 }}
                 type="button"
-                onClick={() => setActive(tab.id)}
+                onClick={() => {
+                  setActive(tab.id);
+                  onCategoryChange?.(tab.id);
+                }}
                 className={`shrink-0 rounded-lg px-2.5 py-2 text-[13px] font-medium outline-none transition-colors
                   active:scale-[var(--tt-press-scale,0.985)] active:opacity-90
                   focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)]
