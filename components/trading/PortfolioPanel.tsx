@@ -361,7 +361,8 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                                 <InstrumentLogo
                                   symbol={order.instrument_symbol}
                                   category={instruments.find((i) => i.name === order.instrument_symbol)?.category}
-                                  className="h-4 w-4"
+                                  letterBadgeVariant="marketList"
+                                  className="flex h-4 w-4 shrink-0 items-center justify-center text-[10px] leading-none"
                                   imgClassName="h-4 w-4 object-cover rounded-full"
                                 />
                                 {order.instrument_symbol}
@@ -415,7 +416,8 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                           <InstrumentLogo
                             symbol={instrument}
                             category={instrumentData?.category}
-                            className="h-5 w-5"
+                            letterBadgeVariant="marketList"
+                            className="flex h-5 w-5 shrink-0 items-center justify-center text-[10px] leading-none"
                             imgClassName="h-5 w-5 object-cover rounded-full"
                           />
                           <span className="font-semibold text-gray-900 dark:text-white">{instrument}</span>
@@ -604,7 +606,8 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
                             <InstrumentLogo
                               symbol={order.instrument_symbol}
                               category={instruments.find((i) => i.name === order.instrument_symbol)?.category}
-                              className="h-5 w-5"
+                              letterBadgeVariant="marketList"
+                              className="flex h-5 w-5 shrink-0 items-center justify-center text-[10px] leading-none"
                               imgClassName="h-5 w-5 object-cover rounded-full"
                             />
                             {order.instrument_symbol}

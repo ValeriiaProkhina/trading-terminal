@@ -6727,7 +6727,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               <InstrumentLogo
                                 symbol={instrument}
                                 category={instCategory}
-                                className="h-5 w-5"
+                                letterBadgeVariant="marketList"
+                                className="flex h-5 w-5 shrink-0 items-center justify-center text-[10px] leading-none"
                                 imgClassName="h-5 w-5 object-cover rounded-full"
                               />
                               <span className="tt-portfolio-instrument-title">{instrument}</span>
@@ -6976,7 +6977,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   <InstrumentLogo
                                     symbol={order.instrument_symbol}
                                     category={getCat(order.instrument_symbol)}
-                                    className="h-5 w-5"
+                                    letterBadgeVariant="marketList"
+                                    className="flex h-5 w-5 shrink-0 items-center justify-center text-[10px] leading-none"
                                     imgClassName="h-5 w-5 object-cover rounded-full"
                                   />
                                   {order.instrument_symbol}
@@ -7063,7 +7065,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 <InstrumentLogo
                                   symbol={order.instrument_symbol}
                                   category={instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category}
-                                  className="h-4 w-4"
+                                  letterBadgeVariant="marketList"
+                                  className="flex h-4 w-4 shrink-0 items-center justify-center text-[10px] leading-none"
                                   imgClassName="h-4 w-4 object-cover rounded-full"
                                 />
                                 {order.instrument_symbol}
@@ -10310,7 +10313,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               <InstrumentLogo
                                 symbol={order.instrument_symbol}
                                 category={instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category}
-                                className="h-4 w-4"
+                                letterBadgeVariant="marketList"
+                                className="flex h-4 w-4 shrink-0 items-center justify-center text-[10px] leading-none"
                                 imgClassName="h-4 w-4 object-cover rounded-full"
                               />
                               {order.instrument_symbol}

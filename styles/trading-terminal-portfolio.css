@@ -819,8 +819,7 @@
       md:text-[13px] md:font-semibold md:leading-snug md:tracking-tight md:text-gray-900 md:dark:text-gray-100;
   }
 
-  /** InstrumentLogo default letter fallback — align with portfolio surfaces.
-   *  Must win over Tailwind utilities on the same node (bg-gray-200, shadows). */
+  /** InstrumentLogo letter fallback inside portfolio shells — aligned surfaces. */
   .tt-portfolio-instrument-header .tt-instrument-logo-fallback-letter,
   .tt-portfolio-closed-symbol .tt-instrument-logo-fallback-letter,
   .tt-portfolio-pending-card .tt-instrument-logo-fallback-letter {
