@@ -50,5 +50,6 @@ export function goToTradingApp(): void {
     document.documentElement.classList.add('tt-terminal-mode');
   } catch (_) {}
 
-  window.location.hash = '#terminal';
+  window.history.replaceState(null, '', '/#terminal');
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
 }

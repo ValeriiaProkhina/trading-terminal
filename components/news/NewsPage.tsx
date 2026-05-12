@@ -20,12 +20,8 @@ function tabFromSearchParam(value: string | null): NewsTabId {
   return value === 'calendar' ? 'calendar' : 'market';
 }
 
-const CALENDAR_LOCALE: Record<Language, string> = {
-  en: 'en-US',
-  ru: 'ru-RU',
-  es: 'es-ES',
-  pl: 'pl-PL',
-};
+/** Economic calendar: neutral `gray-100` — fits marketing `bg-gray-50`, not terminal `--bg-surface`. */
+const NEWS_CALENDAR_PANEL_BG = '#f3f4f6';
 
 export type NewsPageTranslations = {
   breadcrumbNews: string;
@@ -85,9 +81,7 @@ export function NewsPage({
   useEffect(() => {
     if (activeTab !== 'calendar') return;
 
-    // Defer append: Strict Mode can unmount before external script runs; detached tag → parentNode null in _replaceScript.
     let cancelled = false;
-    let scriptEl: HTMLScriptElement | null = null;
     let failSafe = 0;
 
     const finishLoading = () => setCalendarWidgetLoading(false);
@@ -99,19 +93,27 @@ export function NewsPage({
 
       setCalendarWidgetLoading(true);
 
-      el.querySelector<HTMLScriptElement>('script[src*="embed-widget-events"]')?.remove();
-      el.querySelector('.tradingview-widget-container__widget')?.replaceChildren();
+      /* Full reset — same pattern as `MobileCalendarWidget` (avoids stale iframe / half-applied theme). */
+      el.innerHTML = '';
+
+      const widget = document.createElement('div');
+      widget.className = 'tradingview-widget-container__widget h-full w-full';
+      el.appendChild(widget);
+
+      const bg = NEWS_CALENDAR_PANEL_BG;
 
       const script = document.createElement('script');
-      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
+      script.src = `https://s3.tradingview.com/external-embedding/embed-widget-events.js?v=${Date.now()}`;
       script.async = true;
       script.type = 'text/javascript';
       script.innerHTML = JSON.stringify({
-        colorTheme: 'dark',
+        colorTheme: 'light',
         isTransparent: true,
+        backgroundColor: bg,
         width: '100%',
         height: '100%',
-        locale: CALENDAR_LOCALE[language] ?? 'en',
+        /** TV expects short codes (`en`, `ru`). `en-US`-style values can leave typography on the dark palette while `backgroundColor` applies. */
+        locale: language,
         importanceFilter: '0,1',
         currencyFilter: 'USD,EUR',
       });
@@ -120,7 +122,6 @@ export function NewsPage({
       script.addEventListener('error', finishLoading);
 
       el.appendChild(script);
-      scriptEl = script;
 
       failSafe = window.setTimeout(finishLoading, 10000);
     };
@@ -131,13 +132,9 @@ export function NewsPage({
       cancelled = true;
       window.clearTimeout(deferId);
       window.clearTimeout(failSafe);
-      if (scriptEl) {
-        scriptEl.removeEventListener('load', finishLoading);
-        scriptEl.removeEventListener('error', finishLoading);
-        scriptEl.remove();
-        scriptEl = null;
+      if (tvRef.current) {
+        tvRef.current.innerHTML = '';
       }
-      tvRef.current?.querySelector('.tradingview-widget-container__widget')?.replaceChildren();
     };
   }, [language, activeTab]);
 
@@ -330,14 +327,14 @@ export function NewsPage({
                   flex-col
                   overflow-hidden
                   rounded-2xl
-                  border border-black/[0.05]
-                  bg-[#0b0f14]
+                  border border-gray-200
+                  bg-gray-100
                   px-4 sm:px-6 md:px-8
-                  shadow-[0_8px_30px_rgba(0,0,0,0.04)]
+                  shadow-sm
                 "
               >
                 {/* header — fixed */}
-                <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#0b0f14] px-3 py-2">
+                <div className="flex shrink-0 items-center justify-between border-b border-gray-200/80 bg-gray-100 px-3 py-2">
 
                   <div className="flex items-center gap-2">
                     {/* TEMP: hidden — TradingView Economic Calendar widget provides importance / currency filters */}
@@ -350,15 +347,13 @@ export function NewsPage({
                 >
                   {calendarWidgetLoading ? (
                     <div
-                      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#0b0f14]/70"
+                      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-gray-100/85"
                       aria-hidden
                     >
-                      <Loader2 className="h-8 w-8 animate-spin text-white/45" />
+                      <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
                     </div>
                   ) : null}
-                  <div ref={tvRef} className="tradingview-widget-container h-full w-full">
-                    <div className="tradingview-widget-container__widget" />
-                  </div>
+                  <div ref={tvRef} className="tradingview-widget-container h-full w-full min-h-0" />
                 </div>
               </div>
 
