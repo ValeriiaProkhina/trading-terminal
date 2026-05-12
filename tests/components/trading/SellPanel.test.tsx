@@ -61,7 +61,7 @@ const createMockContext = (overrides: Record<string, any> = {}) => ({
   instruments: [makeInstrument()],
   orders: [makeOrder()],
   sellOrderId: 1,
-  sellQuantity: 5,
+  sellQuantity: '5',
   setSellQuantity: vi.fn(),
   setSellOrderId: vi.fn(),
   setShowSellPanel: vi.fn(),
@@ -149,16 +149,16 @@ describe('SellPanel', () => {
     const minusBtn = screen.getByTestId('icon-minus').closest('button')!;
     fireEvent.click(minusBtn);
     // sellQuantity = 5, Math.max(1, 5-1) = 4
-    expect(mockContext.setSellQuantity).toHaveBeenCalledWith(4);
+    expect(mockContext.setSellQuantity).toHaveBeenCalledWith('4');
   });
 
   it('should not go below 1 when minus button is clicked at quantity 1', () => {
-    const ctx = createMockContext({ sellQuantity: 1 });
+    const ctx = createMockContext({ sellQuantity: '1' });
     (useTradingContext as Mock).mockReturnValue(ctx);
     render(<SellPanel language="en" onClose={onClose} />);
     const minusBtn = screen.getByTestId('icon-minus').closest('button')!;
     fireEvent.click(minusBtn);
-    expect(ctx.setSellQuantity).toHaveBeenCalledWith(1);
+    expect(ctx.setSellQuantity).toHaveBeenCalledWith('1');
   });
 
   it('should call setSellQuantity with incremented value on plus click, respecting max', () => {
@@ -166,17 +166,17 @@ describe('SellPanel', () => {
     const plusBtn = screen.getByTestId('icon-plus').closest('button')!;
     fireEvent.click(plusBtn);
     // sellQuantity = 5, maxQuantity = 10, Math.min(10, 5+1) = 6
-    expect(mockContext.setSellQuantity).toHaveBeenCalledWith(6);
+    expect(mockContext.setSellQuantity).toHaveBeenCalledWith('6');
   });
 
   it('should not exceed maxQuantity when plus button is clicked at max', () => {
-    const ctx = createMockContext({ sellQuantity: 10 });
+    const ctx = createMockContext({ sellQuantity: '10' });
     (useTradingContext as Mock).mockReturnValue(ctx);
     render(<SellPanel language="en" onClose={onClose} />);
     const plusBtn = screen.getByTestId('icon-plus').closest('button')!;
     fireEvent.click(plusBtn);
     // sellQuantity = 10, maxQuantity = 10, Math.min(10, 11) = 10
-    expect(ctx.setSellQuantity).toHaveBeenCalledWith(10);
+    expect(ctx.setSellQuantity).toHaveBeenCalledWith('10');
   });
 
   // ---- Max quantity display ----
@@ -269,7 +269,7 @@ describe('SellPanel', () => {
       expect(mockContext.setBalance).toHaveBeenCalledWith(55000);
       expect(mockContext.setShowSellPanel).toHaveBeenCalledWith(false);
       expect(mockContext.setSellOrderId).toHaveBeenCalledWith(null);
-      expect(mockContext.setSellQuantity).toHaveBeenCalledWith(1);
+      expect(mockContext.setSellQuantity).toHaveBeenCalledWith('1');
       expect(mockContext.loadOrders).toHaveBeenCalledWith(true);
       expect(mockContext.loadClosedOrders).toHaveBeenCalled();
     });

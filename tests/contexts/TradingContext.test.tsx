@@ -131,11 +131,11 @@ describe('TradingContext', () => {
       expect(result.current.byInstrument).toEqual({});
     });
 
-    it('should have quantity as 4', () => {
+    it('should have quantity as "4"', () => {
       const { result } = renderHook(() => useTradingContext(), {
         wrapper: createWrapper(),
       });
-      expect(result.current.quantity).toBe(4);
+      expect(result.current.quantity).toBe('4');
     });
 
     it('should have leverage as 1', () => {
@@ -201,11 +201,11 @@ describe('TradingContext', () => {
       expect(result.current.sellOrderId).toBeNull();
     });
 
-    it('should have sellQuantity as 1', () => {
+    it('should have sellQuantity as "1"', () => {
       const { result } = renderHook(() => useTradingContext(), {
         wrapper: createWrapper(),
       });
-      expect(result.current.sellQuantity).toBe(1);
+      expect(result.current.sellQuantity).toBe('1');
     });
 
     it('should have sellPreview as null', () => {
@@ -575,10 +575,10 @@ describe('TradingContext', () => {
       });
 
       act(() => {
-        result.current.setQuantity(10);
+        result.current.setQuantity('10');
       });
 
-      expect(result.current.quantity).toBe(10);
+      expect(result.current.quantity).toBe('10');
     });
 
     it('should update leverage via setLeverage', () => {
@@ -715,10 +715,10 @@ describe('TradingContext', () => {
       });
 
       act(() => {
-        result.current.setSellQuantity(5);
+        result.current.setSellQuantity('5');
       });
 
-      expect(result.current.sellQuantity).toBe(5);
+      expect(result.current.sellQuantity).toBe('5');
     });
 
     it('should update sellPreview via setSellPreview', () => {
@@ -1137,14 +1137,14 @@ describe('TradingContext', () => {
 
       act(() => {
         result.current.setBalance(10000);
-        result.current.setQuantity(5);
+        result.current.setQuantity('5');
         result.current.setLeverage(10);
         result.current.setSelectedInstrument('XAU/USD');
         result.current.setShowOrderPanel(true);
       });
 
       expect(result.current.balance).toBe(10000);
-      expect(result.current.quantity).toBe(5);
+      expect(result.current.quantity).toBe('5');
       expect(result.current.leverage).toBe(10);
       expect(result.current.selectedInstrument).toBe('XAU/USD');
       expect(result.current.showOrderPanel).toBe(true);
@@ -1160,12 +1160,12 @@ describe('TradingContext', () => {
       });
 
       act(() => {
-        result.current.setQuantity(10);
+        result.current.setQuantity('10');
       });
 
       // Earlier state should be preserved
       expect(result.current.balance).toBe(5000);
-      expect(result.current.quantity).toBe(10);
+      expect(result.current.quantity).toBe('10');
     });
   });
 

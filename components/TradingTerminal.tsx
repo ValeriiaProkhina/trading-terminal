@@ -29,6 +29,18 @@ import { forceRepaint, forceRepaintAfterProfilePortalRemoved, forceDocumentEleme
 import { isDebugMobileTheme, logMobileThemeSnapshot } from '../utils/debugMobileTheme';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
+import { TradingQuantityStepRow } from './trading/TradingQuantityStepRow';
+import {
+  clampQuantityOnBlur,
+  decimalPlacesFromMinQuantity,
+  floorQuantityToStep,
+  formatQuantityDisplay,
+  formatQuantityStringFromNumber,
+  quantityStep,
+  quantityStringToFloat,
+  quantityStringToFloatForCalc,
+  roundToQuantityDecimals,
+} from '../utils/trading/quantityInput';
 import { MarketStatus, getMarketStatus } from './TradingTerminal/utils/marketStatus';
 import {
   TT_MOBILE_NAV_ACTIVE_BTN as activeBtn,
@@ -69,6 +81,10 @@ declare global {
 }
 
 /** Same-origin marketing paths — must match `App.tsx` `<Route>` (terminal uses `location.assign` → leaves `#terminal`). */
+
+/** Upper clamp for buy quantity inputs (aligned with previous int cap). */
+const BUY_QUANTITY_MAX = 999_999;
+
 const MAIN_SITE_PATH = {
   contacts: '/contacts',
   licenses: '/licenses',
@@ -1947,7 +1963,7 @@ function PortfolioOpenOrderRow({
     <tr className="tt-portfolio-tr">
       <td className="tt-portfolio-td">
         <button className="tt-portfolio-qty-badge" type="button">
-          +{(Number(order.quantity) || 0).toFixed(0)}
+          +{formatQuantityDisplay(order.quantity)}
         </button>
       </td>
       {leverageEnabled && <td className="tt-portfolio-td-muted">{(order.leverage ?? 1)}x</td>}
@@ -2031,7 +2047,7 @@ function PortfolioMobileTradeCard({
   const openPriceLabel = tCard.tableHeaders.openPrice;
   const currentPriceLabel = tCard.tableHeaders.currentPrice;
   const leverageLabel = tCard.tableHeaders.leverage || 'Leverage';
-  const qtyStr = (Number(order.quantity) || 0).toFixed(0);
+  const qtyStr = formatQuantityDisplay(order.quantity);
   const pctClass =
     orderChangePercent === 0
       ? 'tt-portfolio-chg-zero'
@@ -2343,8 +2359,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [orderPanelExiting, setOrderPanelExiting] = useState(false);
   const [showSellPanel, setShowSellPanel] = useState(false);
   const [sellOrderId, setSellOrderId] = useState<number | null>(null);
-  const [sellQuantity, setSellQuantity] = useState<number>(1);
-  const [sellQtyInputStr, setSellQtyInputStr] = useState<string>('1');
+  const [sellQuantity, setSellQuantity] = useState<string>('1');
   const sellPanelExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sellPanelExiting, setSellPanelExiting] = useState(false);
   const closeOrderPanel = useCallback((immediate?: boolean) => {
@@ -2376,8 +2391,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setShowSellPanel(false);
       setSellOrderId(null);
       setSellPanelExiting(false);
-      setSellQuantity(1);
-      setSellQtyInputStr('1');
+      setSellQuantity('1');
     };
     const instant =
       immediate ||
@@ -2470,8 +2484,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [liquidationAlerts, setLiquidationAlerts] = useState<{ id: number; free_margin: number; margin: number; message: string | null; created_at: string | null; resolved_at: string | null; active: boolean }[]>([]);
   const [activeAlertsCount, setActiveAlertsCount] = useState(0);
   const [, setOrderType] = useState<'buy' | 'sell'>('buy');
-  const [quantity, setQuantity] = useState<number>(4);
-  const [qtyInputStr, setQtyInputStr] = useState<string>('4');
+  const [quantity, setQuantity] = useState<string>('4');
   const [showAdvancedOrders, setShowAdvancedOrders] = useState(false);
   const [buyWhenPrice, setBuyWhenPrice] = useState(false);
   const [buyWhenPriceValue, setBuyWhenPriceValue] = useState<string>('');
@@ -2562,7 +2575,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     (async () => {
       try {
         const res = await fetch(
-          `${getServerUrl()}/api/orders/${sellOrderId}/sell-preview?quantity=${encodeURIComponent(sellQuantity)}`,
+          `${getServerUrl()}/api/orders/${sellOrderId}/sell-preview?quantity=${encodeURIComponent(
+            (() => {
+              const q = quantityStringToFloat(sellQuantity);
+              return Number.isFinite(q) ? String(q) : '0';
+            })(),
+          )}`,
           { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } }
         );
         if (cancelled) return;
@@ -5086,15 +5104,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const prevShowOrderPanelRef = useRef(false);
   useEffect(() => {
     const opened = showOrderPanel && !prevShowOrderPanelRef.current;
-    if (opened && selectedData?.minQuantity) {
-      const mq = selectedData.minQuantity;
-      setQuantity(mq);
-      setQtyInputStr(String(mq));
-    } else if (opened) {
-      setQtyInputStr(String(quantity));
+    if (opened && selectedData?.minQuantity != null) {
+      const mq = quantityStep(selectedData.minQuantity);
+      const decimals = decimalPlacesFromMinQuantity(mq);
+      setQuantity(formatQuantityStringFromNumber(mq, decimals));
     }
     prevShowOrderPanelRef.current = showOrderPanel;
-  }, [showOrderPanel, selectedData?.minQuantity, quantity]);
+  }, [showOrderPanel, selectedData?.minQuantity]);
 
   // Keyboard shortcuts: Escape to close panels/dialogs
   useEffect(() => {
@@ -7040,9 +7056,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   const symbol = order.instrument_symbol;
                                   if (symbol) setSelectedInstrument(symbol);
                                   setSellOrderId(order.id);
-                                  const initialSellQty = Math.min(order.quantity, 1);
-                                  setSellQuantity(initialSellQty);
-                                  setSellQtyInputStr(String(initialSellQty));
+                                  const instForSell = symbol
+                                    ? instruments.find((i: Instrument) => i.name === symbol)
+                                    : undefined;
+                                  const sellMin = quantityStep(instForSell?.minQuantity ?? 1);
+                                  const dec = decimalPlacesFromMinQuantity(sellMin);
+                                  const maxPos = Number(order.quantity) || 0;
+                                  const initialSellQtyNum = Math.min(maxPos, instForSell?.minQuantity ?? 1);
+                                  setSellQuantity(formatQuantityStringFromNumber(initialSellQtyNum, dec));
                                   setShowSellPanel(true);
                                   closeOrderPanel(true);
                                   setShowPortfolioPanel(false);
@@ -7203,7 +7224,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               )}
                               <span><span className="tt-portfolio-muted-k">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}</span>
                               <span><span className="tt-portfolio-muted-k">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}</span>
-                              <span><span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {qty.toFixed(0)}</span>
+                              <span><span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {formatQuantityDisplay(order.quantity ?? order.qty)}</span>
                               <span><span className="tt-portfolio-muted-k">{t.statusLabel || 'Status'}:</span> {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}</span>
                             </div>
                             {(order.trade_date != null || order.settle_date != null || order.exchange != null || order.commission != null || order.fees != null || order.exec_id != null) && (
@@ -7263,7 +7284,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 {order.instrument_symbol}
                               </div>
                               <div className="tt-portfolio-pending-detail">
-                                {t.qtyLabel || 'Qty'}: {Number(order.quantity).toFixed(0)} | {t.buyWhenPrice}: {order.buy_when_price != null ? formatPrice(Number(order.buy_when_price), instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category) : '—'}
+                                {t.qtyLabel || 'Qty'}: {formatQuantityDisplay(order.quantity)} | {t.buyWhenPrice}: {order.buy_when_price != null ? formatPrice(Number(order.buy_when_price), instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category) : '—'}
                               </div>
                             </div>
                             <button
@@ -8914,10 +8935,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
               {selectedData
                 ? (() => {
-                    const minQty = selectedData.minQuantity || 1;
+                    const minQty = quantityStep(selectedData.minQuantity ?? 1);
+                    const qtyDecimals = decimalPlacesFromMinQuantity(minQty);
+                    const qtyCalc = quantityStringToFloatForCalc(quantity);
                     const availableFM = freeMargin ?? 0;
                     const orderCost = Number.isFinite(selectedPriceNum)
-                      ? (selectedPriceNum * quantity) / (leverageEnabled ? leverage : 1)
+                      ? (selectedPriceNum * qtyCalc) / (leverageEnabled ? leverage : 1)
                       : 0;
                     const isInsufficientFunds =
                       Number.isFinite(orderCost) && orderCost > 0 && orderCost > availableFM;
@@ -8928,71 +8951,37 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             <label className="tt-mobile-trade-inline__qty-label" htmlFor="tt-mobile-trade-qty-input">
                               {t.quantity}
                             </label>
-                            {minQty > 1 && (
+                            {Math.abs(minQty - 1) > 1e-9 && (
                               <span className="tt-mobile-trade-inline__qty-hint">
                                 {t.minQuantityLabel || 'Min:'} {minQty}
                               </span>
                             )}
                           </div>
-                          <div className="tt-order-panel-row-flex">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const v = Math.max(minQty, quantity - 1);
-                                setQuantity(v);
-                                setQtyInputStr(String(v));
-                              }}
-                              className="tt-order-panel-step-btn"
-                            >
-                              <Minus className="w-4 h-4" />
-                            </button>
-                            <input
-                              id="tt-mobile-trade-qty-input"
-                              type="number"
-                              value={qtyInputStr}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                setQtyInputStr(raw);
-                                const parsed = parseInt(raw, 10);
-                                if (!Number.isNaN(parsed) && parsed >= minQty && parsed <= 999999) {
-                                  setQuantity(parsed);
-                                }
-                              }}
-                              onBlur={() => {
-                                const clamped = Math.min(999999, Math.max(minQty, parseInt(qtyInputStr, 10) || minQty));
-                                setQuantity(clamped);
-                                setQtyInputStr(String(clamped));
-                              }}
-                              onWheel={(e) => e.currentTarget.blur()}
-                              className="tt-order-panel-qty-input"
-                              min={minQty}
-                              max={999999}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const v = Math.min(999999, quantity + 1);
-                                setQuantity(v);
-                                setQtyInputStr(String(v));
-                              }}
-                              className="tt-order-panel-step-btn"
-                            >
-                              <Plus className="w-4 h-4" />
-                            </button>
-                          </div>
+                          <TradingQuantityStepRow
+                            id="tt-mobile-trade-qty-input"
+                            value={quantity}
+                            onChange={setQuantity}
+                            minQuantity={minQty}
+                            maxQuantity={BUY_QUANTITY_MAX}
+                          />
                           <div className="tt-order-panel-quick-row">
                             {[5, 10, 50].map((mult) => (
                               <button
                                 key={mult}
                                 type="button"
                                 onClick={() => {
-                                  const v = Math.min(999999, minQty * mult);
-                                  setQuantity(v);
-                                  setQtyInputStr(String(v));
+                                  const v = Math.min(
+                                    BUY_QUANTITY_MAX,
+                                    roundToQuantityDecimals(minQty * mult, qtyDecimals),
+                                  );
+                                  setQuantity(formatQuantityStringFromNumber(v, qtyDecimals));
                                 }}
                                 className="tt-order-panel-qty-quick"
                               >
-                                {minQty * mult}
+                                {formatQuantityStringFromNumber(
+                                  Math.min(BUY_QUANTITY_MAX, roundToQuantityDecimals(minQty * mult, qtyDecimals)),
+                                  qtyDecimals,
+                                )}
                               </button>
                             ))}
                             <button
@@ -9000,10 +8989,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               onClick={() => {
                                 if (Number.isFinite(selectedPriceNum) && selectedPriceNum > 0 && availableFM > 0) {
                                   const effectiveLev = leverageEnabled ? leverage : 1;
-                                  const maxQ = Math.floor((availableFM * effectiveLev) / selectedPriceNum);
-                                  const v = Math.max(minQty, Math.min(999999, maxQ));
-                                  setQuantity(v);
-                                  setQtyInputStr(String(v));
+                                  const rawMax = (availableFM * effectiveLev) / selectedPriceNum;
+                                  const v = floorQuantityToStep(rawMax, minQty, qtyDecimals, minQty);
+                                  const capped = Math.min(BUY_QUANTITY_MAX, v);
+                                  setQuantity(formatQuantityStringFromNumber(capped, qtyDecimals));
                                 }
                               }}
                               className="tt-order-panel-qty-quick-max"
@@ -9036,7 +9025,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             <span className="tt-mobile-trade-inline__info-label">{t.value}</span>
                             <span className="tt-mobile-trade-inline__info-value">
                               {Number.isFinite(selectedPriceNum)
-                                ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}`
+                                ? `$${formatPrice(selectedPriceNum * qtyCalc, selectedData?.category)}`
                                 : '—'}
                             </span>
                           </div>
@@ -9509,7 +9498,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       {/* Order Placement Panel - Right Side */}
       {showOrderPanel && selectedData && (() => {
-        const orderCost = Number.isFinite(selectedPriceNum) ? (selectedPriceNum * quantity) / (leverageEnabled ? leverage : 1) : 0;
+        const minQty = quantityStep(selectedData.minQuantity ?? 1);
+        const qtyDecimals = decimalPlacesFromMinQuantity(minQty);
+        const qtyCalc = quantityStringToFloatForCalc(quantity);
+        const orderCost = Number.isFinite(selectedPriceNum) ? (selectedPriceNum * qtyCalc) / (leverageEnabled ? leverage : 1) : 0;
         const availableFM = freeMargin ?? 0;
         const isInsufficientFunds = Number.isFinite(orderCost) && orderCost > 0 && orderCost > availableFM;
         const isMarketClosed = !(selectedData.marketStatus?.isOpen ?? getMarketStatus(selectedData.category, selectedData.exchange).isOpen);
@@ -9517,7 +9509,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         const tpNum = takeProfit && takeProfitValue ? parseFloat(takeProfitValue) : NaN;
         const slWarning = Number.isFinite(slNum) && Number.isFinite(selectedPriceNum) && slNum >= selectedPriceNum;
         const tpWarning = Number.isFinite(tpNum) && Number.isFinite(selectedPriceNum) && tpNum <= selectedPriceNum;
-        const minQty = selectedData.minQuantity || 1;
         return createPortal(
         <>
           <button
@@ -9590,76 +9581,44 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <label className="tt-order-panel-label">
                 {t.quantity}
               </label>
-              {minQty > 1 && (
+              {Math.abs(minQty - 1) > 1e-9 && (
                 <span className="tt-order-panel-hint">{t.minQuantityLabel || 'Min:'} {minQty}</span>
               )}
             </div>
-            <div className="tt-order-panel-row-flex">
-              <button
-                onClick={() => {
-                  const v = Math.max(minQty, quantity - 1);
-                  setQuantity(v);
-                  setQtyInputStr(String(v));
-                }}
-                className="tt-order-panel-step-btn"
-              >
-                <Minus className="w-4 h-4" />
-              </button>
-              <input
-                type="number"
-                value={qtyInputStr}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  setQtyInputStr(raw);
-                  const parsed = parseInt(raw, 10);
-                  if (!Number.isNaN(parsed) && parsed >= minQty && parsed <= 999999) {
-                    setQuantity(parsed);
-                  }
-                }}
-                onBlur={() => {
-                  const clamped = Math.min(999999, Math.max(minQty, parseInt(qtyInputStr, 10) || minQty));
-                  setQuantity(clamped);
-                  setQtyInputStr(String(clamped));
-                }}
-                onWheel={(e) => e.currentTarget.blur()}
-                className="tt-order-panel-qty-input"
-                min={minQty}
-                max="999999"
-              />
-              <button
-                onClick={() => {
-                  const v = Math.min(999999, quantity + 1);
-                  setQuantity(v);
-                  setQtyInputStr(String(v));
-                }}
-                className="tt-order-panel-step-btn"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-            </div>
+            <TradingQuantityStepRow
+              value={quantity}
+              onChange={setQuantity}
+              minQuantity={minQty}
+              maxQuantity={BUY_QUANTITY_MAX}
+            />
             {/* Quick quantity buttons */}
             <div className="tt-order-panel-quick-row">
               {[5, 10, 50].map((mult) => (
                 <button
                   key={mult}
                   onClick={() => {
-                    const v = Math.min(999999, minQty * mult);
-                    setQuantity(v);
-                    setQtyInputStr(String(v));
+                    const v = Math.min(
+                      BUY_QUANTITY_MAX,
+                      roundToQuantityDecimals(minQty * mult, qtyDecimals),
+                    );
+                    setQuantity(formatQuantityStringFromNumber(v, qtyDecimals));
                   }}
                   className="tt-order-panel-qty-quick"
                 >
-                  {minQty * mult}
+                  {formatQuantityStringFromNumber(
+                    Math.min(BUY_QUANTITY_MAX, roundToQuantityDecimals(minQty * mult, qtyDecimals)),
+                    qtyDecimals,
+                  )}
                 </button>
               ))}
               <button
                 onClick={() => {
                   if (Number.isFinite(selectedPriceNum) && selectedPriceNum > 0 && availableFM > 0) {
                     const effectiveLev = leverageEnabled ? leverage : 1;
-                    const maxQ = Math.floor((availableFM * effectiveLev) / selectedPriceNum);
-                    const v = Math.max(minQty, Math.min(999999, maxQ));
-                    setQuantity(v);
-                    setQtyInputStr(String(v));
+                    const rawMax = (availableFM * effectiveLev) / selectedPriceNum;
+                    const v = floorQuantityToStep(rawMax, minQty, qtyDecimals, minQty);
+                    const capped = Math.min(BUY_QUANTITY_MAX, v);
+                    setQuantity(formatQuantityStringFromNumber(capped, qtyDecimals));
                   }
                 }}
                 className="tt-order-panel-qty-quick-max"
@@ -9692,13 +9651,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             <div className="tt-order-panel-fin-row">
               <span className="tt-order-panel-fin-label">{t.value}</span>
               <span className="tt-order-panel-fin-value">
-                {Number.isFinite(selectedPriceNum) ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}` : '—'}
+                {Number.isFinite(selectedPriceNum) ? `$${formatPrice(selectedPriceNum * qtyCalc, selectedData?.category)}` : '—'}
               </span>
             </div>
             {leverage > 1 && (
               <div className="tt-order-panel-fin-row-sm">
                 <span>{t.marginWithLeverage || 'Margin'} ({leverage}x)</span>
-                <span>{Number.isFinite(selectedPriceNum) ? `$${formatPrice((selectedPriceNum * quantity) / leverage, selectedData?.category)}` : '—'}</span>
+                <span>{Number.isFinite(selectedPriceNum) ? `$${formatPrice((selectedPriceNum * qtyCalc) / leverage, selectedData?.category)}` : '—'}</span>
               </div>
             )}
           </div>
@@ -9709,7 +9668,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             <div className="tt-order-panel-fin-row">
               <span className="tt-order-panel-fin-label">{t.value}</span>
               <span className="tt-order-panel-fin-value">
-                {Number.isFinite(selectedPriceNum) ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}` : '—'}
+                {Number.isFinite(selectedPriceNum) ? `$${formatPrice(selectedPriceNum * qtyCalc, selectedData?.category)}` : '—'}
               </span>
             </div>
           </div>
@@ -9844,7 +9803,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <div className="tt-order-panel-est-row">
                   <span className="tt-order-panel-est-label">{t.estProfit || 'Est. Profit'}</span>
                   <span className="tt-order-panel-est-profit">
-                    +${((tpNum - selectedPriceNum) * quantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    +${((tpNum - selectedPriceNum) * qtyCalc).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               )}
@@ -9852,7 +9811,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <div className="tt-order-panel-est-row">
                   <span className="tt-order-panel-est-label">{t.estLoss || 'Est. Loss'}</span>
                   <span className="tt-order-panel-est-loss">
-                    -${((selectedPriceNum - slNum) * quantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    -${((selectedPriceNum - slNum) * qtyCalc).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               )}
@@ -9899,8 +9858,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         createPortal(
           (() => {
             const availableFM = freeMargin ?? 0;
+            const qtyCalcQB = quantityStringToFloatForCalc(quantity);
             const orderCost = Number.isFinite(selectedPriceNum)
-              ? (selectedPriceNum * quantity) / (leverageEnabled ? leverage : 1)
+              ? (selectedPriceNum * qtyCalcQB) / (leverageEnabled ? leverage : 1)
               : 0;
             const isInsufficientFundsQB =
               Number.isFinite(orderCost) && orderCost > 0 && orderCost > availableFM;
@@ -9957,7 +9917,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         <span className="tt-mobile-quick-trade-stat-label">{t.value}</span>
                         <span className="tt-mobile-quick-trade-stat-value">
                           {Number.isFinite(selectedPriceNum)
-                            ? `$${formatPrice(selectedPriceNum * quantity, selectedData?.category)}`
+                            ? `$${formatPrice(selectedPriceNum * qtyCalcQB, selectedData?.category)}`
                             : '—'}
                         </span>
                       </div>
@@ -10022,8 +9982,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         selectedData &&
         createPortal(
           (() => {
+            const qtyCalcConfirm = quantityStringToFloatForCalc(quantity);
             const orderCost = Number.isFinite(selectedPriceNum)
-              ? (selectedPriceNum * quantity) / (leverageEnabled ? leverage : 1)
+              ? (selectedPriceNum * qtyCalcConfirm) / (leverageEnabled ? leverage : 1)
               : 0;
             return (
               <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setShowOrderConfirm(false)}>
@@ -10101,11 +10062,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             return;
                           }
 
+                          const qtyNum = quantityStringToFloat(quantity);
+                          if (!Number.isFinite(qtyNum)) {
+                            toast.error(t.orderError || 'Order error', {
+                              description: t.unknownError || 'Invalid quantity',
+                              duration: 4000,
+                            });
+                            return;
+                          }
+
                           setIsPlacingOrder(true);
 
                           const orderData = {
                             instrument: selectedData.name,
-                            quantity: quantity,
+                            quantity: qtyNum,
                             price: orderPrice,
                             leverage: leverage,
                             buy_when_price: buyWhenPrice && buyWhenPriceValue ? buyWhenPriceValue : null,
@@ -10169,8 +10139,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           setShowOrderConfirm(false);
                           closeOrderPanel(!showOrderPanelRef.current);
 
-                          setQuantity(selectedData?.minQuantity || 1);
-                          setQtyInputStr(String(selectedData?.minQuantity || 1));
+                          const mq = quantityStep(selectedData?.minQuantity ?? 1);
+                          const dec = decimalPlacesFromMinQuantity(mq);
+                          setQuantity(formatQuantityStringFromNumber(mq, dec));
                           setLeverage(1);
                           setBuyWhenPrice(false);
                           setBuyWhenPriceValue('');
@@ -10217,14 +10188,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           : (selectedData && selectedData.name === orderToSell.instrument_symbol ? selectedData.sellPrice : null);
         const currentPrice = currentPriceSrc != null && currentPriceSrc !== '' ? parseFloat(String(currentPriceSrc)) : parseFloat(String(orderToSell.price || 0));
         const entryPriceNum = typeof orderToSell.price === 'number' ? orderToSell.price : parseFloat(String(orderToSell.price || 0));
-        const maxQuantity = orderToSell.quantity;
+        const maxQuantity = Number(orderToSell.quantity) || 0;
+        const sellMinQty = quantityStep(instrumentData?.minQuantity ?? 1);
+        const sellQtyDecimals = decimalPlacesFromMinQuantity(sellMinQty);
+        const sellQtyCalc = quantityStringToFloatForCalc(sellQuantity);
+        const maxQtyDisplayStr = formatQuantityStringFromNumber(maxQuantity, sellQtyDecimals);
         const isSellOrder = (orderToSell.order_type || '').toLowerCase() === 'sell';
         // Estimated P/L считаем по текущей цене и цене входа (бэкенд иногда возвращает 0)
         const estimatedPlLocal = Number.isFinite(currentPrice) && Number.isFinite(entryPriceNum)
-          ? (isSellOrder ? (entryPriceNum - currentPrice) : (currentPrice - entryPriceNum)) * sellQuantity
+          ? (isSellOrder ? (entryPriceNum - currentPrice) : (currentPrice - entryPriceNum)) * sellQtyCalc
           : null;
-        const estimatedPlPctLocal = Number.isFinite(entryPriceNum) && entryPriceNum !== 0 && estimatedPlLocal != null
-          ? (estimatedPlLocal / (entryPriceNum * sellQuantity)) * 100
+        const estimatedPlPctLocal = Number.isFinite(entryPriceNum) && entryPriceNum !== 0 && estimatedPlLocal != null && sellQtyCalc > 0
+          ? (estimatedPlLocal / (entryPriceNum * sellQtyCalc)) * 100
           : null;
         const displayPl = estimatedPlLocal != null ? estimatedPlLocal : (sellPreview?.estimated_pl ?? null);
         const displayPlPct = estimatedPlPctLocal != null ? estimatedPlPctLocal : (sellPreview?.estimated_pl_pct ?? null);
@@ -10308,63 +10283,26 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 <label className="tt-order-panel-label mb-0">
                   {t.quantity}
                 </label>
+                {Math.abs(sellMinQty - 1) > 1e-9 && (
+                  <span className="tt-order-panel-hint">{t.minQuantityLabel || 'Min:'} {sellMinQty}</span>
+                )}
               </div>
-              <div className="tt-order-panel-row-flex">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const v = Math.max(1, sellQuantity - 1);
-                    setSellQuantity(v);
-                    setSellQtyInputStr(String(v));
-                  }}
-                  className="tt-order-panel-step-btn"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <input
-                  type="number"
-                  value={sellQtyInputStr}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setSellQtyInputStr(raw);
-                    const parsed = parseInt(raw, 10);
-                    if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= maxQuantity) {
-                      setSellQuantity(parsed);
-                    }
-                  }}
-                  onBlur={() => {
-                    const clamped = Math.min(maxQuantity, Math.max(1, parseInt(sellQtyInputStr, 10) || 1));
-                    setSellQuantity(clamped);
-                    setSellQtyInputStr(String(clamped));
-                  }}
-                  onWheel={(e) => e.currentTarget.blur()}
-                  className="tt-order-panel-qty-input"
-                  min="1"
-                  max={maxQuantity}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const v = Math.min(maxQuantity, sellQuantity + 1);
-                    setSellQuantity(v);
-                    setSellQtyInputStr(String(v));
-                  }}
-                  className="tt-order-panel-step-btn"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
+              <TradingQuantityStepRow
+                value={sellQuantity}
+                onChange={setSellQuantity}
+                minQuantity={sellMinQty}
+                maxQuantity={maxQuantity}
+              />
               <div className="tt-order-panel-quick-row">
-                {maxQuantity > 1 && [0.25, 0.5, 0.75].map((pct) => {
-                  const qty = Math.max(1, Math.floor(maxQuantity * pct));
+                {maxQuantity > sellMinQty && [0.25, 0.5, 0.75].map((pct) => {
+                  const raw = Math.max(sellMinQty, Math.min(maxQuantity, maxQuantity * pct));
+                  const q = roundToQuantityDecimals(raw, sellQtyDecimals);
+                  const str = formatQuantityStringFromNumber(Math.min(maxQuantity, Math.max(sellMinQty, q)), sellQtyDecimals);
                   return (
                     <button
                       key={pct}
                       type="button"
-                      onClick={() => {
-                        setSellQuantity(qty);
-                        setSellQtyInputStr(String(qty));
-                      }}
+                      onClick={() => setSellQuantity(str)}
                       className="tt-order-panel-qty-quick"
                     >
                       {Math.round(pct * 100)}%
@@ -10373,10 +10311,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 })}
                 <button
                   type="button"
-                  onClick={() => {
-                    setSellQuantity(maxQuantity);
-                    setSellQtyInputStr(String(maxQuantity));
-                  }}
+                  onClick={() => setSellQuantity(maxQtyDisplayStr)}
                   className="tt-order-panel-qty-quick-max--sell"
                 >
                   {t.quickQtyMax || 'Max'}
@@ -10389,7 +10324,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <div className="tt-order-panel-fin-row">
                 <span className="tt-order-panel-fin-label">{t.value}</span>
                 <span className="tt-order-panel-fin-value">
-                  ${formatPrice(currentPrice * sellQuantity, instrumentData?.category)}
+                  ${formatPrice(currentPrice * sellQtyCalc, instrumentData?.category)}
                 </span>
               </div>
               <div className="tt-order-panel-fin-row">
@@ -10425,7 +10360,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 onClick={() => setShowSellConfirm(true)}
                 className="tt-order-panel-sell-submit"
               >
-                {isClosingOrder ? (t.closingOrder || 'Closing order...') : `${t.sell} ${sellQuantity.toFixed(0)}`}
+                {isClosingOrder
+                  ? (t.closingOrder || 'Closing order...')
+                  : `${t.sell} ${clampQuantityOnBlur(sellQuantity, sellMinQty, maxQuantity, sellQtyDecimals)}`}
               </button>
               {isSellMarketClosed && (
                 <p className="tt-order-panel-foot-msg">{t.marketClosedCannotTrade || 'Trading is unavailable while the exchange is closed'}</p>
@@ -10490,13 +10427,23 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                           setIsClosingOrder(true);
 
+                          const sellQtyNum = quantityStringToFloat(sellQuantity);
+                          if (!Number.isFinite(sellQtyNum)) {
+                            setIsClosingOrder(false);
+                            toast.error(t.orderError || 'Order error', {
+                              description: t.unknownError || 'Invalid quantity',
+                              duration: 4000,
+                            });
+                            return;
+                          }
+
                           const response = await fetch(`${serverUrl}/api/orders/${sellOrderId}/sell`, {
                             method: 'POST',
                             headers: {
                               'Authorization': `Bearer ${token}`,
                               'Content-Type': 'application/json',
                             },
-                            body: JSON.stringify({ quantity: sellQuantity }),
+                            body: JSON.stringify({ quantity: sellQtyNum }),
                           });
 
                           const result = await response.json();
@@ -10641,7 +10588,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             <span className="text-yellow-600 dark:text-yellow-400 ml-2">{t.pendingLabel || 'Pending'}</span>
                           </div>
                           <div className="text-gray-600 dark:text-gray-400 mt-1">
-                            {t.qtyLabel || 'Qty'}: {order.quantity.toFixed(0)} | {t.buyWhenLabel || 'Buy when'}: {order.buy_when_price != null ? formatPrice(Number(order.buy_when_price), instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category) : 'N/A'}
+                            {t.qtyLabel || 'Qty'}: {formatQuantityDisplay(order.quantity)} | {t.buyWhenLabel || 'Buy when'}: {order.buy_when_price != null ? formatPrice(Number(order.buy_when_price), instruments.find((i: Instrument) => i.name === order.instrument_symbol)?.category) : 'N/A'}
                           </div>
                         </div>
                         <button
@@ -10666,7 +10613,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                     <div className="col-span-2">
                       <button className="px-2 py-1 bg-blue-500 dark:bg-blue-600 text-white text-xs rounded font-semibold">
-                        +{order.quantity.toFixed(0)}
+                        +{formatQuantityDisplay(order.quantity)}
                       </button>
                     </div>
                     <div className="col-span-3 text-sm text-gray-700 dark:text-gray-300">
@@ -10707,7 +10654,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                     <div className="tt-order-dialog-row">
                       <span className="tt-order-dialog-label">{t.orderQuantity || 'Quantity'}</span>
-                      <span className="tt-order-dialog-value">{orderToClose.quantity.toFixed(0)}</span>
+                      <span className="tt-order-dialog-value">{formatQuantityDisplay(orderToClose.quantity)}</span>
                     </div>
                     <div className="tt-order-dialog-row">
                       <span className="tt-order-dialog-label">{t.priceCol || 'Price'}</span>

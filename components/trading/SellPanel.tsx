@@ -1,11 +1,21 @@
 import React from 'react';
-import { X, Minus, Plus } from 'lucide-react';
+import { X } from 'lucide-react';
 import { translations } from '../../translations';
 import { Language } from '../../App';
 import { useTradingContext } from '../../contexts/TradingContext';
 import { getServerUrl } from '../../config';
 import { toast } from 'sonner';
 import { InstrumentLogo } from './InstrumentLogo';
+import { TradingQuantityStepRow } from './TradingQuantityStepRow';
+import {
+  clampQuantityOnBlur,
+  decimalPlacesFromMinQuantity,
+  formatQuantityStringFromNumber,
+  quantityStep,
+  quantityStringToFloat,
+  quantityStringToFloatForCalc,
+  roundToQuantityDecimals,
+} from '../../utils/trading/quantityInput';
 
 interface SellPanelProps {
   language: Language;
@@ -28,34 +38,38 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
     sellPreview,
     loadingSellPreview,
   } = useTradingContext();
-  
+
   if (!sellOrderId) return null;
-  
+
   const orderToSell = orders.find((o: any) => o.id === sellOrderId);
   if (!orderToSell) return null;
   const sellCategory = instruments.find((i) => i.name === orderToSell.instrument_symbol)?.category;
-  
+
   const instrumentData = instruments.find(i => i.name === orderToSell.instrument_symbol);
   const priceFromInstrument = instrumentData ? parseFloat(instrumentData.sellPrice) : NaN;
   const currentPrice = Number.isFinite(priceFromInstrument) ? priceFromInstrument : (orderToSell.current_price ?? orderToSell.price ?? NaN);
   const hasPrice = Number.isFinite(currentPrice);
   const currentPriceStr = hasPrice ? `$${currentPrice.toFixed(2)}` : '—';
-  const maxQuantity = orderToSell.quantity;
+  const maxQuantity = Number(orderToSell.quantity) || 0;
+  const sellMinQty = quantityStep(instrumentData?.minQuantity ?? 1);
+  const decimals = decimalPlacesFromMinQuantity(sellMinQty);
+  const qtyCalc = quantityStringToFloatForCalc(sellQuantity);
+
   const entryPriceNum = typeof orderToSell.price === 'number' ? orderToSell.price : parseFloat(String(orderToSell.price || 0));
   const estimatedPlLocal = Number.isFinite(currentPrice) && Number.isFinite(entryPriceNum)
-    ? (currentPrice - entryPriceNum) * sellQuantity
+    ? (currentPrice - entryPriceNum) * qtyCalc
     : null;
-  const estimatedPlPctLocal = Number.isFinite(entryPriceNum) && entryPriceNum !== 0 && estimatedPlLocal != null
-    ? (estimatedPlLocal / (entryPriceNum * sellQuantity)) * 100
+  const estimatedPlPctLocal = Number.isFinite(entryPriceNum) && entryPriceNum !== 0 && estimatedPlLocal != null && qtyCalc > 0
+    ? (estimatedPlLocal / (entryPriceNum * qtyCalc)) * 100
     : null;
   const displayPl = estimatedPlLocal != null ? estimatedPlLocal : (sellPreview?.estimated_pl ?? null);
   const displayPlPct = estimatedPlPctLocal != null ? estimatedPlPctLocal : (sellPreview?.estimated_pl_pct ?? null);
-  
+
   const handleSell = async () => {
     try {
       const serverUrl = getServerUrl();
       const token = localStorage.getItem('auth_token');
-      
+
       if (!token) {
         toast.error(t.authError, {
           description: t.notAuthorized,
@@ -63,7 +77,16 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
         });
         return;
       }
-      
+
+      const qtyNum = quantityStringToFloat(sellQuantity);
+      if (!Number.isFinite(qtyNum)) {
+        toast.error(t.orderError, {
+          description: t.unknownError,
+          duration: 5000,
+        });
+        return;
+      }
+
       const response = await fetch(`${serverUrl}/api/orders/${sellOrderId}/sell`, {
         method: 'POST',
         headers: {
@@ -71,12 +94,12 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          quantity: sellQuantity
+          quantity: qtyNum
         }),
       });
-      
+
       const result = await response.json();
-      
+
       if (!response.ok) {
         const errorMsg = result.error || 'Unknown error';
         toast.error(t.orderError, {
@@ -85,23 +108,21 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
         });
         return;
       }
-      
+
       if (result.new_balance !== undefined) {
         setBalance(result.new_balance);
       }
-      
-      // Уведомление создается на бэкенде
-      // Отправляем событие для обновления уведомлений в главном компоненте
+
       window.dispatchEvent(new CustomEvent('reloadNotifications'));
-      
+
       setShowSellPanel(false);
       setSellOrderId(null);
-      setSellQuantity(1);
-      
+      setSellQuantity('1');
+
       loadOrders(true);
       loadClosedOrders();
       window.dispatchEvent(new CustomEvent('reloadAlerts'));
-      
+
     } catch (error: any) {
       if (import.meta.env.DEV) console.error('Error selling order:', error);
       toast.error(t.orderError, {
@@ -110,7 +131,9 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
       });
     }
   };
-  
+
+  const maxQtyStr = formatQuantityStringFromNumber(maxQuantity, decimals);
+
   return (
     <div className="w-96 bg-white dark:bg-base border-l border-gray-200 dark:border-gray-700 flex flex-col h-dvh overflow-y-auto">
       <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
@@ -145,38 +168,51 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
       </div>
 
       <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-          {t.quantity}
-        </label>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            {t.quantity}
+          </label>
+          {Math.abs(sellMinQty - 1) > 1e-9 && (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {t.minQuantityLabel || 'Min:'} {sellMinQty}
+            </span>
+          )}
+        </div>
+        <TradingQuantityStepRow
+          value={sellQuantity}
+          onChange={setSellQuantity}
+          minQuantity={sellMinQty}
+          maxQuantity={maxQuantity}
+          minusButtonClassName="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
+          plusButtonClassName="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
+          inputClassName="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-center bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+        />
+        <div className="flex flex-wrap gap-2 mt-2">
+          {maxQuantity > sellMinQty && [0.25, 0.5, 0.75].map((pct) => {
+            const raw = Math.max(sellMinQty, Math.min(maxQuantity, maxQuantity * pct));
+            const q = roundToQuantityDecimals(raw, decimals);
+            const str = formatQuantityStringFromNumber(Math.min(maxQuantity, Math.max(sellMinQty, q)), decimals);
+            return (
+              <button
+                key={pct}
+                type="button"
+                onClick={() => setSellQuantity(str)}
+                className="flex-1 min-w-[4rem] py-1.5 px-2 text-xs rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
+              >
+                {Math.round(pct * 100)}%
+              </button>
+            );
+          })}
           <button
-            onClick={() => setSellQuantity(Math.max(1, sellQuantity - 1))}
-            className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
-            aria-label="Decrease quantity"
+            type="button"
+            onClick={() => setSellQuantity(maxQtyStr)}
+            className="flex-1 min-w-[4rem] py-1.5 px-2 text-xs rounded border border-gray-300 dark:border-gray-600 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
           >
-            <Minus className="w-4 h-4" />
-          </button>
-          <input
-            type="number"
-            value={sellQuantity}
-            onChange={(e) => {
-              const val = Math.max(1, Math.min(maxQuantity, parseInt(e.target.value) || 1));
-              setSellQuantity(val);
-            }}
-            className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-center bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            min="1"
-            max={maxQuantity}
-          />
-          <button
-            onClick={() => setSellQuantity(Math.min(maxQuantity, sellQuantity + 1))}
-            className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
-            aria-label="Increase quantity"
-          >
-            <Plus className="w-4 h-4" />
+            {t.quickQtyMax || 'Max'}
           </button>
         </div>
         <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          Max: {maxQuantity.toFixed(0)}
+          Max: {maxQtyStr}
         </div>
       </div>
 
@@ -184,7 +220,7 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
         <div className="flex justify-between">
           <span className="text-sm text-gray-600 dark:text-gray-400">{t.value}</span>
           <span className="text-sm font-semibold text-gray-900 dark:text-white">
-            {hasPrice ? `$${(currentPrice * sellQuantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
+            {hasPrice ? `$${(currentPrice * qtyCalc).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
           </span>
         </div>
         <div className="flex justify-between">
@@ -209,7 +245,7 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
           onClick={handleSell}
           className="w-full py-3 px-4 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition-colors"
         >
-          {t.sell} {sellQuantity.toFixed(0)}
+          {t.sell} {clampQuantityOnBlur(sellQuantity, sellMinQty, maxQuantity, decimals)}
         </button>
       </div>
     </div>

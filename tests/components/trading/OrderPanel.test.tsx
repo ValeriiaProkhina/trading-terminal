@@ -52,7 +52,7 @@ const makeInstrument = (overrides: Record<string, any> = {}) => ({
 const createMockContext = (overrides: Record<string, any> = {}) => ({
   instruments: [makeInstrument()],
   selectedInstrument: 'BTC/USD',
-  quantity: 4,
+  quantity: '4',
   setQuantity: vi.fn(),
   buyWhenPrice: false,
   setBuyWhenPrice: vi.fn(),
@@ -126,30 +126,30 @@ describe('OrderPanel', () => {
     const minusBtn = screen.getByTestId('icon-minus').closest('button')!;
     fireEvent.click(minusBtn);
     // quantity is 4, Math.max(1, 4 - 1) = 3
-    expect(mockContext.setQuantity).toHaveBeenCalledWith(3);
+    expect(mockContext.setQuantity).toHaveBeenCalledWith('3');
   });
 
   it('should not go below 1 when minus button is clicked at quantity 1', () => {
-    const ctx = createMockContext({ quantity: 1 });
+    const ctx = createMockContext({ quantity: '1' });
     (useTradingContext as Mock).mockReturnValue(ctx);
     render(<OrderPanel language="en" onClose={onClose} />);
     const minusBtn = screen.getByTestId('icon-minus').closest('button')!;
     fireEvent.click(minusBtn);
-    expect(ctx.setQuantity).toHaveBeenCalledWith(1);
+    expect(ctx.setQuantity).toHaveBeenCalledWith('1');
   });
 
   it('should call setQuantity with incremented value when plus button is clicked', () => {
     render(<OrderPanel language="en" onClose={onClose} />);
     const plusBtn = screen.getByTestId('icon-plus').closest('button')!;
     fireEvent.click(plusBtn);
-    expect(mockContext.setQuantity).toHaveBeenCalledWith(5);
+    expect(mockContext.setQuantity).toHaveBeenCalledWith('5');
   });
 
   it('should call setQuantity when quantity input value changes', () => {
     render(<OrderPanel language="en" onClose={onClose} />);
     const input = screen.getByDisplayValue('4');
     fireEvent.change(input, { target: { value: '10' } });
-    expect(mockContext.setQuantity).toHaveBeenCalledWith(10);
+    expect(mockContext.setQuantity).toHaveBeenCalledWith('10');
   });
 
   // ---- Leverage ----
@@ -289,7 +289,7 @@ describe('OrderPanel', () => {
       expect(mockContext.loadOrders).toHaveBeenCalledWith(false);
       expect(mockContext.setShowOrderPanel).toHaveBeenCalledWith(false);
       // Form state reset
-      expect(mockContext.setQuantity).toHaveBeenCalledWith(4);
+      expect(mockContext.setQuantity).toHaveBeenCalledWith('4');
       expect(mockContext.setLeverage).toHaveBeenCalledWith(1);
       expect(mockContext.setBuyWhenPrice).toHaveBeenCalledWith(false);
       expect(mockContext.setBuyWhenPriceValue).toHaveBeenCalledWith('');

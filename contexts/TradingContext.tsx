@@ -13,6 +13,8 @@ interface Instrument {
   exchange?: string;
   /** TradingView-style session from API (e.g. "24x7") — for 24/7 badge / deriveIs247. */
   session?: string;
+  /** From API `min_quantity` — lot step / minimum size */
+  minQuantity?: number;
 }
 
 interface TradingContextType {
@@ -95,9 +97,9 @@ interface TradingContextType {
   showProfilePanel: boolean;
   setShowProfilePanel: (show: boolean) => void;
   
-  // Order Form State
-  quantity: number;
-  setQuantity: (qty: number) => void;
+  // Order Form State (string so users can type "0." / trailing decimals without coercion)
+  quantity: string;
+  setQuantity: (qty: string) => void;
   buyWhenPrice: boolean;
   setBuyWhenPrice: (enabled: boolean) => void;
   buyWhenPriceValue: string;
@@ -118,8 +120,8 @@ interface TradingContextType {
   // Sell Panel State
   sellOrderId: number | null;
   setSellOrderId: (id: number | null) => void;
-  sellQuantity: number;
-  setSellQuantity: (qty: number) => void;
+  sellQuantity: string;
+  setSellQuantity: (qty: string) => void;
   /** Estimated P/L for sell preview — only from GET /api/orders/:id/sell-preview */
   sellPreview: { estimated_pl: number; estimated_pl_pct: number } | null;
   setSellPreview: (v: { estimated_pl: number; estimated_pl_pct: number } | null) => void;
@@ -208,7 +210,7 @@ export const TradingProvider: React.FC<TradingProviderProps> = ({
   const [showProfilePanel, setShowProfilePanel] = useState(false);
   
   // Order Form State
-  const [quantity, setQuantity] = useState<number>(4);
+  const [quantity, setQuantity] = useState<string>('4');
   const [buyWhenPrice, setBuyWhenPrice] = useState(false);
   const [buyWhenPriceValue, setBuyWhenPriceValue] = useState<string>('');
   const [stopLoss, setStopLoss] = useState(false);
@@ -220,7 +222,7 @@ export const TradingProvider: React.FC<TradingProviderProps> = ({
   
   // Sell Panel State
   const [sellOrderId, setSellOrderId] = useState<number | null>(null);
-  const [sellQuantity, setSellQuantity] = useState<number>(1);
+  const [sellQuantity, setSellQuantity] = useState<string>('1');
   const [sellPreview, setSellPreview] = useState<{ estimated_pl: number; estimated_pl_pct: number } | null>(null);
   const [loadingSellPreview, setLoadingSellPreview] = useState(false);
 

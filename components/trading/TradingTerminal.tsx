@@ -184,7 +184,7 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
   const handleSellClick = (orderId: number, quantity: number, instrumentSymbol?: string) => {
     if (instrumentSymbol) setSelectedInstrument(instrumentSymbol);
     setSellOrderId(orderId);
-    setSellQuantity(quantity);
+    setSellQuantity(String(quantity));
     setShowSellPanel(true);
     setShowOrderPanel(false);
     setShowPortfolioPanel(false);

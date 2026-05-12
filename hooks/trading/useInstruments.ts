@@ -88,7 +88,8 @@ export const useInstruments = () => {
             chartPath: 'M 0,40 L 20,35 L 40,32 L 60,28 L 80,25 L 100,20',
             chartColor: '#a855f7',
             category: inst.category || 'commodity',
-            exchange: inst.exchange || undefined
+            exchange: inst.exchange || undefined,
+            minQuantity: inst.min_quantity != null ? Number(inst.min_quantity) : 1,
           };
         });
         

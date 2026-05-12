@@ -17,16 +17,21 @@ interface FeaturedItem {
 const PREFERRED_SYMBOLS: string[] = [
   'BTCUSD',
   'ETHUSD',
-  'GOLD',
   'EURUSD',
-  'USOIL',
-  'SP500',
-  'NASDAQ',
+  'GAUUSD',
+  'WTIUSD',
   'XAGUSD',
+  'AUDUSD',
+  'ETHDOUSD',
 ];
 
-const INST_FETCH_LIMIT = 48;
 const MAX_FEATURED = 5;
+
+async function parseInstrumentList(res: Response | null): Promise<Record<string, unknown>[]> {
+  if (!res?.ok) return [];
+  const data = (await res.json().catch(() => null)) as { instruments?: Record<string, unknown>[] } | null;
+  return data?.instruments ?? [];
+}
 
 interface MobileHomeFeaturedRowProps {
   onInstrumentClick: (symbol: string) => void;
@@ -43,20 +48,44 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
 
     (async () => {
       try {
-        const instRes = await authFetch(`/api/instruments?limit=${INST_FETCH_LIMIT}`, { signal });
+        const [cryptoRes, forexRes, commodityRes] = await Promise.all([
+          authFetch('/api/instruments?category=crypto&search=BTC&limit=5', { signal }),
+          authFetch('/api/instruments?category=forex&search=EUR&limit=5', { signal }),
+          authFetch('/api/instruments?category=commodity&search=GAU&limit=5', { signal }),
+        ]);
 
         if (signal.aborted) return;
 
-        const instData = instRes?.ok
-          ? ((await instRes.json().catch(() => null)) as { instruments?: Record<string, unknown>[] } | null)
-          : null;
+        const [crypto2Res, commodity2Res] = await Promise.all([
+          authFetch('/api/instruments?category=crypto&search=ETH&limit=3', { signal }),
+          authFetch('/api/instruments?category=commodity&search=WTI&limit=3', { signal }),
+        ]);
 
         if (signal.aborted) return;
+
+        const [cryptoInst, forexInst, commodityInst] = await Promise.all([
+          parseInstrumentList(cryptoRes),
+          parseInstrumentList(forexRes),
+          parseInstrumentList(commodityRes),
+        ]);
+
+        const [crypto2Inst, commodity2Inst] = await Promise.all([
+          parseInstrumentList(crypto2Res),
+          parseInstrumentList(commodity2Res),
+        ]);
+
+        const combinedInstruments = [
+          ...cryptoInst,
+          ...crypto2Inst,
+          ...forexInst,
+          ...commodityInst,
+          ...commodity2Inst,
+        ];
 
         const normalise = (s: string) => s.replace(/\//g, '').toUpperCase();
 
         const instMap = new Map<string, Record<string, unknown>>();
-        for (const inst of instData?.instruments ?? []) {
+        for (const inst of combinedInstruments) {
           const raw = String(inst.symbol ?? '');
           instMap.set(normalise(raw), inst);
         }
@@ -99,7 +128,7 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
         }
 
         if (found.length < MAX_FEATURED) {
-          for (const inst of instData?.instruments ?? []) {
+          for (const inst of combinedInstruments) {
             const key = normalise(String(inst.symbol ?? ''));
             if (seen.has(key)) continue;
             const item = buildItem(inst);

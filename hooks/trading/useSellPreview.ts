@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTradingContext } from '../../contexts/TradingContext';
 import { authFetch } from '../../utils/authFetch';
+import { quantityStringToFloat } from '../../utils/trading/quantityInput';
 
 /** Loads sell preview from GET /api/orders/:id/sell-preview?quantity=N when sellOrderId/sellQuantity change. */
 export const useSellPreview = () => {
@@ -22,8 +23,9 @@ export const useSellPreview = () => {
     setSellPreview(null);
     (async () => {
       try {
+        const qtyNum = quantityStringToFloat(sellQuantity);
         const res = await authFetch(
-          `/api/orders/${sellOrderId}/sell-preview?quantity=${encodeURIComponent(sellQuantity)}`,
+          `/api/orders/${sellOrderId}/sell-preview?quantity=${encodeURIComponent(Number.isFinite(qtyNum) ? String(qtyNum) : '0')}`,
           { headers: { Accept: 'application/json' } }
         );
         if (!res) {

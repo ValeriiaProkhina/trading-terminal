@@ -1,16 +1,24 @@
 import React from 'react';
-import { X, ChevronUp, ChevronDown, Minus, Plus } from 'lucide-react';
+import { X, ChevronUp, ChevronDown } from 'lucide-react';
 import { translations } from '../../translations';
 import { Language } from '../../App';
 import { useTradingContext } from '../../contexts/TradingContext';
 import { getServerUrl } from '../../config';
 import { toast } from 'sonner';
 import { InstrumentLogo } from './InstrumentLogo';
+import { TradingQuantityStepRow } from './TradingQuantityStepRow';
+import {
+  quantityStep,
+  quantityStringToFloat,
+  quantityStringToFloatForCalc,
+} from '../../utils/trading/quantityInput';
 
 interface OrderPanelProps {
   language: Language;
   onClose: () => void;
 }
+
+const BUY_QUANTITY_MAX = 999_999;
 
 export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => {
   const t = translations[language]?.trading || translations['en'].trading;
@@ -46,6 +54,9 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
 
   if (!selectedData) return null;
 
+  const minQty = quantityStep(selectedData.minQuantity ?? 1);
+  const qtyCalc = quantityStringToFloatForCalc(quantity);
+
   const handlePlaceOrder = async () => {
     try {
       const serverUrl = getServerUrl();
@@ -67,9 +78,15 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
         return;
       }
 
+      const qtyNum = quantityStringToFloat(quantity);
+      if (!Number.isFinite(qtyNum)) {
+        toast.error(t.waitForPrice);
+        return;
+      }
+
       const orderData = {
         instrument: selectedData.name,
-        quantity: quantity,
+        quantity: qtyNum,
         price: orderPrice,
         leverage: leverage,
         buy_when_price: buyWhenPrice && buyWhenPriceValue ? buyWhenPriceValue : null,
@@ -126,12 +143,10 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
       if (result.order.stop_loss) {
         message += `\n${t.stopLoss}: $${result.order.stop_loss.toFixed(2)}`;
       }
-      // Уведомление создается на бэкенде
-      // Отправляем событие для обновления уведомлений в главном компоненте
       window.dispatchEvent(new CustomEvent('reloadNotifications'));
 
       setShowOrderPanel(false);
-      setQuantity(4);
+      setQuantity('4');
       setLeverage(1);
       setBuyWhenPrice(false);
       setBuyWhenPriceValue('');
@@ -183,32 +198,25 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
       </div>
 
       <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-          {t.quantity}
-        </label>
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={() => setQuantity(Math.max(1, quantity - 1))}
-            className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
-            aria-label="Decrease quantity"
-          >
-            <Minus className="w-4 h-4" />
-          </button>
-          <input
-            type="number"
-            value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-            className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-center bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            min="1"
-          />
-          <button
-            onClick={() => setQuantity(quantity + 1)}
-            className="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
-            aria-label="Increase quantity"
-          >
-            <Plus className="w-4 h-4" />
-          </button>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            {t.quantity}
+          </label>
+          {Math.abs(minQty - 1) > 1e-9 && (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {t.minQuantityLabel || 'Min:'} {minQty}
+            </span>
+          )}
         </div>
+        <TradingQuantityStepRow
+          value={quantity}
+          onChange={setQuantity}
+          minQuantity={minQty}
+          maxQuantity={BUY_QUANTITY_MAX}
+          minusButtonClassName="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
+          plusButtonClassName="w-8 h-8 flex items-center justify-center border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
+          inputClassName="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-center bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+        />
       </div>
 
       <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 transition-none">
@@ -230,13 +238,15 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
         <div className="flex justify-between">
           <span className="text-sm text-gray-600 dark:text-gray-400">{t.value}</span>
           <span className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">
-            {Number.isFinite(parseFloat(selectedData.buyPrice)) ? `$${(parseFloat(selectedData.buyPrice) * quantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
+            {Number.isFinite(parseFloat(selectedData.buyPrice))
+              ? `$${(parseFloat(selectedData.buyPrice) * qtyCalc).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              : '—'}
           </span>
         </div>
         {leverage > 1 && (
           <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 tabular-nums">
             <span>{t.marginWithLeverage} ({leverage}x)</span>
-            <span>{Number.isFinite(parseFloat(selectedData.buyPrice)) ? `$${((parseFloat(selectedData.buyPrice) * quantity) / leverage).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
+            <span>{Number.isFinite(parseFloat(selectedData.buyPrice)) ? `$${((parseFloat(selectedData.buyPrice) * qtyCalc) / leverage).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</span>
           </div>
         )}
       </div>
@@ -275,7 +285,7 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
                     value={buyWhenPriceValue}
                     onChange={(e) => setBuyWhenPriceValue(e.target.value)}
                     placeholder={t.enterPrice}
-                    step="0.01"
+                    step="any"
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                   />
                 </div>
@@ -301,7 +311,7 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
                     value={stopLossValue}
                     onChange={(e) => setStopLossValue(e.target.value)}
                     placeholder={t.enterStopLossPrice}
-                    step="0.01"
+                    step="any"
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                   />
                 </div>
@@ -327,7 +337,7 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
                     value={takeProfitValue}
                     onChange={(e) => setTakeProfitValue(e.target.value)}
                     placeholder={t.enterTakeProfitPrice}
-                    step="0.01"
+                    step="any"
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                   />
                 </div>
