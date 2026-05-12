@@ -27,6 +27,30 @@ const PREFERRED_SYMBOLS: string[] = [
 
 const MAX_FEATURED = 5;
 
+function normaliseSymbol(s: string): string {
+  return s.replace(/\//g, '').toUpperCase();
+}
+
+function buildFeaturedItem(inst: Record<string, unknown>): FeaturedItem | null {
+  const symbol = String(inst.symbol ?? '');
+  const name = String(inst.name ?? symbol);
+  const category = String(inst.category ?? 'commodity');
+  const session = String(inst.session ?? '');
+  const basePrice = Number(inst.base_price);
+  if (!Number.isFinite(basePrice) || basePrice <= 0) return null;
+  const pctRaw = inst.change_percent ?? inst.changePercent;
+  const pct = pctRaw != null ? parseFloat(String(pctRaw)) : null;
+  return {
+    symbol,
+    name,
+    category,
+    session,
+    price: basePrice,
+    pct: pct != null && Number.isFinite(pct) ? pct : null,
+    is247: deriveIs247(session, category),
+  };
+}
+
 async function parseInstrumentList(res: Response | null): Promise<Record<string, unknown>[]> {
   if (!res?.ok) return [];
   const data = (await res.json().catch(() => null)) as { instruments?: Record<string, unknown>[] } | null;
@@ -48,6 +72,34 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
 
     (async () => {
       try {
+        const recRes = await authFetch('/api/instruments/recommended', { signal });
+        const recommended = recRes?.ok
+          ? ((await recRes.json().catch(() => null)) as { instruments?: Record<string, unknown>[] } | null)?.instruments ??
+            []
+          : [];
+
+        if (signal.aborted) return;
+
+        const fromRecommended: FeaturedItem[] = [];
+        const seenRecommended = new Set<string>();
+        for (const inst of recommended) {
+          if (!inst || typeof inst !== 'object') continue;
+          const row = inst as Record<string, unknown>;
+          const key = normaliseSymbol(String(row.symbol ?? ''));
+          if (!key || seenRecommended.has(key)) continue;
+          const item = buildFeaturedItem(row);
+          if (item) {
+            fromRecommended.push(item);
+            seenRecommended.add(key);
+          }
+          if (fromRecommended.length >= MAX_FEATURED) break;
+        }
+
+        if (fromRecommended.length >= MAX_FEATURED) {
+          if (!signal.aborted) setAllItems(fromRecommended);
+          return;
+        }
+
         const [cryptoRes, forexRes, commodityRes] = await Promise.all([
           authFetch('/api/instruments?category=crypto&search=BTC&limit=5', { signal }),
           authFetch('/api/instruments?category=forex&search=EUR&limit=5', { signal }),
@@ -82,43 +134,21 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
           ...commodity2Inst,
         ];
 
-        const normalise = (s: string) => s.replace(/\//g, '').toUpperCase();
-
         const instMap = new Map<string, Record<string, unknown>>();
         for (const inst of combinedInstruments) {
           const raw = String(inst.symbol ?? '');
-          instMap.set(normalise(raw), inst);
+          instMap.set(normaliseSymbol(raw), inst);
         }
-
-        const buildItem = (inst: Record<string, unknown>): FeaturedItem | null => {
-          const symbol = String(inst.symbol ?? '');
-          const name = String(inst.name ?? symbol);
-          const category = String(inst.category ?? 'commodity');
-          const session = String(inst.session ?? '');
-          const basePrice = Number(inst.base_price);
-          if (!Number.isFinite(basePrice) || basePrice <= 0) return null;
-          const pctRaw = inst.change_percent ?? inst.changePercent;
-          const pct = pctRaw != null ? parseFloat(String(pctRaw)) : null;
-          return {
-            symbol,
-            name,
-            category,
-            session,
-            price: basePrice,
-            pct: pct != null && Number.isFinite(pct) ? pct : null,
-            is247: deriveIs247(session, category),
-          };
-        };
 
         const found: FeaturedItem[] = [];
         const seen = new Set<string>();
 
         for (const sym of PREFERRED_SYMBOLS) {
-          const key = normalise(sym);
+          const key = normaliseSymbol(sym);
           if (seen.has(key)) continue;
           const inst = instMap.get(key);
           if (inst) {
-            const item = buildItem(inst);
+            const item = buildFeaturedItem(inst);
             if (item) {
               found.push(item);
               seen.add(key);
@@ -129,9 +159,9 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
 
         if (found.length < MAX_FEATURED) {
           for (const inst of combinedInstruments) {
-            const key = normalise(String(inst.symbol ?? ''));
+            const key = normaliseSymbol(String(inst.symbol ?? ''));
             if (seen.has(key)) continue;
-            const item = buildItem(inst);
+            const item = buildFeaturedItem(inst);
             if (item) {
               found.push(item);
               seen.add(key);

@@ -84,12 +84,12 @@ export function MobileHomeOnboardingCard({ user, onUploadId, language = 'en' }: 
     },
   ];
 
-  // Hide when everything is complete
-  const allDone = steps.every((s) => s.done);
+  const coreSteps = steps.filter((s) => s.key !== 'verification');
+  const allDone = coreSteps.every((s) => s.done);
   if (allDone) return null;
 
-  const doneCount = steps.filter((s) => s.done).length;
-  const progressPct = Math.round((doneCount / steps.length) * 100);
+  const doneCount = coreSteps.filter((s) => s.done).length;
+  const progressPct = Math.round((doneCount / coreSteps.length) * 100);
 
   // --- Derived content per verification state ---
   const content = (() => {

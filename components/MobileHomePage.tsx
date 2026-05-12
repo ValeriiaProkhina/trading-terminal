@@ -50,6 +50,8 @@ interface MobileHomePageProps {
   onToggleFavorite?: (symbol: string, isFavorite: boolean) => void;
   /** Open mobile watchlist with no category chip selected. */
   onViewAllInstruments?: () => void;
+  /** Open watchlist and highlight this symbol (Markets list tap — goes to watchlist, not chart). */
+  onOpenMarketInstrument?: (symbol: string) => void;
 }
 
 export function MobileHomePage({
@@ -66,6 +68,7 @@ export function MobileHomePage({
   favoriteInstruments,
   onToggleFavorite,
   onViewAllInstruments,
+  onOpenMarketInstrument,
 }: MobileHomePageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
   const [showDeposit, setShowDeposit] = useState(false);
@@ -230,7 +233,10 @@ export function MobileHomePage({
         {/* 8 ── Market tabs (existing) */}
         <MobileHomeMarketTabs
           language={language}
-          onInstrumentClick={onOpenTradeForSymbol}
+          onInstrumentClick={(symbol) => {
+            onOpenMarketInstrument?.(symbol);
+            onGoToTerminal('trade');
+          }}
           filter247={filter247}
           onViewMoreMarkets={() => onGoToTerminal('trade')}
           onCategoryChange={onCategoryChange}

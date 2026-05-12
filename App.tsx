@@ -77,6 +77,10 @@ function App() {
   const [homeCategoryTrigger, setHomeCategoryTrigger] = useState<
     { category: string; seq: number } | undefined
   >(undefined);
+  /** Highlight (select) an instrument in the watchlist without skipping the overlay open. */
+  const [watchlistHighlightTrigger, setWatchlistHighlightTrigger] = useState<
+    { symbol: string; seq: number } | undefined
+  >(undefined);
   /** Notification badge on Mobile Home header (TradingTerminal stays mounted underneath and pushes updates). */
   const [mobileHeaderUnreadCount, setMobileHeaderUnreadCount] = useState(0);
   /** Favorite symbols mirrored from TradingTerminal for Mobile Home favorite row (undefined until first sync). */
@@ -412,6 +416,7 @@ function App() {
               instrumentSelectTrigger={instrumentSelectTrigger}
               homeSearchDelegateTrigger={homeSearchDelegateTrigger}
               homeCategoryTrigger={homeCategoryTrigger}
+              watchlistHighlightTrigger={watchlistHighlightTrigger}
               onGoHome={() => updateCurrentPage('mobile-home')}
               mobileHomeOverlayActive={currentPage === 'mobile-home'}
               onUnreadCountChange={setMobileHeaderUnreadCount}
@@ -474,6 +479,9 @@ function App() {
                   setHomeCategoryTrigger({ category: '__all__', seq: Date.now() });
                   setMobileTabTrigger({ tab: 'trade', seq: Date.now() });
                   updateCurrentPage('terminal');
+                }}
+                onOpenMarketInstrument={(symbol) => {
+                  setWatchlistHighlightTrigger({ symbol, seq: Date.now() });
                 }}
               onGoToTerminal={(panel) => {
                   if (panel === 'profile') {
