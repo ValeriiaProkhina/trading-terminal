@@ -329,12 +329,12 @@ export function NewsPage({
                   rounded-2xl
                   border border-gray-200
                   bg-gray-100
-                  px-4 sm:px-6 md:px-8
+                  p-4 sm:px-6 md:px-8
                   shadow-sm
                 "
               >
                 {/* header — fixed */}
-                <div className="flex shrink-0 items-center justify-between border-b border-gray-200/80 bg-gray-100 px-3 py-2">
+                <div className="flex shrink-0 items-center justify-between  bg-gray-100 px-3 py-2">
 
                   <div className="flex items-center gap-2">
                     {/* TEMP: hidden — TradingView Economic Calendar widget provides importance / currency filters */}

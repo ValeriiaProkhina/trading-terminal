@@ -121,8 +121,8 @@ html {
   --themed-color-popup-element-background-active: ${accent} !important;
   --tv-color-toolbar-button-text-active: ${accent} !important;
   --themed-color-toolbar-button-text-active: ${accent} !important;
-  --tv-color-toolbar-toggle-button-background-active: ${accent} !important;
-  --themed-color-toolbar-toggle-button-background-active: ${accent} !important;
+ 
+  --themed-color-toolbar-toggle-button-background-active: color-mix(in srgb, ${wizardBg} 40%, white) !important;
   --tv-color-toolbar-toggle-button-background-active-hover: color-mix(in srgb, ${accent} 72%, black) !important;
   --themed-color-toolbar-toggle-button-background-active-hover: color-mix(in srgb, ${accent} 72%, black) !important;
   --themed-color-btn-brand-primary-default-bg: ${accent} !important;

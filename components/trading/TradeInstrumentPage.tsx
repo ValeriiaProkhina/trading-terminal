@@ -304,7 +304,7 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
 <div className="absolute inset-0">
   <div className="w-full h-full relative overflow-hidden rounded-xl">
     <AboutValidatedImage
-      src="/images/trading/stocks-b5.webp"
+      src="/images/trading/ETF.JPG"
       alt=""
       className="h-full w-full"
       imgClassName="h-full w-full object-cover brightness-[0.82] contrast-[1.1] saturate-[0.9]"

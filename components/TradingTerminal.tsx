@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type MouseEvent, type MutableRefObject, type SetStateAction } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, Clock, FileText, HelpCircle } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, FileText, HelpCircle, Lock } from 'lucide-react';
 import { SunMoon } from './icons/SunMoon';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
@@ -1248,7 +1248,7 @@ function ReferralCard({
         <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-emerald flex-shrink-0">
           <Users className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
         </div>
-        <p className="tt-text-section-label font-medium tracking-wide mb-0">
+        <p className="tt-profile-section-heading mb-0">
           {t.referralYourCode || 'Your referral code'}
         </p>
       </div>
@@ -1267,11 +1267,11 @@ function ReferralCard({
         </button>
       </div>
       <div className="pt-1 border-t border-gray-200 dark:border-gray-600">
-        <p className="tt-text-section-label font-medium tracking-wide mb-1">
+        <p className="tt-profile-section-heading mb-1">
           {t.referralYourLink || 'Your referral link'}
         </p>
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-mono text-gray-700 dark:text-gray-300 truncate flex-1 min-w-0">
+          <span className="text-[12px] leading-snug font-mono text-gray-700 dark:text-gray-300 truncate flex-1 min-w-0">
             {typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname || '/'}?ref=${referralCode}` : `?ref=${referralCode}`}
           </span>
           <button
@@ -1551,18 +1551,6 @@ function getProfileMenuGroups(t: Record<string, any>): ProfileMenuGroup[] {
       label: t?.profile?.referralTab || 'Referral',
       items: [{ id: 'referral', label: t?.profile?.referralTab || 'Referral', tab: 'profile', icon: Users }],
     },
-    {
-      id: 'support',
-      label: t?.profile?.supportMenuTitle ?? t?.profile?.supportChat ?? 'Support',
-      items: [
-        {
-          id: 'support',
-          label: t?.profile?.supportMenuTitle ?? t?.profile?.supportChat ?? 'Support',
-          tab: 'support',
-          icon: Headphones,
-        },
-      ],
-    },
   ];
 }
 
@@ -1750,7 +1738,7 @@ function ProfilePanelTabs({
             key={menuGroup.id}
             className="flex flex-col gap-2 max-md:gap-3"
           >
-            <div className="tt-profile-menu-group px-4 tt-text-section-label font-medium">
+            <div className="tt-profile-menu-group px-4 tt-profile-section-heading">
               {menuGroup.label}
             </div>
             <div className="flex min-h-0 flex-col gap-1.5">
@@ -2150,8 +2138,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [editEmail, setEditEmail] = useState('');
   const [editCurrentPassword, setEditCurrentPassword] = useState('');
   const [editNewPassword, setEditNewPassword] = useState('');
+  const [editConfirmNewPassword, setEditConfirmNewPassword] = useState('');
   const [profileSaving, setProfileSaving] = useState(false);
-  const [showEditProfileForm, setShowEditProfileForm] = useState(false);
+  /** Profile settings → Security: one of email / password inline editor (exclusive; same API as before). */
+  const [settingsCredentialsFocus, setSettingsCredentialsFocus] = useState<'email' | 'password' | null>(null);
   const [personalPhone, setPersonalPhone] = useState('');
   const [personalCity, setPersonalCity] = useState('');
   const [personalCountry, setPersonalCountry] = useState('');
@@ -2193,6 +2183,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const supportChatInputRef = useRef<HTMLTextAreaElement>(null);
   const supportChatListRef = useRef<HTMLDivElement>(null);
+  const settingsCredentialUsernameRef = useRef<HTMLInputElement>(null);
+  const settingsCredentialEmailRef = useRef<HTMLInputElement>(null);
+  const settingsCredentialCurrentPasswordRef = useRef<HTMLInputElement>(null);
   
   // Theme on <html> before paint so Tailwind dark: variants and var(--bg-base) match React state.
   useLayoutEffect(() => {
@@ -2230,6 +2223,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   const effectiveUser = user ?? displayUser;
 
+  const revertEditableLoginEmail = () => {
+    if (effectiveUser) {
+      setEditUsername(String(effectiveUser.username ?? ''));
+      setEditEmail(String(effectiveUser.email ?? ''));
+    }
+  };
+
   useEffect(() => {
     if (effectiveUser) {
       setEditUsername(effectiveUser.username ?? '');
@@ -2240,6 +2240,34 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setPersonalCitizenship(effectiveUser.citizenship ?? '');
     }
   }, [effectiveUser?.id, effectiveUser?.username, effectiveUser?.email]);
+
+  useEffect(() => {
+    if (profileTab !== 'settings') {
+      setSettingsCredentialsFocus(null);
+      setEditCurrentPassword('');
+      setEditNewPassword('');
+      setEditConfirmNewPassword('');
+      revertEditableLoginEmail();
+    } else if (profileSection === 'theme') {
+      setSettingsCredentialsFocus(null);
+      setEditCurrentPassword('');
+      setEditNewPassword('');
+      setEditConfirmNewPassword('');
+      revertEditableLoginEmail();
+    }
+  }, [profileTab, profileSection]);
+
+  useEffect(() => {
+    if (!settingsCredentialsFocus) return;
+    const id = window.requestAnimationFrame(() => {
+      if (settingsCredentialsFocus === 'password') {
+        settingsCredentialCurrentPasswordRef.current?.focus();
+      } else {
+        settingsCredentialUsernameRef.current?.focus();
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [settingsCredentialsFocus]);
   
   const [selectedInstrument, setSelectedInstrument] = useState<string | null>(() => sessionStorage.getItem('trading_instrument'));
   const [savedSelectedInstrument, setSavedSelectedInstrument] = useState<string | null>(null); // Сохраняем выбранный инструмент при переключении
@@ -5507,6 +5535,64 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     profileTab === 'support' && profileSection === 'support-chat'
   );
 
+  const handleProfileCredentialsSubmit = async (
+    e: React.FormEvent,
+    mode: 'email' | 'password',
+  ) => {
+    e.preventDefault();
+    const token = localStorage.getItem('auth_token');
+    if (!token) {
+      toast.error(t.profile?.profileError || 'Not authenticated');
+      return;
+    }
+    if (mode === 'password') {
+      const nextPassword = editNewPassword.trim();
+      if (nextPassword !== editConfirmNewPassword.trim()) {
+        toast.error(t.profile?.passwordMismatch || 'New passwords do not match');
+        return;
+      }
+    }
+    setProfileSaving(true);
+    try {
+      const serverUrl = getServerUrl();
+      const body: Record<string, string> = {
+        username: editUsername.trim(),
+        email: editEmail.trim(),
+      };
+      if (mode === 'password') {
+        body.current_password = editCurrentPassword;
+        body.new_password = editNewPassword.trim();
+      }
+      const res = await fetch(`${serverUrl}/api/auth/me`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok && data.success !== false) {
+        toast.success(t.profile?.profileSaved || 'Profile updated');
+        setEditCurrentPassword('');
+        setEditNewPassword('');
+        setEditConfirmNewPassword('');
+        setDisplayUser(data);
+        if (onUserUpdate) onUserUpdate(data);
+        setSettingsCredentialsFocus(null);
+        try {
+          localStorage.setItem('user', JSON.stringify(data));
+        } catch (_) {}
+      } else {
+        toast.error(data.error || t.profile?.profileError || 'Failed to update profile');
+      }
+    } catch {
+      toast.error(t.profile?.profileError || 'Failed to update profile');
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
   const profileContent = (
     <div className="tt-profile-panel">
           {/* Header with modern gradient */}
@@ -5967,124 +6053,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   <ProfileInfoCards username={effectiveUser.username} email={effectiveUser.email} t={t} />
                 </div>
 
-                {/* Edit profile: open form by button click */}
-                <div className="tt-profile-edit-section">
-                  {!showEditProfileForm ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowEditProfileForm(true)}
-                      className="tt-panel-accent-cta tt-profile-edit-open-btn"
-                    >
-                      <Pencil className="tt-profile-edit-open-icon" />
-                      <span>{t.profile?.editProfile || 'Change login, email or password'}</span>
-                    </button>
-                  ) : (
-                    <>
-                      <div className="tt-profile-edit-form-header">
-                        <p className="tt-profile-edit-form-title">
-                          {t.profile?.editProfile || 'Change login, email or password'}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setShowEditProfileForm(false)}
-                          className="tt-profile-edit-form-dismiss"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <form
-                        className="tt-profile-edit-form"
-                        onSubmit={async (e) => {
-                      e.preventDefault();
-                      const token = localStorage.getItem('auth_token');
-                      if (!token) {
-                        toast.error(t.profile?.profileError || 'Not authenticated');
-                        return;
-                      }
-                      setProfileSaving(true);
-                      try {
-                        const serverUrl = getServerUrl();
-                        const body: Record<string, string> = {
-                          username: editUsername.trim(),
-                          email: editEmail.trim()
-                        };
-                        if (editNewPassword.trim()) {
-                          body.current_password = editCurrentPassword;
-                          body.new_password = editNewPassword.trim();
-                        }
-                        const res = await fetch(`${serverUrl}/api/auth/me`, {
-                          method: 'POST',
-                          headers: {
-                            'Authorization': `Bearer ${token}`,
-                            'Content-Type': 'application/json'
-                          },
-                          body: JSON.stringify(body)
-                        });
-                        const data = await res.json();
-                        if (res.ok && data.success !== false) {
-                          toast.success(t.profile?.profileSaved || 'Profile updated');
-                          setEditCurrentPassword('');
-                          setEditNewPassword('');
-                          setDisplayUser(data);
-                          if (onUserUpdate) onUserUpdate(data);
-                          setShowEditProfileForm(false);
-                          try {
-                            localStorage.setItem('user', JSON.stringify(data));
-                          } catch (_) {}
-                        } else {
-                          toast.error(data.error || t.profile?.profileError || 'Failed to update profile');
-                        }
-                      } catch (err) {
-                        toast.error(t.profile?.profileError || 'Failed to update profile');
-                      } finally {
-                        setProfileSaving(false);
-                      }
-                    }}
-                  >
-                    <input
-                      type="text"
-                      value={editUsername}
-                      onChange={(e) => setEditUsername(e.target.value)}
-                      placeholder={t.profile?.newUsername || 'New username'}
-                      className="tt-profile-edit-field"
-                      required
-                    />
-                    <input
-                      type="email"
-                      value={editEmail}
-                      onChange={(e) => setEditEmail(e.target.value)}
-                      placeholder={t.profile?.newEmail || 'New email'}
-                      className="tt-profile-edit-field"
-                      required
-                    />
-                    <input
-                      type="password"
-                      value={editCurrentPassword}
-                      onChange={(e) => setEditCurrentPassword(e.target.value)}
-                      placeholder={t.profile?.currentPassword || 'Current password (for change)'}
-                      autoComplete="current-password"
-                      className="tt-profile-edit-field"
-                    />
-                    <input
-                      type="password"
-                      value={editNewPassword}
-                      onChange={(e) => setEditNewPassword(e.target.value)}
-                      placeholder={t.profile?.newPassword || 'New password (leave blank to keep)'}
-                      autoComplete="new-password"
-                      className="tt-profile-edit-field"
-                    />
-                    <button
-                      type="submit"
-                      disabled={profileSaving}
-                      className="tt-panel-accent-cta tt-profile-edit-submit"
-                    >
-                      {profileSaving ? '…' : (t.profile?.saveProfile || 'Save changes')}
-                    </button>
-                  </form>
-                    </>
-                  )}
-                </div>
-
                   </>
                 )}
 
@@ -6382,11 +6350,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-emerald mb-3 shrink-0">
                           <Users className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
                         </div>
-                        <p className="text-[12px] font-medium text-gray-800 dark:text-white/80">
+                        <p className="tt-profile-row-title">
                           {t.profile?.referralUnavailableTitle ??
                             'Referral program is not available yet'}
                         </p>
-                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        <p className="tt-profile-text-secondary mt-1">
                           {t.profile?.referralUnavailableHint ??
                             'Invite friends and earn rewards once the program is enabled'}
                         </p>
@@ -6543,14 +6511,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               />
             )}
 
-            {/* Settings Tab — language only */}
+            {/* Settings Tab — language + security (credentials) */}
             {profileTab === 'settings' &&
               (profileSection === 'language' || profileSection === null) && (
-                <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-6">
                   <section aria-labelledby="settings-language-heading">
                     <h2
                       id="settings-language-heading"
-                      className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500"
+                      className="tt-profile-section-heading mb-3"
                     >
                       {t.profile?.settingsLanguage ?? 'Language'}
                     </h2>
@@ -6565,55 +6533,204 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       t={t}
                     />
                   </section>
-                  <section
-                    className="border-t border-gray-200 pt-5 dark:border-white/[0.06]"
-                    aria-label={t.profile?.additionalSettingsAria ?? 'Additional settings'}
-                  >
-                    <div className="flex flex-col gap-5">
-                      <div>
-                        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                          {t.profile?.settingsNotifications ?? 'Notifications'}
-                        </h2>
-                        <div
-                          className="tt-profile-language-card pointer-events-none select-none opacity-60"
-                          aria-disabled="true"
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <div className="tt-profile-language-icon-box tt-profile-info-card-icon-wrap--accent-amber">
-                                <Bell className="tt-profile-info-card-icon--accent-amber" aria-hidden />
-                              </div>
-                              <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
-                                {t.profile?.settingsAlertsAndMessages ?? 'Alerts & messages'}
-                              </span>
-                            </div>
-                            <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                              {t.profile?.settingsComingSoon ?? 'Coming soon'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
 
-                      <div>
-                        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                          {t.profile?.settingsTimezone ?? 'Time zone'}
-                        </h2>
-                        <div className="tt-profile-language-card cursor-default">
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <div className="tt-profile-language-icon-box tt-profile-info-card-icon-wrap--accent-blue">
-                                <Clock className="tt-profile-info-card-icon--accent-blue" aria-hidden />
-                              </div>
-                              <span className="truncate text-[11px] font-semibold text-gray-900 dark:text-white">
-                                {t.profile?.settingsDisplayTimezone ?? 'Display time zone'}
-                              </span>
-                            </div>
-                            <span className="shrink-0 text-sm font-medium tabular-nums text-gray-700 dark:text-gray-200">
-                              GMT
-                            </span>
-                          </div>
-                        </div>
+                  <section aria-labelledby="settings-security-heading">
+                    <h2
+                      id="settings-security-heading"
+                      className="tt-profile-section-heading mb-3"
+                    >
+                      {t.profile?.settingsSecurity ?? 'Security'}
+                    </h2>
+                    <div className="flex flex-col gap-1.5">
+                      <div className="tt-profile-menu-item-row">
+                        <button
+                          type="button"
+                          aria-expanded={settingsCredentialsFocus === 'email'}
+                          className={cn(
+                            'tt-profile-menu-item tt-profile-menu-item--settings-accordion',
+                            settingsCredentialsFocus === 'email' && 'tt-profile-menu-item--settings-expanded',
+                          )}
+                          onClick={() => {
+                            if (settingsCredentialsFocus === 'email') {
+                              revertEditableLoginEmail();
+                              setEditCurrentPassword('');
+                              setEditNewPassword('');
+                              setEditConfirmNewPassword('');
+                              setSettingsCredentialsFocus(null);
+                              return;
+                            }
+                            setEditCurrentPassword('');
+                            setEditNewPassword('');
+                            setEditConfirmNewPassword('');
+                            setSettingsCredentialsFocus('email');
+                          }}
+                        >
+                          <Mail className="tt-profile-menu-icon" aria-hidden />
+                          <span className="min-w-0 flex-1 truncate text-left">
+                            {t.profile?.settingsChangeEmail ?? 'Change email'}
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              'tt-profile-menu-chevron transition-transform duration-200 ease-out',
+                              settingsCredentialsFocus === 'email' && 'rotate-180',
+                            )}
+                            aria-hidden
+                          />
+                        </button>
                       </div>
+                      {settingsCredentialsFocus === 'email' ? (
+                        <div className="tt-profile-edit-section mt-2 animate-in fade-in-0 slide-in-from-top-2 duration-200 ease-out">
+                          <div className="tt-profile-edit-form-header">
+                            <p className="tt-profile-edit-form-title">
+                              {t.profile?.settingsChangeEmail ?? 'Change email'}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                revertEditableLoginEmail();
+                                setEditCurrentPassword('');
+                                setEditNewPassword('');
+                                setEditConfirmNewPassword('');
+                                setSettingsCredentialsFocus(null);
+                              }}
+                              className="tt-profile-edit-form-dismiss"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                          <form
+                            className="tt-profile-edit-form"
+                            onSubmit={(ev) => {
+                              void handleProfileCredentialsSubmit(ev, 'email');
+                            }}
+                          >
+                            <input
+                              ref={settingsCredentialUsernameRef}
+                              type="text"
+                              value={editUsername}
+                              onChange={(e) => setEditUsername(e.target.value)}
+                              placeholder={t.profile?.newUsername || 'New username'}
+                              className="tt-profile-edit-field"
+                              required
+                            />
+                            <input
+                              ref={settingsCredentialEmailRef}
+                              type="email"
+                              value={editEmail}
+                              onChange={(e) => setEditEmail(e.target.value)}
+                              placeholder={t.profile?.newEmail || 'New email'}
+                              className="tt-profile-edit-field"
+                              required
+                            />
+                            <button
+                              type="submit"
+                              disabled={profileSaving}
+                              className="tt-panel-accent-cta tt-profile-edit-submit"
+                            >
+                              {profileSaving ? '…' : (t.profile?.saveProfile || 'Save changes')}
+                            </button>
+                          </form>
+                        </div>
+                      ) : null}
+
+                      <div className="tt-profile-menu-item-row">
+                        <button
+                          type="button"
+                          aria-expanded={settingsCredentialsFocus === 'password'}
+                          className={cn(
+                            'tt-profile-menu-item tt-profile-menu-item--settings-accordion',
+                            settingsCredentialsFocus === 'password' && 'tt-profile-menu-item--settings-expanded',
+                          )}
+                          onClick={() => {
+                            if (settingsCredentialsFocus === 'password') {
+                              setEditCurrentPassword('');
+                              setEditNewPassword('');
+                              setEditConfirmNewPassword('');
+                              setSettingsCredentialsFocus(null);
+                              return;
+                            }
+                            setEditCurrentPassword('');
+                            setEditNewPassword('');
+                            setEditConfirmNewPassword('');
+                            setSettingsCredentialsFocus('password');
+                          }}
+                        >
+                          <Lock className="tt-profile-menu-icon" aria-hidden />
+                          <span className="min-w-0 flex-1 truncate text-left">
+                            {t.profile?.settingsChangePassword ?? 'Change password'}
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              'tt-profile-menu-chevron transition-transform duration-200 ease-out',
+                              settingsCredentialsFocus === 'password' && 'rotate-180',
+                            )}
+                            aria-hidden
+                          />
+                        </button>
+                      </div>
+                      {settingsCredentialsFocus === 'password' ? (
+                        <div className="tt-profile-edit-section mt-2 animate-in fade-in-0 slide-in-from-top-2 duration-200 ease-out">
+                          <div className="tt-profile-edit-form-header">
+                            <p className="tt-profile-edit-form-title">
+                              {t.profile?.settingsChangePassword ?? 'Change password'}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditCurrentPassword('');
+                                setEditNewPassword('');
+                                setEditConfirmNewPassword('');
+                                setSettingsCredentialsFocus(null);
+                              }}
+                              className="tt-profile-edit-form-dismiss"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                          <form
+                            className="tt-profile-edit-form"
+                            onSubmit={(ev) => {
+                              void handleProfileCredentialsSubmit(ev, 'password');
+                            }}
+                          >
+                            <input
+                              ref={settingsCredentialCurrentPasswordRef}
+                              type="password"
+                              value={editCurrentPassword}
+                              onChange={(e) => setEditCurrentPassword(e.target.value)}
+                              placeholder={t.profile?.currentPassword || 'Current password'}
+                              autoComplete="current-password"
+                              className="tt-profile-edit-field"
+                              required
+                            />
+                            <input
+                              type="password"
+                              value={editNewPassword}
+                              onChange={(e) => setEditNewPassword(e.target.value)}
+                              placeholder={t.profile?.newPassword || 'New password'}
+                              autoComplete="new-password"
+                              className="tt-profile-edit-field"
+                              required
+                            />
+                            <input
+                              type="password"
+                              value={editConfirmNewPassword}
+                              onChange={(e) => setEditConfirmNewPassword(e.target.value)}
+                              placeholder={t.profile?.confirmNewPassword || 'Confirm new password'}
+                              autoComplete="new-password"
+                              className="tt-profile-edit-field"
+                              required
+                            />
+                            <button
+                              type="submit"
+                              disabled={profileSaving}
+                              className="tt-panel-accent-cta tt-profile-edit-submit"
+                            >
+                              {profileSaving ? '…' : (t.profile?.saveProfile || 'Save changes')}
+                            </button>
+                          </form>
+                        </div>
+                      ) : null}
                     </div>
                   </section>
                 </div>
@@ -9494,7 +9611,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   ) : (effectiveUser?.referral_code != null && effectiveUser?.referral_code !== '') ? (
                     <>
                       <div className="mb-4">
-                        <p className="tt-text-section-label font-medium tracking-wide mb-1">
+                        <p className="tt-profile-section-heading mb-1">
                           {t.referralYourCode || 'Your referral code'}
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -9515,7 +9632,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         </div>
                       </div>
                       <div className="mb-4">
-                        <p className="tt-text-section-label font-medium tracking-wide mb-1">
+                        <p className="tt-profile-section-heading mb-1">
                           {t.referralYourLink || 'Your referral link'}
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -9538,13 +9655,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </div>
                       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-black/[0.04] dark:border-white/[0.06]">
                         <div className="tt-sub-card p-3">
-                          <p className="tt-text-section-label font-medium tracking-wide">
+                          <p className="tt-profile-section-heading">
                             {t.referralTotalRefs || 'Referrals'}
                           </p>
                           <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{effectiveUser?.referral_count ?? 0}</p>
                         </div>
                         <div className="tt-sub-card p-3">
-                          <p className="tt-text-section-label font-medium tracking-wide">
+                          <p className="tt-profile-section-heading">
                             {t.referralTotalEarned || 'Earned'}
                           </p>
                           <p className="text-lg font-bold text-green-600 dark:text-green-400">${Number(effectiveUser?.referral_earnings ?? 0).toFixed(2)}</p>

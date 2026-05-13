@@ -224,7 +224,7 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
                 {t.heroTitle}
               </h1>
             </div>
-            <p className="text-base font-semibold leading-snug text-[#1f2933]/90 md:text-lg">{t.heroDescription}</p>
+            <p className="text-[1rem] font-semibold leading-snug text-[#1f2933]/90 md:text-lg">{t.heroDescription}</p>
           </div>
         </div>
       </section>
@@ -283,7 +283,7 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
             <h2 className="font-heading text-2xl font-bold tracking-tight text-white md:text-3xl">
               {t.fundsProtectionHeading}
             </h2>
-            <p className="mt-4 text-base font-normal leading-relaxed text-white/85 md:text-lg">
+            <p className="mt-4 text-[1rem] font-normal leading-relaxed text-white/85 md:text-lg">
               {t.fundsProtectionIntro}
             </p>
           </header>
@@ -302,7 +302,7 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
                 <h3 className="font-heading text-lg font-bold leading-snug text-foreground md:text-xl">
                   {card.title}
                 </h3>
-                <p className="mt-3 text-[0.9375rem] leading-relaxed text-foreground md:text-base">
+                <p className="mt-3 text-[0.9375rem] leading-relaxed text-foreground md:text-[1rem]">
                   {card.body}
                 </p>
               </article>
@@ -323,7 +323,7 @@ export function LicensesPage({ language, onOpenAccountClick }: LicensesPageProps
 
             <div className="relative z-10 text-center">
               <h2 className="about-cta-heading">{t.ctaHeading}</h2>
-              <p className="mx-auto mt-5 max-w-2xl text-base font-normal leading-relaxed text-white/85 md:mt-6 md:text-lg">
+              <p className="mx-auto mt-5 max-w-2xl text-[1rem] font-normal leading-relaxed text-white/85 md:mt-6 md:text-lg">
                 {t.ctaBody}
               </p>
 

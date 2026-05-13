@@ -2,10 +2,74 @@
 
   /**
    * Profile / sliding-panel typography — Phase 1A shared utilities.
-   * Min 11px for critical readable UI on mobile; use --foreground / grays only (no new palette).
+   * `.tt-text-section-label` stays compact uppercase for dense non-profile panels (deposit / WD cues).
+   * Profile / settings / account flows prefer `.tt-profile-section-heading`, `.tt-profile-row-title`, `.tt-profile-text-secondary` (iOS-like, no mini-caps labels).
    */
   .tt-text-section-label {
     @apply text-[11px] uppercase tracking-[0.05em] text-gray-400 dark:text-gray-500;
+  }
+
+  /** Subtle grouped section headings (Аккаунт • Настройки • Безопасність) — sentence case, readable. */
+  .tt-profile-section-heading {
+    @apply text-[13px] font-semibold leading-snug tracking-[-0.015em];
+    color: rgb(100 116 139); /* slate-500 */
+  }
+
+  .dark .tt-profile-section-heading {
+    color: color-mix(in srgb, var(--foreground) 64%, transparent);
+  }
+
+  /**
+   * Row / field titles: menu rows, card headers, stacked label–value captions.
+   * ~15–16px on mobile (`text-base`), medium weight (not shouting).
+   */
+  .tt-profile-row-title {
+    @apply block text-[15px] font-medium leading-snug tracking-[-0.012em];
+  }
+
+  @media (max-width: 767px) {
+    .tt-profile-row-title {
+      font-size: 1rem;
+      line-height: 1.38;
+    }
+  }
+
+  html:not(.dark) .tt-profile-row-title {
+    @apply text-slate-900;
+  }
+
+  .dark .tt-profile-row-title {
+    color: color-mix(in srgb, var(--foreground) 92%, transparent);
+  }
+
+  /** Helper / subtitle / caption — ≥13px, softer contrast without going dim-on-OLED. */
+  .tt-profile-text-secondary {
+    @apply text-[13px] font-normal leading-[1.45];
+    color: rgb(71 85 105);
+  }
+
+  .dark .tt-profile-text-secondary {
+    color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  }
+
+  /** One-line onboarding / hero titles above secondary copy (still row-scale, slight emphasis). */
+  .tt-profile-promo-title {
+    @apply text-[15px] font-semibold leading-snug tracking-[-0.015em];
+  }
+
+  html:not(.dark) .tt-profile-promo-title {
+    @apply text-slate-900;
+  }
+
+  .dark .tt-profile-promo-title {
+    color: color-mix(in srgb, var(--foreground) 94%, transparent);
+  }
+
+  @media (max-width: 767px) {
+    .tt-profile-promo-title {
+      font-size: 1rem;
+      line-height: 1.3;
+    }
   }
 
   /** Captions, subtitles, tab captions — default gray (override color when needed). */
@@ -65,13 +129,11 @@
 
     /* text */
     .tt-profile-header-text h2 {
-        @apply text-sm font-semibold
-        text-gray-900 dark:text-white
-        truncate;
+        @apply tt-profile-row-title truncate font-semibold;
     }
 
     .tt-profile-header-text p {
-        @apply tt-text-meta truncate;
+        @apply tt-profile-text-secondary truncate;
     }
 
     /** Inner screen titles — use semantic foreground so light theme never inherits wrong contrast. */
@@ -80,8 +142,12 @@
     }
 
     .tt-profile-header-subtitle {
-        @apply tt-text-meta mt-0.5 max-w-full truncate text-left;
-        color: color-mix(in srgb, var(--foreground) 55%, transparent);
+        @apply tt-profile-text-secondary mt-0.5 max-w-full truncate text-left;
+        color: color-mix(in srgb, var(--foreground) 58%, transparent);
+    }
+
+    .dark .tt-profile-header-subtitle {
+        color: color-mix(in srgb, var(--foreground) 70%, transparent);
     }
 
     /** Leading row: [back] [title block] — same rhythm as `.tt-notifications-header-leading`. */
@@ -161,7 +227,7 @@
     .tt-profile-tab {
       @apply relative flex-1 flex flex-col items-center justify-center gap-0.5
       px-2 py-1.5 rounded-xl min-h-12
-      text-[11px] font-medium
+      text-[12px] font-medium
       text-gray-500 dark:text-gray-400
       border border-transparent
       transition-all duration-200;
@@ -221,7 +287,7 @@
      * LABEL (optional)
      * ───────────────────────────── */
     .tt-profile-tab-label {
-      @apply tt-text-meta leading-tight;
+      @apply text-[12px] leading-tight text-gray-500 dark:text-gray-400;
     }
   
   
@@ -469,23 +535,8 @@
       0 1px 2px rgba(0, 0, 0, 0.12);
   }
 
-  html:not(.dark) .tt-profile-info-card-label,
-  html:not(.dark) .tt-profile-personal-label,
-  html:not(.dark) .tt-profile-personal-title,
-  html:not(.dark) .tt-profile-id-label,
-  html:not(.dark) .tt-profile-edit-form-title {
-    color: rgb(148 163 184);
-    font-weight: 400;
-  }
-
-  .dark .tt-profile-info-card-label,
-  .dark .tt-profile-personal-label,
-  .dark .tt-profile-personal-title,
-  .dark .tt-profile-id-label {
-    color: color-mix(in srgb, var(--foreground) 42%, transparent);
-  }
-
-  html:not(.dark) .tt-profile-info-card-value {
+  html:not(.dark) .tt-profile-info-card-value,
+  html:not(.dark) .tt-profile-id-status {
     font-weight: 600;
   }
 
@@ -735,14 +786,20 @@
 
   /* ── Text ── */
   .tt-profile-username {
-    @apply text-sm font-semibold
-    text-gray-900 dark:text-white
+    @apply text-[15px] font-semibold leading-snug tracking-[-0.012em]
     truncate;
   }
 
+  html:not(.dark) .tt-profile-username {
+    @apply text-slate-900;
+  }
+
+  .dark .tt-profile-username {
+    color: color-mix(in srgb, var(--foreground) 94%, transparent);
+  }
+
   .tt-profile-email {
-    @apply flex items-center gap-1 mt-1
-    text-xs text-gray-500 dark:text-gray-400
+    @apply tt-profile-text-secondary mt-1 flex gap-1
     truncate;
   }
 
@@ -757,15 +814,19 @@
 
   .tt-profile-link {
     @apply flex items-center gap-1
-    text-[11px]
-    text-gray-500 dark:text-gray-400
+    text-[13px] font-medium
+    text-slate-600
     hover:text-primary dark:hover:text-primary-outline
     transition-colors duration-200;
   }
 
+  .dark .tt-profile-link {
+    color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  }
+
   .tt-profile-link-danger {
     @apply flex items-center gap-1
-    text-[11px]
+    text-[13px] font-medium
     text-gray-400
     hover:text-red-400
   
@@ -847,7 +908,7 @@
   }
 
   .dark .tt-panel-stack .tt-profile-email {
-    color: color-mix(in srgb, var(--foreground) 58%, transparent);
+    color: color-mix(in srgb, var(--foreground) 70%, transparent);
   }
 
   .tt-form-card {
@@ -940,7 +1001,7 @@
   }
   
   .tt-profile-edit-form-title {
-    @apply tt-text-section-label font-normal;
+    @apply tt-profile-row-title;
   }
   
   .tt-profile-edit-form-dismiss {
@@ -959,7 +1020,7 @@
   
   /* ── Form ── */
   .tt-profile-edit-form {
-    @apply space-y-2.5;
+    @apply space-y-3;
   }
   
   
@@ -970,8 +1031,9 @@
   .tt-profile-input {
     @apply w-full px-3 py-2 text-[11px] rounded-lg
 
-    text-gray-900 dark:text-white
-    placeholder:text-gray-500 dark:placeholder:text-gray-500
+    text-gray-900 dark:text-gray-100
+    placeholder:text-slate-500/75
+    dark:placeholder:text-[color-mix(in_srgb,var(--foreground)_48%,transparent)]
 
     focus:outline-none
     focus:bg-[var(--bg-surface)]
@@ -1027,7 +1089,7 @@
     .tt-profile-input {
       @apply w-full px-3 py-2.5 rounded-md text-sm
         text-gray-800 dark:text-gray-100
-        placeholder:text-gray-400
+        placeholder:text-slate-500/80
         bg-gray-100 dark:bg-white/[0.04]
         outline-none;
 
@@ -1053,6 +1115,10 @@
     .dark .tt-profile-input:focus {
       background-color: rgba(255, 255, 255, 0.05);
       box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary-outline) 70%, transparent);
+    }
+
+    .dark .tt-profile-input::placeholder {
+      color: color-mix(in srgb, var(--foreground) 48%, transparent);
     }
   }
 
@@ -1086,47 +1152,56 @@
   }
   /* ── Header ── */
   .tt-profile-id-header {
-    @apply flex items-start gap-2.5 mb-3;
+    @apply flex items-start gap-3 mb-2.5;
   }
   
   .tt-profile-id-info-icon {
     @apply h-3.5 w-3.5;
-    color: color-mix(in srgb, var(--foreground) 62%, transparent);
+    color: color-mix(in srgb, var(--foreground) 58%, transparent);
   }
 
   .dark .tt-profile-id-info-icon {
-    color: color-mix(in srgb, var(--foreground) 58%, transparent);
+    color: color-mix(in srgb, var(--foreground) 50%, transparent);
   }
   
   
-  /* ── Heading ── */
+  /* ── Heading — same hierarchy as `.tt-profile-info-card-label` / `-value` (My Account) ── */
   .tt-profile-id-heading {
-    @apply flex-1 min-w-0;
+    @apply flex flex-1 min-w-0 flex-col;
   }
   
   .tt-profile-id-label {
-    @apply tt-text-section-label mb-1 font-normal;
+    @apply tt-profile-row-title mb-1;
+    font-weight: 600;
   }
   
   
   .tt-profile-id-status {
-    @apply text-[13px] font-medium leading-snug tracking-tight;
+    @apply m-0 text-[13px] font-medium leading-snug tracking-tight;
   }
   
   .tt-profile-id-status--approved {
-    color: color-mix(in srgb, var(--primary) 82%, var(--foreground));
+    color: color-mix(in srgb, var(--primary) 76%, rgb(71 85 105));
   }
 
   .dark .tt-profile-id-status--approved {
-    color: color-mix(in srgb, var(--primary-outline) 88%, var(--foreground));
+    color: color-mix(in srgb, var(--primary-outline) 78%, rgb(148 163 184));
   }
   
   .tt-profile-id-status--pending {
-    @apply text-amber-600 dark:text-amber-400;
+    color: color-mix(in srgb, rgb(180 83 9) 74%, rgb(100 116 139));
+  }
+
+  .dark .tt-profile-id-status--pending {
+    color: color-mix(in srgb, rgb(251 191 36) 72%, rgb(100 116 139));
   }
   
   .tt-profile-id-status--rejected {
-    @apply text-red-600 dark:text-red-400;
+    color: color-mix(in srgb, rgb(220 38 38) 76%, rgb(100 116 139));
+  }
+
+  .dark .tt-profile-id-status--rejected {
+    color: color-mix(in srgb, rgb(252 165 165) 68%, rgb(100 116 139));
   }
 
 
@@ -1135,9 +1210,9 @@
   }
 
   
-  /* ── Text ── */
+  /* ── Text — captions aligned with panel meta (same tier as `.tt-user-email` / `.tt-text-meta`) ── */
   .tt-profile-id-hint {
-    @apply tt-text-meta mb-2 text-gray-500 dark:text-gray-400;
+    @apply tt-text-meta mb-2.5 text-gray-500 dark:text-gray-400;
   }
   
   .tt-profile-id-copy {
@@ -1153,32 +1228,34 @@
 
     file:mr-3
     file:cursor-pointer
-    file:py-1.5 file:px-3
-    file:rounded-md
+    file:py-2 file:px-3.5
+    file:rounded-lg
     file:border-0
-    file:text-[11px] file:font-medium
+    file:text-[11px] file:font-medium file:tracking-[-0.01em]
+
+    file:transition-colors file:duration-200
 
     file:bg-primary/[0.09]
     file:text-primary
 
-    hover:file:bg-primary/[0.14]
+    hover:file:bg-primary/[0.12]
 
     dark:file:bg-primary/[0.12]
     dark:file:text-primary-outline
 
-    hover:dark:file:bg-primary/[0.18]
+    hover:dark:file:bg-primary/[0.16]
   }
 
   .tt-profile-id-dropzone {
-    @apply relative flex flex-col items-center justify-center gap-1.5
-    w-full min-h-[88px] px-4 py-3.5 rounded-xl cursor-pointer select-none text-center
+    @apply relative flex flex-col items-center justify-center gap-2
+    w-full min-h-[92px] px-4 py-4 rounded-xl cursor-pointer select-none text-center
 
     outline-none
 
     transition-colors duration-200 ease-out;
 
-    background-color: var(--bg-surface);
-    border: 1px dashed var(--border-strong);
+    background-color: color-mix(in srgb, var(--bg-surface) 96%, rgb(248 250 252));
+    border: 1px dashed color-mix(in srgb, var(--border-strong) 38%, rgb(148 163 184 / 0.22));
   }
 
   .tt-profile-id-dropzone:focus-visible {
@@ -1191,17 +1268,18 @@
   }
 
   .dark .tt-profile-id-dropzone {
-    background-color: var(--bg-base);
+    background-color: color-mix(in srgb, var(--bg-base) 94%, rgb(255 255 255 / 0.04));
+    border-color: color-mix(in srgb, var(--border-subtle) 72%, rgb(255 255 255 / 0.08));
   }
 
   .tt-profile-id-dropzone--active {
-    background-color: color-mix(in srgb, var(--primary) 4%, var(--bg-surface));
-    border-color: color-mix(in srgb, var(--primary) 30%, var(--border-strong));
+    background-color: color-mix(in srgb, var(--primary) 5%, var(--bg-surface));
+    border-color: color-mix(in srgb, var(--primary) 26%, color-mix(in srgb, var(--border-strong) 40%, rgb(148 163 184 / 0.2)));
   }
 
   .dark .tt-profile-id-dropzone--active {
-    background-color: color-mix(in srgb, var(--primary-outline) 6%, var(--bg-base));
-    border-color: color-mix(in srgb, var(--primary-outline) 32%, var(--border-strong));
+    background-color: color-mix(in srgb, var(--primary-outline) 7%, var(--bg-base));
+    border-color: color-mix(in srgb, var(--primary-outline) 28%, color-mix(in srgb, var(--border-subtle) 65%, rgb(255 255 255 / 0.06)));
   }
 
   .tt-profile-id-dropzone-icon {
@@ -1213,44 +1291,40 @@
   }
 
   .tt-profile-id-dropzone-text {
-    @apply text-[11px] leading-snug font-medium
-
-    text-gray-600 dark:text-gray-300;
+    @apply text-[13px] font-medium leading-snug tracking-tight text-gray-900 dark:text-gray-100;
   }
 
   .tt-profile-id-dropzone-hint {
-    @apply tt-text-meta leading-snug text-gray-500 dark:text-gray-500;
+    @apply tt-text-meta mt-0.5 text-gray-500 dark:text-gray-400;
   }
 
   .tt-profile-id-file-name {
-    @apply mt-2 text-[11px] font-medium truncate max-w-full
-
-    text-gray-700 dark:text-gray-200;
+    @apply mt-2.5 max-w-full truncate text-[13px] font-medium leading-snug tracking-tight text-gray-900 dark:text-gray-100;
   }
 
   
   /* ── Upload status ── */
   .tt-profile-id-upload-status {
-    @apply text-[11px] text-gray-500 dark:text-gray-400 mt-2;
+    @apply tt-text-meta mt-2 text-gray-500 dark:text-gray-400;
   }
   
   
   /* ── Stack ── */
   .tt-profile-id-stack {
-    @apply space-y-2.5;
+    @apply space-y-3;
   }
   
   
-  /* ── View document button ── */
+  /* ── View document button — compact link tier (same scale as `.tt-profile-logout-btn`) ── */
   .tt-profile-id-view-btn {
     @apply inline-flex items-center gap-1.5
-    text-[11px] font-medium
+    text-[11px] font-medium leading-tight
   
     text-primary dark:text-primary-outline
   
-    hover:bg-black/[0.04] dark:hover:bg-white/[0.06]
+    hover:bg-black/[0.035] dark:hover:bg-white/[0.05]
   
-    px-2 py-1 rounded-md
+    rounded-lg px-2.5 py-1.5
   
     transition-all duration-200;
   }
@@ -1336,15 +1410,21 @@
   
   /* ── Label ── */
   .tt-profile-info-card-label {
-    @apply tt-text-section-label mb-1 font-normal;
+    @apply tt-profile-text-secondary mb-1 font-medium;
+  }
+
+  html:not(.dark) .tt-profile-info-card-label {
+    @apply text-slate-600;
+  }
+
+  .dark .tt-profile-info-card-label {
+    color: color-mix(in srgb, var(--foreground) 70%, transparent);
   }
   
   
   /* ── Value ── */
   .tt-profile-info-card-value {
-    @apply text-[13px] font-medium leading-snug tracking-tight
-    text-gray-900 dark:text-gray-100
-    truncate;
+    @apply tt-profile-row-title leading-snug truncate;
   }
 
   /* ─────────────────────────────
@@ -1370,7 +1450,7 @@
 }
 
 .tt-profile-personal-title {
-  @apply tt-text-section-label font-normal;
+  @apply tt-profile-row-title;
 }
 
 
@@ -1388,7 +1468,7 @@
 
 /* ── Label ── */
 .tt-profile-personal-label {
-  @apply tt-text-section-label flex items-center gap-1.5 mb-1 font-normal;
+  @apply tt-profile-row-title mb-1 flex items-center gap-1.5;
 }
 
 .tt-profile-personal-label-icon {
@@ -1411,9 +1491,9 @@
 .tt-profile-logout-btn {
     @apply w-full mt-3 flex items-center justify-center gap-1.5
   
-    py-2 rounded-xl text-[11px] font-medium
+    py-2 rounded-xl text-[13px] font-semibold
   
-    text-gray-500 dark:text-gray-400
+    text-gray-600
   
     bg-transparent
   
@@ -1425,16 +1505,22 @@
   
     transition-all duration-200;
   }
+
+  .dark .tt-profile-logout-btn {
+    color: color-mix(in srgb, var(--foreground) 78%, transparent);
+  }
   /* Micro title vs value (e.g. “Theme” / “Dark”) — clear hierarchy */
   .tt-profile-label {
-    @apply tt-text-section-label block m-0 font-medium tracking-wide leading-tight
-    text-gray-500 dark:text-gray-400;
+    @apply tt-profile-row-title m-0;
   }
 
   .tt-profile-sub {
-    @apply block m-0 mt-1
-    text-[12px] font-semibold leading-snug
-    text-gray-900 dark:text-gray-100;
+    @apply tt-profile-text-secondary mt-1 block leading-snug font-medium;
+    color: rgb(71 85 105);
+  }
+
+  .dark .tt-profile-sub {
+    color: color-mix(in srgb, var(--foreground) 76%, transparent);
   }
 
   /**
@@ -1724,12 +1810,11 @@
   
   /* text */
   .tt-profile-language-title {
-    @apply text-[11px] font-medium leading-snug tracking-tight
-    text-gray-900 dark:text-gray-100;
+    @apply tt-profile-row-title;
   }
   
   .tt-profile-language-sub {
-    @apply tt-text-meta leading-snug text-gray-400 dark:text-gray-500;
+    @apply tt-profile-text-secondary leading-snug;
   }
   
   /* grid */
@@ -1743,7 +1828,7 @@
 
     px-2 py-2 rounded-xl
 
-    text-[11px] font-medium
+    text-[13px] font-medium
 
     border border-[var(--border-subtle)]
 

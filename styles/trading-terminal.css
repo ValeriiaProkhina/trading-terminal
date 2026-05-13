@@ -508,8 +508,8 @@ button.tt-terminal-transparent-scrim,
 
   .tt-profile-menu-item {
     @apply min-w-0 w-full flex items-center gap-3
-    text-left text-[14px] font-normal
-    text-gray-700 dark:text-gray-200
+    text-left text-[15px] font-medium tracking-tight
+    text-slate-800
     rounded-lg
     overflow-hidden
     cursor-pointer
@@ -526,6 +526,10 @@ button.tt-terminal-transparent-scrim,
       box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
       transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
     transform: translateX(0);
+  }
+
+  .dark .tt-profile-menu-item:not(.tt-profile-menu-item--logout) {
+    color: color-mix(in srgb, var(--foreground) 91%, transparent);
   }
 
   /**
@@ -733,6 +737,48 @@ button.tt-terminal-transparent-scrim,
     opacity: 0.5;
   }
 
+  /**
+   * Profile → Settings → Security: accordion row (inline expand; quiet selected surface, no drill-in motion).
+   * Plain RGB+alpha (not @apply border-primary/12 — not generated for @apply in this pipeline).
+   */
+  .tt-profile-menu-item.tt-profile-menu-item--settings-accordion.tt-profile-menu-item--settings-expanded {
+    background-color: rgb(3 89 74 / 0.035);
+    border-color: rgb(3 89 74 / 0.12);
+    transform: translateX(0);
+    box-shadow: none;
+  }
+
+  .dark .tt-profile-menu-item.tt-profile-menu-item--settings-accordion.tt-profile-menu-item--settings-expanded {
+    background-color: rgb(100 241 187 / 0.06);
+    border-color: rgb(100 241 187 / 0.16);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tt-profile-menu-item--settings-accordion.tt-profile-menu-item--settings-expanded:hover:not(
+        .tt-profile-menu-item--logout
+      ) {
+      background-color: rgb(3 89 74 / 0.035);
+      border-color: rgb(3 89 74 / 0.12);
+      box-shadow: none;
+    }
+
+    .dark
+      .tt-profile-menu-item--settings-accordion.tt-profile-menu-item--settings-expanded:hover:not(
+        .tt-profile-menu-item--logout
+      ) {
+      background-color: rgb(100 241 187 / 0.06);
+      border-color: rgb(100 241 187 / 0.16);
+      box-shadow: none;
+    }
+
+    .dark
+      .tt-profile-menu-item--settings-accordion.tt-profile-menu-item--settings-expanded:hover
+      .tt-profile-menu-icon {
+      transform: translateY(0) scale(1);
+      filter: none;
+    }
+  }
+
   /* Theme + logout block — spacing via parent gap in TSX */
   .tt-profile-menu-logout-row {
     @apply mt-0;
@@ -750,9 +796,10 @@ button.tt-terminal-transparent-scrim,
   }
 
   @media (max-width: 768px) {
-    .tt-profile-menu-item {
-      @apply text-[16px] font-medium;
+    .tt-profile-menu-item:not(.tt-profile-menu-item--logout) {
+      @apply text-base font-medium tracking-tight;
       padding: 12px 14px;
+      color: color-mix(in srgb, var(--foreground) 92%, transparent);
     }
 
     .tt-profile-menu-icon {
@@ -1868,7 +1915,7 @@ button.tt-terminal-transparent-scrim,
     bg-white dark:bg-base
     border-l border-black/[0.04] dark:border-white/[0.06]
     fixed right-0 top-0 bottom-0 left-auto
-    z-[100] md:z-[35] w-full md:max-w-80
+    z-[100] md:z-[35] w-full md:max-w-[24rem]
     h-[100dvh] max-h-[100dvh] min-h-0
     shadow-2xl translate-x-0
     pb-[env(safe-area-inset-bottom,0px)];

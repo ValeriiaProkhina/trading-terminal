@@ -1,16 +1,25 @@
 /**
  * MobileHomeOnboardingCard
  *
- * Data flow — ZERO additional API calls:
- *  • id_verification_status / id_verified  → from `user` prop (already in App.tsx state,
- *    loaded from localStorage + refreshed by /api/auth/me inside TradingTerminal)
- *  • balance   → TradingContext (already fetched by useBalance hook)
- *  • orders    → TradingContext (already fetched by useOrders hook)
- *
- * Renders null once ALL four onboarding steps are complete.
+ * Refined iOS-like onboarding flow:
+ * - Thin connector progress line
+ * - Icons are primary visual anchors
+ * - Unified status system with tt-deposit-status styles
+ * - Typography aligns with profile tokens (`.tt-profile-promo-title`, `.tt-profile-text-secondary`)
+ * - Softer fintech/mobile banking feel
+ * - Better pending/review UX
  */
+
 import React from 'react';
-import { CheckCircle, Upload, Clock, AlertTriangle } from 'lucide-react';
+
+import {
+  CheckCircle2,
+  Upload,
+  Clock3,
+  AlertTriangle,
+  Circle,
+} from 'lucide-react';
+
 import type { Language } from '../App';
 import { translations } from '../translations';
 import { useTradingContext } from '../contexts/TradingContext';
@@ -19,18 +28,37 @@ import { useTradingContext } from '../contexts/TradingContext';
 // Types & helpers
 // ---------------------------------------------------------------------------
 
-type VerificationState = 'none' | 'pending' | 'approved' | 'rejected';
+type VerificationState =
+  | 'none'
+  | 'pending'
+  | 'approved'
+  | 'rejected';
 
-function resolveVerificationState(user: Record<string, unknown>): VerificationState {
+function resolveVerificationState(
+  user: Record<string, unknown>
+): VerificationState {
   const idVerified = user.id_verified === true;
-  const status = typeof user.id_verification_status === 'string'
-    ? user.id_verification_status.toLowerCase()
-    : '';
 
-  if (idVerified || status === 'approved') return 'approved';
-  if (status === 'rejected') return 'rejected';
-  if (status === 'pending') return 'pending';
-  if (status === 'under_review') return 'pending';
+  const status =
+    typeof user.id_verification_status === 'string'
+      ? user.id_verification_status.toLowerCase()
+      : '';
+
+  if (idVerified || status === 'approved') {
+    return 'approved';
+  }
+
+  if (status === 'rejected') {
+    return 'rejected';
+  }
+
+  if (
+    status === 'pending' ||
+    status === 'under_review'
+  ) {
+    return 'pending';
+  }
+
   return 'none';
 }
 
@@ -39,9 +67,7 @@ function resolveVerificationState(user: Record<string, unknown>): VerificationSt
 // ---------------------------------------------------------------------------
 
 interface MobileHomeOnboardingCardProps {
-  /** Raw user object from /api/auth/me (passed through App.tsx → MobileHomePage). */
   user?: unknown;
-  /** Opens profile panel for ID upload. */
   onUploadId: () => void;
   language?: Language;
 }
@@ -50,48 +76,79 @@ interface MobileHomeOnboardingCardProps {
 // Component
 // ---------------------------------------------------------------------------
 
-export function MobileHomeOnboardingCard({ user, onUploadId, language = 'en' }: MobileHomeOnboardingCardProps) {
+export function MobileHomeOnboardingCard({
+  user,
+  onUploadId,
+  language = 'en',
+}: MobileHomeOnboardingCardProps) {
   const { balance, orders } = useTradingContext();
+
   const t =
-    translations[language]?.trading?.mobileHomeOnboarding ??
+    translations[language]?.trading
+      ?.mobileHomeOnboarding ??
     translations.en.trading.mobileHomeOnboarding;
 
-  // Safely cast user — it arrives as `unknown` from App.tsx
-  const u = (user != null && typeof user === 'object' ? user : {}) as Record<string, unknown>;
+  const u =
+    user != null && typeof user === 'object'
+      ? (user as Record<string, unknown>)
+      : {};
+
   const verState = resolveVerificationState(u);
 
-  // --- Dynamic step completion ---
+  // -------------------------------------------------------------------------
+  // Steps
+  // -------------------------------------------------------------------------
+
   const steps = [
     {
       key: 'registration',
       label: t.stepRegistration,
-      done: true, // always done (user is logged in)
+      done: true,
+      pending: false,
     },
+
     {
       key: 'verification',
       label: t.stepVerification,
       done: verState === 'approved',
+      pending: verState === 'pending',
     },
+
     {
       key: 'deposit',
       label: t.stepDeposit,
-      done: balance != null && balance > 0,
+      done:
+        balance != null &&
+        Number(balance) > 0,
+      pending: false,
     },
+
     {
       key: 'trade',
       label: t.stepTrade,
-      done: Array.isArray(orders) && orders.filter((o) => o.status === 'open').length > 0,
+      done:
+        Array.isArray(orders) &&
+        orders.some(
+          (o) => o.status === 'open'
+        ),
+      pending: false,
     },
   ];
 
-  const coreSteps = steps.filter((s) => s.key !== 'verification');
-  const allDone = coreSteps.every((s) => s.done);
-  if (allDone) return null;
+  const doneCount = steps.filter((s) => s.done).length;
+  /** Fraction of the inter-icon track (center → center) filled; scales with viewport width. */
+  const connectorFillPct = (doneCount / steps.length) * 100;
 
-  const doneCount = coreSteps.filter((s) => s.done).length;
-  const progressPct = Math.round((doneCount / coreSteps.length) * 100);
+  const allDone = steps.every((s) => s.done);
 
-  // --- Derived content per verification state ---
+  if (allDone) {
+    return null;
+  }
+
+  // -------------------------------------------------------------------------
+  // Content
+  // -------------------------------------------------------------------------
+
   const content = (() => {
     switch (verState) {
       case 'approved':
@@ -101,107 +158,212 @@ export function MobileHomeOnboardingCard({ user, onUploadId, language = 'en' }: 
           badge: null,
           action: null,
         };
+
       case 'pending':
         return {
           title: t.pendingTitle,
           subtitle: t.pendingSubtitle,
-          badge: { label: t.pendingBadge, color: 'amber' } as const,
+
+          badge: (
+            <span className="tt-deposit-status tt-deposit-status--pending">
+              <Clock3 className="h-3 w-3" />
+              <span>{t.pendingBadge}</span>
+            </span>
+          ),
+
           action: null,
         };
+
       case 'rejected':
         return {
           title: t.rejectedTitle,
           subtitle: t.rejectedSubtitle,
-          badge: { label: t.rejectedBadge, color: 'red' } as const,
-          action: { label: t.uploadAgain, onClick: onUploadId },
+
+          badge: (
+            <span className="tt-deposit-status tt-deposit-status--rejected">
+              <AlertTriangle className="h-3 w-3" />
+              <span>{t.rejectedBadge}</span>
+            </span>
+          ),
+
+          action: {
+            label: t.uploadAgain,
+            onClick: onUploadId,
+          },
         };
-      default: // 'none'
+
+      default:
         return {
           title: t.noneTitle,
           subtitle: t.noneSubtitle,
           badge: null,
-          action: { label: t.uploadNow, onClick: onUploadId },
+
+          action: {
+            label: t.uploadNow,
+            onClick: onUploadId,
+          },
         };
     }
   })();
 
+  // -------------------------------------------------------------------------
+  // Render
+  // -------------------------------------------------------------------------
+
   return (
     <div className="tt-mobile-home-onboarding-card">
-      {/* Header row: text + badge/action */}
+      {/* ------------------------------------------------------------------ */}
+      {/* Header */}
+      {/* ------------------------------------------------------------------ */}
+
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-gray-900 dark:text-white leading-snug">
+        <div className="min-w-0 flex-1">
+          <p className="tt-profile-promo-title">
             {content.title}
           </p>
-          <p className="mt-0.5 text-[12px] text-gray-500 dark:text-white/50 leading-snug">
+
+          <p className="tt-profile-text-secondary mt-1 max-w-[260px]">
             {content.subtitle}
           </p>
         </div>
 
-        <div className="shrink-0 flex flex-col items-end gap-1.5">
-          {/* State badge */}
-          {content.badge && (
-            <span
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                content.badge.color === 'amber'
-                  ? 'bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20'
-                  : 'bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20'
-              }`}
-            >
-              {content.badge.color === 'amber'
-                ? <Clock className="h-2.5 w-2.5" />
-                : <AlertTriangle className="h-2.5 w-2.5" />}
-              {content.badge.label}
-            </span>
-          )}
+        <div className="shrink-0 flex flex-col items-end gap-2">
+          {/* Status badge */}
 
-          {/* Action button */}
+          {content.badge}
+
+          {/* Action */}
+
           {content.action && (
             <button
               type="button"
               onClick={content.action.onClick}
-              className="
-                flex items-center gap-1.5 rounded-lg
-                px-3 py-2 text-[12px] font-semibold
-                bg-primary/10 dark:bg-primary/[0.15]
-                text-primary dark:text-primary-outline
-                border border-primary/20 dark:border-primary-outline/30
-                transition-all duration-200
-                active:scale-[var(--tt-press-scale,0.985)]
-                hover:bg-primary/[0.14]
-                dark:hover:bg-primary/[0.20]
-              "
+              className="tt-panel-accent-cta tt-profile-edit-open-btn inline-flex !w-auto shrink-0 rounded-xl px-3.5 py-2.5 !text-[13px] font-semibold tracking-tight active:scale-[var(--tt-press-scale,0.985)]"
             >
               <Upload className="h-3.5 w-3.5" />
+
               {content.action.label}
             </button>
           )}
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div>
-        <div className="h-[3px] rounded-full bg-gray-200 dark:bg-white/[0.08] overflow-hidden">
-          <div
-            className="h-full rounded-full bg-primary dark:bg-primary-outline transition-all duration-500"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
+      {/* ------------------------------------------------------------------ */}
+      {/* Progress */}
+      {/* ------------------------------------------------------------------ */}
 
-        {/* Step indicators */}
-        <div className="mt-2.5 grid grid-cols-4 gap-1">
-          {steps.map((step) => (
-            <div key={step.key} className="flex flex-col items-center gap-0.5">
-              {step.done ? (
-                <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />
-              ) : (
-                <div className="h-3.5 w-3.5 rounded-full border border-gray-300 dark:border-white/20" />
-              )}
-              <span className="text-[9px] text-center leading-tight text-gray-500 dark:text-white/50">
-                {step.label}
-              </span>
-            </div>
-          ))}
+      <div className="mt-5">
+        <div className="grid grid-cols-4">
+          {steps.map((step, index) => {
+            const isDone = step.done;
+            const isPending = step.pending;
+
+            return (
+              <div
+                key={step.key}
+                className="relative flex flex-col items-center"
+              >
+                {/* Connector — from right edge of this icon to left edge of next icon */}
+                {index < steps.length - 1 && (
+                  <div
+                    className="
+                      absolute
+                      top-[13.5px]
+                      left-[calc(50%+14px)]
+                      right-[calc(-50%+14px)]
+                      h-px
+                      rounded-full
+                      bg-gray-200
+                      dark:bg-white/[0.08]
+                    "
+                  >
+                    <div
+                      className={`
+                        h-full
+                        rounded-full
+                        transition-all
+                        duration-300
+                        ${
+                          isDone
+                            ? 'w-full bg-primary dark:bg-primary-outline'
+                            : 'w-0'
+                        }
+                      `}
+                    />
+                  </div>
+                )}
+
+                {/* Icon */}
+                <div
+                  className={`
+                    relative
+                    z-10
+                    flex
+                    h-7
+                    w-7
+                    items-center
+                    justify-center
+                    rounded-full
+                    border
+                    transition-all
+                    duration-300
+                    ${
+                      isDone
+                        ? `
+                          border-primary/15
+                          bg-primary/10
+                          dark:border-primary-outline/20
+                          dark:bg-primary-outline/15
+                        `
+                        : isPending
+                          ? `
+                            border-amber-500/20
+                            bg-amber-500/10
+                            dark:border-amber-400/20
+                            dark:bg-amber-400/10
+                          `
+                          : `
+                            border-gray-200
+                            bg-white
+                            dark:border-white/[0.08]
+                            dark:bg-[rgba(255,255,255,0.03)]
+                          `
+                    }
+                  `}
+                >
+                  {isDone ? (
+                    <CheckCircle2 className="h-4 w-4 text-primary dark:text-primary-outline" />
+                  ) : isPending ? (
+                    <Clock3 className="h-3.5 w-3.5 text-amber-500 dark:text-amber-300" />
+                  ) : (
+                    <Circle className="h-3.5 w-3.5 text-gray-300 dark:text-white/15" />
+                  )}
+                </div>
+
+                {/* Label */}
+                <span
+                  className={`
+                    mt-2
+                    px-1
+                    text-center
+                    text-[13px]
+                    font-medium
+                    leading-snug
+                    tracking-[-0.01em]
+                    ${
+                      isDone
+                        ? 'text-slate-700 dark:text-slate-300'
+                        : isPending
+                          ? 'text-amber-600 dark:text-amber-300'
+                          : 'text-slate-500 dark:text-slate-500'
+                    }
+                  `}
+                >
+                  {step.label}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
