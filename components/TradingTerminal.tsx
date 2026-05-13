@@ -8543,7 +8543,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   transform: 'translateZ(0)',
                 }}
               >
-                {/* LEFT: avatar button — opens user panel */}
+                {/* LEFT: burger — opens user / menu panel (same icon as marketing + MobileTopBar) */}
                 <button
                   type="button"
                   onClick={() => {
@@ -8561,29 +8561,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }
                     requestCloseDesktopProfilePanel();
                   }}
-                  className="relative shrink-0 h-10 w-10 rounded-full overflow-hidden
-                    ring-1 ring-gray-200/60 dark:ring-white/[0.10]
-                    hover:ring-primary/40 dark:hover:ring-primary-outline/40
-                    transition-all duration-200 focus-visible:outline-none
-                    focus-visible:ring-2 focus-visible:ring-primary/50"
-                  title="Profile"
+                  className="touch-manipulation rounded-lg p-2.5 text-gray-500 dark:text-gray-400 active:scale-[var(--tt-press-scale)] focus-visible:outline-none"
+                  aria-label={showDesktopPanel ? 'Close menu' : 'Open menu'}
+                  aria-expanded={showDesktopPanel}
+                  title={showDesktopPanel ? 'Close' : 'Menu'}
                 >
-                  {effectiveUser?.avatar_url ? (
-                    <img
-                      src={`${getServerUrl()}${effectiveUser.avatar_url}?token=${localStorage.getItem('auth_token') || ''}&t=${avatarTs}`}
-                      alt="avatar"
-                      className="h-full w-full object-cover"
-                      draggable={false}
-                    />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center
-                      bg-gradient-to-br from-primary/20 to-primary/10
-                      dark:from-primary-outline/25 dark:to-primary-outline/10
-                      text-[11px] font-bold text-primary dark:text-primary-outline
-                      uppercase tracking-tight select-none">
-                      {(effectiveUser?.username || '?')[0].toUpperCase()}
-                    </span>
-                  )}
+                  <svg
+                    viewBox="0 0 24 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden
+                    className="h-4 w-5 shrink-0"
+                  >
+                    <path d="M0 1H24" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M0 10H24" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M0 19H24" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
                 </button>
 
                 {/* RIGHT: search icon — toggles search bar */}

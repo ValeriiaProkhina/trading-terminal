@@ -3,7 +3,7 @@
  * Renders exactly the same logo + burger + notifications layout.
  */
 import React from 'react';
-import { X, Bell } from 'lucide-react';
+import { Bell } from 'lucide-react';
 
 interface MobileTopBarProps {
   /** Same source as app theme toggle — drives remount + compositor nudge on iOS WebKit. */
@@ -11,9 +11,9 @@ interface MobileTopBarProps {
   menuOpen?: boolean;
   notificationsOpen?: boolean;
   unreadCount?: number;
-  /** Full avatar image URL (already resolved, with auth token). Optional — falls back to initials. */
+  /** @deprecated No longer shown — kept so existing call sites can keep passing props. */
   avatarUrl?: string | null;
-  /** 1–2 char initials shown when no avatar. Falls back to "?" */
+  /** @deprecated No longer shown — kept so existing call sites can keep passing props. */
   userInitials?: string;
   onMenuClick: () => void;
   onNotificationsClick: () => void;
@@ -30,8 +30,6 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
   menuOpen = false,
   notificationsOpen = false,
   unreadCount = 0,
-  avatarUrl,
-  userInitials = '?',
   onMenuClick,
   onNotificationsClick,
 }) => {
@@ -53,43 +51,27 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
           border-b border-gray-200/60 dark:border-white/[0.06]"
         style={shellStyle}
       >
-        {/* LEFT: avatar button + logo */}
+        {/* LEFT: menu (marketing hamburger) + logo */}
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onMenuClick}
-            className="relative shrink-0 h-10 w-10 rounded-full overflow-hidden
-            ring-1 ring-gray-200/60 dark:ring-white/[0.10]
-            hover:ring-primary/40 dark:hover:ring-primary-outline/40
-            transition-all duration-200 focus-visible:outline-none
-            focus-visible:ring-2 focus-visible:ring-primary/50"
-            title={menuOpen ? 'Close' : 'Profile'}
+            className="touch-manipulation rounded-lg p-2.5 text-gray-500 dark:text-gray-400 active:scale-[var(--tt-press-scale)] focus-visible:outline-none"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            title={menuOpen ? 'Close' : 'Menu'}
           >
-            {menuOpen ? (
-              <span
-                className="flex h-full w-full items-center justify-center
-              bg-gray-100 dark:bg-white/[0.1] text-gray-700 dark:text-white"
-              >
-                <X className="w-5 h-5" />
-              </span>
-            ) : avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt="avatar"
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-            ) : (
-              <span
-                className="flex h-full w-full items-center justify-center
-              bg-gradient-to-br from-primary/20 to-primary/10
-              dark:from-primary-outline/25 dark:to-primary-outline/10
-              text-xs font-bold text-primary dark:text-primary-outline
-              uppercase tracking-tight select-none"
-              >
-                {userInitials.slice(0, 2)}
-              </span>
-            )}
+            <svg
+              viewBox="0 0 24 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden
+              className="h-4 w-5 shrink-0"
+            >
+              <path d="M0 1H24" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M0 10H24" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M0 19H24" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
           </button>
 
           <div className="flex items-center min-w-[100px]">

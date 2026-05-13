@@ -95,6 +95,7 @@ export function MobileHomeMarketTabs({
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
 
   const tabBarInnerRef = useRef<HTMLDivElement>(null);
+  const tabScrollContainerRef = useRef<HTMLDivElement>(null);
   const tabButtonRefs = useRef<Partial<Record<MobileHomeMarketTab, HTMLButtonElement | null>>>({});
 
   const tabs = useMemo(
@@ -119,12 +120,12 @@ export function MobileHomeMarketTabs({
     const next = { left: btn.offsetLeft, width: btn.offsetWidth };
     setIndicator((prev) => (prev.left === next.left && prev.width === next.width ? prev : next));
     const activeBtn = tabButtonRefs.current[active];
-    if (activeBtn) {
-      activeBtn.scrollIntoView({
-        behavior: 'instant',
-        block: 'nearest',
-        inline: 'nearest',
-      });
+    const scrollContainer = tabScrollContainerRef.current;
+    if (activeBtn && scrollContainer) {
+      const btnLeft = activeBtn.offsetLeft;
+      const btnWidth = activeBtn.offsetWidth;
+      const containerWidth = scrollContainer.offsetWidth;
+      scrollContainer.scrollLeft = btnLeft - containerWidth / 2 + btnWidth / 2;
     }
   }, [active]);
 
@@ -251,7 +252,7 @@ export function MobileHomeMarketTabs({
       <p className="px-0.5 text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
         Markets
       </p>
-      <div className="overflow-x-auto scrollbar-hide -mx-1 border-b border-gray-200/45 px-1 pb-1 dark:border-white/[0.06]">
+      <div ref={tabScrollContainerRef} data-tabs-scroll className="overflow-x-auto scrollbar-hide -mx-1 border-b border-gray-200/45 px-1 pb-1 dark:border-white/[0.06]">
         <div ref={tabBarInnerRef} className="relative flex min-w-max gap-5">
           <div
             className="tt-mobile-tab-indicator"
