@@ -93,7 +93,6 @@ function PrimaryContactCard({
       <div className="mt-8 flex flex-wrap items-center justify-end gap-4 border-t border-black/[0.05] pt-6 relative z-10">
         <div className="flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-green-500 animate-pulse" />
-          {/* <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-foreground/40">{status}</p> */}
         </div>
         <a href={ctaHref} className="group/cta inline-flex items-center gap-2 text-[13px] font-bold tracking-tight text-primary transition-all duration-300">
           <span className="border-b border-primary/0 pb-px group-hover/cta:border-primary/40">{ctaLabel}</span>

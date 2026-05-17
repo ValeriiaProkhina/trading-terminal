@@ -75,7 +75,7 @@ function buildTradeBreadcrumbItems(pathname: string, language: Language): Breadc
   return items;
 }
 
-/** Крошки для встраивания в hero (`ContentBanner`) — без внешнего контейнера. */
+/** Breadcrumbs for embedding in hero (`ContentBanner`) without outer wrapper. */
 export function TradeBreadcrumbNav({
   language,
   className,
@@ -83,7 +83,7 @@ export function TradeBreadcrumbNav({
 }: {
   language: Language;
   className?: string;
-  /** `true` — стиль под hero (по умолчанию). */
+  /** `true`: hero styling (default). */
   embedded?: boolean;
 }) {
   const { pathname } = useLocation();
@@ -97,7 +97,7 @@ export function TradeBreadcrumbNav({
   );
 }
 
-/** Старый вариант: отдельная полоса над контентом (если понадобится вне hero). */
+/** Standalone strip above content (when not using hero layout). */
 export function TradeBreadcrumbs({ language }: { language: Language }) {
   return (
     <div className={`${CONTAINER_CLASS} pt-6 pb-2`}>

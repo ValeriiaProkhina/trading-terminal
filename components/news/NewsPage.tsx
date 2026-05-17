@@ -337,7 +337,7 @@ export function NewsPage({
                 <div className="flex shrink-0 items-center justify-between  bg-gray-100 px-3 py-2">
 
                   <div className="flex items-center gap-2">
-                    {/* TEMP: hidden — TradingView Economic Calendar widget provides importance / currency filters */}
+                    {/* Importance/currency filters come from TradingView Economic Calendar */}
                   </div>
                 </div>
 

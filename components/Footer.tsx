@@ -31,17 +31,6 @@ import { runMobileNavSweep } from '../utils/runMobileNavSweep';
 const FOOTER_MOBILE_ACCORDION_TRIGGER_CLASS =
   'footer-mobile-accordion-trigger relative flex w-full flex-1 cursor-pointer items-center gap-3 overflow-hidden border-b border-primary/20 py-4 pr-0.5 text-left text-sm font-medium text-foreground outline-none transition-colors duration-300 ease-out hover:bg-neutral-200/25 hover:text-primary hover:no-underline focus-visible:bg-neutral-200/20 focus-visible:ring-2 focus-visible:ring-ring [&[data-state=open]>svg]:rotate-180';
 
-/* Legal links row temporarily hidden — restore with bottom <ul> block
-const LEGAL_LINKS = [
-  { key: 'cookieDeclaration', href: '/cookie-declaration/' },
-  { key: 'tradingRiskWarning', href: '/retail_risk_warning/' },
-  { key: 'gdprCompliance', href: '/gdpr/' },
-  { key: 'documentCentre', href: '/documents/' },
-  { key: 'sitemap', href: '/sitemap/' },
-  { key: 'commissions', href: '/files/cost-and-charges-disclosure-document_ext/' },
-] as const;
-*/
-
 export function Footer({ language, setLanguage }: FooterProps) {
   const t = translations[language]?.footer ?? translations['en'].footer;
   const navItems = getNavItems(language);
@@ -233,22 +222,6 @@ export function Footer({ language, setLanguage }: FooterProps) {
 
         {/* Bottom row: legal links + fraud warning — 1 flex container, 2 columns, left bottom */}
         <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-1.5 lg:gap-x-5 xl:gap-x-6">
-          {/*
-          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 lg:gap-x-5 xl:gap-x-6">
-            {LEGAL_LINKS.map(({ key, href }) => (
-              <li key={key}>
-                <a
-                  href={href}
-                  target={key === 'commissions' ? '_blank' : '_self'}
-                  rel={key === 'commissions' ? 'noopener noreferrer' : undefined}
-                  className="cursor-pointer font-sans text-xs font-light leading-relaxed text-foreground transition-colors hover:text-primary"
-                >
-                  {(t.legal as Record<string, string>)?.[key] ?? key}
-                </a>
-              </li>
-            ))}
-          </ul>
-          */}
           <a
             href="/fraudulent-websites/"
             target="_blank"

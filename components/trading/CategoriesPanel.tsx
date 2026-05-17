@@ -10,8 +10,8 @@ interface CategoriesPanelProps {
 export const CategoriesPanel: React.FC<CategoriesPanelProps> = ({ language }) => {
   const t = translations[language]?.trading || translations['en'].trading;
   const { selectedCategory, setSelectedCategory, instruments } = useTradingContext();
-  
-  // Динамически определяем доступные категории на основе загруженных инструментов
+
+  /** Category chips derived from loaded instruments only. */
   const availableCategories = useMemo(() => {
     const categorySet = new Set<string>();
     instruments.forEach(inst => {

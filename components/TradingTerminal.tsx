@@ -134,13 +134,13 @@ interface Instrument {
   low24h?: number;
   volume24h?: number;
   marketStatus?: { isOpen: boolean; statusText: string };
-  companyName?: string; // Полное название компании (например, "Tesla Inc." для TSLA)
+  companyName?: string; // Full display name (e.g. Tesla Inc. for TSLA)
   description?: string;
   minQuantity?: number;
 }
 
 
-// Генерируем случайные изменения цен для инструментов
+// Random walk for instrument price deltas (dev/demo)
 const generateChange = () => {
   const change = (Math.random() * 4 - 2).toFixed(2);
   const sign = parseFloat(change) >= 0 ? '+' : '';
@@ -708,7 +708,7 @@ function WithdrawalSection({
         toast.error(t.wdEnterWallet || 'Enter wallet address');
         return;
       }
-      // Combine currency, network and address for payment_details (без ФИО для крипты)
+      // Combine currency, network and address for payment_details (crypto — omit payer name)
       finalPaymentDetails = `${cryptoCurrency}:${cryptoNetwork}:${cryptoAddress}`;
     } else if (paymentMethod === 'card') {
       if (!cardNumber.trim()) {
@@ -778,11 +778,11 @@ function WithdrawalSection({
           }
         }
       } else {
-        // Показываем детальное сообщение об ошибке
+        // Surface detailed API error when present
         const errorMessage = data.error || t.wdUnknownError || 'Unknown error';
         if (import.meta.env.DEV) console.error('Withdrawal request error:', errorMessage);
         
-        // Используем warning для блокировок, error для остальных ошибок
+        // toast.warning for account blocks; toast.error otherwise
         if (errorMessage.includes('заблокирован') || errorMessage.includes('blocked')) {
           toast.warning(errorMessage, {
             duration: 6000,
@@ -1049,7 +1049,7 @@ function WithdrawalSection({
         </div>
       )}
 
-      {/* Підтвердження виводу по коду з email */}
+      {/* Withdrawal confirm — email OTP */}
       {showWithdrawalConfirm && (
         <div className="tt-wd-confirm-card">
           <h3 className="tt-wd-confirm-title">{t.wdConfirmTitle || 'Withdrawal confirmation'}</h3>
@@ -1205,7 +1205,7 @@ function WithdrawalSection({
 }
 
 
-// DepositSection удален - теперь используется DepositPanel из ./trading/DepositPanel
+// Deposit UI lives in ./trading/DepositPanel
 
 function ProfileInfoCards({
   username,
@@ -1887,7 +1887,7 @@ function ProfilePanelTabs({
   );
 }
 
-/** GET /api/bars за останні 24h → останні 30 закриттів для початкового priceHistory (sparkline). */
+/** GET /api/bars last 24h → last 30 closes for initial sparkline priceHistory. */
 async function fetchBarsInitialHistory(symbol: string): Promise<number[]> {
   try {
     if (typeof localStorage === 'undefined') return [];
@@ -2184,7 +2184,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
   
-  // Загружаем user из localStorage, если не передан через props
+  // Hydrate user from localStorage when props omit it
   const [displayUser, setDisplayUser] = useState<any>(user);
   const [profileTab, setProfileTab] = useState<'profile' | 'deposit' | 'withdrawal' | 'settings' | 'support'>('profile');
   const [profileSection, setProfileSection] = useState<
@@ -2206,7 +2206,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [isMenuView, setIsMenuView] = useState(true);
   /** Mobile: back from in-panel chat → hub vs main menu (header shortcut skips hub). */
   const supportChatOpenedFromProfileHubRef = useRef(false);
-  // Форма редактирования профиля (логин, email, пароль)
+  // Profile form: login, email, password
   const [editUsername, setEditUsername] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editCurrentPassword, setEditCurrentPassword] = useState('');
@@ -2228,7 +2228,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     onUnreadCountChange?.(unreadCount);
   }, [unreadCount, onUnreadCountChange]);
 
-  // TEMP DEBUG — iOS viewport lifecycle (delete with utils/ttViewportDebug.ts)
+  // Dev-only: iOS viewport diagnostics (see utils/ttViewportDebug.ts)
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     void import('../utils/ttViewportDebug').then((m) => {
@@ -2241,11 +2241,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return stabilizeIOSViewportAfterTerminalEnter();
   }, []);
 
-  /** Время последнего обновления цены по /ws — для пересчёта позиции на графике */
+  /** Last /ws price tick time — crosshair dot alignment */
   const [lastPriceBlinkAt, setLastPriceBlinkAt] = useState(0);
-  /** Позиция последней цены по вертикали (0–100%), по видимому диапазону графика */
+  /** Last-price dot Y position (0–100%) within visible chart range */
   const [lastPriceTopPercent, setLastPriceTopPercent] = useState<number | null>(50);
-  /** Направление цены для цвета: зелёный вверх, красный вниз */
+  /** Tick direction for dot color (up green / down red) */
   const [priceDirection, setPriceDirection] = useState<'up' | 'down' | null>(null);
   const prevPriceRef = useRef<number | null>(null);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
@@ -2292,7 +2292,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [user]);
 
-  // (Один вызов /api/auth/me при старте — см. useEffect «loadMeOnce» ниже, после контекста)
+  // Single /api/auth/me on boot — see loadMeOnce effect below after context wiring
 
   const effectiveUser = user ?? displayUser;
 
@@ -2343,7 +2343,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, [settingsCredentialsFocus]);
   
   const [selectedInstrument, setSelectedInstrument] = useState<string | null>(() => sessionStorage.getItem('trading_instrument'));
-  const [savedSelectedInstrument, setSavedSelectedInstrument] = useState<string | null>(null); // Сохраняем выбранный инструмент при переключении
+  const [savedSelectedInstrument, setSavedSelectedInstrument] = useState<string | null>(null); // Stash symbol when switching panels
   /** Mobile custom chart-header Back — intent only (no router); narrow UI reads this in one handler. */
   type MobileChartBackIntent = 'mobileHome' | 'watchlist' | 'portfolio';
   const mobileChartBackIntentRef = useRef<MobileChartBackIntent>('watchlist');
@@ -2355,10 +2355,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [selectedSidebar, setSelectedSidebar] = useState<string>(() => sessionStorage.getItem('trading_sidebar') || 'trades');
   const [showBanner, setShowBanner] = useState(true);
   
-  // Состояние для обратного отсчета дней
+  // ID-upload countdown days
   const [daysLeft, setDaysLeft] = useState<number>(7);
   
-  // Дедлайн и статус ID задаются одним вызовом /api/auth/me при монтировании (см. loadMeOnce ниже)
+  // ID deadline/status from boot /api/auth/me (loadMeOnce)
   
   const [showMobileWatchlist, setShowMobileWatchlist] = useState(false);
   /** Pending category to apply next time the mobile watchlist overlay opens (set from home page tabs). */
@@ -2374,7 +2374,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [favoriteInstruments, setFavoriteInstruments] = useState<Set<string>>(new Set());
   const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false);
   const [instruments, setInstruments] = useState<Instrument[]>([]);
-  /** Общее число инструментов по текущему фильтру (с бэкенда). null = пагинация не поддерживается или ещё не загружено */
+  /** Total instruments for current filter from API; null = no pagination or not loaded */
   const [instrumentsTotal, setInstrumentsTotal] = useState<number | null>(null);
   const [watchlistDisplayedCount, setWatchlistDisplayedCount] = useState(4);
   /** Watchlist list: how many rows to render (infinite scroll); data source unchanged */
@@ -2387,22 +2387,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const INSTRUMENTS_API_PAGE_SIZE = 8;
   /** Symbol to scroll into view after watchlist opens and finishes loading (set by watchlistHighlightTrigger). */
   const pendingScrollToSymbolRef = useRef<string | null>(null);
-  /** Лимит при загрузке для вкладки «Избранное» (без category), чтобы среди ответа оказались избранные пары */
+  /** Fetch limit for Favorites tab (no category) so favorite pairs appear in batch */
   const FAVORITES_LOAD_LIMIT = 100;
   const [loadingInstruments, setLoadingInstruments] = useState(true);
   const [loadingMoreInstruments, setLoadingMoreInstruments] = useState(false);
-  /** Категория, по которой сейчас загружены инструменты (для пагинации) */
+  /** Category key for the current instruments page (pagination) */
   const loadedCategoryRef = useRef<string | null>(null);
   /**
-   * Категория, отражённая в текущем массиве `instruments` (последний успешный reload).
-   * Нужна для stale-while-revalidate: при смене таба список не опустошается до ответа API.
+   * Category mirrored in current `instruments` (last successful reload).
+   * Stale-while-revalidate: tab switches keep list until API responds.
    */
   const instrumentsDataCategoryRef = useRef<string | null>(null);
-  /** Текущий поисковый запрос (если ввод в поле поиска — загрузка по API с параметром search) */
+  /** Active search query (backend `search` param) */
   const loadedSearchRef = useRef<string | null>(null);
-  /** Список символов избранного как вернул API (для загрузки по GET /api/instruments/{symbol}) */
+  /** Favorite symbols as returned by API (each fetched via GET /api/instruments/{symbol}) */
   const favoriteSymbolsListRef = useRef<string[]>([]);
-  // Фильтр по открытым/закрытым биржам в watchlist
+  // Watchlist exchange open/closed filter
   const [exchangeFilter, setExchangeFilter] = useState<'all' | 'open' | 'closed'>('all');
   const [watchlistSearch, setWatchlistSearch] = useState('');
   const [showWatchlistSearch, setShowWatchlistSearch] = useState(false);
@@ -2418,17 +2418,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   exchangeFilterRef.current = exchangeFilter;
   const watchlistExchangeFilterRef = useRef<string>('');
   watchlistExchangeFilterRef.current = watchlistExchangeFilter;
-  // История цен для мини-графиков (храним последние 30 точек для каждого инструмента)
+  // Sparkline history (~30 points per symbol)
   const [priceHistory, setPriceHistory] = useState<Map<string, number[]>>(new Map());
-  /** Зеркало priceHistory для чтения внутри setInstruments без устаревшего замыкания */
+  /** Ref mirror of priceHistory for setInstruments callbacks */
   const priceHistoryRef = useRef<Map<string, number[]>>(new Map());
   useEffect(() => {
     priceHistoryRef.current = priceHistory;
   }, [priceHistory]);
-  /** Одна порция цен для merge в setPriceHistory после обработки price_update (один ключ на символ за сообщение) */
+  /** One WS price_update batch merged into setPriceHistory */
   const pendingPriceAddsRef = useRef<Map<string, number>>(new Map());
 
-  // Функция для генерации SVG path из массива цен
+  // Build SVG path from price array
   const generateChartPath = (prices: number[]): string => {
     if (prices.length === 0) return 'M 0,25 L 100,25';
     if (prices.length === 1) {
@@ -2453,7 +2453,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return `M ${points.join(' L ')}`;
   };
   
-  // Используем баланс и ордера из контекста вместо локального состояния
+  // Balance and orders from TradingContext
   const { balance, loadingBalance, setLoadingBalance, creditAmount, creditAccount, setBalance, setCreditAmount, setCreditBalance, setCreditAccount, setCreditEnabled, setLeverageEnabled, setDisabledMarkets, setTotalClosedPL, orders, setOrders, setByInstrument, netPL, setNetPL, netPLPct, setNetPLPct, byInstrument, freeMargin, setFreeMargin, margin, setMargin, usedCredit, setUsedCredit, creditEnabled, leverageEnabled, disabledMarkets, totalClosedPL } = useTradingContext();
   
   // Balance loaded by loadMeOnce effect below (single /api/auth/me fetch)
@@ -2636,7 +2636,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     setShowMobileWatchlist(true);
   }, [onGoHome]);
 
-  // При открытии панели «Условия и реклама» один раз подгружаем данные с сервера (referral_code и т.д.)
+  // Terms & promo panel: lazy-load referral payload once
   const prevShowReferralRef = useRef(false);
   useEffect(() => {
     const justOpened = showReferralPanel && !prevShowReferralRef.current;
@@ -2752,7 +2752,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     setShowFloatingChatPanel(false);
     setShowNotificationsPanel(false);
   };
-  // orders теперь берется из контекста, удалено локальное состояние
+  // Orders from context
   const [netAmount, setNetAmount] = useState<number>(0);
   const [idVerificationStatus, setIdVerificationStatus] = useState<string>('pending');
   const [idDocumentPath, setIdDocumentPath] = useState<string | null>(null);
@@ -2761,7 +2761,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [idVerificationSelectedLabel, setIdVerificationSelectedLabel] = useState<string | null>(null);
   const idVerificationFileInputRef = useRef<HTMLInputElement>(null);
   const idVerificationDropDepthRef = useRef(0);
-  // netPL теперь берется из контекста, удалено локальное состояние
+  // netPL from context
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [closedOrders, setClosedOrders] = useState<any[]>([]);
   const [loadingClosedOrders, setLoadingClosedOrders] = useState(false);
@@ -2813,7 +2813,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     sessionStorage.setItem('trading_sidebar', selectedSidebar);
   }, [selectedSidebar]);
 
-  /** Применить объект ответа /api/auth/me или me_update к контексту (баланс, кредит, маржа и т.д.) */
+  /** Apply /api/auth/me or me_update payload to local dashboard state */
   const applyMeDataToContext = useCallback((d: Record<string, unknown>) => {
     if (d.balance !== null && d.balance !== undefined) {
       const v = parseFloat(String(d.balance));
@@ -2869,7 +2869,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [setBalance, setCreditAmount, setCreditBalance, setCreditAccount, setFreeMargin, setMargin, setUsedCredit, setNetPL, setNetPLPct, setTotalClosedPL, setCreditEnabled, setLeverageEnabled, setDisabledMarkets, setIdVerificationStatus, setIdDocumentPath]);
 
-  // Один раз при монтировании: /api/auth/me (user, баланс, кредит, дедлайн). Дальше — по WS (me_update).
+  // Boot: /api/auth/me once (user, balances, credit, ID deadline); then me_update over WS.
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
     if (!token) {
@@ -2927,7 +2927,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => { cancelled = true; };
   }, [applyMeDataToContext]);
 
-  // Загрузка избранных пар с бэкенда при старте (чтобы вкладка «Избранное» отображала список)
+  // Load favorites on boot so Favorites tab is populated
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
     if (!token) return;
@@ -2940,7 +2940,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         if (!res.ok || cancelled) return;
         const data = await res.json().catch(() => null) as Record<string, unknown> | null;
         if (!data || cancelled) return;
-        // Поддержка разных форматов: { favorites: [ { instrument_symbol }, ... ] } или { favorites: [ "SYMBOL", ... ] } или { data: { favorites: [...] } }
+        // Accept several API shapes for favorites payload
         const raw = (data.favorites ?? (data.data as Record<string, unknown>)?.favorites) as unknown;
         const list = Array.isArray(raw) ? raw : [];
         const symbols = new Set<string>();
@@ -2956,22 +2956,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         }
         favoriteSymbolsListRef.current = symbolList;
         setFavoriteInstruments(symbols);
-        // Выбираем первый избранный инструмент как начальный (если ещё не выбран)
+        // Default chart symbol: first favorite when none selected
         if (symbolList.length > 0 && !hasSetDefaultInstrument.current) {
           setSelectedInstrument(symbolList[0]);
           hasSetDefaultInstrument.current = true;
         }
-        // Если уже открыта вкладка «Избранное», подгружаем инструменты по этим символам
+        // On Favorites tab: fetch each symbol row
         if (symbolList.length > 0) setRefreshInstrumentsTrigger(prev => prev + 1);
       } catch (_) {}
     })();
     return () => { cancelled = true; };
   }, []);
   
-  // Используем хук для управления TradingView виджетом
-  // КРИТИЧНО: Не используем первый инструмент из списка, только selectedInstrument
-  // Это предотвращает инициализацию с неправильным символом
-  // Цена с графика (bar_update) подставляется в кнопки/watchlist, если по /ws нет price_update для этого инструмента
+  // TradingView widget hook
+  // Only pass selectedInstrument as defaultSymbol (never first list item).
+  // Chart bar_update feeds UI when /ws omits price_update for that symbol.
   const onBarPriceFromChart = useCallback((symbol: string, price: number) => {
     if (!Number.isFinite(price)) return;
     const symNorm = (s: string) => s.replace(/\//g, '').toUpperCase();
@@ -3022,8 +3021,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     },
     onBarPrice: onBarPriceFromChart,
     onReady: () => {
-      // Виджет готов - если есть selectedInstrument, обновляем символ с небольшой задержкой
-      // Это гарантирует, что виджет полностью инициализирован
+      // Widget ready: defer setSymbol slightly so TV finishes internal init
       if (selectedInstrument && tvWidget) {
         setTimeout(() => {
           if (selectedInstrument && tvWidget && widgetReady) {
@@ -3042,7 +3040,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     isDarkMode,
   });
 
-  // Деструктурируем результат хука
+  // Unpack hook return
   const {
     widget: tvWidget,
     widgetReady,
@@ -3083,9 +3081,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => clearTimeout(t);
   }, [tvWidget, widgetReady, selectedInstrument, instruments]);
 
-  // Функция для изменения интервала свечей (как в Birja)
+  // Change candle resolution (TV API)
   const setChartInterval = useCallback((interval: string) => {
-    // Проверяем, что TradingView виджет инициализирован и готов
+    // Require initialized widget
     if (!tvWidget) {
       return;
     }
@@ -3095,18 +3093,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
     
     try {
-      // Пробуем использовать activeChart() - это правильный способ для TradingView
+      // Prefer activeChart().setResolution
       if (typeof (tvWidget as any).activeChart === 'function') {
         const chart = (tvWidget as any).activeChart();
         if (chart && typeof chart.setResolution === 'function') {
           chart.setResolution(interval, () => {
-            setCurrentInterval(interval); // Обновляем состояние текущего интервала
+            setCurrentInterval(interval); // Mirror TV resolution in React state
           });
           return;
         }
       }
       
-      // Fallback: пробуем использовать chart()
+      // Fallback: chart()
       if (typeof (tvWidget as any).chart === 'function') {
         const chart = (tvWidget as any).chart();
         if (chart && typeof chart.setResolution === 'function') {
@@ -3117,7 +3115,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         }
       }
       
-      // Fallback: пробуем использовать setInterval напрямую
+      // Fallback: widget.setInterval
       if (typeof (tvWidget as any).setInterval === 'function') {
         (tvWidget as any).setInterval(interval, () => {
           setCurrentInterval(interval);
@@ -3129,7 +3127,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [tvWidget, widgetReady]);
 
-  // Сохраняем функцию в ref сразу после создания (не только в useEffect)
+  // Keep setChartInterval in ref immediately (not only inside effects)
   if (typeof setChartInterval === 'function' && setChartIntervalRef.current !== setChartInterval) {
     setChartIntervalRef.current = setChartInterval;
     if (import.meta.env.DEV) {
@@ -3137,7 +3135,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }
 
-  // Загружаем статус верификации ID
+  // ID verification status fetch
   const loadIdStatus = async () => {
     try {
       const token = localStorage.getItem('auth_token');
@@ -3162,7 +3160,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   };
 
 
-  // Преобразование элемента API в Instrument (общая логика для первой загрузки и подгрузки)
+  // Normalize API row → Instrument
   const mapApiInstrumentsToState = useCallback((rawList: any[], initialHistory: Map<string, number[]>) => {
     return (rawList || []).map((inst: any) => {
       const basePrice = Number(inst.base_price) || 0;
@@ -3199,7 +3197,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     });
   }, [t.marketStatus]);
 
-  // Загрузка инструментов: при append=true добавляем к текущим, иначе заменяем. Поддержка limit/offset/category/search на бэкенде (см. BACKEND_TZ §10).
+  // loadInstruments: append merges pages; replace resets. Backend limit/offset/category/search.
   const loadInstrumentsPage = useCallback(async (category: string | null, offset: number, append: boolean, searchQuery?: string, limitOverride?: number) => {
     const isLoadMore = append;
     if (!isLoadMore) setLoadingInstruments(true);
@@ -3348,7 +3346,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [mapApiInstrumentsToState, INSTRUMENTS_API_PAGE_SIZE]);
 
-  // Загрузка инструментов для вкладки «Избранное» по каждому символу (GET /api/instruments/{symbol}), т.к. без category бэкенд может вернуть пустой список
+  // Favorites: per-symbol GET /api/instruments/{symbol} — category-less list may be empty
   const loadFavoritesInstruments = useCallback(async () => {
     const symbols = favoriteSymbolsListRef.current;
     if (!symbols.length) {
@@ -3508,7 +3506,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     };
   }, [handleToggleFavoriteFromHome, homeFavoriteToggleRef]);
 
-  // Первая загрузка и при смене категории. Для «Избранное» — загрузка по каждому символу (GET /api/instruments/{symbol}), иначе по category/search.
+  // Initial + category change: favorites use per-symbol fetch; else category/search query.
   useEffect(() => {
     if (watchlistSearch.trim()) return;
     loadedCategoryRef.current = selectedCategory;
@@ -3587,7 +3585,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => { cancelled = true; };
   }, [selectedInstrument, instruments, mapApiInstrumentsToState]);
 
-  // Поиск по инструментам через API: при вводе в поле поиска запрашиваем с бэкенда (параметр search). Дебаунс 400 мс.
+  // Instrument search hits backend `search` (400ms debounce).
   useEffect(() => {
     const searchTrim = watchlistSearch.trim();
     const t = setTimeout(() => {
@@ -3595,7 +3593,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         loadedSearchRef.current = searchTrim;
         loadInstrumentsPage(selectedCategory ?? null, 0, false, searchTrim);
       } else if (loadedSearchRef.current != null) {
-        // Пользователь очистил поиск — возвращаем список по категории (не дублируем загрузку при первом монтировании)
+        // Empty search → reload by category (skip duplicate on first mount)
         loadedSearchRef.current = null;
         loadedCategoryRef.current = selectedCategory;
         if (selectedCategory === 'favorites') loadFavoritesInstruments();
@@ -3605,7 +3603,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => clearTimeout(t);
   }, [watchlistSearch, selectedCategory, loadInstrumentsPage, loadFavoritesInstruments]);
 
-  // Подгрузка следующей страницы: либо поиск (тот же search), либо категория
+  // Pagination: keep current search or category
   const loadMoreInstrumentsFromApi = useCallback(() => {
     const total = instrumentsTotal;
     if (total == null || instruments.length >= total) return;
@@ -3615,7 +3613,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     else loadInstrumentsPage(loadedCategoryRef.current ?? null, instruments.length, true);
   }, [instrumentsTotal, instruments.length, loadInstrumentsPage]);
 
-  // Загрузка статусов бирж (открыта/закрыта) для фильтра watchlist; ключи в верхнем регистре
+  // Exchange open/close map for watchlist filters (uppercase keys)
   useEffect(() => {
     const loadExchangeStatus = async () => {
       try {
@@ -3640,7 +3638,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     loadExchangeStatus();
   }, []);
 
-  // Функция для загрузки уведомлений
+  // Fetch notifications
   const loadNotifications = async () => {
     try {
       setLoadingNotifications(true);
@@ -3675,7 +3673,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   };
 
-  // Загружаем уведомления один раз при монтировании. Дальше — по WebSocket (notifications_update) при /ws?user_id=...
+  // Notifications once on mount; then notifications_update on user WS.
   useEffect(() => {
     loadNotifications();
     const handleReloadNotifications = () => {
@@ -3685,7 +3683,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => window.removeEventListener('reloadNotifications', handleReloadNotifications);
   }, []);
 
-  // Функция для отметки уведомления как прочитанного
+  // Mark one notification read
   const markAsRead = async (notificationId: number) => {
     try {
       const serverUrl = getServerUrl();
@@ -3702,7 +3700,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       });
 
       if (response.ok) {
-        // Обновляем локальное состояние
+        // Patch local list
         setNotifications(prev => prev.map(n => 
           n.id === notificationId ? { ...n, is_read: true } : n
         ));
@@ -3713,7 +3711,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   };
 
-  // Функция для отметки всех уведомлений как прочитанных
+  // Mark all notifications read
   const markAllAsRead = async () => {
     try {
       const serverUrl = getServerUrl();
@@ -3751,7 +3749,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.credit_agreement_signed_at) {
         setCreditSignedAtLocal(data.credit_agreement_signed_at);
-        // Запрашиваем обновлённого пользователя с сервера и передаём в App (для админки и localStorage)
+        // Refresh /api/auth/me → App state + localStorage
         try {
           const meRes = await fetch(`${getServerUrl()}/api/auth/me`, {
             headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
@@ -3773,7 +3771,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   };
 
-  // Чат поддержки: загрузка сообщений
+  // Support chat: fetch thread
   const loadSupportChat = useCallback(async (silent = false) => {
     const token = localStorage.getItem('auth_token');
     if (!token) {
@@ -3801,7 +3799,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, []);
 
-  // Чат поддержки: отправка сообщения
+  // Support chat: send
   const sendSupportMessage = useCallback(async (text: string) => {
     const trimmed = (text || '').trim();
     if (!trimmed) return;
@@ -3843,7 +3841,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if (showFloatingChatPanel) loadSupportChat();
   }, [showFloatingChatPanel, loadSupportChat]);
 
-  // Автообновление чата поддержки, пока он открыт (чтобы видеть ответы администратора)
+  // Poll support thread while drawer open
   const supportChatVisible =
     showFloatingChatPanel ||
     (profilePanelSlideOpen && profileTab === 'support' && profileSection === 'support-chat');
@@ -4198,7 +4196,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [supportMessages]);
 
-  // Функция для загрузки закрытых ордеров (история)
+  // Fetch closed orders
   const loadClosedOrders = async () => {
     try {
       if (isPortfolioStyleMockEnabled()) {
@@ -4240,7 +4238,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   };
 
-  // Функция для загрузки ордеров
+  // Fetch open orders
   const loadOrders = async (showLoading: boolean = false) => {
     try {
       if (isPortfolioStyleMockEnabled()) {
@@ -4354,12 +4352,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     } catch (_) {}
   };
 
-  // Первая загрузка ордеров при монтировании. Дальше ордера приходят по WS (orders_update) при /ws?user_id=...
+  // Orders on mount; live updates via orders_update on user WS.
   useEffect(() => {
     loadOrders(true);
   }, []);
 
-  // Сообщаем бэкенду по основному /ws, какой символ открыт на графике — чтобы в price_update приходила и эта пара
+  // Tell backend selected chart symbol so price_update includes that pair
   useEffect(() => {
     selectedInstrumentRef.current = selectedInstrument ?? null;
     const ws = wsRef.current;
@@ -4369,7 +4367,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     } catch (_) {}
   }, [selectedInstrument]);
 
-  // Загружаем алерты ликвидации при открытии портфеля и обновляем периодически
+  // Liquidation alerts when portfolio opens + interval refresh
   useEffect(() => {
     if (!showPortfolioPanel) return;
     loadAlerts();
@@ -4386,14 +4384,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // eslint-disable-next-line react-hooks/exhaustive-deps -- loadClosedOrders is file-local async; adding it would re-run every render (unstable identity)
   }, [showPortfolioPanel, closedOrders.length]);
 
-  // Обновлять алерты после закрытия позиций (продажа / закрыть все)
+  // Refresh alerts after sells / close-all
   useEffect(() => {
     const onReloadAlerts = () => loadAlerts();
     window.addEventListener('reloadAlerts', onReloadAlerts);
     return () => window.removeEventListener('reloadAlerts', onReloadAlerts);
   }, []);
 
-  // Слушаем событие обновления баланса из других компонентов (useBalance уже загружает баланс автоматически)
+  // balanceUpdated event from other panels (useBalance also polls)
   useEffect(() => {
     const handleUpdateBalance = (event: any) => {
       if (event.detail && event.detail.balance !== undefined) {
@@ -4402,8 +4400,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     };
     
     const handleReloadBalance = () => {
-      // useBalance автоматически обновляет баланс каждые 15 секунд
-      // Здесь можно принудительно обновить, если нужно
+      // useBalance polls every 15s — this hook can force-refresh
     };
     
     window.addEventListener('updateBalance', handleUpdateBalance);
@@ -4415,7 +4412,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     };
   }, [setBalance]);
 
-  // После продажи/закрытия из SellPanel или TradesPanel — принудительно обновить баланс и маржу через /api/auth/me
+  // After SellPanel/TradesPanel close — refetch /api/auth/me for balances/margin
   useEffect(() => {
     const handleRefreshMe = async () => {
       const token = localStorage.getItem('auth_token');
@@ -4444,12 +4441,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     const connectWebSocket = () => {
       if (!isMounted) return;
       
-      // Если уже есть активное соединение, не создаем новое
+      // Reuse existing WebSocket
       if (wsRef.current && (wsRef.current.readyState === WebSocket.OPEN || wsRef.current.readyState === WebSocket.CONNECTING)) {
         return;
       }
       
-      // Определяем URL для WebSocket (тот же origin — запрос пойдёт через прокси Vite в dev)
+      // WS URL same-origin (Vite proxy in dev)
       const serverUrl = getServerUrl();
       let wsUrl: string;
       if (serverUrl === '') {
@@ -4459,7 +4456,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         wsUrl = serverUrl.replace('http://', 'ws://').replace('https://', 'wss://') + '/ws';
       }
       
-      // Аутентификация WebSocket через JWT token
+      // WS subprotocol/auth via JWT
       const token = localStorage.getItem('auth_token');
       if (token) {
         const separator = wsUrl.includes('?') ? '&' : '?';
@@ -4472,12 +4469,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       
       ws.onopen = () => {
         if (isMounted) {
-          // Очищаем timeout закрытия, если соединение установилось
+          // Cancel scheduled teardown on open
           if ((ws as any)._closeTimeout) {
             clearTimeout((ws as any)._closeTimeout);
             delete (ws as any)._closeTimeout;
           }
-          // Сообщаем бэкенду текущий символ графика, чтобы в price_update приходила и открытая пара
+          // Resend chart symbol after reconnect
           const sym = selectedInstrumentRef.current;
           if (sym && ws.readyState === WebSocket.OPEN) {
             try {
@@ -4499,7 +4496,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         wsRef.current = null;
         clearSessionKey();
         
-        // Переподключаемся только если это не было намеренное закрытие
+        // Auto-reconnect unless intentional close
         if (isMounted && event.code !== 1000) {
           reconnectTimeout = setTimeout(() => {
             if (isMounted && (!wsRef.current || wsRef.current.readyState === WebSocket.CLOSED)) {
@@ -4538,21 +4535,21 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           }
 
           if (data.type === 'price_update' && data.data) {
-            // Цены для инструментов и графика берём из /ws?user_id=... (price_update раз в ~5 сек)
-            // Поддержка формата одного символа: { symbol: "ETH/USD", price: 1991, change?, change_percent? }
+            // Instrument prices from user WS (~5s price_update)
+            // Single-symbol tick payload supported
             const raw = data.data as Record<string, unknown>;
             if (raw && typeof raw.symbol === 'string' && typeof raw.price === 'number') {
               data.data = { [raw.symbol]: { price: raw.price, change: raw.change, change_percent: raw.change_percent } };
             }
 
 
-            // Update prices for instruments + собираем новые точки истории одним словарём за сообщение
+            // Merge ticks + batch sparkline points per message
             setInstruments(prevInstruments => {
               const historyAdds = new Map<string, number>();
               const prevPhForChart = priceHistoryRef.current;
               let updated = false;
               const updatedInstruments = prevInstruments.map(inst => {
-                // Пробуем найти цену по имени инструмента (может быть "ETH/USD", "ETHUSD", "0911", "0911.L" и т.д.)
+                // Match instrument by several naming shapes
                 let priceData = data.data[inst.name];
                 
                 if (!priceData) {
@@ -4561,7 +4558,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   priceData = data.data[nameWithoutSlash] || data.data[nameWithSlash] ||
                              data.data[inst.name.toUpperCase()] || data.data[inst.name.toLowerCase()];
                 }
-                // Подбор по нормализованному ключу (бэкенд может слать "EUR/USD", "0911.L", а у нас "EURUSD", "0911")
+                // Normalize keys for backend/frontend symbol variants
                 if (!priceData && typeof Object.keys === 'function') {
                   const instNorm = inst.name.replace(/\//g, '').toUpperCase();
                   for (const key of Object.keys(data.data)) {
@@ -4576,17 +4573,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 if (priceData) {
                   updated = true;
                   
-                  // Используем модифицированную цену, если она есть для текущего пользователя
+                  // Prefer user-specific modified price when present
                   let basePrice = priceData.price;
                   
-                  // Получаем user_id из объекта user или из localStorage
+                  // Resolve user id from props or storage
                   let userId: string | null = null;
                   
-                  // Сначала пробуем получить из пропса user
+                  // Try props.user first
                   if (user) {
-                    // Проверяем структуру user объекта
+                    // Inspect user object shape
                     if (typeof user === 'object' && user !== null) {
-                      // Пробуем разные варианты получения id
+                      // Try common id fields
                       if ('id' in user && user.id != null) {
                         userId = String(user.id);
                       } else if ('user_id' in user && user.user_id != null) {
@@ -4597,7 +4594,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }
                   }
                   
-                  // Если не получили из пропса, пробуем из localStorage
+                  // Fallback: parse stored user
                   if (!userId) {
                     try {
                       const savedUser = localStorage.getItem('user');
@@ -4613,11 +4610,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }
                   }
                   
-                  // Получаем модифицированные данные для пользователя, если есть
+                  // Per-user modifier map
                   let modifiedData = null;
                   if (userId && priceData.modified_prices && priceData.modified_prices[userId]) {
                     const modPrice = priceData.modified_prices[userId];
-                    // Проверяем, является ли это объектом с полями или просто числом (для обратной совместимости)
+                    // Modifier may be number or rich object
                     if (typeof modPrice === 'object' && modPrice !== null && 'price' in modPrice) {
                       modifiedData = modPrice;
                       const modPriceValue = typeof modifiedData.price === 'number' 
@@ -4625,10 +4622,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         : parseFloat(String(modifiedData.price));
                       basePrice = isNaN(modPriceValue) ? basePrice : modPriceValue;
                     } else if (typeof modPrice === 'number') {
-                      // Старый формат (только цена)
+                      // Legacy: numeric modifier only
                       basePrice = modPrice;
                     } else {
-                      // Если это строка или другой тип, пытаемся преобразовать
+                      // Coerce string/other to number
                       const parsed = parseFloat(String(modPrice));
                       if (!isNaN(parsed)) {
                         basePrice = parsed;
@@ -4636,14 +4633,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     }
                   }
                   
-                  // Убеждаемся, что basePrice - это число
+                  // Clamp base price to finite number
                   if (typeof basePrice !== 'number' || isNaN(basePrice)) {
                     basePrice = parseFloat(String(priceData.price)) || 0;
                   }
                   
                   const displayPrice = basePrice;
                   
-                  // Используем модифицированные change и change_percent, если они есть
+                  // Apply modified change / change_percent when provided
                   const change = modifiedData?.change !== undefined ? modifiedData.change : priceData.change;
                   const changePercent = modifiedData?.change_percent !== undefined ? modifiedData.change_percent : priceData.change_percent;
                   
@@ -4665,7 +4662,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   
                   const chartPath = generateChartPath(mergedHistory);
                   
-                  // Обновляем последнюю свечу на графике и запрашиваем моргание точки, если это выбранный инструмент (цена из /ws)
+                  // Pulse chart + last bar for active symbol on /ws tick
                   // Uses refs to avoid stale closure (this effect has [] deps)
                   // Pass RAW price — Datafeed applies its own coefficient ratio from bar_update
                   // to match the chart resolution's smoothing window (not the /ws 300s default)
@@ -4685,7 +4682,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     change: change >= 0 ? `+${change.toFixed(2)}` : change.toFixed(2),
                     changePercent: changePercent >= 0 ? `+${changePercent.toFixed(2)}%` : `${changePercent.toFixed(2)}%`,
                     chartPath: chartPath,
-                    // Обновляем high24h, low24h, volume24h если они приходят с сервера
+                    // Merge 24h stats when API sends them
                     high24h: priceData.high_24h !== undefined ? priceData.high_24h : inst.high24h,
                     low24h: priceData.low_24h !== undefined ? priceData.low_24h : inst.low24h,
                     volume24h: priceData.volume_24h !== undefined ? priceData.volume_24h : inst.volume24h
@@ -4696,7 +4693,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               
 
               if (updated) {
-                // Принудительно обновляем компонент, если выбранный инструмент был обновлен
+                // Re-render when selected row price moves
               } else {
               }
               
@@ -4732,7 +4729,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               setLastPriceBlinkAt(Date.now());
             }
           } else if (data.type === 'orders_update' && data.data) {
-            // Список ордеров и маржа с /ws — не нужно опрашивать GET /api/orders пока подключён user_id
+            // orders_update on WS — skip REST poll while connected
             const d = data.data as {
               orders?: any[];
               net_amount?: number;
@@ -4764,10 +4761,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         })();
       };
       } catch (error) {
-        // Если не удалось создать WebSocket, очищаем ссылку
+        // Clear socket ref on constructor failure
         wsRef.current = null;
         if (isMounted) {
-          // Попробуем переподключиться через 3 секунды
+          // Retry connect in 3s
           reconnectTimeout = setTimeout(() => {
             if (isMounted) {
               connectWebSocket();
@@ -4829,8 +4826,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, []);
 
 
-  // Список бирж для фильтра watchlist — из exchangeStatusMap (loaded from /api/market/exchange-status),
-  // чтобы показывать все биржи независимо от загруженной страницы инструментов.
+  // Watchlist exchange picklist from exchangeStatusMap (/api/market/exchange-status), not current page chunk.
   const watchlistExchangeOptions = useMemo(() => {
     const options: { value: string; label: string }[] = [];
     for (const key of Object.keys(exchangeStatusMap)) {
@@ -4840,7 +4836,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return options;
   }, [exchangeStatusMap]);
 
-  // Фильтруем инструменты по выбранной категории, по бирже, по открытым/закрытым биржам и по поиску
+  // Apply category, exchange, session, and text filters
   const filteredInstruments = useMemo(() => {
     const disabledSet = new Set((disabledMarkets || []).map((m) => m.toLowerCase()));
     const filterByCategory = (cat: string | null): Instrument[] => {
@@ -4912,7 +4908,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return filtered;
   }, [selectedCategory, instruments, favoriteInstruments, watchlistSearch, disabledMarkets]);
 
-  // Инструменты для отображения в watchlist: при пагинации с API показываем все загруженные; иначе — по watchlistDisplayedCount
+  // Watchlist slice: full server page when paginated; else cap by watchlistDisplayedCount
   const watchlistInstruments = useMemo(() => {
     if (instrumentsTotal != null) return filteredInstruments;
     return filteredInstruments.slice(0, watchlistDisplayedCount);
@@ -4926,7 +4922,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   useEffect(() => {
   }, [watchlistInstruments]);
 
-  // Загрузка следующей порции: либо следующая страница с API, либо «показать еще» по текущему списку
+  // Load more: next API page or expand local window
   const loadMoreWatchlist = useCallback(() => {
     if (instrumentsTotal != null && instruments.length < instrumentsTotal) {
       loadMoreInstrumentsFromApi();
@@ -4989,7 +4985,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     };
   }, [loadingInstruments, showMobileWatchlist]);
 
-  // Сбрасываем счетчик отображаемых инструментов при изменении категории, поиска или биржи
+  // Reset visible count on filter change
   useEffect(() => {
     setWatchlistDisplayedCount(WATCHLIST_PAGE_SIZE);
     setVisibleCount(20);
@@ -5034,7 +5030,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return items;
   }, [creditEnabled, language, t.sidebar.instruments, t.sidebar.portfolio, effectiveUser?.referral_program_enabled]);
 
-  // Загружаем доступные категории с бекенда (а не вычисляем из порции инструментов)
+  // Category tabs from backend catalog
   const [availableCategories, setAvailableCategories] = useState<Set<string>>(new Set());
   useEffect(() => {
     let cancelled = false;
@@ -5077,8 +5073,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       { id: 'ipo', label: 'IPO' },
     ];
 
-    // Показываем только те категории, в которых есть инструменты и которые не отключены для пользователя (кроме favorites)
-    // Алиасы: backend может хранить "stocks"/"cryptocurrency", а frontend tab id — "stock"/"crypto"
+    // Hide empty/disabled categories (always keep favorites)
+    // Alias backend labels stocks/crypto ↔ stock/crypto tabs
     const categoryAliases: Record<string, string[]> = {
       stock: ['stock', 'stocks'],
       crypto: ['crypto', 'cryptocurrency'],
@@ -5186,9 +5182,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => window.removeEventListener('resize', onResize);
   }, [syncPortfolioTabIndicator]);
 
-  // Вычисляем selectedData с зависимостью от instruments для автоматического обновления.
-  // Если выбранный инструмент не найден в списке (например, переключились с кнопки «Продать»),
-  // показываем fallback с правильным именем пары, чтобы над графиком не оставалась старая пара.
+  // selectedData tracks instruments[] updates.
+  // If symbol missing (e.g. opened from Sell), show stable header until reload.
+  // Prevents stale pair label above chart.
   const selectedData = useMemo((): Instrument | null => {
     if (!selectedInstrument) return instruments[0] || null;
     const found = instruments.find(i => i.name === selectedInstrument);
@@ -5297,7 +5293,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return rows;
   }, [selectedData, t]);
 
-  /** Цена выбранного инструмента для отображения (с учётом крипто/малых значений) */
+  /** Display price for selection (crypto / small-notional formatting) */
   const selectedPriceNum = useMemo(() => {
     if (!selectedData) return NaN;
     const n = (parseFloat(selectedData.sellPrice) + parseFloat(selectedData.buyPrice)) / 2;
@@ -5336,22 +5332,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [closeAllInstrument, closeConfirmOrderId, showOrderConfirm, showSellConfirm, showOrderPanel, showSellPanel, closeOrderPanel, closeSellPanel]);
 
-  // Функция для обновления последней свечи на графике (используем хук)
+  // updateLastBar from TV hook
   const updateLastBar = useCallback((symbol: string, price: number) => {
     updateLastBarFromHook(symbol, price);
   }, [updateLastBarFromHook]);
 
 
-  // Сохраняем функцию в ref и в глобальную переменную для надежного доступа
+  // Expose updateLastBar via ref + window for deep children
   useEffect(() => {
     if (typeof setChartInterval === 'function') {
       setChartIntervalRef.current = setChartInterval;
-      // Также сохраняем в глобальную переменную для прямого доступа
+      // Mirror on window for legacy call sites
       if (import.meta.env.DEV) {
         (window as any).__setChartIntervalFn = setChartInterval;
       }
     } else {
-      // Очищаем ref и глобальную переменную, если функция не доступна
+      // Clear globals on teardown
       setChartIntervalRef.current = null;
       if (import.meta.env.DEV) {
         delete (window as any).__setChartIntervalFn;
@@ -5359,16 +5355,15 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [setChartInterval, widgetReady]);
 
-  // Делаем setChartInterval доступной глобально для отладки (только в development)
+  // Dev-only: expose setChartInterval on window
   useEffect(() => {
     if (import.meta.env.DEV) {
-      // Всегда экспортируем функцию через ref для надежного доступа
-      // Используем функцию, которая всегда читает из ref, а не из замыкания
+      // Proxy reads latest ref (avoids stale closures)
       (window as any).setChartInterval = (interval: string) => {
-        // Пробуем получить функцию из разных источников (ref -> глобальная переменная)
+        // Resolve implementation ref → window
         const fn = setChartIntervalRef.current || (window as any).__setChartIntervalFn;
         
-        // Проверяем, что функция доступна
+        // Guard callable
         if (typeof fn !== 'function') {
           return;
         }
@@ -5387,7 +5382,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [setChartInterval, widgetReady]);
 
-  // Позиция точки последней цены по вертикали: по видимому диапазону графика (чтобы точка была на уровне цены)
+  // Map last price to Y% inside visible plot
   useEffect(() => {
     if (!tvWidget || !widgetReady || !Number.isFinite(selectedPriceNum)) return;
     const t = setTimeout(() => {
@@ -5409,8 +5404,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => clearTimeout(t);
   }, [tvWidget, widgetReady, selectedPriceNum, lastPriceBlinkAt]);
 
-  // Метка текущей торговой цены на шкале Y графика (order line)
-  // Зелёная — вверх, красная — вниз (по изменению цены)
+  // TradingView order line for working price
+  // Color by tick direction
   useEffect(() => {
     if (!Number.isFinite(selectedPriceNum)) return;
     const prev = prevPriceRef.current;
@@ -5420,23 +5415,23 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     prevPriceRef.current = selectedPriceNum;
   }, [selectedPriceNum, lastPriceBlinkAt]);
 
-  // Сброс направления цены при смене инструмента
+  // Reset tick color on symbol change
   useEffect(() => {
     prevPriceRef.current = null;
     setPriceDirection(null);
   }, [selectedInstrument]);
 
-  // Обновляем символ графика при изменении selectedInstrument
+  // Push selectedInstrument into TV
   useEffect(() => {
     if (!selectedInstrument) {
       return;
     }
     
     
-    // Обновляем сразу, если виджет готов
+    // Immediate update when widget ready
     if (widgetReady && tvWidget) {
       try {
-        // КРИТИЧНО: Вызываем функцию напрямую и логируем результат
+        // updateChartSymbol() — log in dev
         void updateChartSymbol(selectedInstrument);
 
         // Stocks have unreliable 1m/5m data — force switch to 1H and hide disabled items
@@ -5480,10 +5475,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       }
     } else {
     }
-    // Если виджет не готов, не ждем - он обновится автоматически когда будет готов
+    // Widget pending — effect above will replay
   }, [selectedInstrument, widgetReady, updateChartSymbol, tvWidget]);
 
-  // При открытии панели продажи переключаем график на 1D.
+  // Sell panel forces 1D resolution.
   useEffect(() => {
     if (!showSellPanel || !widgetReady || !tvWidget || !selectedInstrument) return;
     setCurrentInterval('1D');
@@ -5499,67 +5494,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [showSellPanel, widgetReady, setChartInterval, tvWidget, selectedInstrument]);
 
-  /* Метки на графике: линии входа и подпись P/L — временно отключено
-  const positionOverlayIdsRef = useRef<any[]>([]);
-  const positionOverlayKeyRef = useRef<string>('');
-  useEffect(() => {
-    if (!tvWidget || !widgetReady || !selectedInstrument) return;
-    const chart = (tvWidget as any).activeChart?.();
-    if (!chart || typeof chart.removeEntity !== 'function' || typeof chart.createMultipointShape !== 'function') return;
-
-    const openOrdersForSymbol = orders.filter((o: any) => o.status === 'open' && (o.instrument_symbol === selectedInstrument || (o.instrument_symbol || '').replace('/', '') === (selectedInstrument || '').replace('/', '')));
-    const stats = byInstrument[selectedInstrument] || byInstrument[(selectedInstrument || '').replace('/', '')];
-    const netPL = openOrdersForSymbol.length ? (stats?.net_pl ?? openOrdersForSymbol.reduce((s: number, o: any) => s + (Number(o.pl) || 0), 0)) : 0;
-    const pricesKey = openOrdersForSymbol.map((o: any) => (Number(o.price) || 0).toFixed(2)).sort().join(',');
-    const key = `${selectedInstrument}|${openOrdersForSymbol.length}|${pricesKey}`;
-
-    if (openOrdersForSymbol.length === 0) {
-      positionOverlayIdsRef.current.forEach((id) => {
-        try { chart.removeEntity(id); } catch (_) {}
-      });
-      positionOverlayIdsRef.current = [];
-      positionOverlayKeyRef.current = '';
-      return;
-    }
-
-    if (positionOverlayKeyRef.current === key && positionOverlayIdsRef.current.length > 0) return;
-
-    positionOverlayIdsRef.current.forEach((id) => {
-      try { chart.removeEntity(id); } catch (_) {}
-    });
-    positionOverlayIdsRef.current = [];
-
-    const nowSec = Math.floor(Date.now() / 1000);
-    const from = nowSec - 365 * 24 * 3600;
-    const to = nowSec + 7 * 24 * 3600;
-
-    try {
-      for (const order of openOrdersForSymbol) {
-        const price = typeof order.price === 'number' ? order.price : parseFloat(String(order.price || 0));
-        const pl = typeof order.pl === 'number' ? order.pl : parseFloat(String(order.pl || 0));
-        const plStr = Number.isFinite(pl) ? (pl >= 0 ? `+$${pl.toFixed(2)}` : `-$${Math.abs(pl).toFixed(2)}`) : '—';
-        const lineLabel = (t.entryLabel || 'Entry') + ` $${price.toFixed(2)}  |  P/L: ${plStr}`;
-        const lineId = chart.createMultipointShape(
-          [{ time: from, price }, { time: to, price }],
-          { shape: 'horizontal_line', text: lineLabel, lock: true, disableSelection: true, disableSave: true, disableUndo: true, overrides: { linecolor: '#2962FF', linewidth: 2 } }
-        );
-        if (lineId) positionOverlayIdsRef.current.push(lineId);
-      }
-
-      const plText = typeof netPL === 'number' ? (netPL >= 0 ? `+$${netPL.toFixed(2)}` : `-$${Math.abs(netPL).toFixed(2)}`) : `$${netPL}`;
-      const labelText = openOrdersForSymbol.length > 1
-        ? (t.positionsLabel || 'Positions') + `: ${openOrdersForSymbol.length}  |  P/L: ${plText}`
-        : (t.entryLabel || 'Entry') + `: $${(openOrdersForSymbol[0].price != null ? Number(openOrdersForSymbol[0].price).toFixed(2) : '—')}  |  P/L: ${plText}`;
-      const createAnchored = chart.createAnchoredShape ?? (tvWidget as any)?.createAnchoredShape;
-      const labelId = typeof createAnchored === 'function' ? createAnchored.call(createAnchored === chart.createAnchoredShape ? chart : tvWidget, { x: 0.02, y: 0.08 }, { shape: 'anchored_text', text: labelText, lock: true, disableSelection: true, disableSave: true, disableUndo: true, overrides: { backgroundColor: netPL >= 0 ? 'rgba(8, 153, 129, 0.9)' : 'rgba(204, 47, 60, 0.9)', textColor: '#ffffff', fontsize: 12 } }) : null;
-      if (labelId) positionOverlayIdsRef.current.push(labelId);
-
-      positionOverlayKeyRef.current = key;
-    } catch (_) {}
-  }, [tvWidget, widgetReady, selectedInstrument, orders, byInstrument, language]);
-  */
-
-  // Перерисовываем график при переключении с Portfolio
+  // Re-bind chart after leaving portfolio view
   useEffect(() => {
     if (!showPortfolioPanel && selectedInstrument && widgetReady && tvWidget && chartContainerRef.current) {
       const timer = setTimeout(() => {
@@ -5570,7 +5505,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       
       return () => clearTimeout(timer);
     } else if (!showPortfolioPanel && !selectedInstrument && instruments.length > 0) {
-      // Если нет выбранного инструмента, выбираем первый или сохраненный
+      // Default instrument: saved or first row
       const instrumentToSelect = savedSelectedInstrument || instruments[0]?.name;
       if (instrumentToSelect) {
         setSelectedInstrument(instrumentToSelect);
@@ -5801,7 +5736,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                           <h2 className="tt-profile-header-title">{currentTitle}</h2>
                           {showProfileOverviewSubtitle && (
                             <p className="tt-profile-header-subtitle">
-                              {t.accountManagement || 'Управление аккаунтом'}
+                              {t.accountManagement || 'Account management'}
                             </p>
                           )}
                         </>
@@ -5901,7 +5836,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       <h2 className="tt-profile-header-title">{currentTitle}</h2>
                       {showProfileOverviewSubtitle && (
                         <p className="tt-profile-header-subtitle">
-                          {t.accountManagement || 'Управление аккаунтом'}
+                          {t.accountManagement || 'Account management'}
                         </p>
                       )}
                     </div>
@@ -6518,7 +6453,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </p>
                   </div>
 
-                  {/* 🔽 grid замість просто stack */}
+                  {/* Grid layout (not single column) */}
                   <div className="tt-profile-personal-grid">
 
                     <div className="tt-profile-personal-field">
@@ -7250,7 +7185,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               const orderDate = order.opened_at ? new Date(order.opened_at) : new Date();
                               const formattedDate = `${String(orderDate.getDate()).padStart(2, '0')}/${String(orderDate.getMonth() + 1).padStart(2, '0')}/${orderDate.getFullYear()} ${String(orderDate.getHours()).padStart(2, '0')}:${String(orderDate.getMinutes()).padStart(2, '0')}`;
                               const orderPrice = parseFloat(String(order.price));
-                              // Приоритет: order.current_price (orders_update WS, 2с, = get_site_current_price) > instrumentData.sellPrice > цена входа
+                              // Priority: order.current_price (orders_update) > instrumentData.sellPrice > entry
                               const currentOrderPrice = (order.current_price != null ? parseFloat(String(order.current_price)) : NaN);
                               const instData = instruments.find((i: Instrument) => i.name === order.instrument_symbol);
                               const instLivePrice = instData?.sellPrice != null && instData.sellPrice !== '' && instData.sellPrice !== '—'
@@ -7314,7 +7249,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   setShowSellPanel(true);
                                   closeOrderPanel(true);
                                   setShowPortfolioPanel(false);
-                                  // Цена берётся с 1-минутного графика — переключаем интервал сразу
+                                  // Open orders priced off 1m chart — snap interval to 1m
                                   const setIntervalFn = setChartIntervalRef.current || setChartInterval;
                                   if (typeof setIntervalFn === 'function') setIntervalFn('1');
                                 },
@@ -8205,7 +8140,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
               )}
         </div>
 
-        {/* Instruments List - Компактный дизайн */}
+        {/* Instruments list — compact layout */}
         <div className="tt-desktop-watchlist-instruments-scroll">
           {loadingInstruments && filteredInstruments.length === 0 ? (
             <div className="tt-watchlist-loading-wrap">
@@ -8222,13 +8157,13 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
               }`}
             >
             {visibleInstruments.map((instrument, index) => {
-              // Цена уже отформатирована в instrument.sellPrice (с учётом крипто/малых значений)
+              // instrument.sellPrice already formatted
               const currentPriceStr = instrument.sellPrice !== '—' && instrument.sellPrice ? instrument.sellPrice : '—';
               const marketStatus = instrument.marketStatus || getMarketStatus(instrument.category, instrument.exchange);
               const statusText = marketStatus.isOpen ? t.marketStatus.open : t.marketStatus.closed;
               const histSeries = priceHistory.get(instrument.name);
 
-              // Получаем название категории для отображения
+              // Category label for row
               const getCategoryLabel = (cat?: string) => {
                 if (!cat) return '';
                 const categoryMap: { [key: string]: string } = {
@@ -8429,7 +8364,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
         </div>
       )}
 
-      {/* Модальное окно профиля инструмента из Watchlist */}
+      {/* Instrument profile modal (from watchlist) */}
       {watchlistProfileSymbol && (
         <WatchlistProfileModal
           symbol={watchlistProfileSymbol}
@@ -8586,7 +8521,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                   className="tt-buy-btn tt-buy-btn--toolbar"
                 >
                 <div className="flex flex-col items-center justify-center">
-                  <span className="text-sm">Купить</span>
+                  <span className="text-sm">Buy</span>
                   <span className="text-base leading-tight">
                     {selectedPriceStr}
                   </span>
@@ -9084,16 +9019,16 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                 </div>
               ) : (
                 <>
-                  {/* Контейнер графика и оверлей последней цены (цена из /ws, моргание при обновлении ~раз в 5 сек) */}
+                  {/* Chart container + last-price overlay (/ws tick ~5s) */}
                   <div className="w-full h-full" style={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
                     <div
                       ref={chartContainerRef} 
                       className="w-full h-full" 
                       style={{ minHeight: 0, flex: 1, width: '100%', height: '100%', position: 'relative' }}
                     />
-                    {/* Кастомный лейбл цены убран — используем встроенный TradingView price indicator на шкале Y */}
+                    {/* Use built-in TV crosshair price label (custom label removed) */}
                   </div>
-                  {/* Показываем спиннер поверх контейнера, пока виджет не готов */}
+                  {/* Spinner until TV widget ready */}
                   {!widgetReady && <ChartLoadingOverlay t={t} />}
                 </>
               )}
@@ -9157,7 +9092,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                     className="tt-buy-btn tt-buy-btn--toolbar"
                   >
                     <div className="flex flex-col items-center justify-center">
-                      <span className="text-sm">Купить</span>
+                      <span className="text-sm">Buy</span>
                       <span className="text-base leading-tight">
                         {selectedPriceStr}
                       </span>
@@ -9577,7 +9512,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
           </div>
         </div>
 
-        {/* Условия и реклама (реферальная программа) — панель слева */}
+        {/* Terms & promo (referral) — left column */}
         <div className={showReferralPanel ? 'flex-1 flex flex-col min-h-0' : 'hidden'}>
           <div className="flex-1 min-h-0 bg-white dark:bg-dark-primary border-l border-black/[0.04] dark:border-white/[0.06] flex flex-col overflow-hidden">
             <div className="flex items-center gap-2 px-4 py-3 border-b border-black/[0.04] dark:border-white/[0.06] bg-white/80 dark:bg-dark-primary/80 backdrop-blur-sm">
@@ -9600,7 +9535,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
             </div>
             <div className="flex-1 overflow-y-auto min-h-0 p-6 tt-scrollbar-glass">
               <div className="max-w-2xl mx-auto space-y-6">
-                {/* Реферальная программа */}
+                {/* Referral program */}
                 <div className="tt-info-card">
                   <div className="flex items-center space-x-2 mb-4">
                     <Users className="w-5 h-5 text-primary dark:text-primary-outline" />
@@ -9900,7 +9835,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
             </select>
           </div>
 
-          {/* Financial Details — быстрый отклик при смене плеча */}
+          {/* Financial details — instant when leverage edits */}
           <div className="tt-order-panel-section-fade">
             <div className="tt-order-panel-fin-row">
               <span className="tt-order-panel-fin-label">{t.value}</span>
@@ -10432,8 +10367,8 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
         if (!orderToSell) return null;
         const instrumentData = instruments.find(i => i.name === orderToSell.instrument_symbol);
         const isSellMarketClosed = !(instrumentData?.marketStatus?.isOpen ?? getMarketStatus(instrumentData?.category, instrumentData?.exchange ?? orderToSell.exchange).isOpen);
-        // Приоритет: current_price ордера (orders_update WS, обновляется каждые 2с, цена = get_site_current_price на бэкенде)
-        // > instrumentData.sellPrice (может осциллировать между tick и bar ценами) > цена входа
+        // Priority: order.current_price (orders_update ~2s, backend get_site_current_price)
+        // > instrumentData.sellPrice (tick vs bar jitter) > entry price
         const orderCurrentPrice = orderToSell.current_price != null ? parseFloat(String(orderToSell.current_price)) : NaN;
         const livePrice = instrumentData?.sellPrice != null && instrumentData.sellPrice !== '' && instrumentData.sellPrice !== '—'
           ? parseFloat(String(instrumentData.sellPrice)) : NaN;
@@ -10460,7 +10395,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
           sellQtyCalc > availableNetAmount + 1e-12;
         const maxQtyDisplayStr = formatQuantityStringFromNumber(maxQuantity, sellQtyDecimals);
         const isSellOrder = (orderToSell.order_type || '').toLowerCase() === 'sell';
-        // Estimated P/L считаем по текущей цене и цене входа (бэкенд иногда возвращает 0)
+        // Client-side P/L from mark vs entry when API returns 0
         const estimatedPlLocal = Number.isFinite(currentPrice) && Number.isFinite(entryPriceNum)
           ? (isSellOrder ? (entryPriceNum - currentPrice) : (currentPrice - entryPriceNum)) * sellQtyCalc
           : null;
@@ -10734,15 +10669,15 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                             return;
                           }
 
-                          // Обновляем баланс
+                          // Refresh balances
                           if (result.new_balance !== undefined) {
                             setBalance(result.new_balance);
                           }
 
-                          // Уведомление создается на бэкенде, обновляем через событие
+                          // Backend creates notification — dispatch reload
                           window.dispatchEvent(new Event('reloadNotifications'));
 
-                          // Успешный toast
+                          // Success toast
                           toast.success(t.orderClosedSuccess || 'Order closed successfully', {
                             description: (t.orderClosedDesc || 'Sold {quantity} {instrument} at ${price}')
                               .replace('{quantity}', String(sellQuantity))
@@ -10751,11 +10686,11 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                             duration: 4000,
                           });
 
-                          // Закрываем панели
+                          // Close drawers
                           setShowSellConfirm(false);
                           closeSellPanel();
 
-                          // Обновляем списки
+                          // Reload lists
                           loadOrders(true);
                           loadClosedOrders();
                           loadAlerts();
@@ -11028,8 +10963,6 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
         document.body
         )}
 
-      {/* Profile Panel backdrop — removed */}
-
       {/*
         Notifications + support chat drawer — portal to document.body.
         Without this, on iOS the fixed layer can sit under the chart / get clipped by the
@@ -11064,7 +10997,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
         )}
       >
           {showNotificationsPanel ? (
-            /* Нотифікації */
+            /* Notifications */
             <div className="tt-notifications" onClick={(e) => e.stopPropagation()}>
 
               <div className="tt-notifications-header">
@@ -11278,7 +11211,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
         document.body
       )}
 
-      {/* Модальное окно «Поделиться сделкой» */}
+      {/* Share trade modal */}
       {shareOrder != null && createPortal(
         <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setShareOrder(null)}>
           <div className="tt-modal-panel tt-modal-panel--bottom-sheet tt-modal-panel--md tt-modal-panel--share flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
@@ -11323,7 +11256,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
         document.body
       )}
 
-      {/* Модальное окно редактирования SL/TP */}
+      {/* Edit SL/TP modal */}
       {editSlTpOrderId != null && createPortal(
         <div className="tt-modal-backdrop tt-modal-backdrop--bottom-sheet" onClick={() => setEditSlTpOrderId(null)}>
           <div className="tt-modal-panel tt-modal-panel--bottom-sheet" onClick={(e) => e.stopPropagation()}>

@@ -5,10 +5,10 @@ const log = logger.tag('datafeed');
 
 export type GetUserIdFn = () => string | number | null;
 
-/** Вызывается при каждом bar_update, отправленном на график — чтобы подставить цену в кнопки/watchlist, если по /ws price_update её нет */
+/** Called on each bar_update sent to the chart — forwards price to buttons/watchlist when no price_update on /ws */
 export type OnBarPriceFn = (symbol: string, price: number) => void;
 
-/** Вызывается когда firstDataRequest при intraday resolution вернул 0 баров — сигнал переключить график на 1D */
+/** When firstDataRequest for intraday resolution returns 0 bars — signal to switch chart to 1D */
 export type OnNoIntradayDataFn = (symbol: string, resolution: string) => void;
 
 export class Datafeed {
@@ -16,28 +16,28 @@ export class Datafeed {
   private wsUrl: string;
   private datafeedWs: WebSocket | null = null;
   private subscriptions: Map<string, { onTick: (bar: any) => void; symbol: string; resolution: string }> = new Map();
-  /** Последнее время бара по подписке (symbol|resolution) — не передаём бары с более старым временем (time violation) */
+  /** Last bar time per subscription (symbol|resolution) — skip bars with older time (time violation) */
   private lastBarTimeBySub: Map<string, number> = new Map();
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   private staleCheckInterval: ReturnType<typeof setInterval> | null = null;
   private isConnecting: boolean = false;
-  /** Время (ms) последнего полученного bar_update — для предупреждения «бары не приходят» */
+  /** Last bar_update time (ms) — stale-bar warning threshold */
   private lastBarUpdateAt: number = 0;
-  /** Уже предупредили о «бары не приходят» — не спамить до следующего bar_update */
+  /** Stale warning already logged — no repeat until next bar_update */
   private staleWarned: boolean = false;
-  /** Для подстановки модифицированной цены в последнюю свечу (чтобы не было скачка после исторического графика с коэффициентом) */
+  /** Supplies modified close on last candle (avoids jump after historical chart with coefficient) */
   private getUserId: GetUserIdFn | null = null;
-  /** Цена с графика подставляется в кнопки/watchlist при отсутствии price_update по /ws */
+  /** Chart price fills buttons/watchlist when no price_update on /ws */
   private onBarPrice: OnBarPriceFn | null = null;
-  /** Вызывается когда intraday resolution не имеет данных — для auto-fallback на 1D */
+  /** Called when intraday resolution has no data — auto-fallback to 1D */
   private onNoIntradayData: OnNoIntradayDataFn | null = null;
-  /** Символы, для которых уже сработал onNoIntradayData (чтобы не зацикливаться при ручном переключении на 5m) */
+  /** Symbols that already fired onNoIntradayData (avoids loop on manual 5m switch) */
   private noIntradayFiredFor: Set<string> = new Set();
-  /** Последняя цена по ключу symbol|resolution — чтобы отрисовывать свечу с телом (open = предыдущий close) */
+  /** Last price per symbol|resolution — candle body uses open = previous close */
   private lastCloseBySubKey: Map<string, number> = new Map();
-  /** Close последнего бара из истории (при загрузке getBars) — для немедленной отрисовки незакрытой свечи */
+  /** Last bar close from history (getBars) — immediate unclosed candle paint */
   private lastCloseFromHistoryByKey: Map<string, number> = new Map();
-  /** Коэффициент (modified_close / raw_close) из последнего bar_update — для корректного сглаживания в pushTickPrice */
+  /** (modified_close / raw_close) from last bar_update — tick smoothing in pushTickPrice */
   private coeffRatioBySubKey: Map<string, number> = new Map();
 
   constructor(options?: { getUserId?: GetUserIdFn; onBarPrice?: OnBarPriceFn; onNoIntradayData?: OnNoIntradayDataFn }) {
@@ -47,7 +47,7 @@ export class Datafeed {
     const baseUrl = getServerUrl();
     const token = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') || '' : '';
     const tokenParam = token ? `?token=${encodeURIComponent(token)}` : '';
-    // Относительные URL (тот же origin) — работают при прокси и в проде
+    // Relative URLs (same origin) — works with proxy and in production
     if (baseUrl === '') {
       this.serverUrl = '';
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -58,7 +58,7 @@ export class Datafeed {
       this.wsUrl = baseUrl.replace('http://', 'ws://').replace('https://', 'wss://') + '/ws/datafeed' + tokenParam;
     }
     
-    // Подключаемся к WebSocket при создании
+    // Open WebSocket on construction
     this.connectWebSocket();
   }
 
@@ -120,7 +120,7 @@ export class Datafeed {
                   rawBarTime,
                   '| bar(ms)=',
                   barTime != null ? new Date(barTime).toISOString() : null,
-                  '| expect: bar в мс UTC'
+                  '| expect: bar in ms UTC'
                 );
                 return true;
               } catch (_) {
@@ -129,7 +129,7 @@ export class Datafeed {
             };
             timeDebug();
             log.info('bar_update received', data.symbol, data.resolution, barTime != null ? new Date(barTime).toISOString() : null, 'close:', data.bar?.close);
-            // Используем модифицированную цену для текущего пользователя, чтобы последняя свеча плавно продолжала историю с коэффициентом
+            // User-specific modified OHLC so the last candle continues history with coefficient
             let bar = { ...data.bar, time: barTime != null ? barTime : data.bar?.time };
             const rawClose = data.bar?.close;
             const modifiedPrices = data.modified_prices;
@@ -174,18 +174,18 @@ export class Datafeed {
                 // Always skip bars that are strictly older than the last pushed bar
                 // (covers race conditions where a replay batch arrives out of order)
                 if (barTime < lastForSub) {
-                  skipReason = 'barTime < lastForSub (прошлый бар)';
+                  skipReason = 'barTime < lastForSub (older bar)';
                   log.debug('bar skipped (past bar)', { symbol: data.symbol, resolution: resNorm });
                   return;
                 }
                 if (lastForSub === 0) {
-                  skipReason = 'lastForSub === 0 (история ещё не загружена)';
+                  skipReason = 'lastForSub === 0 (history not loaded)';
                   log.debug('bar skipped (history not loaded yet)', { symbol: data.symbol, resolution: resNorm });
                   return;
                 }
                 // Skip replay bars: older than 2 candle-periods from now
                 if (barTime < Date.now() - 2 * periodMs) {
-                  skipReason = 'бар старше 2 periods (реплей)';
+                  skipReason = 'bar older than 2 periods (replay)';
                   log.debug('bar skipped (replay, older than 2 periods)', { symbol: data.symbol, resolution: resNorm });
                   return;
                 }
@@ -197,7 +197,7 @@ export class Datafeed {
             });
             if (typeof localStorage !== 'undefined' && localStorage.getItem('birga_debug_time') === '1') {
               log.info(
-                '[TIME] решение:',
+                '[TIME] decision:',
                 pushedCount > 0 ? 'PUSHED' : 'SKIPPED',
                 pushedCount > 0 ? '' : `(${skipReason ?? '?'})`,
                 '| lastForSub(UTC)=',
@@ -239,8 +239,8 @@ export class Datafeed {
   }
 
   /**
-   * Канонический ключ символа для сопоставления подписки и bar_update.
-   * Бэкенд может присылать "ETH/USD", а график подписан как "Ethereum / US Dollar" — приводим к одному виду.
+   * Canonical symbol matching for subscription vs bar_update.
+   * Backend may send "ETH/USD" while chart is "Ethereum / US Dollar" — normalize to one form.
    */
   private symbolMatch(a: string, b: string): boolean {
     if (!a || !b) return a === b;
@@ -255,7 +255,7 @@ export class Datafeed {
     return canon(a) === canon(b);
   }
 
-  /** Единый формат resolution для ключа (5, 5m, 5M -> "5") */
+  /** Normalized resolution key (5, 5m, 5M -> "5") */
   private normalizeResolution(res: string): string {
     const s = String(res).trim().toLowerCase();
     if (s.endsWith('m') && s.length <= 4) return s.replace(/m$/, '');
@@ -263,37 +263,37 @@ export class Datafeed {
     return s;
   }
 
-  /** Длительность одного бара в миллисекундах (для отсечения устаревших баров по WS) */
+  /** One bar duration in ms (stale bar cutoff for WS) */
   private resolutionToPeriodMs(resNorm: string): number {
     const n = parseInt(resNorm, 10);
     if (resNorm === '1d' || resNorm === 'd') return 24 * 60 * 60 * 1000;
     if (resNorm === '1w' || resNorm === 'w') return 7 * 24 * 60 * 60 * 1000;
     if (resNorm === '1m' || resNorm === 'm') return 30 * 24 * 60 * 60 * 1000;
-    if (!Number.isNaN(n) && n > 0 && n < 60) return n * 60 * 1000;      // минуты
-    if (!Number.isNaN(n) && n >= 60 && n < 60 * 24) return n * 60 * 1000; // минуты (60 = 1h)
-    if (!Number.isNaN(n) && n >= 60 * 24) return n * 60 * 1000;           // минуты
-    return 5 * 60 * 1000; // по умолчанию 5 мин
+    if (!Number.isNaN(n) && n > 0 && n < 60) return n * 60 * 1000;      // minutes
+    if (!Number.isNaN(n) && n >= 60 && n < 60 * 24) return n * 60 * 1000; // minutes (60 = 1h)
+    if (!Number.isNaN(n) && n >= 60 * 24) return n * 60 * 1000;           // minutes
+    return 5 * 60 * 1000; // default 5 min
   }
 
-  private static readonly STALE_MIN_MS = 10 * 60 * 1000; // 10 мин без bar_update — предупреждение (не 4, чтобы не пугать при кратких простоях бэка)
-  private static readonly STALE_CHECK_INTERVAL_MS = 2 * 60 * 1000; // проверка раз в 2 мин
+  private static readonly STALE_MIN_MS = 10 * 60 * 1000; // warn if no bar_update for 10 min (not 4 — avoids noise on short backend gaps)
+  private static readonly STALE_CHECK_INTERVAL_MS = 2 * 60 * 1000; // check every 2 min
 
   private startStaleCheck() {
     this.stopStaleCheck();
     this.staleCheckInterval = setInterval(() => {
       if (this.subscriptions.size === 0) return;
-      if (this.lastBarUpdateAt === 0) return; // ещё не было ни одного bar_update — не предупреждать
+      if (this.lastBarUpdateAt === 0) return; // no bar_update yet — skip warn
       if (this.staleWarned) return;
       const ago = Date.now() - this.lastBarUpdateAt;
       if (ago >= Datafeed.STALE_MIN_MS) {
         this.staleWarned = true;
         const subs = Array.from(this.subscriptions.values()).map(s => `${s.symbol}|${s.resolution}`);
         log.warn(
-          'Бары давно не приходят: последний bar_update был',
+          'No bars for a while: last bar_update was',
           Math.round(ago / 60000),
-          'мин назад. Подписки:',
+          'min ago. Subscriptions:',
           subs.join(', '),
-          '— проверьте, что бэкенд шлёт bar_update по /ws/datafeed с теми же symbol и resolution'
+          '— ensure backend sends bar_update on /ws/datafeed with matching symbol and resolution'
         );
       }
     }, Datafeed.STALE_CHECK_INTERVAL_MS);
@@ -322,10 +322,10 @@ export class Datafeed {
         resolution
       }));
     } else if (_retryCount < 5) {
-      // WS не подключен — пробуем подключиться и ретраим (до 5 попыток, 2с каждая)
+      // WS not open — connect and retry (up to 5 attempts, 2s apart)
       this.connectWebSocket();
       setTimeout(() => {
-        // Всегда делаем следующую попытку — не молчим если WS всё ещё не открыт
+        // Always schedule next attempt if WS still not open
         this.sendSubscribe(subscriberUID, symbol, resolution, _retryCount + 1);
       }, 2000);
     } else {
@@ -344,11 +344,9 @@ export class Datafeed {
 
   onReady(callback: (configuration: any) => void) {
     setTimeout(() => {
-      // Поддерживаемые интервалы согласно FMP API для криптовалют:
-      // - 1min (1 минута)
-      // - 5min (5 минут)
-      // - 1hour (1 час)
-      // - Daily, Weekly, Monthly (через historical-price-eod)
+      // Intervals aligned with FMP API for crypto:
+      // - 1min, 5min, 1hour
+      // - Daily, Weekly, Monthly (via historical-price-eod)
       callback({
         supported_resolutions: ['1', '5', '60', '1D', '1W', '1M'],
         supports_marks: false,
@@ -376,14 +374,14 @@ export class Datafeed {
     onResolve: (symbolInfo: any) => void,
     onError: (reason: string) => void
   ) {
-    // Убираем разрешение из символа (например, "BNBUSD:1" -> "BNBUSD")
-    // TradingView может передавать символ с разрешением в формате "SYMBOL:RESOLUTION"
+    // Strip resolution suffix (e.g. "BNBUSD:1" -> "BNBUSD")
+    // TradingView may pass "SYMBOL:RESOLUTION"
     let cleanSymbol = symbolName.trim();
     if (cleanSymbol.includes(':')) {
       cleanSymbol = cleanSymbol.split(':')[0];
     }
     
-    // КРИТИЧНО: Правильно кодируем символ для URL (особенно важно для символов с /, например ETH/USD)
+    // Encode symbol for URL (critical for slashes, e.g. ETH/USD)
     const encodedSymbol = encodeURIComponent(cleanSymbol);
     
     // Fetch symbol info from API
@@ -395,12 +393,12 @@ export class Datafeed {
     }
     fetch(url, { headers: resolveHeaders })
       .then(async response => {
-        // КРИТИЧНО: Проверяем Content-Type перед парсингом JSON
+        // Require JSON Content-Type before parse
         const contentType = response.headers.get('content-type');
         
         if (!response.ok) {
           console.error(`❌ [Datafeed] HTTP error resolving symbol ${cleanSymbol}: ${response.status} ${response.statusText}`);
-          // Пробуем получить текст ответа для отладки
+          // Response body snippet for debugging
           const text = await response.text();
           console.error(`❌ [Datafeed] Error response body:`, text.substring(0, 500));
           try {
@@ -411,7 +409,7 @@ export class Datafeed {
           }
         }
         
-        // Проверяем, что ответ действительно JSON
+        // Ensure body is JSON
         if (!contentType || !contentType.includes('application/json')) {
           const text = await response.text();
           console.error(`❌ [Datafeed] Response is not JSON! Content-Type: ${contentType}, body:`, text.substring(0, 500));
@@ -423,23 +421,23 @@ export class Datafeed {
       .then(data => {
         if (data.instrument) {
           const inst = data.instrument;
-          // Сессия и часовой пояс из таблицы графика бирж (API), для окна Security Info
+          // Session and timezone from exchange API — Security Info window
           const session = (inst as { session?: string }).session || '24x7';
           const timezone = (inst as { exchange_timezone?: string }).exchange_timezone || 'Etc/UTC';
-          // Точность цен на графике: для крипто и малых цен — больше знаков (0,00001 не как 0.00)
+          // pricescale: more decimals for crypto and small prices
           const basePrice = Number((inst as { base_price?: number }).base_price) || 0;
           const isCrypto = (inst.type === 'cryptocurrency' || (inst as { category?: string }).category === 'crypto');
-          // Точность шкалы графика: подбираем по величине цены, чтобы показать 4+ значащих цифр
+          // pricescale from magnitude — ~4+ significant digits
           const pricescale = (() => {
-            if (basePrice >= 10000) return 100;        // 2 знака: 65432.10
-            if (basePrice >= 1000) return 100;         // 2 знака: 1234.56
-            if (basePrice >= 100) return 1000;         // 3 знака: 123.456
-            if (basePrice >= 10) return 10000;         // 4 знака: 12.3456
-            if (basePrice >= 1) return 10000;          // 4 знака: 1.2345
-            if (basePrice >= 0.01) return 1000000;     // 6 знаков: 0.704300
-            if (basePrice >= 0.0001) return 100000000; // 8 знаков: 0.00012345
-            if (basePrice > 0) return 100000000;       // 8 знаков
-            return 10000;  // 4 знака по умолчанию
+            if (basePrice >= 10000) return 100;        // 2 decimals
+            if (basePrice >= 1000) return 100;         // 2 decimals
+            if (basePrice >= 100) return 1000;         // 3 decimals
+            if (basePrice >= 10) return 10000;         // 4 decimals
+            if (basePrice >= 1) return 10000;          // 4 decimals
+            if (basePrice >= 0.01) return 1000000;     // 6 decimals
+            if (basePrice >= 0.0001) return 100000000; // 8 decimals
+            if (basePrice > 0) return 100000000;       // 8 decimals
+            return 10000;  // default 4 decimals
           })();
           const symbolInfo = {
             name: inst.symbol,
@@ -448,21 +446,20 @@ export class Datafeed {
             type: inst.type || 'stock',
             session,
             timezone,
-            // КРИТИЧНО: TradingView требует поле exchange, даже если оно пустое
+            // TradingView requires exchange (may be placeholder)
             exchange: inst.exchange || (inst.type === 'forex' ? 'FOREX' : inst.type === 'cryptocurrency' ? 'CRYPTO' : 'DEFAULT'),
             minmov: 1,
             pricescale,
             has_intraday: true,
             has_weekly_and_monthly: true,
-            // КРИТИЧНО: intraday_multipliers обязателен для внутридневных данных!
-            // Без него TradingView не будет запрашивать данные для 1, 5, 60 минут
-            intraday_multipliers: ['1', '5', '60'], // Поддерживаемые внутридневные интервалы
-            // Обязательно для дневных/недельных/месячных: без них график 1D/1W/1M может не отображать бары
+            // intraday_multipliers required for intraday — without it TV skips 1, 5, 60
+            intraday_multipliers: ['1', '5', '60'],
+            // daily/weekly/monthly multipliers — required for 1D/1W/1M bars
             daily_multipliers: ['1'],
             weekly_multipliers: ['1'],
             monthly_multipliers: ['1'],
             supported_resolutions: (() => {
-              // Сервер возвращает supported_resolutions как массив, а не строку JSON
+              // API may return supported_resolutions as array or JSON string
               if (inst.supported_resolutions) {
                 if (Array.isArray(inst.supported_resolutions)) {
                   return inst.supported_resolutions;
@@ -491,7 +488,7 @@ export class Datafeed {
             symbolInfo.intraday_multipliers = ['60'];
           }
 
-          // КРИТИЧНО: Убеждаемся, что name и ticker установлены правильно
+          // Ensure name and ticker match request
           if (symbolInfo.name !== cleanSymbol) {
             if (import.meta.env.DEV) console.warn(`⚠️ [Datafeed] Symbol name mismatch! Expected: ${cleanSymbol}, got: ${symbolInfo.name}`);
             symbolInfo.name = cleanSymbol;
@@ -521,40 +518,37 @@ export class Datafeed {
   ) {
     let { from, to, firstDataRequest } = periodParams;
     
-    // Для 1-минутных данных ограничиваем запрос текущим временем
-    // FMP API возвращает только исторические данные, не будущие
+    // 1m: clamp request to now — FMP has no future bars
     if (resolution === "1") {
       const currentTime = Math.floor(Date.now() / 1000);
-      // Если запрашивается будущее время, ограничиваем текущим временем
+      // Clamp future `to` to now
       if (to > currentTime) {
         to = currentTime;
       }
-      // Также ограничиваем from_time, если он в будущем
+      // Clamp future `from`
       if (from > currentTime) {
-        from = currentTime - 3600; // 1 час назад от текущего времени
+        from = currentTime - 3600; // 1h before now
       }
     }
     
-    // Убираем разрешение из символа на всякий случай (например, "BNBUSD:1" -> "BNBUSD")
+    // Strip resolution suffix again (e.g. "BNBUSD:1" -> "BNBUSD")
     let symbolName = symbolInfo.name || symbolInfo.ticker || 'GOLD';
     if (symbolName.includes(':')) {
       symbolName = symbolName.split(':')[0];
     }
     
-    // КРИТИЧНО: Проверяем несоответствие символа и исправляем его
-    // TradingView может передавать старый символ из кэша
-          if (symbolInfo.name && symbolInfo.name !== symbolName) {
+    // Fix symbol/name mismatch — TV cache may send stale symbol
+    if (symbolInfo.name && symbolInfo.name !== symbolName) {
       if (import.meta.env.DEV) console.warn(`⚠️ [Datafeed] Symbol mismatch in getBars! symbolInfo.name=${symbolInfo.name}, extracted=${symbolName}`);
-      // Принудительно используем правильный символ
       symbolName = symbolInfo.name;
     }
     
     
-    // Обрабатываем невалидные/нулевые метки; НЕ трогаем легитимные исторические даты (при прокрутке влево).
+    // Fix invalid from/to only — do not break historical scroll-left ranges
     const currentTimeSec = Math.floor(Date.now() / 1000);
     let adjustedFrom = from;
     let adjustedTo = to;
-    // Только 0 или отрицательные считаем невалидными (не порог 1000000000 — иначе ломается запрос истории до 2001).
+    // Only 0 or negative are invalid (no epoch threshold — breaks pre-2001 history)
     if (adjustedFrom === 0 || adjustedFrom < 0) {
       adjustedFrom = Math.floor((Date.now() - 30 * 24 * 60 * 60 * 1000) / 1000);
     }
@@ -565,8 +559,7 @@ export class Datafeed {
       adjustedTo = currentTimeSec;
     }
 
-    // Расширяем диапазон только при ПЕРВОМ запросе и узком диапазоне (~2 года истории).
-    // При прокрутке влево (firstDataRequest=false) TradingView шлёт нужный диапазон (1978, 1954…) — его не менять.
+    // Widen range on first narrow request only; scroll-left sends correct range — do not override
     const TWO_YEARS_SEC = 2 * 365.25 * 24 * 60 * 60;
     const requestedRangeSec = adjustedTo - adjustedFrom;
     const minRange1M = 6 * 30 * 24 * 60 * 60;
@@ -580,14 +573,14 @@ export class Datafeed {
       adjustedFrom = from2y > 0 ? from2y : adjustedFrom;
     }
 
-    // КРИТИЧНО: Правильно кодируем символ для URL (особенно важно для символов с /)
+    // URL-encode symbol for /api/bars
     const encodedSymbolForBars = encodeURIComponent(symbolName);
     const url = `${this.serverUrl}/api/bars?symbol=${encodedSymbolForBars}&resolution=${resolution}&from_time=${adjustedFrom}&to_time=${adjustedTo}&first_data_request=${firstDataRequest}`;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
     
-    // Добавляем токен авторизации для применения пользовательских модификаторов
+    // Auth header for user-specific price modifiers
     const token = localStorage.getItem('auth_token');
     const headers: HeadersInit = {};
     if (token) {
@@ -633,7 +626,7 @@ export class Datafeed {
         }
         
         if (data.s === 'ok' && data.t && data.t.length > 0) {
-          // Проверяем, что все массивы имеют одинаковую длину
+          // Arrays must be same length
           const lengths = {
             times: data.t?.length || 0,
             opens: data.o?.length || 0,
@@ -651,7 +644,7 @@ export class Datafeed {
           }
           
           const bars = data.t.map((t: number, i: number) => {
-            // Сервер возвращает timestamp в секундах. TradingView Bar.time — миллисекунды с эпохи UTC
+            // Server t in seconds — TV Bar.time is UTC ms
             const timestamp = t < 1e10 ? t * 1000 : t;
             return {
               time: timestamp,
@@ -683,11 +676,11 @@ export class Datafeed {
             onResult([], { noData: true });
             return;
           }
-          // Инициализируем последнее время бара для подписки (в мс)
+          // Init last bar time per sub (ms)
           const resNorm = this.normalizeResolution(String(resolution));
           const periodMs = this.resolutionToPeriodMs(resNorm);
           let initialLast = lastBarTime;
-          // Если последний бар в ответе — текущий (незакрытый) интервал, не блокировать bar_update по WS: ставим «последний» на предыдущий бар
+          // If last bar is current unclosed period, set last to previous so WS bar_update is not blocked
           if (lastBarTime >= Date.now() - periodMs && bars.length > 1) {
             initialLast = bars[bars.length - 2].time;
           }
@@ -748,7 +741,7 @@ export class Datafeed {
       .catch(error => {
         clearTimeout(timeoutId);
         if (import.meta.env.DEV) console.error(`❌ [Datafeed] Error fetching bars for ${symbolInfo.name}@${resolution}:`, error);
-        // Только onResult — иначе библиотека может зависнуть при двойном вызове
+        // onResult only — double onError can hang the library
         onResult([], { noData: true });
       });
   }
@@ -767,7 +760,7 @@ export class Datafeed {
     });
     const resNorm = this.normalizeResolution(resolution);
     const subKey = `${symbolInfo.name}|${resNorm}`;
-    // Если история уже загружена — сразу отрисовываем незакрытую свечу текущего периода
+    // History loaded — paint current-period unclosed candle
     const lastClose = this.lastCloseFromHistoryByKey.get(subKey);
     if (lastClose != null && Number.isFinite(lastClose)) {
       const periodMs = this.resolutionToPeriodMs(resNorm);
@@ -789,7 +782,7 @@ export class Datafeed {
     }
     this.sendSubscribe(subscriberUID, symbolInfo.name, resolution);
 
-    // Safety net: если через 15 сек не было ни одного bar_update — повторяем подписку
+    // Safety: resubscribe if no bar_update within 15s
     const subSymbol = symbolInfo.name;
     const savedBarUpdateAt = this.lastBarUpdateAt;
     setTimeout(() => {
@@ -840,8 +833,8 @@ export class Datafeed {
   }
 
   /**
-   * Прогнать цену тика с основного /ws (price_update) в график — отрисовываем свечу с телом (open = предыдущая цена).
-   * Вызывается из TradingTerminal при получении price_update для выбранного инструмента.
+   * Push tick from main /ws price_update into chart — candle body (open = previous price).
+   * Called from TradingTerminal on price_update for selected instrument.
    */
   pushTickPrice(symbol: string, price: number): void {
     if (!symbol || typeof price !== 'number' || !Number.isFinite(price)) return;

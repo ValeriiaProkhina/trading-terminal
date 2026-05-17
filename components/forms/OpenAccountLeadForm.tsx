@@ -231,20 +231,9 @@ export function OpenAccountLeadForm({
       if (result.ok) {
         localStorage.setItem('auth_token', result.access_token);
         localStorage.setItem('user', JSON.stringify(result.user));
-        console.log('Form submitted:', {
-          form: 'open-account',
-          email: sanitizeText(email),
-          invitation_code: sanitizeText(invitationCode),
-          registration: 'success',
-        });
         toast.success(t.registerSuccess, { duration: 5000 });
         onRegisterSuccess?.(result.access_token, result.user);
       } else {
-        console.log('Form submitted:', {
-          form: 'open-account',
-          registration: 'error',
-          message: result.message,
-        });
         toast.error(result.message?.trim() || t.registerError, {
           description: t.registerToastErrorHelp,
           duration: 7000,

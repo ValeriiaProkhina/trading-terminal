@@ -1,7 +1,6 @@
 /**
  * TEMP DEBUG — iOS Safari viewport lifecycle (marketing → terminal SPA).
  * Safe in production: browsers never execute guarded branches; Vite drops dead code.
- * DELETE: this file, `components/dev/TtViewportDebugPanel.tsx`, App.tsx mount, DEV hooks in Terminal/Nav.
  */
 export type TtViewportDebugSnapshot = {
   reason: string;

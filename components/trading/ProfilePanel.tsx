@@ -412,7 +412,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
             <DepositPanel language={language} token={token} />
           )}
 
-          {/* Referral Tab — только если реферальная программа включена в админке */}
+          {/* Referral tab when admin enables referral_program */}
           {activeTab === 'referral' && user?.referral_program_enabled && user && (
             <div className="space-y-6">
               <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-5 border border-emerald-100 shadow-sm">
@@ -547,7 +547,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
             </div>
           )}
 
-          {/* Credit Tab: показываем раздел «Условия кредитования» только если кредит включён */}
+          {/* Credit tab: lending terms block when credit_enabled */}
           {activeTab === 'credit' && (
             <div className="space-y-6">
               {user?.credit_enabled ? (

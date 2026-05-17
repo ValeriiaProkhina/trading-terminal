@@ -31,7 +31,7 @@ interface TradingTerminalProps {
 }
 
 function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }: TradingTerminalProps) {
-  // Загружаем user из localStorage, если не передан через props
+  // Hydrate user from localStorage when props omit it
   const [displayUser, setDisplayUser] = useState<any>(user);
   
   useEffect(() => {
@@ -71,10 +71,8 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
   const [selectedSidebar, setSelectedSidebar] = useState<string>('trades');
   const [showBanner, setShowBanner] = useState(true);
   
-  // Состояние для обратного отсчета дней
   const [daysLeft, setDaysLeft] = useState<number>(7);
-  
-  // Загрузка даты дедлайна из API
+
   useEffect(() => {
     let cancelled = false;
 
@@ -123,7 +121,7 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
 
     loadDeadline();
 
-    // Значение меняется раз в день — обновляем раз в час
+    // Deadline shifts slowly — refresh hourly
     const interval = setInterval(loadDeadline, 3600000);
 
     return () => {
@@ -151,7 +149,6 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
     loadClosedOrders
   } = useTradingContext();
 
-  // Используем хуки для загрузки данных
   useInstruments();
   useBalance();
   useWebSocket();

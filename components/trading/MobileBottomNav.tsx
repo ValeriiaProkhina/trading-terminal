@@ -18,7 +18,7 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const t = translations[language]?.trading || translations['en'].trading;
 
-  // TEMP DEBUG — iOS viewport lifecycle (delete with utils/ttViewportDebug.ts)
+  // Dev-only: iOS viewport diagnostics (`utils/ttViewportDebug.ts`)
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     void import('../../utils/ttViewportDebug').then((m) => {

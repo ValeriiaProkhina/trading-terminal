@@ -1,5 +1,5 @@
 import type { Language } from '../App';
-import { HeroBanner as HeroBannerFavorite } from './HeroBanner-favorite-variant.backup';
+import { HeroBanner as HeroBannerFavorite } from './HeroBanner';
 
 type HeroBannerSwitcherProps = {
   language: Language;

@@ -36,18 +36,6 @@ export function ContactUsLeadForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted:', {
-      form: 'contact-us',
-      accountType,
-      companyName,
-      firstName,
-      lastName,
-      email,
-      phone,
-      country,
-      comment,
-      consent,
-    });
   };
 
   const appearance = 'fintech' as const;

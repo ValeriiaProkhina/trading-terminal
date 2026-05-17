@@ -62,9 +62,8 @@ export const TradesPanel: React.FC<TradesPanelProps> = ({ language, onClose }) =
       if (result.new_balance !== undefined) {
         setBalance(result.new_balance);
       }
-      
-      // Уведомление создается на бэкенде
-      // Отправляем событие для обновления уведомлений в главном компоненте
+
+      // Backend persists notifications; prompt shell refresh
       window.dispatchEvent(new CustomEvent('reloadNotifications'));
       
       loadOrders(true);

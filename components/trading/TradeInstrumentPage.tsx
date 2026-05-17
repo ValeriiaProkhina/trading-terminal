@@ -946,7 +946,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
         <span className="text-[10.5px] uppercase tracking-[0.38em] text-white/60 font-medium">{ui.structuralStandard}</span>
       </div>
 
-      {/* heading — більш “важкий” */}
+      {/* Heading — stronger weight */}
       <h2
         className="
           text-[32px] sm:text-[38px]
@@ -1026,7 +1026,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
           {t.block6P1}
         </p>
         
-        <div className="h-px w-12 bg-primary/20" /> {/* Делікатний роздільник між думками */}
+        <div className="h-px w-12 bg-primary/20" /> {/* Soft divider between lead and supporting copy */}
         
         <p className="text-[15px] md:text-[16px] leading-[1.7] text-[#1f2933]/50 font-light">
           {t.block6P2}

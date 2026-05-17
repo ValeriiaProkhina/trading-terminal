@@ -26,7 +26,6 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
   const tNav = translations[language]?.nav || translations['en'].nav;
   const { instruments, selectedInstrument, balance, loadingBalance, creditAmount, creditAccount, usedCredit, margin, freeMargin, netPL, netPLPct, creditEnabled } = useTradingContext();
 
-  // Получаем user из props или localStorage
   const [displayUser, setDisplayUser] = useState<any>(userProp);
   const [hasAuthToken, setHasAuthToken] = useState<boolean>(false);
 
@@ -34,7 +33,6 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
     if (userProp) {
       setDisplayUser(userProp);
     } else {
-      // Пробуем загрузить из localStorage
       try {
         const savedUser = localStorage.getItem('user');
         if (savedUser) {
@@ -49,7 +47,6 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
       }
     }
 
-    // Проверяем наличие токена для отображения кнопки выхода
     try {
       const token = localStorage.getItem('auth_token');
       setHasAuthToken(!!token);
@@ -69,7 +66,7 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
         </div>
 
         <div className="flex items-center space-x-4">
-          {/* Отображаем username - пробуем из state, затем из localStorage */}
+          {/* Username: state first, then localStorage fallback */}
           {(() => {
             let username = displayUser?.username;
             let avatarUrl = displayUser?.avatar_url;
@@ -104,7 +101,7 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
             }
             return null;
           })()}
-          {/* Баланс, Маржа, Кредитный счет, Свободная маржа и PnL */}
+          {/* Balance, margin, credit, free margin, PnL */}
           <div className="flex items-center space-x-4">
             <div className="text-sm">
               <div className="text-gray-500 dark:text-gray-400 text-xs">{t.balance}</div>
@@ -176,9 +173,9 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
             <Bell className="w-5 h-5" />
             <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
           </button>
-          {/* Кнопка выхода - всегда показываем, если есть токен */}
+          {/* Logout when auth token exists */}
           {(() => {
-            // Проверяем токен напрямую, так как hasAuthToken может не обновиться
+            // Read token directly — hasAuthToken can lag one render
             let showLogout = false;
             try {
               showLogout = !!localStorage.getItem('auth_token');
@@ -193,7 +190,6 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
                     if (onLogout) {
                       onLogout();
                     } else {
-                      // Fallback: очищаем localStorage и перезагружаем страницу
                       localStorage.removeItem('auth_token');
                       localStorage.removeItem('user');
                       window.location.href = '/';

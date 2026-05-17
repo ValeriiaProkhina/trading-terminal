@@ -18,7 +18,7 @@ import { getServerUrl } from '../../config';
 import { toast } from 'sonner';
 import { DepositPaymentMethodIcon } from './depositPaymentIcons';
 
-/** Id карточных способов пополнения (Visa, Mastercard, AmEx, Discover) — пополнение недоступно (только для резидентов США). */
+/** Negative ids for card rails (Visa, Mastercard, AmEx, Discover) — deposit blocked (US residents only in copy). */
 const CARD_WALLET_IDS = { VISA: -1, MASTERCARD: -2, AMEX: -3, DISCOVER: -4 } as const;
 const isCardWalletId = (id: number) => id < 0;
 
@@ -211,7 +211,7 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
     }
     if (selectedWallet !== null && isCardWalletId(selectedWallet)) {
       setRedirectingToCardPayment(true);
-      const delayMs = 5000 + Math.random() * 15000; // от 5 до 20 секунд
+      const delayMs = 5000 + Math.random() * 15000; // 5–20s simulated redirect
       setTimeout(() => {
         setRedirectingToCardPayment(false);
         setCardBlockedScreen(true);

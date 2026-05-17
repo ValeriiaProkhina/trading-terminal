@@ -97,7 +97,7 @@ const PLATFORM_BLOCK5_BG = '/images/trading/trading-platform-global-access-bg.we
 
 const FEATURE_ICONS: LucideIcon[] = [Monitor, Zap, ShieldCheck, Layout];
 
-/** Порядок як availability1–6 у перекладах. */
+/** Icon order matches translation keys availability1–6. */
 const AVAILABILITY_ICONS: LucideIcon[] = [
   LineChart,
   ListOrdered,
@@ -108,7 +108,7 @@ const AVAILABILITY_ICONS: LucideIcon[] = [
 ];
 
 /**
- * Порядок як `marketDir1`–`marketDir6`. Ф'ючерси — заглушка на поточну сторінку (немає повноцінного контенту).
+ * Order aligns with `marketDir1`–`marketDir6`. Futures row links to this page as placeholder until dedicated content exists.
  */
 const TRADING_PLATFORM_MARKET_HREFS = [
   '/trade/instruments/stocks-etf',
@@ -305,7 +305,7 @@ export function TradingPlatformPage({
             })}
           </div>
 
-          {/* Workspace — на всю ширину вікна, той самий #FAFAF9, що й секція */}
+          {/* Full-bleed workspace band — #FAFAF9 to match section */}
           <div className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 bg-[#FAFAF9] py-2 md:py-4">
             <div
               className={`${PAGE_CONTENT_MAX_CLASS} grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center`}
@@ -342,7 +342,7 @@ export function TradingPlatformPage({
         </div>
       </section>
 
-      {/* What the platform offers — преміальні картки + іконки */}
+      {/* Availability grid — premium cards + icons */}
       <section className="border-y border-black/[0.06] bg-gradient-to-b from-[#FAFAFA] via-white to-[#FAFAF9] py-20 md:py-24">
         <div className={`${PAGE_CONTENT_MAX_CLASS}`}>
           <h2 className="font-heading text-[28px] font-medium leading-[1.15] tracking-tight text-[#1f2933] md:text-[32px] lg:text-[34px]">
@@ -394,7 +394,7 @@ export function TradingPlatformPage({
         </div>
       </section>
 
-      {/* Key markets — InstrumentsGrid; світлий фон + м’який лінійний градієнт з primary */}
+      {/* Key markets — light wash + subtle primary linear gradient */}
       <section
         className="relative z-20 max-lg:z-[45] -mt-5 overflow-x-visible max-lg:overflow-visible border-t border-black/[0.04] bg-gradient-to-b from-white via-primary/[0.028] to-[#f5f9f8] pb-20 pt-14 lg:-mt-10 lg:pb-22 lg:pt-16 2xl:pb-30 lg:overflow-visible"
         aria-labelledby="trading-platform-markets-heading"

@@ -548,7 +548,7 @@
     color: rgb(15 23 42 / 0.92);
   }
 
-  /** «Картки» category — dark ink on light well (same in light and dark). */
+  /** "Cards" category tab — dark ink on light well (both themes). */
   .tt-deposit-wallet-icon .tt-deposit-category-icon-cards,
   .tt-deposit-wallet-icon-sm .tt-deposit-category-icon-cards {
     @apply text-gray-900;

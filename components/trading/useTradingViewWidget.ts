@@ -9,11 +9,11 @@ interface UseTradingViewWidgetOptions {
   defaultInterval?: string;
   onReady?: () => void;
   onError?: (error: Error) => void;
-  /** Для модифицированной последней свечи (коэффициенты) — id текущего пользователя */
+  /** Current user id for modified last candle (coefficients). */
   getUserId?: GetUserIdFn;
-  /** Цена с графика (bar_update) подставляется в кнопки/watchlist при отсутствии price_update по /ws */
+  /** Chart bar_update price fills buttons/watchlist when no price_update on /ws. */
   onBarPrice?: OnBarPriceFn;
-  /** Тёмная тема */
+  /** Dark theme. */
   isDarkMode?: boolean;
 }
 
@@ -210,8 +210,7 @@ export function useTradingViewWidget({
   const datafeedRef = useRef<Datafeed | null>(null);
   const currentSymbolRef = useRef<string>(defaultSymbol);
   
-  // Создаем функцию setInterval сразу, чтобы она всегда была определена
-  // Это гарантирует, что функция будет доступна даже до инициализации виджета
+  // Ref placeholder so interval wiring exists before widget init
   const _setIntervalFnRef = useRef<((interval: string) => void) | null>(null);
   const isInitializingRef = useRef<boolean>(false);
   const initializationStartedRef = useRef<boolean>(false);
@@ -223,16 +222,15 @@ export function useTradingViewWidget({
   const onReadyRef = useRef(onReady);
   const onErrorRef = useRef(onError);
   
-  // Обновляем refs при изменении колбэков
+  // Keep callback refs fresh
   useEffect(() => {
     onReadyRef.current = onReady;
     onErrorRef.current = onError;
   }, [onReady, onError]);
   
-  // Не обновляем currentSymbolRef автоматически - он обновляется только при реальном вызове updateSymbol
-  // Это предотвращает конфликты при быстрой смене инструментов
+  // currentSymbolRef updates only from updateSymbol (avoids races on fast instrument switches)
 
-  // Функция для проверки готовности виджета
+  // Minimal readiness check for TV widget API
   const checkWidgetReady = useCallback((widget: any): boolean => {
     if (!widget) {
       return false;
@@ -241,30 +239,30 @@ export function useTradingViewWidget({
     const hasSetSymbol = typeof widget.setSymbol === 'function';
     const hasActiveChart = typeof widget.activeChart === 'function';
     
-    // Если есть setSymbol, считаем виджет готовым (это минимальное требование)
+    // setSymbol present means usable
     if (hasSetSymbol) {
-      // Дополнительно проверяем activeChart, если доступен
+      // Prefer activeChart() when available
       if (hasActiveChart) {
         try {
           const chart = widget.activeChart();
-          // Если activeChart доступен и возвращает объект, виджет готов
+          // Chart object returned — ready
           if (chart) {
-            // Не требуем tradingViewApi - это может появиться позже
+            // tradingViewApi may attach later
             return true;
           }
         } catch (e) {
-          // Если activeChart выбросил ошибку, но setSymbol есть - все равно готов
+          // activeChart threw but setSymbol exists — still ready
           return true;
         }
       }
-      // Если есть только setSymbol - тоже готов
+      // setSymbol-only path
       return true;
     }
     
     return false;
   }, []);
 
-  // Инициализация виджета с конструктором
+  // Build widget from TV constructor
   const initializeWidgetWithConstructor = useCallback((widgetConstructor: any) => {
     if (!containerRef.current) {
       
@@ -276,7 +274,7 @@ export function useTradingViewWidget({
       return;
     }
     
-    // Предотвращаем повторную инициализацию
+    // Single init guard
     if (isInitializingRef.current || widgetRef.current) {
       
       return;
@@ -286,19 +284,19 @@ export function useTradingViewWidget({
     isInitializingRef.current = true;
     setWidgetReady(false);
     
-    // Удаляем предыдущий виджет
+    // Tear down previous instance
     if (widgetRef.current) {
       try {
         if (typeof widgetRef.current.remove === 'function') {
           widgetRef.current.remove();
         }
       } catch (error) {
-        // Игнорируем ошибки при удалении
+        // ignore remove errors
       }
       widgetRef.current = null;
     }
     
-    // Символ: выбранный или fallback, чтобы виджет всегда создался (потом setSymbol при выборе)
+    // Symbol: current ref or fallback so constructor always runs; selection uses setSymbol
     const initialSymbol = currentSymbolRef.current || defaultSymbol || 'ETH/USD';
     pendingResolutionRef.current = null;
     const datafeedInstance = new Datafeed({
@@ -355,10 +353,10 @@ export function useTradingViewWidget({
       theme: isDarkMode ? 'dark' : 'light',
       overrides: {
         'mainSeriesProperties.style': 1, // Candle
-        'mainSeriesProperties.showPriceLine': true, // горизонтальная пунктирная линия на уровне текущей цены
+        'mainSeriesProperties.showPriceLine': true, // dashed price line at last value
         'mainSeriesProperties.priceLineWidth': 1,
         'mainSeriesProperties.priceLineColor': isDarkMode ? '#5B9CF6' : '#2962FF',
-        'scalesProperties.showSeriesLastValue': true, // ценник на шкале Y
+        'scalesProperties.showSeriesLastValue': true, // last-value label on Y axis
         ...paneBackgroundOverrides(isDarkMode, paneBgInit),
         'paneProperties.legendProperties.showSeriesOHLC': false,
         'paneProperties.legendProperties.showBarChange': false,
@@ -394,7 +392,7 @@ export function useTradingViewWidget({
         }
       };
 
-      // Используем onChartReady callback
+      // Primary: onChartReady
       if (typeof widget.onChartReady === 'function') {
         widget.onChartReady(() => {
           if (checkWidgetReady(widget)) {
@@ -403,9 +401,9 @@ export function useTradingViewWidget({
         });
       }
 
-      // Fallback с проверкой через интервалы (stored in ref for cleanup)
+      // Fallback: poll until ready (interval ref cleared in markReady)
       let attempts = 0;
-      const maxAttempts = 40; // 20 секунд
+      const maxAttempts = 40; // ~20s at 500ms
 
       widgetCheckIntervalRef.current = setInterval(() => {
         attempts++;
@@ -437,9 +435,9 @@ export function useTradingViewWidget({
     }
   }, [checkWidgetReady, defaultSymbol]);
 
-  // Загрузка библиотеки TradingView
+  // Load TradingView script
   const loadWidget = useCallback(() => {
-    // Предотвращаем повторную загрузку
+    // Avoid duplicate load
     if (isInitializingRef.current || widgetRef.current) {
       
       return;
@@ -447,7 +445,7 @@ export function useTradingViewWidget({
     
     
     
-    // Проверяем, не загружена ли библиотека уже
+    // Already on window?
     if ((window as any).TradingView?.widget || (window as any).widget) {
       
       const widgetConstructor = (window as any).TradingView?.widget || (window as any).widget;
@@ -455,13 +453,13 @@ export function useTradingViewWidget({
       return;
     }
 
-    // Проверяем, не загружается ли скрипт уже
+    // Script tag already injected?
     const existingScript = document.querySelector('script[src="/charting_library/charting_library.standalone.js"]') ||
                           document.querySelector('script[src="/charting_library/charting_library.js"]');
     if (existingScript) {
       
       let attempts = 0;
-      const maxAttempts = 100; // 10 секунд
+      const maxAttempts = 100; // ~10s at 100ms
       
       const checkScript = setInterval(() => {
         attempts++;
@@ -482,7 +480,7 @@ export function useTradingViewWidget({
     }
 
     
-    // Загружаем библиотеку через скрипт-тег
+    // Inject standalone charting_library script
     const script = document.createElement('script');
     script.src = '/charting_library/charting_library.standalone.js';
     script.type = 'text/javascript';
@@ -530,7 +528,7 @@ export function useTradingViewWidget({
     
     script.onerror = () => {
       console.warn('⚠️ Standalone script failed, trying regular version...');
-      // Пробуем загрузить обычную версию
+      // Fallback to non-standalone bundle
       const regularScript = document.createElement('script');
       regularScript.src = '/charting_library/charting_library.js';
       regularScript.type = 'text/javascript';
@@ -573,7 +571,7 @@ export function useTradingViewWidget({
   const updateSymbolRetryRef = useRef(0);
   const MAX_UPDATE_SYMBOL_RETRIES = 5;
 
-  // Обновление символа
+  // Change displayed symbol
   const updateSymbol = useCallback((symbol: string) => {
     if (!symbol || !widgetRef.current) {
       return;
@@ -639,7 +637,7 @@ export function useTradingViewWidget({
     }
   }, [widgetReady]);
 
-  // Обновление последней свечи
+  // Nudge last bar / tick
   const updateLastBar = useCallback((symbol: string, price: number, forceChart?: boolean) => {
     if (!widgetRef.current || !widgetReady) return;
     // Push tick price to chart: immediately if forceChart, otherwise only if no bar_update for 15s
@@ -654,18 +652,17 @@ export function useTradingViewWidget({
       const widget = widgetRef.current;
       const currentTime = Math.floor(Date.now() / 1000);
       
-      // Получаем текущее разрешение из виджета TradingView
-      let resolutionSeconds = 300; // По умолчанию 5 минут
+      // Resolution from TV widget
+      let resolutionSeconds = 300; // default 5m
       
       try {
         if (typeof widget.activeChart === 'function') {
           const chart = widget.activeChart();
           if (chart) {
-            // Пробуем получить разрешение из графика
+            // Read resolution from chart API
             const resolution = (chart as any).resolution?.() || (chart as any).getResolution?.();
             if (resolution) {
-              // Преобразуем разрешение в секунды
-              // "1" = 60 сек, "5" = 300 сек, "60" = 3600 сек, "1D" = 86400 сек и т.д.
+              // Map TV resolution string to seconds
               if (resolution === "1") resolutionSeconds = 60;
               else if (resolution === "5") resolutionSeconds = 300;
               else if (resolution === "15") resolutionSeconds = 900;
@@ -676,7 +673,7 @@ export function useTradingViewWidget({
               else if (resolution === "1W" || resolution === "W") resolutionSeconds = 604800;
               else if (resolution === "1M" || resolution === "M") resolutionSeconds = 2592000;
               else {
-                // Пробуем распарсить как число (минуты)
+                // Numeric = minutes
                 const numRes = parseInt(resolution);
                 if (!isNaN(numRes)) {
                   resolutionSeconds = numRes * 60;
@@ -686,11 +683,11 @@ export function useTradingViewWidget({
           }
         }
       } catch (e) {
-        // Если не удалось получить разрешение, используем значение по умолчанию
+        // Fall back to 5m on read errors
         console.warn('⚠️ Could not get resolution from chart, using default 5 minutes:', e);
       }
       
-      // Время начала текущего периода (чтобы последний бар не «отрывался» от остальных)
+      // Bar open time aligned to period start (keeps last bar visually contiguous)
       const currentPeriodStart = Math.floor(currentTime / resolutionSeconds) * resolutionSeconds;
       const barTimeMs = currentPeriodStart * 1000;
       
@@ -727,9 +724,9 @@ export function useTradingViewWidget({
     }
   }, [widgetReady]);
 
-  // Инициализация виджета
+  // Mount: ensure widget once
   useEffect(() => {
-    // Предотвращаем повторную инициализацию
+    // Single init guard
     if (isInitializingRef.current || widgetRef.current) {
       
       return;
@@ -739,7 +736,7 @@ export function useTradingViewWidget({
     
     
     const tryInitialize = () => {
-      // Проверяем еще раз перед инициализацией
+      // Re-check before touching constructor
       if (isInitializingRef.current || widgetRef.current) {
         
         return;
@@ -759,7 +756,7 @@ export function useTradingViewWidget({
     if (!containerRef.current) {
       
       let attempts = 0;
-      const maxAttempts = 50; // 5 секунд максимум
+      const maxAttempts = 50; // ~5s
       
       const checkContainer = setInterval(() => {
         attempts++;
@@ -828,7 +825,7 @@ export function useTradingViewWidget({
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Запускаем только один раз при монтировании
+  }, []); // run once on mount
 
   // TradingView: changeTheme() returns Promise<void>. applyOverrides() MUST run after it resolves,
   // otherwise the library reapplies its default pane colors and our pane sync is lost until the next resize/navigation.
@@ -902,42 +899,31 @@ export function useTradingViewWidget({
     };
   }, [isDarkMode, widgetReady]);
 
-  // КРИТИЧНО: Отслеживаем изменения defaultSymbol и обновляем виджет
+  // Sync widget when defaultSymbol changes
   useEffect(() => {
     if (!defaultSymbol) {
-      // Если defaultSymbol стал null, но виджет уже инициализирован, не делаем ничего
-      // Это нормально, если пользователь еще не выбрал инструмент
+      // null defaultSymbol — noop (user may not have picked instrument)
       return;
     }
     
-    // Обновляем currentSymbolRef при изменении defaultSymbol
+    // Mirror prop into ref
     if (defaultSymbol !== currentSymbolRef.current) {
-      
       currentSymbolRef.current = defaultSymbol;
-      
-      // Если виджет готов, обновляем символ
+
       if (widgetReady && widgetRef.current) {
-        
         updateSymbol(defaultSymbol);
       } else if (!widgetRef.current && !isInitializingRef.current) {
-        // Если виджет еще не инициализирован, инициализируем его с новым символом
-        
-        // Виджет будет инициализирован автоматически при монтировании
-      } else {
+        // Init effect handles first mount
       }
     }
   }, [defaultSymbol, widgetReady, updateSymbol]);
 
-  // КРИТИЧНО: Логируем updateSymbol перед возвратом
-
   const result: UseTradingViewWidgetReturn = {
     widget: widgetRef.current,
     widgetReady,
-    updateSymbol, // Возвращаем updateSymbol напрямую
+    updateSymbol,
     updateLastBar,
   };
   
-  // КРИТИЧНО: Проверяем, что updateSymbol действительно в результате
-
   return result;
 }

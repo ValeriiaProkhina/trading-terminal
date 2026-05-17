@@ -142,8 +142,7 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
         setBalance(result.new_balance);
       }
 
-      // Уведомления создаются на бэкенде для каждого закрытого ордера
-      // Отправляем событие для обновления уведомлений в главном компоненте
+      // Backend emits notifications; shell listens for reloadNotifications
       window.dispatchEvent(new CustomEvent('reloadNotifications'));
 
       loadOrders(true);
