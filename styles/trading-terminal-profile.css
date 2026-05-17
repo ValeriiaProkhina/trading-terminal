@@ -1,28 +1,19 @@
 @layer components {
 
-  /**
-   * Profile / sliding-panel typography — Phase 1A shared utilities.
-   * `.tt-text-section-label` stays compact uppercase for dense non-profile panels (deposit / WD cues).
-   * Profile / settings / account flows prefer `.tt-profile-section-heading`, `.tt-profile-row-title`, `.tt-profile-text-secondary` (iOS-like, no mini-caps labels).
-   */
   .tt-text-section-label {
     @apply text-[11px] uppercase tracking-[0.05em] text-gray-400 dark:text-gray-500;
   }
 
-  /** Subtle grouped section headings (Account • Settings • Security) — sentence case. */
   .tt-profile-section-heading {
     @apply text-[13px] font-semibold leading-snug tracking-[-0.015em];
-    color: rgb(100 116 139); /* slate-500 */
+    color: rgb(100 116 139);
   }
 
   .dark .tt-profile-section-heading {
     color: color-mix(in srgb, var(--foreground) 64%, transparent);
   }
 
-  /**
-   * Row / field titles: menu rows, card headers, stacked label–value captions.
-   * ~15–16px on mobile (`text-base`), medium weight (not shouting).
-   */
+
   .tt-profile-row-title {
     @apply block text-[15px] font-medium leading-snug tracking-[-0.012em];
   }
@@ -42,7 +33,7 @@
     color: color-mix(in srgb, var(--foreground) 92%, transparent);
   }
 
-  /** Helper / subtitle / caption — ≥13px, softer contrast without going dim-on-OLED. */
+
   .tt-profile-text-secondary {
     @apply text-[13px] font-normal leading-[1.45];
     color: rgb(71 85 105);
@@ -52,7 +43,6 @@
     color: color-mix(in srgb, var(--foreground) 72%, transparent);
   }
 
-  /** One-line onboarding / hero titles above secondary copy (still row-scale, slight emphasis). */
   .tt-profile-promo-title {
     @apply text-[15px] font-semibold leading-snug tracking-[-0.015em];
   }
@@ -72,18 +62,18 @@
     }
   }
 
-  /** Captions, subtitles, tab captions — default gray (override color when needed). */
+
   .tt-text-meta {
     @apply text-[11px] leading-tight text-gray-500 dark:text-gray-400;
   }
 
-  /** Nested profile stack titles (toolbar / inner header). */
+
   .tt-text-nav-title {
     @apply max-w-full truncate text-left text-[15px] font-medium leading-snug max-md:text-base;
     color: var(--foreground);
   }
 
-    /* ── Header shell — flat structural bar (tokens only; no glass / decorative pseudos) ── */
+
     .tt-profile-header {
         @apply relative
         px-4 py-3
@@ -98,20 +88,15 @@
         -webkit-backdrop-filter: none;
     }
 
-    /**
-     * Mobile profile is portaled to document.body. `backdrop-filter` on the header
-     * composites poorly on iOS Safari (blur smears into the dimmer / system chrome).
-     */
+
     .tt-mobile-profile-drawer .tt-profile-header {
         @apply backdrop-blur-none bg-base;
     }
 
-    /* inner */
     .tt-profile-header-inner {
         @apply flex items-center gap-3 min-w-0 relative z-10;
     }
 
-    /* avatar */
     .tt-profile-avatar {
         @apply w-9 h-9 rounded-xl
         flex items-center justify-center
@@ -127,7 +112,6 @@
         @apply font-semibold text-sm;
     }
 
-    /* text */
     .tt-profile-header-text h2 {
         @apply tt-profile-row-title truncate font-semibold;
     }
@@ -136,7 +120,6 @@
         @apply tt-profile-text-secondary truncate;
     }
 
-    /** Inner screen titles — use semantic foreground so light theme never inherits wrong contrast. */
     .tt-profile-header-title {
         @apply tt-text-nav-title;
     }
@@ -150,7 +133,7 @@
         color: color-mix(in srgb, var(--foreground) 70%, transparent);
     }
 
-    /** Leading row: [back] [title block] — same rhythm as `.tt-notifications-header-leading`. */
+
     .tt-profile-header-inner-leading {
         @apply flex min-w-0 flex-1 items-center gap-2;
     }
@@ -163,7 +146,7 @@
         @apply flex min-w-0 flex-1 flex-col items-stretch justify-center;
     }
 
-    /* close btn — hover: brand accent on label + X (currentColor) */
+
     .tt-profile-header-close {
         @apply md:hidden p-2 rounded-md
         text-gray-400 hover:text-primary
@@ -183,7 +166,7 @@
         transition-colors;
     }
 
-    /* Mobile profile menu header — support chat (visible; not md:hidden) */
+
     .tt-profile-chat-btn {
         @apply relative flex h-10 w-10 items-center justify-center rounded-md
         text-gray-500 hover:bg-gray-100 hover:text-primary
@@ -195,7 +178,7 @@
         @apply shrink-0 text-current;
     }
 
-    /* Profile panel root + scrollable menu area (single overflow-y on .tt-profile-panel-content) */
+  
     .tt-profile-panel {
         @apply flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden;
     }
@@ -204,9 +187,7 @@
         @apply flex min-h-0 flex-1 flex-col overflow-y-auto;
     }
 
-    /* ─────────────────────────────
-     * CONTAINER — mobile: solid bg-base full height; md+: glass strip
-     * ───────────────────────────── */
+
     .tt-profile-tabs {
       @apply flex flex-col flex-1 min-h-0 w-full
       border-gray-200/60 dark:border-white/10
@@ -221,9 +202,6 @@
     }
   
   
-    /* ─────────────────────────────
-     * TAB BASE (rounded + glass)
-     * ───────────────────────────── */
     .tt-profile-tab {
       @apply relative flex-1 flex flex-col items-center justify-center gap-0.5
       px-2 py-1.5 rounded-xl min-h-12
@@ -232,11 +210,7 @@
       border border-transparent
       transition-all duration-200;
     }
-  
-  
-    /* ─────────────────────────────
-     * HOVER (soft glass)
-     * ───────────────────────────── */
+
     .tt-profile-tab:hover {
       @apply text-primary dark:text-primary-outline
       bg-white/[0.04] dark:bg-surface
@@ -244,9 +218,6 @@
     }
   
   
-    /* ─────────────────────────────
-     * ACTIVE (glass + brand)
-     * ───────────────────────────── */
     .tt-profile-tab.is-active {
       @apply text-primary dark:text-primary-outline
       bg-primary/[0.10] dark:bg-primary-outline/[0.12]
@@ -255,9 +226,6 @@
     }
   
   
-    /* ─────────────────────────────
-     * TOP INDICATOR (clean, premium)
-     * ───────────────────────────── */
     .tt-profile-tab.is-active::before {
       content: "";
       @apply absolute top-0 left-1/2 -translate-x-1/2
@@ -267,9 +235,6 @@
     }
   
   
-    /* ─────────────────────────────
-     * ICON
-     * ───────────────────────────── */
     .tt-profile-tab-icon {
       @apply w-4 h-4 transition-all duration-200;
     }
@@ -282,18 +247,12 @@
       @apply rotate-180;
     }
   
-  
-    /* ─────────────────────────────
-     * LABEL (optional)
-     * ───────────────────────────── */
+
     .tt-profile-tab-label {
       @apply text-[12px] leading-tight text-gray-500 dark:text-gray-400;
     }
   
-  
-    /* ─────────────────────────────
-     * OPTIONAL: subtle glass highlight
-     * ───────────────────────────── */
+
     .tt-profile-tab::after {
       content: "";
       @apply pointer-events-none absolute inset-0 rounded-xl
@@ -305,10 +264,7 @@
       @apply opacity-100;
     }
 
-    /* ───────── Panel layout ───────── */
-      
-        /* flex-1 + min-h-0: fill column and allow overflow-y (flex child won't shrink otherwise) */
-        /* w-full on mobile; max-width 420 from md — desktop parent is often narrower; cap still helps very wide shells */
+   
         .tt-panel-content {
           @apply flex flex-col flex-1 min-h-0 w-full md:max-w-[420px] mx-auto px-3 md:px-4 py-3 overflow-y-auto overflow-x-hidden;
         }
@@ -321,7 +277,6 @@
           @apply space-y-4;
         }
       
-        /* ───────── Empty state ───────── */
       
         .tt-empty-state {
           @apply py-10 text-center;
@@ -334,8 +289,6 @@
         .tt-link-btn {
           @apply text-sm text-primary hover:opacity-80;
         }
-      
-        /* ───────── Card base ───────── */
       
         .tt-card {
           @apply relative rounded-xl p-4 overflow-hidden;
@@ -352,7 +305,6 @@
             0 8px 22px rgba(0, 0, 0, 0.38);
         }
       
-        /* Accent (hero card) */
         .tt-card--accent {
           border-color: color-mix(in srgb, var(--border-strong) 55%, var(--btn-arrow-color) 18%);
         }
@@ -384,7 +336,6 @@
           @apply relative z-10 flex items-center gap-3;
         }
       
-        /* ───────── User info (legacy tt-card row; unused in JSX) ───────── */
       
         .tt-user-info {
           @apply min-w-0 flex-1;
@@ -403,7 +354,7 @@
           @apply w-3 h-3 opacity-70;
         }
 
-  /* ── Profile panels (ID, language): same quiet tier as grouped account cards ── */
+
   .tt-profile-id-card,
   .tt-profile-language-card {
     transition:
@@ -424,14 +375,6 @@
     box-shadow: none;
   }
 
-  /**
-   * Account surfaces — one system with tiered elevation (wd-form baseline: blur + hairline).
-   * Standard group cards: flatter; `.tt-profile-card-inner` (identity): slightly richer only
-   * (shadow/tint), same corner radius as siblings so nested shells don’t read “inverted”.
-   *
-   * Proposed radius tokens (not defined yet): --tt-radius-card, --tt-radius-field,
-   * --tt-radius-primary, --tt-radius-pill — map to 12px / 8–12px field tier / 12px CTA / full.
-   */
   .tt-profile-info-card,
   .tt-profile-edit-section,
   .tt-profile-personal-card {
@@ -552,10 +495,6 @@
     @apply relative;
   }
 
-  /**
-   * Inline icon wells inside Account / ID / Language cards only (not sidebar `.tt-profile-menu-icon`).
-   * Smaller, neutral surface — iOS/Linear-style utility glyphs.
-   */
   .tt-profile-id-icon-wrap,
   .tt-profile-info-card-icon-wrap,
   .tt-profile-personal-icon-wrap,
@@ -575,17 +514,6 @@
     border-color: var(--border-subtle);
   }
 
-  /**
-   * Phase 2.5 — Soft accent wells (profile cards only). Unified luminance:
-   * light: 9% hue → bg-elevated, 20% hue → border-subtle;
-   * dark: 11% / 22%. Glyphs: ~64% / ~70% hue in foreground (muted, OLED-safe).
-   *
-   * Future :root (proposal only): --tt-accent-emerald-soft, --tt-accent-blue-soft,
-   * --tt-accent-indigo-soft, --tt-accent-amber-soft, --tt-accent-rose-soft, --tt-accent-cyan-soft
-   * (each encodes the hue used in color-mix below).
-   *
-   * Legacy: `--blue` === brand emerald (primary tokens), not RGB blue — use `--accent-blue` for sky.
-   */
   .tt-profile-info-card-icon-wrap--blue,
   .tt-profile-info-card-icon-wrap--accent-emerald {
     background-color: color-mix(in srgb, var(--primary) 9%, var(--bg-elevated));
@@ -650,7 +578,6 @@
     border-color: color-mix(in srgb, rgb(103 227 221) 22%, var(--border-subtle));
   }
 
-  /* ── Avatar ── */
   /* My Account card: compact overlay actions (change / remove) */
   .tt-avatar-wrapper {
     @apply relative h-[72px] w-[72px] shrink-0 overflow-visible rounded-full;
@@ -662,7 +589,7 @@
     background-color: color-mix(in srgb, var(--bg-base) 88%, var(--bg-elevated));
   }
 
-  /* Clips only photo / placeholder; action chips sit outside this layer so they are not clipped */
+
   .tt-avatar-inner {
     @apply absolute inset-0 z-0 overflow-hidden rounded-full;
   }
@@ -772,7 +699,6 @@
     color: color-mix(in srgb, var(--primary-outline) 70%, var(--foreground));
   }
 
-  /* hover overlay */
   .tt-profile-avatar-overlay {
     @apply absolute inset-0 rounded-full
     flex items-center justify-center
@@ -784,7 +710,6 @@
     @apply w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity;
   }
 
-  /* ── Text ── */
   .tt-profile-username {
     @apply text-[15px] font-semibold leading-snug tracking-[-0.012em]
     truncate;
@@ -807,7 +732,6 @@
     @apply w-3 h-3 flex-shrink-0;
   }
 
-  /* ── Actions ── */
   .tt-profile-actions {
     @apply flex items-center gap-2 mt-1;
   }
@@ -841,15 +765,7 @@
   .tt-profile-actions svg {
     @apply w-3 h-3 flex-shrink-0;
   }
-  /**
-   * Phase 3 — semantic density tiers (spacing only; no typography/radius/color changes here):
-   *  D1 dense rows — profile menu `.tt-profile-menu-item` (12×14px), deposit wallet rows (unchanged).
-   *  D2 compact tiles — language grid cells, history list rows, WD `.tt-wd-item`, inset meta slabs.
-   *  D3 standard cards — glass stack: info/edit/personal/id/language shells, `.tt-profile-card-inner` (p-4).
-   *  D4 hero/panel — deposit `.tt-deposit-card`, WD form/history shells (p-4).
-   *
-   * `.tt-panel-stack` — vertical rhythm only (surfaces = global account tiers / wd-aligned).
-   */
+
   .tt-panel-stack {
     @apply flex min-w-0 flex-col;
     gap: 1rem;
@@ -915,15 +831,12 @@
     @apply px-3 py-3;
   }
 
-  /* ── Edit profile — content panel surface ── */
+
 .tt-profile-edit-section {
     @apply p-4 relative;
   }
 
-  /**
-   * Security settings — inline change email / password blocks: light slide+fade in.
-   * Easing aligned with `accordion-down` in tailwind.config.js (terminal panels).
-   */
+
   @keyframes tt-profile-credentials-enter {
     from {
       opacity: 0;
@@ -945,11 +858,6 @@
     }
   }
 
-  /**
-   * Shared soft primary CTA surface.
-   * Light border: `border-primary/20` → rgb(3 89 74 / 0.2) (see tailwind `colors.primary`).
-   * Use in markup with a role class: `.tt-profile-edit-open-btn`, `.tt-panel-primary-submit`, etc.
-   */
   .tt-panel-accent-cta {
     @apply inline-flex items-center justify-center gap-2
       px-3 py-1.5 text-xs font-medium rounded-md
@@ -973,7 +881,7 @@
     @apply shrink-0 pointer-events-none;
   }
 
-  /* ── Open button (more rounded; pair with `.tt-panel-accent-cta` in markup) ── */
+
   .tt-profile-edit-open-btn {
     @apply w-full rounded-xl py-2.5 text-[12px] font-medium;
   }
@@ -982,10 +890,7 @@
     min-height: 44px;
   }
 
-  /**
-   * STEP P2 — mobile profile stack primary CTAs: match Deposit/Withdraw min-height, radius, type (scoped to `.tt-panel-stack` + max-width).
-   * Base `.tt-panel-primary-submit` carries shared `rounded-xl` with deposit/withdraw CTAs; scoped rules add elevation only.
-   */
+
   @media (max-width: 767px) {
     .tt-panel-stack .tt-panel-accent-cta.tt-profile-edit-submit,
     .tt-panel-stack .tt-panel-accent-cta.tt-profile-personal-save-btn {
@@ -1020,7 +925,6 @@
   }
   
   
-  /* ── Header ── */
   .tt-profile-edit-form-header {
     @apply flex items-center justify-between mb-2;
   }
@@ -1043,16 +947,11 @@
   }
   
   
-  /* ── Form ── */
   .tt-profile-edit-form {
     @apply space-y-3;
   }
   
   
-  /**
-   * Shared profile text fields. Mobile `font-size` in class is a baseline; under 767px,
-   * `globals.css` forces `input/textarea/select` to 16px for iOS Safari (prevents focus zoom).
-   */
   .tt-profile-input {
     @apply w-full px-3 py-2 text-[11px] rounded-lg
 
@@ -1078,7 +977,6 @@
     touch-action: manipulation;
   }
 
-  /* Inset ring: parent cards use overflow-hidden; outer box-shadow is clipped */
   .tt-profile-input:focus {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
     border-color: color-mix(in srgb, var(--primary) 25%, var(--border-subtle));
@@ -1105,11 +1003,7 @@
     border-color: color-mix(in srgb, var(--border-strong) 22%, var(--border-subtle));
   }
 
-  /**
-   * Desktop: match `.tt-mobile-watchlist-search-input` (no rounded-xl / heavy border).
-   * Same transition properties as base to avoid shorthand fights with parent card hover.
-   * Inset focus ring stays visible inside overflow-hidden cards.
-   */
+
   @media (min-width: 768px) {
     .tt-profile-input {
       @apply w-full px-3 py-2.5 rounded-md text-sm
@@ -1147,16 +1041,10 @@
     }
   }
 
-  /* ── Input ── */
   .tt-profile-edit-field {
     @apply tt-profile-input;
   }
-  
-  
-  /**
-   * Full-width primary submit — pair with `.tt-panel-accent-cta` in markup
-   * (deposit / withdrawal / profile save buttons).
-   */
+
   .tt-panel-primary-submit {
     @apply w-full rounded-xl py-2.5 text-[13px] font-semibold;
 
@@ -1165,17 +1053,15 @@
     line-height: 1;
   }
 
-  /* ── Submit: add `.tt-panel-accent-cta` to the same element in TSX ── */
   .tt-profile-edit-submit,
   .tt-profile-personal-save-btn {
     @apply tt-panel-primary-submit;
   }
 
-  /* ── ID verification card ── */
+
 .tt-profile-id-card {
     @apply rounded-xl p-4 relative z-0;
   }
-  /* ── Header ── */
   .tt-profile-id-header {
     @apply flex items-start gap-3 mb-2.5;
   }
@@ -1190,7 +1076,6 @@
   }
   
   
-  /* ── Heading — same hierarchy as `.tt-profile-info-card-label` / `-value` (My Account) ── */
   .tt-profile-id-heading {
     @apply flex flex-1 min-w-0 flex-col;
   }
@@ -1235,7 +1120,6 @@
   }
 
   
-  /* ── Text — captions aligned with panel meta (same tier as `.tt-user-email` / `.tt-text-meta`) ── */
   .tt-profile-id-hint {
     @apply tt-text-meta mb-2.5 text-gray-500 dark:text-gray-400;
   }
@@ -1245,7 +1129,6 @@
   }
   
   
-  /* file input: match text-field base + style native file picker affordance */
   .tt-profile-id-file-input {
     @apply tt-profile-input
 
@@ -1334,13 +1217,11 @@
   }
   
   
-  /* ── Stack ── */
   .tt-profile-id-stack {
     @apply space-y-3;
   }
   
   
-  /* ── View document button — compact link tier (same scale as `.tt-profile-logout-btn`) ── */
   .tt-profile-id-view-btn {
     @apply inline-flex items-center gap-1.5
     text-[11px] font-medium leading-tight
@@ -1360,14 +1241,11 @@
   }
 
   
-  /* ── Row ── */
   .tt-profile-info-card-row {
     @apply flex items-center gap-2.5;
   }
   
   
-  
-  /* ── Icon (glyphs in tinted / neutral wells) — Phase 2.5 shared contrast ── */
   .tt-profile-info-card-icon--blue,
   .tt-profile-info-card-icon--accent-emerald {
     @apply h-3.5 w-3.5;
@@ -1427,13 +1305,11 @@
   }
   
   
-  /* ── Body ── */
   .tt-profile-info-card-body {
     @apply flex-1 min-w-0;
   }
   
   
-  /* ── Label ── */
   .tt-profile-info-card-label {
     @apply tt-profile-text-secondary mb-1 font-medium;
   }
@@ -1447,20 +1323,15 @@
   }
   
   
-  /* ── Value ── */
   .tt-profile-info-card-value {
     @apply tt-profile-row-title leading-snug truncate;
   }
 
-  /* ─────────────────────────────
- * Personal info section (glass, system-aligned)
- * ───────────────────────────── */
 
 .tt-profile-personal-card {
   @apply relative p-4;
 }
 
-/* ── Header ── */
 .tt-profile-personal-header {
   @apply flex items-center gap-2.5 mb-3;
 }
@@ -1479,19 +1350,16 @@
 }
 
 
-/* ── Grid ── */
 .tt-profile-personal-grid {
   @apply grid grid-cols-1 md:grid-cols-2 gap-2.5;
 }
 
 
-/* ── Field ── */
 .tt-profile-personal-field {
   @apply flex flex-col;
 }
 
 
-/* ── Label ── */
 .tt-profile-personal-label {
   @apply tt-profile-row-title mb-1 flex items-center gap-1.5;
 }
@@ -1501,13 +1369,11 @@
 }
 
 
-/* ── Input ── */
 .tt-profile-personal-input {
   @apply tt-profile-input;
 }
 
 
-/* ── Actions ── */
 .tt-profile-personal-actions {
   @apply mt-3;
 }
@@ -1534,7 +1400,7 @@
   .dark .tt-profile-logout-btn {
     color: color-mix(in srgb, var(--foreground) 78%, transparent);
   }
-  /* Micro title vs value (e.g. “Theme” / “Dark”) — clear hierarchy */
+  
   .tt-profile-label {
     @apply tt-profile-row-title m-0;
   }
@@ -1548,10 +1414,7 @@
     color: color-mix(in srgb, var(--foreground) 76%, transparent);
   }
 
-  /**
-   * Theme row (Settings) — same quiet surface tier as ID / language / grouped account cards.
-   * Typography + `.tt-theme-switch` stay as defined below.
-   */
+
   .tt-profile-card--theme {
     @apply relative z-0 overflow-hidden rounded-xl border;
     padding: 1rem;
@@ -1610,7 +1473,7 @@
     }
   }
 
-/* Compact on desktop / tablet; larger touch target on mobile only (profile card + sidebar rail). */
+
 .tt-theme-switch {
   @apply relative shrink-0 rounded-full
   overflow-hidden cursor-pointer;
@@ -1638,8 +1501,6 @@
 }
 
 
-/* ================= HOVER ================= */
-
 .tt-theme-switch:hover {
   background:
     linear-gradient(
@@ -1656,8 +1517,6 @@
   background: rgba(255,255,255,0.09);
 }
 
-
-/* ================= ACTIVE TRACK ================= */
 
 .tt-theme-switch--active {
   background:
@@ -1683,15 +1542,11 @@
   border-color: rgba(100,241,187,0.16);
 }
 
-/* ================= FOCUS ================= */
-
 .tt-theme-switch:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--interactive-focus-ring);
 }
 
-
-/* ================= THUMB ================= */
 
 .tt-theme-switch-thumb {
   @apply absolute top-1/2 rounded-full pointer-events-none;
@@ -1728,14 +1583,10 @@
 }
 
 
-/* ================= THUMB HOVER ================= */
-
 .tt-theme-switch:hover .tt-theme-switch-thumb {
   box-shadow: 0 2px 6px rgba(0,0,0,0.25);
 }
 
-
-/* ================= THUMB ACTIVE ================= */
 
 .tt-theme-switch--active .tt-theme-switch-thumb {
   transform: translate(22px, -50%);
@@ -1764,7 +1615,6 @@
   }
 }
   
-  /* icon box — same soft-accent recipe as tinted info-card wells (Phase 2.5). */
   .tt-profile-icon-box {
     @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0;
     background-color: color-mix(in srgb, var(--primary) 9%, var(--bg-elevated));
@@ -1776,7 +1626,7 @@
     border-color: color-mix(in srgb, var(--primary-outline) 22%, var(--border-subtle));
   }
   
-  /* icon — size base; theme row uses `.tt-profile-icon-box--theme` overrides below */
+
   .tt-profile-icon {
     @apply w-4 h-4;
   }
@@ -1789,7 +1639,6 @@
     color: color-mix(in srgb, var(--primary-outline) 70%, var(--foreground));
   }
 
-  /* Theme settings row — neutral well overrides brand `.tt-profile-icon-box` (must follow base). */
   .tt-profile-icon-box.tt-profile-icon-box--theme {
     @apply flex shrink-0 items-center justify-center rounded-md;
     width: 2rem;
@@ -1815,11 +1664,10 @@
     color: color-mix(in srgb, var(--foreground) 58%, transparent);
   }
 
-  /* Language card */
+
   .tt-profile-language-card {
     @apply rounded-xl p-4 relative z-0;
   }
-  /* header */
   .tt-profile-language-header {
     @apply flex items-center gap-2.5 mb-3;
   }
@@ -1833,7 +1681,6 @@
     color: color-mix(in srgb, var(--foreground) 58%, transparent);
   }
   
-  /* text */
   .tt-profile-language-title {
     @apply tt-profile-row-title;
   }
@@ -1842,12 +1689,11 @@
     @apply tt-profile-text-secondary leading-snug;
   }
   
-  /* grid */
   .tt-profile-language-grid {
     @apply grid grid-cols-2 gap-2;
   }
   
-  /* item base */
+
   .tt-profile-language-item {
     @apply relative flex flex-col items-center justify-center gap-1
 
@@ -1868,7 +1714,6 @@
     background-color: var(--bg-base);
   }
   
-  /* hover */
   .tt-profile-language-item:hover {
     @apply text-primary dark:text-primary-outline;
 
@@ -1880,7 +1725,6 @@
     background-color: var(--bg-surface);
   }
   
-  /* active */
   .tt-profile-language-item.is-active {
     @apply text-primary dark:text-primary-outline;
 
@@ -1897,17 +1741,14 @@
       0 1px 0 rgba(255, 255, 255, 0.03);
   }
   
-  /* flag */
   .tt-profile-language-flag {
     @apply text-lg leading-none;
   }
   
-  /* name */
   .tt-profile-language-name {
     @apply leading-tight;
   }
   
-  /* check */
   .tt-profile-language-check {
     @apply absolute top-1 right-1
   
@@ -1919,14 +1760,12 @@
     opacity: 0.92;
   }
 
-  /* ── Notifications Panel — same surface + row language as .tt-profile-menu-item ── */
 
   .tt-notifications {
     @apply flex flex-col flex-1 min-h-0 w-full h-full overflow-hidden;
     background-color: var(--bg-base);
   }
 
-  /* Panel headers: flat bar like profile shell (no scrim / gradient / primary rail). */
   .tt-notifications-header,
   .tt-chat-header {
     @apply relative z-10 flex items-center justify-between gap-2 flex-shrink-0;
@@ -1939,10 +1778,7 @@
     -webkit-backdrop-filter: none;
   }
 
-  /**
-   * Leading cluster — native stack: [back] (section icon) [title + optional meta].
-   * `flex-1` + `min-w-0` so title truncates before pushing trailing actions.
-   */
+
   .tt-notifications-header-leading,
   .tt-chat-header-leading {
     @apply flex min-w-0 flex-1 items-center gap-2;
@@ -1953,7 +1789,7 @@
     opacity: 0.8;
   }
 
-  /** Optional section glyph (e.g. Bell / Headphones) — informational only, not a control. */
+
   .tt-notifications-header-section-icon,
   .tt-chat-header-section-icon {
     @apply flex shrink-0 items-center justify-center text-gray-700 dark:text-gray-200;
@@ -2009,10 +1845,6 @@
     @apply cursor-not-allowed opacity-40;
   }
 
-  /**
-   * Header icon controls — align with profile panel: `.tt-profile-back-btn` uses h-10 w-10
-   * and h-5 w-5 chevron; these use the same box + svg size for back/close consistency in the bar.
-   */
   .tt-notifications-close,
   .tt-chat-header-btn {
     @apply inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-gray-700 dark:text-gray-200;
@@ -2099,11 +1931,7 @@
     background-color: color-mix(in srgb, var(--interactive-active) 50%, var(--bg-elevated));
   }
 
-  /**
-   * Unread — same surface as outgoing chat bubbles (`.tt-chat-msg--user`):
-   * `interactive-active` fill + `border-strong`; no blur, no left accent rail.
-   * Width stays list/full-row (no max-width / alignment — unlike chat `max-w-[80%]`).
-   */
+
   .tt-notification--unread {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -2272,10 +2100,7 @@
     @apply flex flex-col gap-2.5;
   }
 
-  /**
-   * Staff = incoming (support): transparent + hairline border.
-   * User = outgoing: token fill + stronger border.
-   */
+
   .tt-chat-msg--staff {
     @apply ml-auto max-w-[80%] text-left text-gray-900 dark:text-white;
     padding: 10px 12px;
@@ -2375,14 +2200,11 @@
     transform: none;
   }
 
-  /** In-profile embed: single rounded shell via parent in TSX (border token). */
+
   .tt-chat--embed {
     border-radius: 12px;
   }
 
-  /**
-   * Light-only: edit / personal fields — slightly recessed, separated from card (scoped; dark untouched).
-   */
   html:not(.dark) .tt-profile-edit-section .tt-profile-edit-field,
   html:not(.dark) .tt-profile-personal-card .tt-profile-personal-input {
     font-size: 12px;
@@ -2413,12 +2235,7 @@
     }
   }
 
-  /**
-   * Edit + personal inputs: same outer focus ring as `.tt-mobile-watchlist-search-input`
-   * (`ring-primary/30` + white bg light; mint ring + white/5 bg dark).
-   * Declared last so these win over later `@apply tt-profile-input` clones
-   * (e.g. `.dark .tt-profile-personal-input:focus` with inset ring + border color-mix).
-   */
+
   .tt-profile-edit-section .tt-profile-edit-field:focus,
   .tt-profile-personal-grid .tt-profile-personal-input:focus {
     outline: none !important;

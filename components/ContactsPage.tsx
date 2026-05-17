@@ -202,7 +202,7 @@ export function ContactsPage({ language, departments: departmentsProp, isLoading
                 <Breadcrumb embedded ariaLabel={ariaLabel} items={[{ label: menuHome, to: '/' }, { label: t.breadcrumbCurrent }]} />
               </div>
               <h1 className="font-heading text-2xl md:text-3xl lg:text-[2.1rem] font-light tracking-tight text-[#1f2933]">{t.heroTitle}</h1>
-              <p className="mt-3 text-[0.95rem] md:text-base leading-relaxed text-[#1f2933]/70">{t.heroSubtitle}</p>
+              <p className="mt-3 text-[0.95rem] leading-relaxed text-[#1f2933]/70">{t.heroSubtitle}</p>
             </div>
           </div>
           <HeroRightDecoration patternId={`contacts-hero-grid-${heroPatternId}`} />
@@ -210,7 +210,7 @@ export function ContactsPage({ language, departments: departmentsProp, isLoading
       </section>
 
       <div className={cn(CONTAINER_CLASS, 'border-b border-black/[0.04] bg-light-section py-10 md:py-11 lg:py-12')}>
-        <p className="max-w-3xl text-[0.9375rem] leading-relaxed text-foreground/70 md:text-base">{t.intro}</p>
+        <p className="max-w-3xl text-[0.9375rem] leading-relaxed text-foreground/70">{t.intro}</p>
 
         <section className="mt-10 md:mt-12" aria-labelledby="contacts-primary-heading">
           <div className="flex items-center gap-4 mb-8">

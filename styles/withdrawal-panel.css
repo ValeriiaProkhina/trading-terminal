@@ -1,11 +1,9 @@
 @layer components {
 
-  /* ── Root ── */
   .tt-wd-root {
     @apply space-y-3;
   }
 
-  /* ── Card — STEP P2: same surface family as Deposit P1 / profile stack ── */
   .tt-wd-form-card,
   .tt-wd-confirm-card,
   .tt-wd-history-card {
@@ -20,7 +18,6 @@
     dark:shadow-[0_8px_24px_rgba(0,0,0,0.28)];
   }
 
-  /* ── Header ── */
   .tt-wd-form-header {
     @apply flex min-w-0 items-center gap-3 mb-4;
   }
@@ -29,7 +26,6 @@
     @apply flex flex-wrap items-center justify-between gap-3 mb-4;
   }
 
-  /* Section titles — match `.tt-deposit-label` rhythm */
   .tt-wd-form-title,
   .tt-wd-history-title,
   .tt-wd-confirm-title {
@@ -40,12 +36,10 @@
     @apply space-y-4;
   }
 
-  /* ── Labels — Deposit / P2 field rhythm ── */
   .tt-wd-label {
     @apply flex items-center gap-1.5 mb-2 tt-text-section-label font-medium text-gray-600 dark:text-gray-400;
   }
 
-  /* ── Inputs (reuse profile style) ── */
   .tt-wd-input {
     @apply tt-profile-edit-field;
   }
@@ -62,7 +56,6 @@
     @apply tt-profile-edit-field font-mono tracking-widest;
   }
 
-  /* Custom chevron (same idea as tt-mobile-watchlist-exchange-select + icon) */
   select.tt-wd-input {
     @apply appearance-none cursor-pointer pr-10;
     color-scheme: light dark;
@@ -76,10 +69,6 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 
-  /**
-   * Focus ring — same as `.tt-profile-personal-grid .tt-profile-personal-input:focus`
-   * (outer ring + transparent border; not desktop `.tt-profile-input` inset).
-   */
   .tt-wd-form :is(.tt-wd-input, .tt-wd-input--mono, .tt-wd-input--card, .tt-wd-code-input):focus,
   .tt-wd-form select.tt-wd-input:focus {
     outline: none !important;
@@ -108,20 +97,17 @@
     box-shadow: 0 0 0 2px rgb(100 241 187 / 0.7) !important;
   }
 
-  /* ── Hint ── */
   .tt-wd-hint {
     @apply mt-2 text-[12px] leading-relaxed font-medium text-gray-600 dark:text-gray-400;
   }
 
   .tt-wd-btn-submit,
   .tt-wd-btn-confirm {
-    /* Pair with `.tt-panel-accent-cta` on the same element in TSX; `rounded-xl` from `tt-panel-primary-submit`. */
+  
     @apply tt-panel-primary-submit;
   }
 
-  /**
-   * STEP P2 — Withdrawal primary CTAs: scoped layer only (mirrors Deposit `.tt-deposit-action-zone` CTA).
-   */
+ 
   .tt-wd-form .tt-panel-accent-cta.tt-wd-btn-submit,
   .tt-wd-confirm-card .tt-panel-accent-cta.tt-wd-btn-confirm {
     @apply rounded-xl min-h-[48px] py-3 text-[14px] font-semibold tracking-tight border-primary/25;
@@ -143,7 +129,7 @@
     @apply w-5 h-5 opacity-95;
   }
 
-  /* secondary (cancel / link) */
+
   .tt-wd-btn-cancel-link {
     @apply px-1 py-2 text-[12px] font-medium
     text-gray-600 dark:text-gray-400
@@ -179,7 +165,6 @@
     active:scale-[0.99];
   }
 
-  /* ── Loading ── */
   .tt-wd-loading-sm,
   .tt-wd-loading-lg {
     @apply flex items-center justify-center py-6;
@@ -199,7 +184,6 @@
     @apply w-8 h-8;
   }
 
-  /* ── Confirm block ── */
   .tt-wd-confirm-hint {
     @apply text-[13px] leading-relaxed font-medium text-gray-600 dark:text-gray-400 mb-3;
   }
@@ -208,7 +192,6 @@
     @apply flex flex-wrap gap-2;
   }
 
-  /* ── Empty ── */
   .tt-wd-empty {
     @apply flex flex-col items-center justify-center gap-2.5 py-10 px-4
 
@@ -220,7 +203,6 @@
     @apply w-10 h-10 opacity-50 text-gray-400 dark:text-gray-500;
   }
 
-  /* ── List ── */
   .tt-wd-list {
     @apply space-y-2.5;
   }

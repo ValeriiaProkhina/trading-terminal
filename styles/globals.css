@@ -13,13 +13,13 @@
 
 /** InstrumentLogo — default two-letter circle (watchlist, home rows, etc.). */
 .tt-instrument-logo-fallback-letter {
-  color: rgb(55 65 81); /* gray-700 */
-  background-color: rgb(229 231 235); /* gray-200 */
+  color: rgb(55 65 81);
+  background-color: rgb(229 231 235);
   box-shadow: 0 0 8px rgb(0 0 0 / 0.08);
 }
 
 .dark .tt-instrument-logo-fallback-letter {
-  color: rgb(209 213 219); /* gray-300 */
+  color: rgb(209 213 219);
   background-color: rgb(255 255 255 / 0.06);
   box-shadow: 0 0 12px rgb(255 255 255 / 0.12);
 }
@@ -28,13 +28,13 @@
   --header-height: 61px;
   --font-size: 16px;
   --leading-heading-desktop: 1.25;
-  --btn-arrow-color: #64f1bb;  /* Chevron/arrow accent inside buttons */
-  /* Fintech design system - dark palette */
+  --btn-arrow-color: #64f1bb; 
+
   --color-dark-primary: #05070A;
   --color-dark-section: #0B1117;
   --color-dark-accent: #0E1A22;
   --color-light-section: #F7F9FB;
-  /* Base backgrounds (single tone) */
+
   --bg-dark: #0b1117;
   --bg-dark-soft: #111827;
   --bg-light: #f6f7f8;
@@ -60,7 +60,7 @@
   --switch-background: #cbced4;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  /* Focus ring: light mint + brand teal (matches tailwind primary / btn-arrow); avoids gray/blue UA confusion */
+  
   --ring: rgba(100, 241, 187, 0.55);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -77,16 +77,13 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: rgba(100, 241, 187, 0.5);
 
-  /* Light trading UI surfaces — Tailwind bg-base / bg-surface / bg-elevated / bg-glass (theme.extend.colors) */
+  
   --bg-base: #f8fafc;
   --bg-surface: #f1f5f9;
   --bg-elevated: #ffffff;
   --bg-hover: #eef2f6;
   --bg-glass: rgba(255, 255, 255, 0.7);
-  /**
-   * Unread / count badges (e.g. bell): ring halo matches page chrome.
-   * Light + dark mobile: follows --bg-base. Dark desktop (md+): follows elevated panels.
-   */
+
   --tt-count-badge-ring: var(--bg-base);
   /** TradingView iframe: chrome strips + toolbar accent (light theme) */
   --tt-tv-chrome-bg: var(--bg-surface);
@@ -104,14 +101,11 @@
 --interactive-shadow-hover: 0 4px 14px rgba(3, 89, 74, 0.12);
 --interactive-shadow-active: 0 2px 8px rgba(3, 89, 74, 0.16);
 
-  /** TV drawing wizard bottom hint: bg + text only (no border/shadow overrides) */
+
   --tt-tv-wizard-tooltip-bg: #64748b;
   --tt-tv-wizard-tooltip-text: var(--foreground);
 
-  /**
-   * Sonner toasts only — HUD / glass chip (markets.com-style).
-   * Do not reuse for Radix/shadcn popovers; --popover stays unchanged.
-   */
+
   --toast-blur: blur(16px) saturate(1.15);
   --toast-bg: color-mix(in srgb, var(--color-dark-primary) 74%, transparent);
   --toast-text: var(--primary-foreground);
@@ -167,23 +161,21 @@
   --bg-glass: rgba(255, 255, 255, 0.05);
   /** TradingView iframe: left/top strips + drawing toolbar — slightly darker than chart pane (--bg-base) */
   --tt-tv-chrome-bg: color-mix(in srgb, var(--bg-base) 88%, black);
-  /** Toolbar / drawing tool “selected” ring & outline (replaces TV #2962ff) — mint accent */
+ 
   --tt-tv-toolbar-accent: #64f1bb;
   --border-subtle: rgba(255, 255, 255, 0.06);
   --border-strong: rgba(255, 255, 255, 0.14);
 
-  /* List / row active–hover: neutral overlays (avoid green tint from light :root defaults). */
+
   --interactive-hover: rgba(255, 255, 255, 0.055);
   --interactive-hover-strong: rgba(255, 255, 255, 0.1);
   --interactive-active: rgba(255, 255, 255, 0.09);
 
-  /** TV drawing wizard bottom hint */
+ 
   --tt-tv-wizard-tooltip-bg: var(--bg-surface);
   --tt-tv-wizard-tooltip-text: #ffffff;
 
-  /**
-   * Dark shell: light frosted HUD (white translucent + blur); reads bright, not gray.
-   */
+
   --toast-blur: blur(18px) saturate(1.18);
   --toast-bg: color-mix(in srgb, white 80%, transparent);
   --toast-text: color-mix(in srgb, var(--color-dark-primary) 93%, white);
@@ -193,7 +185,6 @@
     0 2px 10px color-mix(in srgb, black 26%, transparent);
 }
 
-/* Mobile dark shell: must come AFTER .dark { --bg-base } or the wide rule wins. */
 @media (min-width: 768px) {
   .dark {
     --tt-count-badge-ring: var(--bg-elevated);
@@ -212,38 +203,20 @@
     --border-subtle: rgba(255, 255, 255, 0.06);
     --border-strong: rgba(255, 255, 255, 0.12);
 
-    /** Chart pane: keep same as mobile shell base */
     --tt-tv-chart-pane-bg: var(--bg-base);
   }
 }
 
 .dark.theme-lightest {
-  /* 🧊 БАЗА — вже майже light, але з холодним відтінком */
   --bg-base: #1c2532;
-
-  /* 🧱 Панелі (sidebar, списки) */
   --bg-surface: #222c3a;
-
-  /* 📦 Карточки / айтеми */
   --bg-elevated: #283445;
-
-  /* ✨ Hover — акуратно світліше */
   --bg-hover: #314156;
-
-  /* 🪟 Glass */
   --bg-glass: rgba(255,255,255,0.05);
-
-  /* 🔲 Бордери */
   --border-subtle: rgba(255,255,255,0.06);
   --border-strong: rgba(255,255,255,0.14);
 }
 
-/*
- * Explicit dark-surface overrides — placed OUTSIDE any @layer so they beat
- * every layered rule (@layer utilities, components, base) in the cascade.
- * This guarantees dark:bg-base / dark:bg-surface / etc. always win over
- * any concurrent bg-* utility regardless of Tailwind @layer ordering in dev vs prod.
- */
 .dark .dark\:bg-base     { background-color: var(--bg-base)    !important; }
 .dark .dark\:bg-surface  { background-color: var(--bg-surface) !important; }
 .dark .dark\:bg-elevated { background-color: var(--bg-elevated)!important; }
@@ -305,9 +278,7 @@
 }
 
 @layer base {
-  /* No fixed height on html/body — lets content pages grow freely so iOS Safari
-     can expand the viewport when the browser toolbar hides (no dark gap at bottom).
-     App-shell pages (terminal, mobile home) control their own height via h-dvh. */
+
   body {
     min-height: 100dvh;
   }
@@ -318,8 +289,6 @@
     flex-direction: column;
   }
 
-  /* With viewport-fit=cover the browser renders safe area zones (home indicator, notch)
-     using the html background. Match it to the app shell so there's no color gap. */
   html {
     background-color: var(--bg-base);
     color-scheme: light;
@@ -330,8 +299,6 @@
   }
 }
 
-/* Terminal mode: prevent iOS rubber-band overscroll that reveals a stale cached
-   background above y=0. All scrolling happens inside individual panel components. */
 @media (max-width: 767px) {
   html.tt-terminal-mode,
   html.tt-terminal-mode body {
@@ -346,38 +313,31 @@
     outline-color: var(--ring);
   }
 
-  /* Native controls: no blue system accent; align with brand green */
+
   input:not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']),
   textarea,
   select {
     accent-color: rgb(3, 89, 74);
   }
 
-  /*
-   * iOS Safari zooms the page when a focused input has font-size < 16px.
-   * This override forces 16px on mobile for input/textarea/select so focus
-   * does not zoom (see also profile `.tt-profile-input` baseline sizing).
-   */
+
   @media (max-width: 767px) {
     input:not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not([type='checkbox']):not([type='radio']):not([type='range']),
     textarea,
     select {
       font-size: 16px !important;
-      /* Prevent any layout shift or width change on focus */
       max-width: 100%;
-      /* Disable double-tap zoom on interactive controls */
       touch-action: manipulation;
     }
   }
 
-  /* Prevent horizontal scroll triggered by input focus on mobile */
+
   @media (max-width: 767px) {
     body {
       overflow-x: hidden;
       max-width: 100%;
     }
-    /* overflow-x on html only in terminal mode to avoid breaking position:sticky
-       on marketing pages — Safari uses html as scroll container when overflow is set */
+
     html.tt-terminal-mode {
       overflow-x: hidden;
     }
@@ -390,15 +350,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* iOS home indicator / overscroll: body follows shell when html is .dark */
   html.dark body {
     background-color: var(--bg-base);
   }
 }
 
-/**
- * Base typography. This is not applied to elements which have an ancestor with a Tailwind text class.
- */
 @layer base {
   :where(:not(:has([class*=' text-']), :not(:has([class^='text-'])))) {
     h1 {
@@ -460,11 +416,10 @@
 
 html {
   font-size: var(--font-size);
-  /* iOS translucent status bar: band above first row reads from root paint; keep in sync with --bg-base */
   background-color: var(--bg-base);
 }
 
-/* Marquee scroll animation for exchange logos */
+
 @keyframes marquee {
   0% {
     transform: translateX(0%);
@@ -478,7 +433,6 @@ html {
   animation: marquee 40s linear infinite;
 }
 
-/* Exchanges marquee: 4 одинаковых сегмента, -25% ширины трека = 1 сегмент — без «дыр» на широких экранах */
 @keyframes marquee-seamless-4 {
   0% {
     transform: translateX(0);
@@ -499,7 +453,6 @@ html {
   }
 }
 
-/* Eyebrow: letter-spacing reveal */
 @keyframes heroEyebrow {
   from {
     letter-spacing: 0.6em;
@@ -517,7 +470,6 @@ html {
   animation: heroEyebrow 1.2s ease forwards;
 }
 
-/* Title: Blur + Rise + Stagger + editorial opacity (100%, 90%, 80%) */
 @keyframes heroFocus1 {
   to { opacity: 1; filter: blur(0); transform: translateY(0); }
 }
@@ -542,7 +494,7 @@ html {
 .hero-title span:nth-child(4) { animation: heroFocus3 1.4s ease 0.8s forwards; }
 .hero-title span:nth-child(5) { animation: heroFocus3 1.4s ease 1s forwards; }
 
-/* Description & CTA: fade */
+
 @keyframes heroFadeUp {
   from {
     opacity: 0;
@@ -557,8 +509,7 @@ html {
 .hero-description { opacity: 0; animation: heroFadeUp 0.9s ease 0.5s forwards; }
 .hero-cta { opacity: 0; animation: heroFadeUp 0.8s ease 0.8s forwards; }
 
-/* ─── Hero: Favorite copy chrome (HeroBanner-favorite + backups with .hero-favorite-copy) ───
-   Image/overlays stay on .hero-favorite-variant-root; typography/CTA/reveal use .hero-favorite-copy */
+
 @keyframes heroFavoriteVariantZoomBoost {
   from {
     transform: scale(1.08);
@@ -720,7 +671,6 @@ html {
   animation-fill-mode: forwards;
 }
 
-/* Full shorthand beats globals .hero-title span:nth-child(n) heroFocus* */
 .hero-favorite-copy .hero-title span.hero-reveal:nth-child(1) {
   filter: none;
   opacity: 0;
@@ -839,7 +789,7 @@ html {
   background: rgba(3, 89, 74, 0.05);
 }
 
-/* ─── Exchanges map section — reusable overlays (light map + readability) ─── */
+
 .exchanges-overlay-base {
   position: absolute;
   inset: 0;
@@ -1134,7 +1084,7 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   overflow-y: auto;
 }
 
-/* Soft vignette on section edges */
+
 .vignette-overlay {
   position: absolute;
   inset: 0;
@@ -1147,7 +1097,7 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   z-index: 1;
 }
 
-/* HeroBanner-favorite-variant.backup.tsx — extracted from inline styles + <style jsx> (unique values vs .hero-favorite-readability) */
+
 .hero-favorite-variant-root img.hero-favorite-image-inline {
   object-position: 15% 100%;
 }
@@ -1185,14 +1135,6 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   );
 }
 
-/* ─────────────────────────────
- * Scrollbar — mac-like glass (trading terminal)
- * Профіль: tt-panel-content / tt-panel-scroll
- * Модалки (scroll shell): .tt-modal-panel--scroll, .tt-modal-panel.tt-modal-panel--bottom-sheet
- * Ліва колонка: tt-categories-scroll, tt-desktop-watchlist-instruments-scroll
- * Мобільний watchlist: tt-mobile-watchlist-panel
- * Додатково: клас .tt-scrollbar-glass на будь-якому overflow-контейнері
- * ───────────────────────────── */
 
 .tt-panel-scroll,
 .tt-panel-content,
@@ -1275,7 +1217,7 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   background: rgba(100, 241, 187, 0.28);
 }
 
-/* Hide scrollbar while keeping overflow scroll (tabs, horizontal card rows) */
+
 .scrollbar-hide {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none; /* Firefox */
@@ -1287,20 +1229,13 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   height: 0;
 }
 
-/* TradingView Economic Calendar embed — fill host container */
+
 .tradingview-widget-container iframe {
   height: 100% !important;
   width: 100% !important;
 }
 
-/*
- * Sonner (components/ui/sonner.tsx): glass HUD chip — uses --toast-* tokens only.
- * Overrides default Sonner:
- *   [data-sonner-toast][data-styled="true"] — padding, radius, shadow, border
- *   [data-description] — #3f3f3f in light theme breaks dark HUD; force token-based
- * Anatomy / positioning / transform animations stay from injected Sonner CSS.
- * Attributes: data-sonner-toaster, data-sonner-theme, data-sonner-toast, data-styled, data-type, etc.
- */
+
 [data-sonner-toaster].toaster [data-sonner-toast][data-styled='true'] {
   isolation: isolate;
   border-radius: 0.875rem;
@@ -1329,14 +1264,8 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
   }
 }
 
-/*
- * Mobile (max-width: 767px): disable backdrop-filter ONLY inside the trading
- * terminal root. Marketing site pages must keep their glass/blur effects.
- * Scoped to .trading-terminal-root and html.tt-terminal-mode to avoid
- * bleeding into marketing components (ContentBanner, AboutUsPage, etc.)
- */
+
 @media (max-width: 767px) {
-  /* Disable backdrop blur inside trading terminal only */
   .trading-terminal-root *,
   html.tt-terminal-mode body > *:not(#root) * {
     backdrop-filter: none !important;
@@ -1368,24 +1297,17 @@ a.trading-platforms-cta.group:focus-visible .btn-chevron-reveal {
     -webkit-backdrop-filter: none !important;
   }
 
-  /**
-   * App.tsx mounts <Toaster /> outside .trading-terminal-root, so blur is not stripped.
-   * If Toaster is ever nested inside .trading-terminal-root, restore glass (higher specificity than * rule above).
-   */
+
   .trading-terminal-root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
     -webkit-backdrop-filter: var(--toast-blur) !important;
     backdrop-filter: var(--toast-blur) !important;
   }
 }
 
-/* ─── Fix: custom 'base' color token generates text-base as a color utility ───
-   This conflicts with Tailwind's core text-base (font-size: 1rem) utility.
-   Since no component intentionally uses text-base to set color: var(--bg-base),
-   we restore color: inherit for all breakpoint variants.
-   bg-base / dark:bg-base etc. are unaffected — only text-* is fixed here. */
 .text-base { color: inherit; }
 @media (min-width: 640px)  { .sm\:text-base  { color: inherit; } }
 @media (min-width: 768px)  { .md\:text-base  { color: inherit; } }
 @media (min-width: 1024px) { .lg\:text-base  { color: inherit; } }
 @media (min-width: 1280px) { .xl\:text-base  { color: inherit; } }
-@media (min-width: 1536px) { .\32xl\:text-base { color: inherit; } }
+@media (min-width: 1536px) { .\32 xl\:text-base { color: inherit; } }
+
