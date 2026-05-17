@@ -171,6 +171,7 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
           <InstrumentLogo
             symbol={selectedData.name}
             category={selectedData.category}
+            letterBadgeVariant="marketList"
             className="h-8 w-8"
             imgClassName="h-8 w-8 object-cover rounded-full"
           />

@@ -2532,7 +2532,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [activeAlertsCount, setActiveAlertsCount] = useState(0);
   const [, setOrderType] = useState<'buy' | 'sell'>('buy');
   const [quantity, setQuantity] = useState<string>('4');
-  const [showAdvancedOrders, setShowAdvancedOrders] = useState(false);
+  const [showAdvancedOrders, setShowAdvancedOrders] = useState(true);
   const [buyWhenPrice, setBuyWhenPrice] = useState(false);
   const [buyWhenPriceValue, setBuyWhenPriceValue] = useState<string>('');
   const [stopLoss, setStopLoss] = useState(false);
@@ -5203,14 +5203,17 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   }, [selectedData]);
   const selectedPriceStr = Number.isFinite(selectedPriceNum) ? formatPrice(selectedPriceNum, selectedData?.category) : '—';
 
-  // Set default quantity to instrument's min_quantity when order panel opens
+  // Default quantity when order panel opens; Advanced orders section expanded (inner SL/TP/Buy-when toggles stay false by default).
   const prevShowOrderPanelRef = useRef(false);
   useEffect(() => {
     const opened = showOrderPanel && !prevShowOrderPanelRef.current;
-    if (opened && selectedData?.minQuantity != null) {
-      const mq = quantityStep(selectedData.minQuantity);
-      const decimals = decimalPlacesFromMinQuantity(mq);
-      setQuantity(formatQuantityStringFromNumber(mq, decimals));
+    if (opened) {
+      setShowAdvancedOrders(true);
+      if (selectedData?.minQuantity != null) {
+        const mq = quantityStep(selectedData.minQuantity);
+        const decimals = decimalPlacesFromMinQuantity(mq);
+        setQuantity(formatQuantityStringFromNumber(mq, decimals));
+      }
     }
     prevShowOrderPanelRef.current = showOrderPanel;
   }, [showOrderPanel, selectedData?.minQuantity]);
@@ -7827,10 +7830,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 src={`${import.meta.env.BASE_URL}icons/logo-dark-theme.svg`}
                 alt="Logo"
                 className="h-8 w-auto object-contain hidden dark:block
-  opacity-100
-  brightness-125 contrast-110
-  drop-shadow-[0_0_10px_rgba(255,255,255,0.45)]
-  [filter:drop-shadow(0_0_18px_rgba(255,255,255,0.35))]"
+opacity-100
+brightness-110 contrast-105
+drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
               />
 
             </a>
@@ -9731,6 +9733,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               <InstrumentLogo
                 symbol={selectedData.name}
                 category={selectedData.category}
+                letterBadgeVariant="marketList"
                 className="h-8 w-8 flex-shrink-0"
                 imgClassName="h-8 w-8 object-cover rounded-full"
               />
@@ -9906,9 +9909,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       aria-checked={buyWhenPrice}
                       aria-label={t.buyWhenPrice}
                       onClick={() => setBuyWhenPrice(!buyWhenPrice)}
-                      className={`tt-theme-switch shrink-0 ${buyWhenPrice ? 'tt-theme-switch--active' : ''}`}
+                      className={`tt-order-panel-switch shrink-0 ${buyWhenPrice ? 'tt-order-panel-switch--active' : ''}`}
                     >
-                      <span className="tt-theme-switch-thumb" />
+                      <span className="tt-order-panel-switch-thumb" />
                     </button>
                   </div>
                   {buyWhenPrice && (
@@ -9935,9 +9938,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       aria-checked={stopLoss}
                       aria-label={t.stopLoss}
                       onClick={() => setStopLoss(!stopLoss)}
-                      className={`tt-theme-switch shrink-0 ${stopLoss ? 'tt-theme-switch--active' : ''}`}
+                      className={`tt-order-panel-switch shrink-0 ${stopLoss ? 'tt-order-panel-switch--active' : ''}`}
                     >
-                      <span className="tt-theme-switch-thumb" />
+                      <span className="tt-order-panel-switch-thumb" />
                     </button>
                   </div>
                   {stopLoss && (
@@ -9967,9 +9970,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       aria-checked={takeProfit}
                       aria-label={t.takeProfit}
                       onClick={() => setTakeProfit(!takeProfit)}
-                      className={`tt-theme-switch shrink-0 ${takeProfit ? 'tt-theme-switch--active' : ''}`}
+                      className={`tt-order-panel-switch shrink-0 ${takeProfit ? 'tt-order-panel-switch--active' : ''}`}
                     >
-                      <span className="tt-theme-switch-thumb" />
+                      <span className="tt-order-panel-switch-thumb" />
                     </button>
                   </div>
                   {takeProfit && (
@@ -10388,6 +10391,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         const sellMinQty = quantityStep(instrumentData?.minQuantity ?? 1);
         const sellQtyDecimals = decimalPlacesFromMinQuantity(sellMinQty);
         const sellQtyCalc = quantityStringToFloatForCalc(sellQuantity);
+        const symKey = orderToSell.instrument_symbol;
+        const instrumentSellStats =
+          byInstrument[symKey] ?? byInstrument[(symKey || '').replace('/', '')];
+        const availableNetAmount = instrumentSellStats?.net_amount;
+        const availableToSellDisplay =
+          availableNetAmount != null && Number.isFinite(availableNetAmount)
+            ? formatQuantityStringFromNumber(availableNetAmount, sellQtyDecimals)
+            : '—';
+        const exceedsAvailableNet =
+          availableNetAmount != null &&
+          Number.isFinite(availableNetAmount) &&
+          sellQtyCalc > availableNetAmount + 1e-12;
         const maxQtyDisplayStr = formatQuantityStringFromNumber(maxQuantity, sellQtyDecimals);
         const isSellOrder = (orderToSell.order_type || '').toLowerCase() === 'sell';
         // Estimated P/L считаем по текущей цене и цене входа (бэкенд иногда возвращает 0)
@@ -10420,12 +10435,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             }}
           />
           <div className={`tt-order-panel tt-scrollbar-glass${sellPanelExiting ? ' tt-order-panel--exiting' : ''}`}>
-            {/* Header — same shell as buy panel */}
+  
             <div className="tt-order-panel-header">
               <div className="tt-order-panel-head-left">
                 <InstrumentLogo
                   symbol={orderToSell.instrument_symbol}
                   category={instruments.find((i: Instrument) => i.name === orderToSell.instrument_symbol)?.category}
+                  letterBadgeVariant="marketList"
                   className="h-8 w-8 flex-shrink-0"
                   imgClassName="h-8 w-8 object-cover rounded-full"
                 />
@@ -10453,7 +10469,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </button>
             </div>
 
-            {/* Entry price — compact strip before sell quote (sell-only) */}
             <div className="tt-order-panel-sell-entry">
               <div className="tt-order-panel-sell-entry-label">
                 {t.entryPrice || 'Entry price'}
@@ -10463,7 +10478,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             </div>
 
-            {/* Sell price — mirrors tt-order-panel-buy-wrap / buy-box */}
+    
             <div className="tt-order-panel-sell-wrap">
               <div className="tt-order-panel-sell-box">
                 {t.sell}
@@ -10473,7 +10488,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               </div>
             </div>
 
-            {/* Quantity — same structure as buy panel */}
             <div className="tt-order-panel-section">
               <div className="tt-order-panel-qty-head">
                 <label className="tt-order-panel-label mb-0">
@@ -10489,6 +10503,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 minQuantity={sellMinQty}
                 maxQuantity={maxQuantity}
               />
+              {exceedsAvailableNet && (
+                <p className="tt-sell-qty-exceeds-msg">
+                  {(t.exceedsAvailableAmountSell || 'Exceeds available amount ({amount})').replace(
+                    /\{amount\}/g,
+                    availableToSellDisplay,
+                  )}
+                </p>
+              )}
               <div className="tt-order-panel-quick-row">
                 {maxQuantity > sellMinQty && [0.25, 0.5, 0.75].map((pct) => {
                   const raw = Math.max(sellMinQty, Math.min(maxQuantity, maxQuantity * pct));
@@ -10529,6 +10551,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   ${formatPrice(typeof orderToSell.price === 'number' ? orderToSell.price : parseFloat(String(orderToSell.price || 0)), instrumentData?.category)}
                 </span>
               </div>
+              <div className="tt-order-panel-fin-row tt-sell-available-row">
+                <span className="tt-order-panel-fin-label">{t.availableToSell || 'Available to sell'}</span>
+                <span className="tt-order-panel-fin-value">{availableToSellDisplay}</span>
+              </div>
               <div className="tt-order-panel-fin-row">
                 <span className="tt-order-panel-fin-label">{t.tableHeaders.estimatedPL}</span>
                 <span
@@ -10552,7 +10578,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             <div className="tt-order-panel-section-mt">
               <button
                 type="button"
-                disabled={isClosingOrder || isSellMarketClosed}
+                disabled={isClosingOrder || isSellMarketClosed || exceedsAvailableNet}
                 onClick={() => setShowSellConfirm(true)}
                 className="tt-order-panel-sell-submit"
               >

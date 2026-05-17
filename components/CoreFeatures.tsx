@@ -28,11 +28,11 @@ export function CoreFeatures({ language }: CoreFeaturesProps) {
         {t.heading}
       </h2>
       <div className={CONTAINER_CLASS}>
-        <div className="grid grid-cols-6 gap-10 sm:grid-cols-12 lg:gap-12 group">
+        <div className="grid grid-cols-6 gap-10 sm:grid-cols-12 lg:gap-12">
           {features.map((item) => (
             <article
               key={item.title}
-              className="col-span-6 flex flex-col lg:col-span-3 opacity-100 transition-opacity duration-300 group-hover:opacity-50 hover:!opacity-100 hover:[&_h3]:underline hover:[&_h3]:underline-offset-2"
+              className="col-span-6 flex flex-col lg:col-span-3"
             >
               <img
                 src={item.icon}

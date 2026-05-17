@@ -141,6 +141,7 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
           <InstrumentLogo
             symbol={orderToSell.instrument_symbol}
             category={sellCategory}
+            letterBadgeVariant="marketList"
             className="h-8 w-8"
             imgClassName="h-8 w-8 object-cover rounded-full"
           />

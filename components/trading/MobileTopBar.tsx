@@ -77,11 +77,9 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
       alt="Logo"
       loading="eager"
       className="h-7 w-auto object-contain hidden dark:block
-      opacity-100
-      brightness-110 contrast-105
-
-      drop-shadow-[0_2px_6px_rgba(255,255,255,0.18)]
-      [filter:drop-shadow(0_0_10px_rgba(255,255,255,0.22))]"
+opacity-100
+brightness-110 contrast-110
+[filter:drop-shadow(0_0_6px_rgba(140,190,120,0.18))]"
     />
   </a>
 </div>
