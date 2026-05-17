@@ -921,6 +921,31 @@
   }
 
   /**
+   * Security settings — inline change email / password blocks: light slide+fade in.
+   * Easing aligned with `accordion-down` in tailwind.config.js (terminal panels).
+   */
+  @keyframes tt-profile-credentials-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .tt-profile-credentials-appear {
+    animation: tt-profile-credentials-enter 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tt-profile-credentials-appear {
+      animation: none;
+    }
+  }
+
+  /**
    * Shared soft primary CTA surface.
    * Light border: `border-primary/20` → rgb(3 89 74 / 0.2) (see tailwind `colors.primary`).
    * Use in markup with a role class: `.tt-profile-edit-open-btn`, `.tt-panel-primary-submit`, etc.
@@ -1985,17 +2010,19 @@
   }
 
   /**
-   * Header icon controls — same feel as compact top-bar hit targets: soft opacity,
-   * hover fills with token bg (no primary wash).
+   * Header icon controls — align with profile panel: `.tt-profile-back-btn` uses h-10 w-10
+   * and h-5 w-5 chevron; these use the same box + svg size for back/close consistency in the bar.
    */
   .tt-notifications-close,
   .tt-chat-header-btn {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent p-0 text-gray-700 dark:text-gray-200;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
+    @apply inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-gray-700 dark:text-gray-200;
     opacity: 0.78;
     transition: opacity 150ms ease, background-color 150ms ease;
+  }
+
+  .tt-notifications-close :is(svg),
+  .tt-chat-header-btn :is(svg) {
+    @apply h-5 w-5 shrink-0;
   }
 
   .tt-notifications-close:hover,

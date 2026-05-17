@@ -3,7 +3,7 @@
  * Renders exactly the same logo + burger + notifications layout.
  */
 import React from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, Menu } from 'lucide-react';
 
 interface MobileTopBarProps {
   /** Same source as app theme toggle — drives remount + compositor nudge on iOS WebKit. */
@@ -51,7 +51,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
           border-b border-gray-200/60 dark:border-white/[0.06]"
         style={shellStyle}
       >
-        {/* LEFT: menu (marketing hamburger) + logo */}
+        {/* LEFT: menu — Lucide Menu only (no hover/focus chrome, no X when open) */}
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -61,17 +61,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
             aria-expanded={menuOpen}
             title={menuOpen ? 'Close' : 'Menu'}
           >
-            <svg
-              viewBox="0 0 24 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden
-              className="h-4 w-5 shrink-0"
-            >
-              <path d="M0 1H24" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M0 10H24" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M0 19H24" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
+            <Menu className="h-6 w-6 shrink-0" aria-hidden />
           </button>
 
           <div className="flex items-center min-w-[100px]">

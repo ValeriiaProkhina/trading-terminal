@@ -85,6 +85,12 @@ declare global {
 /** Upper clamp for buy quantity inputs (aligned with previous int cap). */
 const BUY_QUANTITY_MAX = 999_999;
 
+/**
+ * Portfolio open positions: `legacy` (default), `cards` (variant A — card shell per instrument),
+ * `rows-b` (variant B — row typography + contrast). Only one active; set in code for A/B review.
+ */
+const TT_PORTFOLIO_UI_VARIANT: 'legacy' | 'cards' | 'rows-b' = 'legacy';
+
 const MAIN_SITE_PATH = {
   contacts: '/contacts',
   licenses: '/licenses',
@@ -2133,6 +2139,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     | null
   >(null);
   const [isMenuView, setIsMenuView] = useState(true);
+  /** Mobile: back from in-panel chat → hub vs main menu (header shortcut skips hub). */
+  const supportChatOpenedFromProfileHubRef = useRef(false);
   // Форма редактирования профиля (логин, email, пароль)
   const [editUsername, setEditUsername] = useState('');
   const [editEmail, setEditEmail] = useState('');
@@ -4059,10 +4067,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const openMobileProfileSupportChat = useCallback(() => {
     setShowNotificationsPanel(false);
     if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      supportChatOpenedFromProfileHubRef.current = false;
       setShowFloatingChatPanel(true);
       return;
     }
     setShowFloatingChatPanel(false);
+    supportChatOpenedFromProfileHubRef.current = false;
     setProfileTab('support');
     setProfileSection('support-chat');
     setIsMenuView(false);
@@ -4071,9 +4081,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   /** From Support hub: mobile → in-panel chat; desktop → same floating chat as before. */
   const openLiveChatFromSupportHub = useCallback(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      supportChatOpenedFromProfileHubRef.current = false;
       setShowFloatingChatPanel(true);
       return;
     }
+    supportChatOpenedFromProfileHubRef.current = true;
     setProfileSection('support-chat');
     setIsMenuView(false);
   }, []);
@@ -5463,7 +5475,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   const handleBackToMenu = () => {
     if (profileTab === 'support' && profileSection === 'support-chat') {
-      setProfileSection('support-menu');
+      if (supportChatOpenedFromProfileHubRef.current) {
+        setProfileSection('support-menu');
+      } else {
+        setProfileSection(null);
+        setProfileTab('profile');
+        setIsMenuView(true);
+      }
+      supportChatOpenedFromProfileHubRef.current = false;
       return;
     }
     if (profileTab === 'support' && profileSection === 'support-menu') {
@@ -5660,11 +5679,27 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       <ChevronLeft className="h-5 w-5 shrink-0" />
                     </button>
                     <div className="tt-profile-header-inner-text">
-                      <h2 className="tt-profile-header-title">{currentTitle}</h2>
-                      {showProfileOverviewSubtitle && (
-                        <p className="tt-profile-header-subtitle">
-                          {t.accountManagement || 'Управление аккаунтом'}
-                        </p>
+                      {profileTab === 'support' && profileSection === 'support-chat' ? (
+                        <h2 className="tt-profile-header-title">
+                          <span className="inline-flex min-w-0 max-w-full items-center gap-2">
+                            <span className="tt-chat-header-section-icon shrink-0" aria-hidden>
+                              <Headphones className="h-[18px] w-[18px]" />
+                            </span>
+                            <span className="min-w-0 truncate">{currentTitle}</span>
+                            {unreadChatCount > 0 ? (
+                              <span className="tt-notifications-count shrink-0">{unreadChatCount}</span>
+                            ) : null}
+                          </span>
+                        </h2>
+                      ) : (
+                        <>
+                          <h2 className="tt-profile-header-title">{currentTitle}</h2>
+                          {showProfileOverviewSubtitle && (
+                            <p className="tt-profile-header-subtitle">
+                              {t.accountManagement || 'Управление аккаунтом'}
+                            </p>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
@@ -6579,7 +6614,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         </button>
                       </div>
                       {settingsCredentialsFocus === 'email' ? (
-                        <div className="tt-profile-edit-section mt-2 animate-in fade-in-0 slide-in-from-top-2 duration-200 ease-out">
+                        <div className="tt-profile-edit-section mt-2 tt-profile-credentials-appear">
                           <div className="tt-profile-edit-form-header">
                             <p className="tt-profile-edit-form-title">
                               {t.profile?.settingsChangeEmail ?? 'Change email'}
@@ -6669,7 +6704,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         </button>
                       </div>
                       {settingsCredentialsFocus === 'password' ? (
-                        <div className="tt-profile-edit-section mt-2 animate-in fade-in-0 slide-in-from-top-2 duration-200 ease-out">
+                        <div className="tt-profile-edit-section mt-2 tt-profile-credentials-appear">
                           <div className="tt-profile-edit-form-header">
                             <p className="tt-profile-edit-form-title">
                               {t.profile?.settingsChangePassword ?? 'Change password'}
@@ -6754,21 +6789,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             {profileTab === 'support' && profileSection === 'support-chat' && (
               <div className="flex md:hidden min-h-0 flex-1 flex-col">
                 <div className="tt-chat tt-chat--embed flex-1 min-h-0 overflow-hidden border border-[var(--border-subtle)]">
-                  <div className="tt-chat-header">
-                    <div className="tt-chat-header-leading">
-                      <span className="tt-chat-header-section-icon" aria-hidden>
-                        <Headphones className="h-[18px] w-[18px]" />
-                      </span>
-                      <div className="tt-notifications-header-titles">
-                        <span className="tt-notifications-title">
-                          {t.profile?.supportLiveChat ?? t.supportChat ?? 'Live Chat'}
-                        </span>
-                        {unreadChatCount > 0 && (
-                          <span className="tt-notifications-count">{unreadChatCount}</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
                   <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">
                     {supportChatLoading ? (
                       <p className="tt-chat-meta">{t.loadingProfile || 'Loading...'}</p>
@@ -7096,6 +7116,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                       return (
                         <div key={instrument} className="tt-portfolio-instrument-block">
+                          <div className="tt-portfolio-instrument-card">
                           {/* Instrument Header */}
                           <div
                             className="tt-portfolio-instrument-header"
@@ -7157,30 +7178,30 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             </button>
                           </div>
 
-                          {/* Instrument Summary — только при развёрнутом виде */}
+                          {/* Summary + trades: mount together so open animation runs once */}
                           {isExpanded && (
-                          <div className="tt-portfolio-summary-band">
-                            <div className="tt-portfolio-summary-grid">
-                              <div>
-                                <span className="tt-portfolio-summary-label">{t.netAmount} </span>
-                                <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
-                              </div>
-                              <div>
-                                <span className="tt-portfolio-summary-label">{t.totalNetPL} </span>
-                                <span className={stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-summary-pl-pos' : 'tt-portfolio-summary-pl-neg') : ''}>
-                                  {stats != null ? formatPL(stats.net_pl) : '—'}
-                                </span>
-                              </div>
-                              <div>
-                                <span className="tt-portfolio-summary-label">{t.avgEntryPrice} </span>
-                                <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
+                          <div className="tt-portfolio-instrument-expanded tt-portfolio-instrument-reveal">
+                            <div className="tt-portfolio-summary-band">
+                              <div className="tt-portfolio-summary-grid">
+                                <div>
+                                  <span className="tt-portfolio-summary-label">{t.netAmount} </span>
+                                  <span className="tt-portfolio-stat-val">{stats != null ? stats.net_amount.toFixed(0) : '—'}</span>
+                                </div>
+                                <div>
+                                  <span className="tt-portfolio-summary-label">{t.totalNetPL} </span>
+                                  <span className={stats != null ? (stats.net_pl >= 0 ? 'tt-portfolio-summary-pl-pos' : 'tt-portfolio-summary-pl-neg') : ''}>
+                                    {stats != null ? formatPL(stats.net_pl) : '—'}
+                                  </span>
+                                </div>
+                                <div>
+                                  <span className="tt-portfolio-summary-label">{t.avgEntryPrice} </span>
+                                  <span className="tt-portfolio-stat-val">{stats != null ? `$${formatPrice(stats.avg_entry_price, instCategory)}` : '—'}</span>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          )}
 
                           {/* Trades: mobile cards + desktop table (one pass over orders) */}
-                          {isExpanded && (() => {
+                          {(() => {
                             const openTradeRows: { key: string | number; rowProps: PortfolioOpenOrderRowProps }[] = instrumentOrders.map((order: any) => {
                               const orderDate = order.opened_at ? new Date(order.opened_at) : new Date();
                               const formattedDate = `${String(orderDate.getDate()).padStart(2, '0')}/${String(orderDate.getMonth() + 1).padStart(2, '0')}/${orderDate.getFullYear()} ${String(orderDate.getHours()).padStart(2, '0')}:${String(orderDate.getMinutes()).padStart(2, '0')}`;
@@ -7329,6 +7350,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               </>
                             );
                           })()}
+                          </div>
+                          )}
+                          </div>
                         </div>
                       );
                     })}
@@ -8543,7 +8567,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   transform: 'translateZ(0)',
                 }}
               >
-                {/* LEFT: burger — opens user / menu panel (same icon as marketing + MobileTopBar) */}
+                {/* LEFT: menu — Lucide Menu only (no hover/focus chrome, no X when open) */}
                 <button
                   type="button"
                   onClick={() => {
@@ -8566,17 +8590,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   aria-expanded={showDesktopPanel}
                   title={showDesktopPanel ? 'Close' : 'Menu'}
                 >
-                  <svg
-                    viewBox="0 0 24 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden
-                    className="h-4 w-5 shrink-0"
-                  >
-                    <path d="M0 1H24" stroke="currentColor" strokeWidth="1.5" />
-                    <path d="M0 10H24" stroke="currentColor" strokeWidth="1.5" />
-                    <path d="M0 19H24" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
+                  <Menu className="h-6 w-6 shrink-0" aria-hidden />
                 </button>
 
                 {/* RIGHT: search icon — toggles search bar */}
@@ -9310,7 +9324,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
         {/* Portfolio Panel - Full Width */}
         <div className={showPortfolioPanel ? 'tt-portfolio-root' : 'hidden'}>
-          <div className="tt-portfolio-shell">
+          <div
+            className={cn(
+              'tt-portfolio-shell',
+              TT_PORTFOLIO_UI_VARIANT === 'cards' && 'tt-portfolio-variant-cards',
+              TT_PORTFOLIO_UI_VARIANT === 'rows-b' && 'tt-portfolio-variant-rows-b',
+            )}
+          >
             {/* Portfolio: tabs */}
             {renderPortfolioTabs()}
 
@@ -10995,7 +11015,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   className="tt-notifications-close"
                   title={t.cancel || 'Close'}
                 >
-                  <X className="h-4 w-4" />
+                  <X className="shrink-0" aria-hidden />
                 </button>
               </div>
 
@@ -11061,7 +11081,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
             </div>
           ) : (
-            /* Чат підтримки */
+            /* Support chat */
             <div className="tt-chat">
               <div className="tt-chat-header" aria-label={t.supportChat || 'Support chat'}>
                 <div className="tt-chat-header-leading">
@@ -11091,7 +11111,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   className="tt-chat-header-btn"
                   title={t.chatHide || 'Close'}
                 >
-                  <X className="h-4 w-4" />
+                  <X className="shrink-0" aria-hidden />
                 </button>
               </div>
               <div ref={supportChatListRef} className="tt-chat-body tt-scrollbar-glass">
