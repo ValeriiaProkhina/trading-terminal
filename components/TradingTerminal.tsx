@@ -1,4 +1,17 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type Dispatch, type MouseEvent, type MutableRefObject, type SetStateAction } from 'react';
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  memo,
+  type Dispatch,
+  type MouseEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MutableRefObject,
+  type SetStateAction,
+} from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
 import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, FileText, HelpCircle, Lock } from 'lucide-react';
@@ -2115,6 +2128,58 @@ function PortfolioMobileTradeCard({
   );
 }
 
+type IdVerificationBannerChipProps = {
+  bannerPrimary: string;
+  daysLeft: number;
+  daysLeftLabel: string;
+  onOpen: () => void;
+  onDismissMobileClick: (e: MouseEvent<HTMLSpanElement>) => void;
+  onDismissMobileKeyDown: (e: ReactKeyboardEvent<HTMLSpanElement>) => void;
+};
+
+/** Memoized so instrument price / header churn does not remount the chevron (avoids transform micro-jitter). */
+const IdVerificationBannerChip = memo(function IdVerificationBannerChip({
+  bannerPrimary,
+  daysLeft,
+  daysLeftLabel,
+  onOpen,
+  onDismissMobileClick,
+  onDismissMobileKeyDown,
+}: IdVerificationBannerChipProps) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group relative flex w-full items-center gap-2 rounded-xl border border-borderSubtle bg-white/75 py-1.5 pl-2.5 pr-2.5 shadow-xs backdrop-blur-sm transition-colors duration-200 dark:border-white/[0.08] dark:bg-white/[0.04] dark:shadow-none hover:bg-white/90 dark:hover:bg-white/[0.07]"
+    >
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-borderSubtle bg-base dark:border-white/[0.07] dark:bg-white/[0.05]">
+        <ShieldCheck className="h-4 w-4 text-primary dark:text-primary-outline" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col items-start">
+        <span className="whitespace-nowrap text-[11px] font-semibold leading-tight text-gray-900 dark:text-gray-100">
+          {bannerPrimary}
+        </span>
+        {daysLeft > 0 ? (
+          <span className="whitespace-nowrap text-[10px] leading-tight text-gray-500 dark:text-gray-400">
+            {daysLeft} {daysLeftLabel}
+          </span>
+        ) : null}
+      </span>
+      <ChevronRight className="lucide lucide-chevron-right hidden h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform duration-150 will-change-transform group-hover:translate-x-0.5 group-hover:text-primary dark:text-gray-500 dark:group-hover:text-primary-outline md:block" />
+      <span
+        role="button"
+        aria-label="Close"
+        tabIndex={0}
+        className="rounded-md p-1 text-gray-400 transition-colors hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 md:hidden"
+        onClick={onDismissMobileClick}
+        onKeyDown={onDismissMobileKeyDown}
+      >
+        <X className="h-3.5 w-3.5" />
+      </span>
+    </button>
+  );
+});
+
 export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en', setLanguage, isDarkMode, setIsDarkMode, onGoHome, profileOpenTrigger, notificationsOpenTrigger, mobileTabTrigger, instrumentSelectTrigger, homeSearchDelegateTrigger, homeCategoryTrigger, watchlistHighlightTrigger, mobileHomeOverlayActive = false, onUnreadCountChange, onHomeFavoriteInstrumentsChange, homeFavoriteToggleRef }: TradingTerminalProps) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const tNav = translations[language]?.nav || translations['en'].nav;
@@ -3877,6 +3942,43 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const verificationBannerPrimary = useMemo(() => {
+    const tr = translations[language]?.trading || translations['en'].trading;
+    return idVerificationStatus === 'rejected'
+      ? (tr.banner?.rejected ?? 'Document rejected — please re-upload')
+      : idVerificationStatus === 'pending' && idDocumentPath
+        ? (tr.banner?.underReview ?? 'Document under review')
+        : (idVerificationStatus === 'pending' && !idDocumentPath) || idVerificationStatus === 'under_review'
+          ? (tr.banner?.uploadId ?? 'Please upload your ID')
+          : (tr.banner?.uploadId ?? 'Please upload your ID');
+  }, [idVerificationStatus, idDocumentPath, language]);
+
+  const verificationBannerDaysLeftLabel = useMemo(() => {
+    const tr = translations[language]?.trading || translations['en'].trading;
+    return tr.banner?.daysLeft || 'days left';
+  }, [language]);
+
+  const openVerificationFromBanner = useCallback(() => {
+    setDesktopProfilePanelClosing(false);
+    setShowDesktopPanel(true);
+    setProfileTab('profile');
+    setProfileSection('verification');
+    setIsMenuView(false);
+    if (!isTerminalMobileViewport) forceRepaint();
+  }, [isTerminalMobileViewport]);
+
+  const dismissVerificationBannerMobileClick = useCallback((e: MouseEvent<HTMLSpanElement>) => {
+    e.stopPropagation();
+    setShowBanner(false);
+  }, []);
+
+  const dismissVerificationBannerMobileKeyDown = useCallback((e: ReactKeyboardEvent<HTMLSpanElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.stopPropagation();
+      setShowBanner(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -6869,67 +6971,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     showFloatingChatPanel || showNotificationsPanel ||
     showOrderPanel || showSellPanel || showTradesPanel;
 
-  /**
-   * Shared ID-verification banner chip.
-   * Rendered in two DOM locations — desktop header and mobile instrument area —
-   * with the outer wrapper controlling breakpoint visibility.
-   * Design follows the desktop (priority) version: chip button that opens the
-   * verification panel. Mobile adds a close button via stopPropagation.
-   */
-  const VerificationBannerChip = () => {
-    const bannerPrimary =
-      idVerificationStatus === 'rejected'
-        ? (t.banner?.rejected ?? 'Document rejected — please re-upload')
-        : idVerificationStatus === 'pending' && idDocumentPath
-          ? (t.banner?.underReview ?? 'Document under review')
-          : (idVerificationStatus === 'pending' && !idDocumentPath) || idVerificationStatus === 'under_review'
-            ? (t.banner?.uploadId ?? 'Please upload your ID')
-            : (t.banner?.uploadId ?? 'Please upload your ID');
-    return (
-    <button
-      type="button"
-      onClick={() => {
-        setDesktopProfilePanelClosing(false);
-        setShowDesktopPanel(true);
-        setProfileTab('profile');
-        setProfileSection('verification');
-        setIsMenuView(false);
-        if (!isTerminalMobileViewport) forceRepaint();
-      }}
-      className="group relative flex w-full items-center gap-2 rounded-xl border border-borderSubtle bg-white/75 py-1.5 pl-2.5 pr-2.5 shadow-xs backdrop-blur-sm transition-colors duration-200 dark:border-white/[0.08] dark:bg-white/[0.04] dark:shadow-none hover:bg-white/90 dark:hover:bg-white/[0.07]"
-    >
-      {/* Icon */}
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-borderSubtle bg-base dark:border-white/[0.07] dark:bg-white/[0.05]">
-        <ShieldCheck className="h-4 w-4 text-primary dark:text-primary-outline" />
-      </span>
-      {/* Text */}
-      <span className="flex min-w-0 flex-1 flex-col items-start">
-        <span className="whitespace-nowrap text-[11px] font-semibold leading-tight text-gray-900 dark:text-gray-100">
-          {bannerPrimary}
-        </span>
-        {daysLeft > 0 ? (
-          <span className="whitespace-nowrap text-[10px] leading-tight text-gray-500 dark:text-gray-400">
-            {daysLeft} {t.banner?.daysLeft || 'days left'}
-          </span>
-        ) : null}
-      </span>
-      {/* Chevron — desktop */}
-      <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary dark:text-gray-500 dark:group-hover:text-primary-outline md:block" />
-      {/* Close — mobile only, stops propagation so chip click doesn't also open panel */}
-      <span
-        role="button"
-        aria-label="Close"
-        tabIndex={0}
-        className="rounded-md p-1 text-gray-400 transition-colors hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 md:hidden"
-        onClick={(e) => { e.stopPropagation(); setShowBanner(false); }}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); setShowBanner(false); } }}
-      >
-        <X className="h-3.5 w-3.5" />
-      </span>
-    </button>
-    );
-  };
-
   const isDrawerOpen = showDesktopPanel || desktopProfilePanelClosing;
 
   /** Mobile trade + chart: compact instrument top bar and duplicated header row hidden (buy only). */
@@ -7841,7 +7882,14 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
           {/* Banner - desktop only, near logo */}
           {showBanner && idVerificationStatus !== 'approved' ? (
             <div className="hidden min-w-0 max-w-[min(100%,20rem)] shrink md:block md:pl-1">
-              <VerificationBannerChip />
+              <IdVerificationBannerChip
+                bannerPrimary={verificationBannerPrimary}
+                daysLeft={daysLeft}
+                daysLeftLabel={verificationBannerDaysLeftLabel}
+                onOpen={openVerificationFromBanner}
+                onDismissMobileClick={dismissVerificationBannerMobileClick}
+                onDismissMobileKeyDown={dismissVerificationBannerMobileKeyDown}
+              />
             </div>
           ) : null}
 
@@ -8403,7 +8451,14 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
         {/* Banner — mobile only (desktop banner is in the header near logo) */}
         {showBanner && idVerificationStatus !== 'approved' && (
           <div className="md:hidden shrink-0 border-b border-borderSubtle bg-white/[0.04] px-3 py-2.5 backdrop-blur-md dark:bg-glass">
-            <VerificationBannerChip />
+            <IdVerificationBannerChip
+              bannerPrimary={verificationBannerPrimary}
+              daysLeft={daysLeft}
+              daysLeftLabel={verificationBannerDaysLeftLabel}
+              onOpen={openVerificationFromBanner}
+              onDismissMobileClick={dismissVerificationBannerMobileClick}
+              onDismissMobileKeyDown={dismissVerificationBannerMobileKeyDown}
+            />
           </div>
         )}
 
@@ -11060,7 +11115,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
               <div className="tt-notifications-list tt-scrollbar-glass">
                 {loadingNotifications ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary dark:border-primary-outline"></div>
                   </div>
                 ) : notifications.length === 0 ? (
                   <div className="tt-notifications-empty">

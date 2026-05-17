@@ -233,14 +233,14 @@
 
   .tt-deposit-spinner-md {
     @apply animate-spin w-6 h-6 rounded-full;
-    border: 2px solid rgb(15 23 42 / 0.1);
-    border-top-color: rgb(3 89 74 / 0.55);
+    border: 2px solid color-mix(in srgb, var(--bg-base) 90%, var(--foreground));
+    border-top-color: color-mix(in srgb, var(--primary) 55%, transparent);
     opacity: 0.95;
   }
 
   .dark .tt-deposit-spinner-md {
     border-color: rgb(255 255 255 / 0.12);
-    border-top-color: rgb(100 241 187 / 0.72);
+    border-top-color: color-mix(in srgb, var(--btn-arrow-color) 72%, transparent);
   }
 
   .tt-deposit-alert-wallets {
@@ -790,13 +790,13 @@
 
   .tt-deposit-spinner-lg {
     @apply h-8 w-8 animate-spin rounded-full;
-    border: 2px solid rgb(15 23 42 / 0.1);
-    border-top-color: rgb(3 89 74 / 0.55);
+    border: 2px solid color-mix(in srgb, var(--bg-base) 90%, var(--foreground));
+    border-top-color: color-mix(in srgb, var(--primary) 55%, transparent);
   }
 
   .dark .tt-deposit-spinner-lg {
     border-color: rgb(255 255 255 / 0.12);
-    border-top-color: rgb(100 241 187 / 0.7);
+    border-top-color: color-mix(in srgb, var(--btn-arrow-color) 70%, transparent);
   }
 
   .tt-deposit-text-redirect-title {
@@ -849,14 +849,14 @@
 
   .tt-deposit-spinner-history {
     @apply h-5 w-5 animate-spin rounded-full;
-    border: 2px solid rgb(15 23 42 / 0.1);
-    border-top-color: rgb(3 89 74 / 0.5);
+    border: 2px solid color-mix(in srgb, var(--bg-base) 90%, var(--foreground));
+    border-top-color: color-mix(in srgb, var(--primary) 50%, transparent);
     opacity: 0.9;
   }
 
   .dark .tt-deposit-spinner-history {
     border-color: rgb(255 255 255 / 0.12);
-    border-top-color: rgb(100 241 187 / 0.65);
+    border-top-color: color-mix(in srgb, var(--btn-arrow-color) 65%, transparent);
   }
 
   .tt-deposit-history-empty {

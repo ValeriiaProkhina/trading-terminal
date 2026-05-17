@@ -45,7 +45,7 @@ function DesktopNavDropdown({
       <button
         type="button"
         className={cn(
-          'relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
+          'relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 lg:max-[1100px]:text-[14px]',
           active ? 'text-foreground' : 'text-foreground/80',
         )}
         aria-expanded={open}
@@ -213,9 +213,9 @@ export function Header({
 
   const navItems = getNavItems(language)
   const linkClass =
-    'inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium text-foreground transition-colors duration-200 ease-out outline-none hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0'
+    'inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium text-foreground transition-colors duration-200 ease-out outline-none hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 lg:max-[1100px]:text-[14px]'
   const ctaClass =
-    'group relative inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-none bg-primary px-5 text-[15px] font-medium leading-6 text-primary-foreground transition-colors duration-200 ease-out outline-none hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50'
+    'group relative inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-none bg-primary px-5 text-[15px] font-medium leading-6 text-primary-foreground transition-colors duration-200 ease-out outline-none hover:bg-primary-active focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 lg:max-[1100px]:px-4 lg:max-[1100px]:text-[14px]'
   const isMobileMenuOpen = sidebarOpen && sidebarVariant === 'mobile'
 
   const actionsBlock = (
@@ -223,17 +223,21 @@ export function Header({
       <button
         type="button"
         onClick={() => openSidebar('language')}
-        className="flex h-full cursor-pointer items-center justify-center p-2 text-foreground transition-colors duration-200 ease-out hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0"
+        className="flex h-full cursor-pointer items-center justify-center p-2 text-foreground transition-colors duration-200 ease-out hover:text-accent focus-visible:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 lg:max-[1100px]:aspect-square lg:max-[1100px]:size-9 lg:max-[1100px]:shrink-0 lg:max-[1100px]:rounded-md lg:max-[1100px]:p-0 lg:max-[1100px]:text-foreground/80 lg:max-[1100px]:hover:bg-foreground/[0.06] lg:max-[1100px]:hover:text-foreground"
         aria-label="Language"
       >
-        <Globe className="size-5" aria-hidden />
+        <Globe className="size-5 lg:max-[1100px]:size-[1.125rem]" aria-hidden />
       </button>
       {user ? (
         <>
           <button type="button" onClick={onLogout} className={linkClass}>
             {t.logout}
           </button>
-          <button type="button" onClick={onStartTrading} className="group btn-header-start-trading">
+          <button
+            type="button"
+            onClick={onStartTrading}
+            className="group btn-header-start-trading lg:max-[1100px]:px-4 lg:max-[1100px]:text-[14px]"
+          >
             <span className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
               {t.startTrading}
             </span>
@@ -269,14 +273,18 @@ export function Header({
       <div className={`relative mx-auto h-full w-full lg:mr-auto ${HEADER_CONTAINER_CLASS}`}>
         <div className="flex h-full items-center justify-between">
           {/* LEFT — Logo */}
-          <Link to="/" className="flex shrink-0 cursor-pointer items-center" aria-label="Frontegra Strategies — home">
-            <img src="/icons/frontegra-logo.svg" alt="Frontegra Strategies" className={`w-auto transition-[height] duration-300 ease-out ${scrolled ? 'h-14' : 'h-20'}`} />
+          <Link to="/" className="flex shrink-0 cursor-pointer items-center lg:max-[1100px]:max-w-[min(100%,11.5rem)]" aria-label="Frontegra Strategies — home">
+            <img
+              src="/icons/frontegra-logo.svg"
+              alt="Frontegra Strategies"
+              className={`w-auto max-w-full object-contain object-left transition-[height,transform] duration-300 ease-out lg:max-[1100px]:scale-[0.88] lg:max-[1100px]:origin-left ${scrolled ? 'h-14' : 'h-20'}`}
+            />
           </Link>
 
           {/* CENTER — Navigation with dropdowns (lg+), centered */}
           <div className="hidden h-full grow flex-row items-stretch justify-center lg:flex">
             <nav
-              className="flex h-full max-w-nav-list flex-1 list-none items-stretch justify-center gap-x-4 xl:gap-x-6 2xl:gap-x-10 px-3 xl:px-4 2xl:px-5"
+              className="flex h-full max-w-nav-list flex-1 list-none items-stretch justify-center gap-x-4 px-3 lg:max-[1100px]:gap-x-2.5 lg:max-[1100px]:px-1.5 xl:gap-x-6 2xl:gap-x-10 xl:px-4 2xl:px-5"
               aria-label="Main"
             >
               {navItems.map((item) => {
@@ -297,7 +305,7 @@ export function Header({
                       key={item.id}
                       to={item.href}
                       className={cn(
-                        'group relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0',
+                        'group relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 lg:max-[1100px]:text-[14px]',
                         navActive ? 'text-foreground' : 'text-foreground/80',
                       )}
                     >
@@ -313,7 +321,7 @@ export function Header({
                   <a
                     key={item.id}
                     href={item.href ?? '#'}
-                    className="relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0"
+                    className="relative inline-flex h-full w-max cursor-pointer items-center justify-center text-[15px] font-medium text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-0 lg:max-[1100px]:text-[14px]"
                   >
                     {item.label}
                   </a>
@@ -323,7 +331,7 @@ export function Header({
           </div>
 
           {/* RIGHT — Globe, Login, Get Started*/}
-          <div className="hidden h-full w-header-actions xl:shrink-0 flex-row items-center justify-end gap-4 px-2 lg:flex xl:hidden">
+          <div className="hidden h-full w-header-actions shrink-0 flex-row items-center justify-end gap-4 px-2 lg:flex lg:max-[1100px]:w-auto lg:max-[1100px]:max-w-[15.5rem] lg:max-[1100px]:gap-2 xl:hidden">
             {actionsBlock}
           </div>
 
