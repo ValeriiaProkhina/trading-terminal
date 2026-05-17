@@ -8642,7 +8642,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                     }
                     requestCloseDesktopProfilePanel();
                   }}
-                  className="touch-manipulation rounded-lg p-2.5 text-gray-500 dark:text-gray-400 active:scale-[var(--tt-press-scale)] focus-visible:outline-none"
+                  className="touch-manipulation rounded-lg p-2 text-gray-500 dark:text-gray-400 active:scale-[var(--tt-press-scale)] focus-visible:outline-none"
                   aria-label={showDesktopPanel ? 'Close menu' : 'Open menu'}
                   aria-expanded={showDesktopPanel}
                   title={showDesktopPanel ? 'Close' : 'Menu'}

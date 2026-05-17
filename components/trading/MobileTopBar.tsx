@@ -56,7 +56,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
           <button
             type="button"
             onClick={onMenuClick}
-            className="touch-manipulation rounded-lg p-2.5 text-gray-500 dark:text-gray-400 active:scale-[var(--tt-press-scale)] focus-visible:outline-none"
+            className="touch-manipulation rounded-lg pl-2 text-gray-500 dark:text-gray-400 active:scale-[var(--tt-press-scale)] focus-visible:outline-none"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             title={menuOpen ? 'Close' : 'Menu'}
