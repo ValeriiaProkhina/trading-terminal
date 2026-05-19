@@ -6,6 +6,7 @@ import { CONTAINER_CLASS, PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
 import { cn } from '../ui/utils';
 import { ContentBanner } from '../ContentBanner';
 import { AboutValidatedImage } from '../about/AboutValidatedImage';
+import { TradingIntroVisualFigure, tradingIntroUrlsFromFilenames } from './TradingIntroVisualFigure';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 import { TRADE_CONTENT_BANNER_BACKGROUND } from './tradeContentBannerMedia';
 import { getTradeInstrumentPageUi } from '../../config/tradeInstrumentPageUi';
@@ -92,9 +93,18 @@ const STOCKS_ETF_FEATURE_ICON_SRC = [
   '/icons/core-api.svg', // flexibility of access / approach
 ] as const;
 
-const STOCKS_ETF_INTRO_BLOCK_IMAGE = '/images/trading/stocks-etf-intro-visual.webp';
 
-/** Rich content for stocks-etf slug. */
+/** Cyrillic × in `public/images/trading-images/*` filenames. */
+const TI_IMG_DIMSEP = '\u0445';
+
+const STOCKS_ETF_FILENAMES = {
+  sm: `Stocks&ETFs_322${TI_IMG_DIMSEP}252.png`,
+  md: `Stocks&ETFs_495${TI_IMG_DIMSEP}386.png`,
+  lg: `Stocks&ETFs_518${TI_IMG_DIMSEP}404.png`,
+} as const;
+
+const STOCKS_ETF_INTRO_URLS = tradingIntroUrlsFromFilenames(STOCKS_ETF_FILENAMES);
+
 function StocksEtfContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
   const t = getStocksEtf(language);
   const ui = getTradeInstrumentPageUi(language);
@@ -112,7 +122,7 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
       <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
 {/* Block 1 — intro + visual (same shell as currencies / indices Block 1) */}
-<div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+<div className="relative flex flex-col sm:gap-8 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
 
   <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
     <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
@@ -141,44 +151,11 @@ function StocksEtfContent({ language, onStartTradingClick }: { language: Languag
   </div>
 
 
-  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
 
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px] lg:h-[350px] lg:w-[350px]"
-      aria-hidden
-    />
+  <TradingIntroVisualFigure visuals={STOCKS_ETF_INTRO_URLS} alt="Stocks and ETF Market Map" />
 
-
-    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02] hover:bg-white/[0.06]">
-      
-
-      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
-      
-      <div className="relative z-[2]">
-        <AboutValidatedImage
-          src={STOCKS_ETF_INTRO_BLOCK_IMAGE}
-          alt="Stocks and ETF Market Map"
-          aspectClassName="aspect-[1168/896] h-auto w-full"
-          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
-          imgClassName="
-            object-contain 
-            object-center 
-            scale-110 
-            lg:scale-[1.15]
-            contrast-[1.1] 
-            brightness-[1.02]
-            drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)]
-            transition-transform duration-1000 ease-out hover:scale-[1.2]
-          "
-        />
-      </div>
-    </div>
-  </div>
 </div>
-
-
-{/* Block 2 — section with background band */}
-<section className="relative mt-20 py-14 md:py-16">
+<section className="relative py-14 md:py-16">
 
   {/* background band */}
   <div className="absolute inset-0 bg-gray-50/70" />
@@ -417,7 +394,11 @@ function getCurrencies(language: Language): StocksEtfT {
   return t.currenciesPage ?? (translations.en as unknown as { currenciesPage: StocksEtfT }).currenciesPage;
 }
 
-const CURRENCIES_INTRO_BLOCK_IMAGE = '/images/trading/intro-block-currencies-1.webp';
+const CURRENCIES_INTRO_URLS = tradingIntroUrlsFromFilenames({
+  sm: `Currencies_322${TI_IMG_DIMSEP}252.png`,
+  md: `Currencies_495${TI_IMG_DIMSEP}386.png`,
+  lg: `Currencies_518${TI_IMG_DIMSEP}404.png`,
+});
 
 /** Rich content for currencies slug. */
 function CurrenciesContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
@@ -438,7 +419,7 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
           {/* Block 1 — intro + visual (Currencies: G10 Majors focus) */}
-          <div className="relative flex flex-col gap-10 sm:gap-12 lg:flex-row lg:items-center lg:gap-12 xl:gap-20 container mx-auto px-4 md:px-6">
+          <div className="relative flex flex-col sm:gap-8 lg:flex-row lg:items-center lg:gap-12 xl:gap-20 container mx-auto px-4 md:px-6">
   <div className="relative min-w-0 flex-1 lg:max-w-[720px] z-10">
     <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
     <div className="relative space-y-7 px-2 md:px-4 py-2">
@@ -455,26 +436,10 @@ function CurrenciesContent({ language, onStartTradingClick }: { language: Langua
     </div>
   </div>
 
-  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px]"
-      aria-hidden
-    />
 
-    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02]">
-      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
-      
-      <div className="relative z-[2]">
-        <AboutValidatedImage
-          src={CURRENCIES_INTRO_BLOCK_IMAGE}
-          alt=""
-          aspectClassName="aspect-[1168/896] h-auto w-full"
-          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
-          imgClassName="object-contain object-center scale-110 lg:scale-[1.15] contrast-[1.1] brightness-[1.03] drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)] transition-transform duration-1000 ease-out hover:scale-[1.2]"
-        />
-      </div>
-    </div>
-  </div>
+
+  <TradingIntroVisualFigure visuals={CURRENCIES_INTRO_URLS} alt="" />
+
 </div>
 
           {/* Block 2 — editorial 2-col */}
@@ -608,7 +573,12 @@ function getMetals(language: Language): MetalsT {
   return t.metalsPage ?? (translations.en as unknown as { metalsPage: MetalsT }).metalsPage;
 }
 
-const METALS_INTRO_BLOCK_IMAGE = '/images/trading/mettals-1.webp';
+
+const METALS_INTRO_URLS = tradingIntroUrlsFromFilenames({
+  sm: `Metals_322${TI_IMG_DIMSEP}252.png`,
+  md: `Metals_495${TI_IMG_DIMSEP}386.png`,
+  lg: `Metals_518${TI_IMG_DIMSEP}404.png`,
+});
 
 /** Rich content for metals slug. */
 function MetalsContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
@@ -629,7 +599,7 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
           {/* Block 1 — intro with heading + visual (aligned with currencies / crypto intro) */}
-          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+          <div className="relative flex flex-col  sm:gap-8 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
   <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
     <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
     <div className="relative space-y-7 px-2 md:px-4 py-2">
@@ -651,26 +621,10 @@ function MetalsContent({ language, onStartTradingClick }: { language: Language; 
     </div>
   </div>
 
-  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px]"
-      aria-hidden
-    />
 
-    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02]">
-      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
-      
-      <div className="relative z-[2]">
-        <AboutValidatedImage
-          src={METALS_INTRO_BLOCK_IMAGE}
-          alt=""
-          aspectClassName="aspect-[1152/896] h-auto w-full"
-          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
-          imgClassName="object-contain object-center scale-110 lg:scale-[1.15] contrast-[1.08] brightness-[1.02] drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)] transition-transform duration-1000 ease-out hover:scale-[1.2]"
-        />
-      </div>
-    </div>
-  </div>
+
+  <TradingIntroVisualFigure visuals={METALS_INTRO_URLS} alt="" />
+
 </div>
 
           {/* Feature cards */}
@@ -783,7 +737,12 @@ function getIndices(language: Language): IndicesT {
   return t.indicesPage ?? (translations.en as unknown as { indicesPage: IndicesT }).indicesPage;
 }
 
-const INDICES_INTRO_BLOCK_IMAGE = '/images/trading/intro-block-indices.webp';
+
+const INDICES_INTRO_URLS = tradingIntroUrlsFromFilenames({
+  sm: `Indices_322${TI_IMG_DIMSEP}252.png`,
+  md: `Indices_495${TI_IMG_DIMSEP}386.png`,
+  lg: `Indices_518${TI_IMG_DIMSEP}404.png`,
+});
 
 /** Rich content for indices slug. */
 function IndicesContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
@@ -811,7 +770,7 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
           {/* Block 1 — intro + visual (Original text styles + Integrated visual) */}
-          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+          <div className="relative flex flex-col sm:gap-8 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
   <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
     <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
     <div className="relative space-y-7 px-2 md:px-4 py-2">
@@ -838,26 +797,8 @@ function IndicesContent({ language, onStartTradingClick }: { language: Language;
     </div>
   </div>
 
-  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.07] blur-[100px]"
-      aria-hidden
-    />
+  <TradingIntroVisualFigure visuals={INDICES_INTRO_URLS} alt="" />
 
-    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.03] backdrop-blur-[4px] p-4 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.04)] transition-all duration-700 hover:scale-[1.02]">
-      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
-      
-      <div className="relative z-[2]">
-        <AboutValidatedImage
-          src={INDICES_INTRO_BLOCK_IMAGE}
-          alt=""
-          aspectClassName="aspect-[1168/896] h-auto w-full"
-          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
-          imgClassName="object-contain object-center scale-110 lg:scale-[1.15] contrast-[1.1] brightness-[1.02] drop-shadow-[0_20px_40px_rgba(0,0,0,0.07)] transition-transform duration-1000 ease-out hover:scale-[1.2]"
-        />
-      </div>
-    </div>
-  </div>
 </div>
 
           {/* Block 2 — editorial 2-col */}
@@ -1092,7 +1033,12 @@ function getCrypto(language: Language): CryptoT {
   return t.cryptoPage ?? (translations.en as unknown as { cryptoPage: CryptoT }).cryptoPage;
 }
 
-const CRYPTO_INTRO_GLOBE_WEBP = '/images/trading/intro-block-1.webp';
+
+const CRYPTO_INTRO_URLS = tradingIntroUrlsFromFilenames({
+  sm: `Crypto_322${TI_IMG_DIMSEP}252.png`,
+  md: `Crypto_495${TI_IMG_DIMSEP}386.png`,
+  lg: `Crypto_518${TI_IMG_DIMSEP}404.png`,
+});
 
 /** Rich content for crypto slug. */
 function CryptoContent({ language, onStartTradingClick }: { language: Language; onStartTradingClick?: () => void }) {
@@ -1113,7 +1059,7 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
 
           {/* Block 1 — intro + visual (layout + image shell match indices 784–827) */}
-          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+          <div className="relative flex flex-col sm:gap-8 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
   <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
     <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
     <div className="relative space-y-7 px-2 md:px-4 py-2">
@@ -1140,36 +1086,11 @@ function CryptoContent({ language, onStartTradingClick }: { language: Language; 
     </div>
   </div>
 
-  <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.08] blur-[100px]"
-      aria-hidden
-    />
+  <TradingIntroVisualFigure
+    visuals={CRYPTO_INTRO_URLS}
+    alt="Decentralized Network Infrastructure"
+  />
 
-    <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.02] backdrop-blur-[5px] p-4 sm:p-6 shadow-[0_35px_70px_rgba(0,0,0,0.05)] transition-all duration-700 hover:scale-[1.02]">
-      <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-60 pointer-events-none z-[1]" />
-      
-      <div className="relative z-[2]">
-        <AboutValidatedImage
-          src={CRYPTO_INTRO_GLOBE_WEBP}
-          alt="Decentralized Network Infrastructure"
-          aspectClassName="aspect-[9/7] h-auto w-full"
-          className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
-          imgClassName="
-            object-contain 
-            object-center 
-            scale-110 
-            lg:scale-[1.2]
-            mix-blend-multiply
-            contrast-[1.12] 
-            brightness-[1.02]
-            drop-shadow-[0_25px_50px_rgba(0,0,0,0.08)]
-            transition-transform duration-1000 ease-out hover:scale-[1.25]
-          "
-        />
-      </div>
-    </div>
-  </div>
 </div>
 
           {/* Block 2 — editorial 2-col */}

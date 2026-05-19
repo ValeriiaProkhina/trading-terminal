@@ -81,7 +81,7 @@ export function TechnologiesPage({
       {/* ── Hero — same layout as AboutUsPage ── */}
       <section className="relative overflow-hidden border-b border-black/[0.05]">
         <AboutValidatedImage
-          src="/images/technologies-page/technologies-hero-background.webp"
+          src="/images/technologies-page/1__.webp"
           alt=""
           className="absolute inset-0 h-full w-full"
           imgClassName="

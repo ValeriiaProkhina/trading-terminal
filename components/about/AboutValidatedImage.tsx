@@ -6,6 +6,7 @@ type AboutValidatedImageProps = {
   src: string;
   alt: string;
   className?: string;
+  /** `<img>` classes (e.g. editorial PNG: guarded `transition-transform` + `@media(hover:hover)` hover scale ≤1.015). */
   imgClassName?: string;
   /** Optional aspect ratio wrapper, e.g. "aspect-[4/3]" */
   aspectClassName?: string;
@@ -14,9 +15,7 @@ type AboutValidatedImageProps = {
   sizes?: string;
 };
 
-/**
- * Image with load validation: on error switches to a guaranteed local fallback.
- */
+
 export function AboutValidatedImage({
   src,
   alt,

@@ -1,17 +1,18 @@
 /**
- * Diagnose iOS mobile header / theme sync. Off by default in production builds.
+ * Diagnose iOS mobile header / theme sync.
  *
- * Enable on device: localStorage.setItem('debug_mobile_theme', '1'); location.reload();
- * Disable: localStorage.removeItem('debug_mobile_theme'); location.reload();
+ * Off by default everywhere (including `npm run dev`). Enable on device only when needed:
+ *   localStorage.setItem('debug_mobile_theme', '1'); location.reload();
+ * Disable:
+ *   localStorage.removeItem('debug_mobile_theme'); location.reload();
  *
- * Dev server (`npm run dev`): logs also when import.meta.env.DEV is true.
+ * Manual snapshot without toggling persistence: window.__liluluDebugMobileTheme?.snapshot?.()
  */
 import { getThemeEpoch } from './themeEpoch';
 
 const LS_KEY = 'debug_mobile_theme';
 
 export function isDebugMobileTheme(): boolean {
-  if (import.meta.env.DEV) return true;
   try {
     return typeof localStorage !== 'undefined' && localStorage.getItem(LS_KEY) === '1';
   } catch {

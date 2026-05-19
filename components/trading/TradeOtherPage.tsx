@@ -9,6 +9,7 @@ import { AboutValidatedImage } from '../about/AboutValidatedImage';
 import { TradeBreadcrumbNav } from './TradeBreadcrumbs';
 import { TRADE_CONTENT_BANNER_BACKGROUND } from './tradeContentBannerMedia';
 import { getTradeInstrumentPageUi } from '../../config/tradeInstrumentPageUi';
+import { TradingIntroVisualFigure, tradingIntroUrlsFromFilenames } from './TradingIntroVisualFigure';
 
 type OutletCtx = { language: Language; user?: unknown; onStartTradingClick?: () => void };
 
@@ -47,7 +48,14 @@ const ABOOK_FEATURE_ICONS = [
   '/icons/core-reporting.svg',
 ] as const;
 
-const ABOOK_INTRO_BLOCK_IMAGE = '/images/trading/abook-intro-visual.webp';
+
+const ABOOK_IMG_DIMSEP = '\u0445';
+
+const ABOOK_INTRO_URLS = tradingIntroUrlsFromFilenames({
+  sm: `100ABook_322${ABOOK_IMG_DIMSEP}252.png`,
+  md: `100ABook_495${ABOOK_IMG_DIMSEP}386.png`,
+  lg: `100ABook_518${ABOOK_IMG_DIMSEP}404.png`,
+});
 
 function getAbookPage(language: Language): AbookPageT {
   const t = translations[language] as unknown as { abookPage?: AbookPageT };
@@ -77,7 +85,7 @@ function ABookContent({
       <section className="bg-gray-50">
         <div className={`${PAGE_CONTENT_MAX_CLASS} space-y-12 pb-10 pt-10 lg:pb-14 lg:pt-12`}>
           {/* Block 1 — intro + visual (same shell as TradeInstrumentPage currencies/indices) */}
-          <div className="relative flex flex-col gap-8 sm:gap-10 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
+          <div className="relative flex flex-col sm:gap-8 lg:flex-row lg:items-start lg:gap-10 xl:gap-12">
             <div className="relative min-w-0 flex-1 lg:max-w-[760px]">
               <div className="pointer-events-none absolute inset-0 left-0 rounded-xl bg-gradient-to-r from-primary/[0.035] via-primary/[0.02] to-transparent" />
               <div className="relative space-y-7 px-2 py-2 md:px-4">
@@ -109,41 +117,14 @@ function ABookContent({
               </div>
             </div>
 
-            <div className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))]">
-  
-  <div
-    className="pointer-events-none absolute left-1/2 top-[42%] h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.06] blur-3xl sm:h-[300px] sm:w-[300px] lg:top-1/2 lg:h-[340px] lg:w-[340px]"
-    aria-hidden
-  />
-
-  <div className="relative z-[1] overflow-hidden rounded-[2.5rem] border border-white/40 bg-white/[0.04] backdrop-blur-[3px] p-4 sm:p-6 shadow-[0_25px_60px_rgba(0,0,0,0.03)] transition-transform duration-700 hover:scale-[1.02]">
-  
-    <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-50 pointer-events-none z-[1]" />
-    
-    <div className="relative z-[2]">
-      <AboutValidatedImage
-        src={ABOOK_INTRO_BLOCK_IMAGE}
-        alt="A-Book execution model visualization"
-        aspectClassName="aspect-[1170/912] h-auto w-full"
-        className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
-        imgClassName="
-          object-contain 
-          object-center 
-          scale-[1.1] 
-          lg:scale-[1.15]
-          drop-shadow-[0_15px_35px_rgba(0,0,0,0.05)]
-          contrast-[1.12] 
-          brightness-[1.03]
-          transition-transform duration-700 hover:scale-[1.2]
-        "
-      />
-    </div>
-  </div>
-</div>
+            <TradingIntroVisualFigure
+              visuals={ABOOK_INTRO_URLS}
+              alt="A-Book execution model visualization"
+            />
           </div>
 
           {/* Block 2 — editorial */}
-          <section className="relative mt-20 py-14 md:py-16">
+          <section className="relative py-14 md:py-16">
             <div className="absolute inset-0 bg-gray-50/70" />
             <div className="relative grid grid-cols-1 items-start gap-12 lg:grid-cols-[320px_1fr]">
               <div className="h-fit space-y-5 lg:sticky lg:top-24">
@@ -359,7 +340,7 @@ function ABookContent({
   );
 }
 
-/** Placeholder for Trade menu items that are not under /trade/instruments/:slug */
+
 export function TradeOtherPage() {
   const { language, onStartTradingClick } = useOutletContext<OutletCtx>();
   const { pathname } = useLocation();

@@ -92,7 +92,7 @@ export type TradingPlatformPageT = {
   ctaButton: string;
 };
 
-const PLATFORM_VISUAL_IMAGE = '/images/trading/macbook-iphone.png';
+const PLATFORM_VISUAL_IMAGE = '/images/trading/2__.webp';
 const PLATFORM_BLOCK5_BG = '/images/trading/trading-platform-global-access-bg.webp';
 
 const FEATURE_ICONS: LucideIcon[] = [Monitor, Zap, ShieldCheck, Layout];

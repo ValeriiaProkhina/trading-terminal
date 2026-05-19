@@ -120,7 +120,7 @@ export function ContentBanner({
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
           <div
             className="
-            absolute inset-y-0 right-0 z-0
+            absolute inset-y-0 top-10 right-0 z-0
             flex items-center justify-end
           
             w-[1100px] max-w-none
