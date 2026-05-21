@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
-import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, FileText, HelpCircle, Lock } from 'lucide-react';
+import { TrendingUp, Briefcase, Menu, Bell, Star, Search, ChevronDown, X, Settings, Info, ChevronUp, Minus, Plus, ChevronRight, ChevronLeft, LogOut, Copy, Check, User, Mail, Wallet, Globe, Moon, Sun, Pencil, FileDown, Share2, Headphones, RefreshCw, Building2, ExternalLink, Users, Phone, MapPin, FileSignature, Trash2, Flag, Save, Bitcoin, BarChart3, Package, DollarSign, Upload, SendHorizontal, ShieldCheck, ArrowUpRight, ArrowDownLeft, History, FileText, HelpCircle, Lock, Home } from 'lucide-react';
 import { SunMoon } from './icons/SunMoon';
 import { toPng } from 'html-to-image';
 import { ShareTradeCard } from './trading/ShareTradeCard';
@@ -24,13 +24,13 @@ import { Language } from '../App';
 import { translations, TradingTranslations } from '../translations';
 import { getServerUrl } from '../config';
 import { downloadTradesStatisticsPdf } from '../utils/downloadTradesStatisticsPdf';
+import { FAQ_NAV_ENABLED } from '../config/siteFeatures';
 import { cn } from './ui/utils';
 import { useTradingViewWidget } from './trading/useTradingViewWidget';
 import { ErrorBoundary } from './ErrorBoundary';
 import { toast } from 'sonner';
 import { DepositPanel } from './trading/DepositPanel';
 import { useTradingContext } from '../contexts/TradingContext';
-// useBalance removed — loadMeOnce effect handles /api/auth/me + loadingBalance
 import { formatPrice } from '../utils/formatPrice';
 import { deriveIs247 } from '../utils/priceMapUtils';
 import { getIconForSymbol } from '../utils/getIconForSymbol';
@@ -158,7 +158,47 @@ const formatPL = (pl: number): string => {
   return `${sign}$${formatted}`;
 };
 
-// Logo URL cache lives in ./trading/InstrumentLogo (shared across all instances)
+const formatClosedAtDot = (d: Date): string => {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+const formatDateDot = (d: Date): string => {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+};
+
+const parsePortfolioOrderDate = (raw: unknown): Date | null => {
+  if (raw == null || raw === '') return null;
+  const d = new Date(String(raw));
+  return Number.isFinite(d.getTime()) ? d : null;
+};
+
+const isPortfolioDateOnlyRaw = (raw: unknown): boolean =>
+  typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim());
+
+/** Trade/settle fields: date-only → DD.MM.YYYY; ISO datetime → DD.MM.YYYY HH:mm */
+const formatPortfolioOrderDateValue = (raw: unknown): string | null => {
+  const d = parsePortfolioOrderDate(raw);
+  if (!d) return null;
+  return isPortfolioDateOnlyRaw(raw) ? formatDateDot(d) : formatClosedAtDot(d);
+};
+
+const isSamePortfolioCalendarDay = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+/** trade_date often mirrors closed or open calendar day — hide when redundant */
+const isTradeDateRedundant = (
+  trade: Date,
+  opened: Date | null,
+  closed: Date | null,
+): boolean => {
+  if (opened && isSamePortfolioCalendarDay(trade, opened)) return true;
+  if (closed && isSamePortfolioCalendarDay(trade, closed)) return true;
+  return false;
+};
 
 interface WatchlistProfileModalProps {
   symbol: string;
@@ -1311,6 +1351,175 @@ function ReferralCard({
   );
 }
 
+/** UI-only statuses for `/me.address_verification_status` (backend not wired yet). */
+type AddressVerificationUiStatus = 'empty' | 'pending' | 'approved' | 'rejected';
+
+/** Address verification mock card — Verification Center supplement (same shell as ID card; non-blocking UX). */
+function ProfileAddressVerificationCard({
+  status,
+  t,
+}: {
+  status: AddressVerificationUiStatus;
+  t: TradingTranslations;
+}) {
+  const isEmpty = status === 'empty';
+  const isPending = status === 'pending';
+  const isApproved = status === 'approved';
+  const isRejected = status === 'rejected';
+
+  const statusClass = isApproved
+    ? 'tt-profile-id-status--approved'
+    : isRejected
+      ? 'tt-profile-id-status--rejected'
+      : isPending
+        ? 'tt-profile-id-status--pending'
+        : 'tt-profile-id-status--action';
+
+  const mockCtaNeutral =
+    'mt-3 w-full select-none rounded-xl border border-black/[0.08] px-4 py-2.5 text-[13px] font-semibold tracking-[-0.01em] ' +
+    'text-gray-900 transition-colors duration-200 dark:border-white/[0.1] dark:text-gray-100 ' +
+    'bg-white/[0.45] dark:bg-white/[0.04] pointer-events-none opacity-95';
+  const mockCtaRejected =
+    'mt-3 w-full select-none rounded-xl border border-red-300/65 px-4 py-2.5 text-[13px] font-semibold tracking-[-0.01em] ' +
+    'text-red-700 transition-colors duration-200 dark:border-red-500/40 dark:text-red-300/95 ' +
+    'bg-red-500/[0.06] dark:bg-red-500/[0.1] pointer-events-none opacity-95';
+
+  return (
+    <div className={cn('tt-profile-id-card', 'tt-profile-address-verification-card')}>
+      <div className="tt-profile-id-header">
+        <div className="tt-profile-id-icon-wrap tt-profile-info-card-icon-wrap--accent-blue">
+          <Home className="tt-profile-info-card-icon--accent-blue" aria-hidden />
+        </div>
+        <div className="tt-profile-id-heading">
+          <p className="tt-profile-id-label">{t.addressVerificationTitle || 'Address verification'}</p>
+          <p className={cn('tt-profile-id-status', statusClass)}>
+            {isEmpty ? (
+              t.addressVerificationSubtitleEmpty || 'Verify your residential address'
+            ) : isPending ? (
+              `⏳ ${t.addressVerificationPendingStatus || 'Under review'}`
+            ) : isApproved ? (
+              `✅ ${t.addressVerificationApprovedStatus || 'Address verified'}`
+            ) : (
+              `❌ ${t.addressVerificationRejectedStatus || 'Declined'}`
+            )}
+          </p>
+        </div>
+      </div>
+
+      {isEmpty ? (
+        <button type="button" className={mockCtaNeutral} tabIndex={-1} aria-disabled>
+          {t.addressVerificationAddAddressCta || 'Add address'}
+        </button>
+      ) : null}
+      {isPending ? (
+        <p className="tt-profile-id-copy">{t.addressVerificationPendingHint}</p>
+      ) : null}
+      {isRejected ? (
+        <>
+          <p className="tt-profile-id-copy">{t.addressVerificationRejectedHint}</p>
+          <button type="button" className={mockCtaRejected} tabIndex={-1} aria-disabled>
+            {t.addressVerificationUploadAgainCta || 'Upload again'}
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+type ReferralProgramUserSlice = {
+  referral_program_enabled?: boolean;
+  referral_code?: string | null;
+  referral_count?: number;
+  referral_earnings?: number;
+};
+
+function isReferralProgramActive(
+  effectiveUser?: ReferralProgramUserSlice | null,
+): boolean {
+  return Boolean(
+    effectiveUser?.referral_program_enabled &&
+      effectiveUser.referral_code != null &&
+      effectiveUser.referral_code !== '',
+  );
+}
+
+/** Referral promo card or “program unavailable” state (profile Referral + Terms panels). */
+function ReferralProgramPanelCard({
+  effectiveUser,
+  t,
+}: {
+  effectiveUser?: ReferralProgramUserSlice | null;
+  t: TradingTranslations;
+}) {
+  return isReferralProgramActive(effectiveUser) ? (
+    <ReferralCard
+      referralCode={effectiveUser!.referral_code}
+      referralProgramEnabled={effectiveUser!.referral_program_enabled}
+      t={t}
+    />
+  ) : (
+    <div className="tt-profile-referral-card flex flex-col items-center justify-center py-10 text-center">
+      <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-emerald mb-3 shrink-0">
+        <Users className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
+      </div>
+      <p className="tt-profile-row-title">
+        {t.profile?.referralUnavailableTitle ?? 'Referral program is not available yet'}
+      </p>
+      <p className="tt-profile-text-secondary mt-1">
+        {t.profile?.referralUnavailableHint ??
+          'Invite friends and earn rewards once the program is enabled'}
+      </p>
+    </div>
+  );
+}
+
+/** Unified referral body: active card + stats, or unavailable placeholder (never empty). */
+function ReferralProgramSectionBody({
+  effectiveUser,
+  t,
+}: {
+  effectiveUser?: ReferralProgramUserSlice | null;
+  t: TradingTranslations;
+}) {
+  return (
+    <>
+      <ReferralProgramPanelCard effectiveUser={effectiveUser} t={t} />
+      {isReferralProgramActive(effectiveUser) && (
+        <ReferralProgramStatsGrid effectiveUser={effectiveUser} t={t} />
+      )}
+    </>
+  );
+}
+
+function ReferralProgramStatsGrid({
+  effectiveUser,
+  t,
+}: {
+  effectiveUser?: ReferralProgramUserSlice | null;
+  t: TradingTranslations;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-3 pt-2 border-t border-black/[0.04] dark:border-white/[0.06]">
+      <div className="tt-sub-card p-3">
+        <p className="tt-profile-section-heading">
+          {t.referralTotalRefs || 'Referrals'}
+        </p>
+        <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+          {effectiveUser?.referral_count ?? 0}
+        </p>
+      </div>
+      <div className="tt-sub-card p-3">
+        <p className="tt-profile-section-heading">
+          {t.referralTotalEarned || 'Earned'}
+        </p>
+        <p className="text-lg font-bold text-green-600 dark:text-green-400">
+          ${Number(effectiveUser?.referral_earnings ?? 0).toFixed(2)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /** Theme: full card (Settings) or compact rail switch (`sidebarRail`, matches former tt-theme-switch block). */
 function ThemeToggleCard({
   isDarkMode,
@@ -1672,13 +1881,17 @@ function ProfileSupportMenuHub({
       ariaLabel: p?.supportLiveChat ?? 'Live Chat',
       onClick: onLiveChat,
     },
-    {
-      id: 'centre',
-      label: p?.supportSupportCentre ?? 'Support Centre',
-      icon: HelpCircle,
-      ariaLabel: p?.supportSupportCentre ?? 'Support Centre',
-      onClick: () => navigateToMainSitePath(MAIN_SITE_PATH.faq),
-    },
+    ...(FAQ_NAV_ENABLED
+      ? [
+          {
+            id: 'centre',
+            label: p?.supportSupportCentre ?? 'Support Centre',
+            icon: HelpCircle,
+            ariaLabel: p?.supportSupportCentre ?? 'Support Centre',
+            onClick: () => navigateToMainSitePath(MAIN_SITE_PATH.faq),
+          },
+        ]
+      : []),
     {
       id: 'legal',
       label: p?.supportLegalDocuments ?? 'Legal Documents',
@@ -2135,6 +2348,7 @@ type IdVerificationBannerChipProps = {
   onOpen: () => void;
   onDismissMobileClick: (e: MouseEvent<HTMLSpanElement>) => void;
   onDismissMobileKeyDown: (e: ReactKeyboardEvent<HTMLSpanElement>) => void;
+  disabled?: boolean;
 };
 
 /** Memoized so instrument price / header churn does not remount the chevron (avoids transform micro-jitter). */
@@ -2145,12 +2359,14 @@ const IdVerificationBannerChip = memo(function IdVerificationBannerChip({
   onOpen,
   onDismissMobileClick,
   onDismissMobileKeyDown,
+  disabled = false,
 }: IdVerificationBannerChipProps) {
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onOpen}
-      className="group relative flex w-full items-center gap-2 rounded-xl border border-borderSubtle bg-white/75 py-1.5 pl-2.5 pr-2.5 shadow-xs backdrop-blur-sm transition-colors duration-200 dark:border-white/[0.08] dark:bg-white/[0.04] dark:shadow-none hover:bg-white/90 dark:hover:bg-white/[0.07]"
+      className="tt-verification-banner-chip group relative flex w-full items-center gap-2 rounded-xl border border-borderSubtle bg-white/75 py-1.5 pl-2.5 pr-2.5 shadow-xs backdrop-blur-sm transition-colors duration-200 dark:border-white/[0.08] dark:bg-white/[0.04] dark:shadow-none hover:bg-white/90 dark:hover:bg-white/[0.07]"
     >
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-borderSubtle bg-base dark:border-white/[0.07] dark:bg-white/[0.05]">
         <ShieldCheck className="h-4 w-4 text-primary dark:text-primary-outline" />
@@ -2748,6 +2964,29 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     try { return localStorage.getItem('floating_support_chat') !== 'hidden'; } catch { return true; }
   });
   const [showFloatingChatPanel, setShowFloatingChatPanel] = useState(false);
+
+
+  const chartDesktopRightPaddingClass = useMemo(() => {
+    const hasRightDrawer =
+      showFloatingChatPanel ||
+      showNotificationsPanel ||
+      showOrderPanel ||
+      showSellPanel ||
+      showTradesPanel;
+    if (!hasRightDrawer) return '';
+
+    if (showOrderPanel || showSellPanel) return ' md:pr-96';
+    return ' md:pr-80';
+  }, [
+    showFloatingChatPanel,
+    showNotificationsPanel,
+    showOrderPanel,
+    showSellPanel,
+    showTradesPanel,
+  ]);
+
+  const isOrderDrawerOpen = showOrderPanel || showSellPanel;
+
   const closeFloatingPanels = () => {
     setShowFloatingChatPanel(false);
     setShowNotificationsPanel(false);
@@ -3047,6 +3286,36 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     updateSymbol: updateChartSymbol,
     updateLastBar: updateLastBarFromHook,
   } = hookResult;
+
+  
+  useEffect(() => {
+    if (!widgetReady || !tvWidget || !chartContainerRef.current) return;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        try {
+          if (typeof (tvWidget as { resize?: () => void }).resize === 'function') {
+            (tvWidget as { resize: () => void }).resize();
+          }
+        } catch {
+          /* ignore */
+        }
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [
+    chartDesktopRightPaddingClass,
+    showOrderPanel,
+    showSellPanel,
+    showNotificationsPanel,
+    showFloatingChatPanel,
+    showTradesPanel,
+    widgetReady,
+    tvWidget,
+  ]);
 
   // Refs for values used inside the WS onmessage closure (which has [] deps)
   const widgetReadyRef = useRef(widgetReady);
@@ -5431,10 +5700,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     // Immediate update when widget ready
     if (widgetReady && tvWidget) {
       try {
-        // updateChartSymbol() — log in dev
+
         void updateChartSymbol(selectedInstrument);
 
-        // Stocks have unreliable 1m/5m data — force switch to 1H and hide disabled items
+        
         const inst = instruments.find(i => i.name === selectedInstrument);
         const cat = (inst?.category || '').toLowerCase();
         const isStock = cat === 'stock' || cat === 'stocks' || cat === 'etf';
@@ -5447,7 +5716,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               chart.setResolution('60');
             }
           }
-          // Inject CSS into TradingView iframe to hide disabled resolution items
+
           const iframeEl = document.querySelector('iframe[id^="tradingview"]') as HTMLIFrameElement;
           const iframeDoc = iframeEl?.contentDocument;
           if (iframeDoc) {
@@ -5458,8 +5727,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               iframeDoc.head.appendChild(style);
             }
             style.textContent = isStock
-              ? `/* Hide disabled 1m/5m items + Minutes header + first separator */
-                 [data-value="1"][aria-disabled="true"],
+              ? `[data-value="1"][aria-disabled="true"],
                  [data-value="5"][aria-disabled="true"],
                  div:has(> [data-value="1"][aria-disabled="true"]),
                  div:has(> [data-value="5"][aria-disabled="true"]),
@@ -5494,7 +5762,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [showSellPanel, widgetReady, setChartInterval, tvWidget, selectedInstrument]);
 
-  // Re-bind chart after leaving portfolio view
   useEffect(() => {
     if (!showPortfolioPanel && selectedInstrument && widgetReady && tvWidget && chartContainerRef.current) {
       const timer = setTimeout(() => {
@@ -5505,7 +5772,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       
       return () => clearTimeout(timer);
     } else if (!showPortfolioPanel && !selectedInstrument && instruments.length > 0) {
-      // Default instrument: saved or first row
       const instrumentToSelect = savedSelectedInstrument || instruments[0]?.name;
       if (instrumentToSelect) {
         setSelectedInstrument(instrumentToSelect);
@@ -5537,8 +5803,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const onToggleTheme = (closeProfileDrawer?: boolean) => {
     const newDark = !isDarkMode;
 
-    // Set color-scheme on <html> as the VERY FIRST operation so iOS Safari's native
-    // chrome (status bar / safe-area extension) switches before any document paint.
     document.documentElement.style.colorScheme = newDark ? 'dark' : 'light';
 
     localStorage.setItem('theme', newDark ? 'dark' : 'light');
@@ -5565,7 +5829,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       const _rootEl = document.getElementById('root');
       if (_rootEl) _rootEl.style.backgroundColor = _immBg;
       if (_mobile) {
-        // Update background-color on all GPU-promoted overlay elements synchronously.
         const _selector = '.trading-terminal-root, .tt-safe-area-strip, .tt-terminal-mobile-topbar, .tt-mobile-watchlist-header, .tt-mobile-home-overlay, .tt-profile-header, .tt-mobile-profile-drawer, .tt-profile-panel';
         const _els = Array.from(document.querySelectorAll<HTMLElement>(_selector));
         _els.forEach(el => {
@@ -6135,6 +6398,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                   const isPending = idVerificationStatus === 'pending' || idVerificationStatus === 'under_review';
                   const isApproved = idVerificationStatus === 'approved';
                   const isRejected = idVerificationStatus === 'rejected';
+
+                  const addressVerificationRaw =
+                    effectiveUser?.address_verification_status ?? 'empty';
+                  const addressVerificationStatus: AddressVerificationUiStatus =
+                    addressVerificationRaw === 'pending' ||
+                    addressVerificationRaw === 'approved' ||
+                    addressVerificationRaw === 'rejected'
+                      ? addressVerificationRaw
+                      : 'empty';
+
                   return (
                   <>
                 <div className="tt-profile-id-card">
@@ -6411,34 +6684,16 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                   )}
                 </div>
-                  <div className="space-y-2">
-                    {effectiveUser?.referral_program_enabled &&
-                    effectiveUser.referral_code != null &&
-                    effectiveUser.referral_code !== '' ? (
-                      <ReferralCard
-                        referralCode={effectiveUser.referral_code}
-                        referralProgramEnabled={effectiveUser.referral_program_enabled}
-                        t={t}
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center py-10 text-center">
-                        <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-emerald mb-3 shrink-0">
-                          <Users className="tt-profile-info-card-icon--accent-emerald" aria-hidden />
-                        </div>
-                        <p className="tt-profile-row-title">
-                          {t.profile?.referralUnavailableTitle ??
-                            'Referral program is not available yet'}
-                        </p>
-                        <p className="tt-profile-text-secondary mt-1">
-                          {t.profile?.referralUnavailableHint ??
-                            'Invite friends and earn rewards once the program is enabled'}
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                <ProfileAddressVerificationCard status={addressVerificationStatus} t={t} />
                   </>
                   );
                 })()}
+
+                {profileSection === 'referral' && (
+                  <div className="space-y-2">
+                    <ReferralProgramSectionBody effectiveUser={effectiveUser} t={t} />
+                  </div>
+                )}
 
                 {(profileSection === 'account' || profileSection === null) && (
                   <>
@@ -6472,6 +6727,19 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                     <div className="tt-profile-personal-field">
                       <label className="tt-profile-personal-label">
+                        <Globe className="tt-profile-personal-label-icon" />
+                        <span>{t.profile?.country || 'Country'}</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={personalCountry}
+                        onChange={(e) => setPersonalCountry(e.target.value)}
+                        className="tt-profile-personal-input"
+                      />
+                    </div>
+
+                    <div className="tt-profile-personal-field">
+                      <label className="tt-profile-personal-label">
                         <MapPin className="tt-profile-personal-label-icon" />
                         <span>{t.profile?.city || 'City'}</span>
                       </label>
@@ -6485,13 +6753,45 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
                     <div className="tt-profile-personal-field">
                       <label className="tt-profile-personal-label">
-                        <Globe className="tt-profile-personal-label-icon" />
-                        <span>{t.profile?.country || 'Country'}</span>
+                        <Home className="tt-profile-personal-label-icon" />
+                        <span>{t.profile?.street || 'Street'}</span>
                       </label>
                       <input
                         type="text"
-                        value={personalCountry}
-                        onChange={(e) => setPersonalCountry(e.target.value)}
+                        value=""
+                        disabled
+                        aria-disabled="true"
+                        readOnly
+                        className="tt-profile-personal-input"
+                      />
+                    </div>
+
+                    <div className="tt-profile-personal-field">
+                      <label className="tt-profile-personal-label">
+                        <Building2 className="tt-profile-personal-label-icon" />
+                        <span>{t.profile?.house || 'House'}</span>
+                      </label>
+                      <input
+                        type="text"
+                        value=""
+                        disabled
+                        aria-disabled="true"
+                        readOnly
+                        className="tt-profile-personal-input"
+                      />
+                    </div>
+
+                    <div className="tt-profile-personal-field">
+                      <label className="tt-profile-personal-label">
+                        <Package className="tt-profile-personal-label-icon" />
+                        <span>{t.profile?.apartment || 'Apartment'}</span>
+                      </label>
+                      <input
+                        type="text"
+                        value=""
+                        disabled
+                        aria-disabled="true"
+                        readOnly
                         className="tt-profile-personal-input"
                       />
                     </div>
@@ -6902,10 +7202,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     </div>
   );
 
-  const shouldApplyRightInset =
-    showFloatingChatPanel || showNotificationsPanel ||
-    showOrderPanel || showSellPanel || showTradesPanel;
-
   const isDrawerOpen = showDesktopPanel || desktopProfilePanelClosing;
 
   /** Mobile trade + chart: compact instrument top bar and duplicated header row hidden (buy only). */
@@ -6952,7 +7248,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     className={`tt-portfolio-tab ${portfolioTab === tab.id ? 'tt-portfolio-tab--active' : 'tt-portfolio-tab--inactive'}`}
                   >
                     {tab.label}
-                    {tab.count > 0 && (
+                    {tab.id !== 'closed' && tab.count > 0 && (
                       <span className="tt-portfolio-tab-badge">
                         {tab.count}
                       </span>
@@ -7190,15 +7486,31 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               const instData = instruments.find((i: Instrument) => i.name === order.instrument_symbol);
                               const instLivePrice = instData?.sellPrice != null && instData.sellPrice !== '' && instData.sellPrice !== '—'
                                 ? parseFloat(String(instData.sellPrice)) : NaN;
-                              const effectivePrice = (Number.isFinite(currentOrderPrice) && currentOrderPrice > 0) ? currentOrderPrice
-                                : (Number.isFinite(instLivePrice) && instLivePrice > 0) ? instLivePrice : orderPrice;
+                              let effectivePrice = orderPrice;
+                              if (Number.isFinite(currentOrderPrice) && currentOrderPrice > 0) {
+                                effectivePrice = currentOrderPrice;
+                              } else if (Number.isFinite(instLivePrice) && instLivePrice > 0) {
+                                effectivePrice = instLivePrice;
+                              }
                               const isSellOrder = (order.order_type || '').toLowerCase() === 'sell';
-                              const displayPl = (Number.isFinite(effectivePrice) && effectivePrice > 0)
-                                ? (isSellOrder ? (orderPrice - effectivePrice) : (effectivePrice - orderPrice)) * (Number(order.quantity) || 0)
-                                : (typeof order.pl === 'number' ? order.pl : (order.pl != null ? parseFloat(String(order.pl)) : 0));
-                              const orderChangePercent = orderPrice > 0 && effectivePrice != null
-                                ? ((isSellOrder ? (orderPrice - effectivePrice) : (effectivePrice - orderPrice)) / orderPrice) * 100
-                                : 0;
+                              let displayPl = 0;
+                              if (Number.isFinite(effectivePrice) && effectivePrice > 0) {
+                                const priceDiff = isSellOrder
+                                  ? orderPrice - effectivePrice
+                                  : effectivePrice - orderPrice;
+                                displayPl = priceDiff * (Number(order.quantity) || 0);
+                              } else if (typeof order.pl === 'number') {
+                                displayPl = order.pl;
+                              } else if (order.pl != null) {
+                                displayPl = parseFloat(String(order.pl));
+                              }
+                              let orderChangePercent = 0;
+                              if (orderPrice > 0 && effectivePrice != null) {
+                                const priceDiff = isSellOrder
+                                  ? orderPrice - effectivePrice
+                                  : effectivePrice - orderPrice;
+                                orderChangePercent = (priceDiff / orderPrice) * 100;
+                              }
                               const orderChangePercentStr = orderChangePercent >= 0
                                 ? `+${orderChangePercent.toFixed(2)}%`
                                 : `${orderChangePercent.toFixed(2)}%`;
@@ -7249,7 +7561,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                   setShowSellPanel(true);
                                   closeOrderPanel(true);
                                   setShowPortfolioPanel(false);
-                                  // Open orders priced off 1m chart — snap interval to 1m
+                                  if (globalThis.matchMedia('(min-width: 768px)').matches) {
+                                    setIsSidebarCollapsed(true);
+                                  }
+  
                                   const setIntervalFn = setChartIntervalRef.current || setChartInterval;
                                   if (typeof setIntervalFn === 'function') setIntervalFn('1');
                                 },
@@ -7359,8 +7674,28 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     ) : (
                     <div className="tt-portfolio-closed-stack">
                       {closedFiltered.map((order) => {
-                        const closedDate = order.closed_at ? new Date(order.closed_at) : null;
-                        const openedDate = order.opened_at ? new Date(order.opened_at) : null;
+                        const closedRaw = order.closed_at ?? order.closedAt;
+                        const closedParsed = closedRaw != null ? new Date(closedRaw) : null;
+                        const closedDate =
+                          closedParsed != null && Number.isFinite(closedParsed.getTime())
+                            ? closedParsed
+                            : null;
+                        const openedParsed = parsePortfolioOrderDate(order.opened_at ?? order.created_at);
+                        const openedDate =
+                          openedParsed != null && Number.isFinite(openedParsed.getTime())
+                            ? openedParsed
+                            : null;
+                        const tradeDateParsed = parsePortfolioOrderDate(order.trade_date);
+                        const showTradeDate =
+                          tradeDateParsed != null &&
+                          !isTradeDateRedundant(tradeDateParsed, openedDate, closedDate);
+                        const tradeDateFormatted = showTradeDate
+                          ? formatPortfolioOrderDateValue(order.trade_date)
+                          : null;
+                        const settleDateFormatted =
+                          order.settle_date != null
+                            ? formatPortfolioOrderDateValue(order.settle_date)
+                            : null;
                         const typeLabel = (order.order_type || '').toLowerCase() === 'sell' ? (t.sell || 'Sell') : (t.bought || t.buy || 'Buy');
                         const qty = Number(order.quantity ?? order.qty) || 1;
                         const entryPrice = Number(order.entry_price ?? order.price) || 0;
@@ -7382,7 +7717,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                                 </div>
                                 <div className="tt-portfolio-closed-meta">
                                   {t.orderId ?? 'ID'}: {order.id}
-                                  {closedDate && ` · ${closedDate.toLocaleDateString()} ${closedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+                                  {closedDate && (
+                                    <span className="max-md:hidden">
+                                      {` · ${formatClosedAtDot(closedDate)}`}
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                               <div className="tt-portfolio-closed-actions">
@@ -7405,17 +7744,28 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                             <div className="tt-portfolio-closed-grid">
                               <span><span className="tt-portfolio-muted-k">{t.orderType ?? 'Type'}:</span> {typeLabel}</span>
                               {openedDate && (
-                                <span><span className="tt-portfolio-muted-k">{t.openedAt ?? 'Opened'}:</span> {openedDate.toLocaleDateString()} {openedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                <span><span className="tt-portfolio-muted-k">{t.openedAt ?? 'Opened'}:</span> {formatClosedAtDot(openedDate)}</span>
                               )}
                               <span><span className="tt-portfolio-muted-k">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}</span>
                               <span><span className="tt-portfolio-muted-k">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}</span>
                               <span><span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {formatQuantityDisplay(order.quantity ?? order.qty)}</span>
-                              <span><span className="tt-portfolio-muted-k">{t.statusLabel || 'Status'}:</span> {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}</span>
+                              <span>
+                                <span className="tt-portfolio-muted-k">
+                                  {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}:
+                                </span>{' '}
+                                {closedDate ? formatClosedAtDot(closedDate) : '—'}
+                              </span>
                             </div>
-                            {(order.trade_date != null || order.settle_date != null || order.exchange != null || order.commission != null || order.fees != null || order.exec_id != null) && (
+                            {(showTradeDate || settleDateFormatted != null || order.exchange != null || order.commission != null || order.fees != null || order.exec_id != null) && (
                               <div className="tt-portfolio-closed-extra">
-                                {order.trade_date != null && <span><span className="tt-portfolio-meta-k">Trade date:</span> {String(order.trade_date)}</span>}
-                                {order.settle_date != null && <span><span className="tt-portfolio-meta-k">Settle date:</span> {String(order.settle_date)}</span>}
+                                {showTradeDate && tradeDateFormatted != null && (
+                                  <span>
+                                    <span className="tt-portfolio-meta-k">{t.tradeDate ?? 'Trade date'}:</span> {tradeDateFormatted}
+                                  </span>
+                                )}
+                                {settleDateFormatted != null && (
+                                  <span><span className="tt-portfolio-meta-k">{t.settleDate ?? 'Settle date'}:</span> {settleDateFormatted}</span>
+                                )}
                                 {order.exchange != null && <span><span className="tt-portfolio-meta-k">Exchange:</span> {String(order.exchange)}</span>}
                                 {order.commission != null && <span><span className="tt-portfolio-meta-k">Commission:</span> ${Number(order.commission).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
                                 {order.fees != null && <span><span className="tt-portfolio-meta-k">Fees:</span> ${Number(order.fees).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
@@ -7824,6 +8174,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                 onOpen={openVerificationFromBanner}
                 onDismissMobileClick={dismissVerificationBannerMobileClick}
                 onDismissMobileKeyDown={dismissVerificationBannerMobileKeyDown}
+                disabled={isOrderDrawerOpen}
               />
             </div>
           ) : null}
@@ -7871,24 +8222,15 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
     <div className="tt-main-header-action-buttons flex items-center gap-2">
 
     <button
+      type="button"
+      disabled={isOrderDrawerOpen}
       onClick={() => {
         setDesktopProfilePanelClosing(false);
         setShowDesktopPanel(true);
         setProfileTab('deposit');
         setIsMenuView(false);
       }}
-      className="
-        px-3 py-1.5 text-xs font-medium rounded-md
-        backdrop-blur-md
-
-        bg-primary/10 text-primary border border-primary/20
-        hover:bg-primary/15
-
-        dark:bg-primary/[0.12] dark:text-primary-outline dark:border-primary-outline/30
-        dark:hover:bg-primary/[0.18]
-
-        transition-all duration-200
-      "
+      className="tt-panel-accent-cta"
     >
       {t.addFunds}
     </button>
@@ -8376,9 +8718,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
       {/* Main Trading Area */}
       <div
         className={cn(
-          `flex-1 flex flex-col min-h-0 min-w-0 duration-300 ease-out${
-            shouldApplyRightInset ? ' md:pr-80' : ''
-          }`,
+          `flex-1 flex flex-col min-h-0 min-w-0 duration-300 ease-out${chartDesktopRightPaddingClass}`,
           showMobileTradeChartHeader && 'max-md:flex-none max-md:h-auto',
         )}
       >
@@ -8393,6 +8733,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
               onOpen={openVerificationFromBanner}
               onDismissMobileClick={dismissVerificationBannerMobileClick}
               onDismissMobileKeyDown={dismissVerificationBannerMobileKeyDown}
+              disabled={isOrderDrawerOpen}
             />
           </div>
         )}
@@ -8509,6 +8850,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
               {selectedData ? (
                 <button
                   type="button"
+                  disabled={isOrderDrawerOpen}
                   onClick={() => {
                     closeFloatingPanels();
                     setOrderType('buy');
@@ -9080,6 +9422,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                 {selectedData ? (
                   <button
                     type="button"
+                    disabled={isOrderDrawerOpen}
                     onClick={() => {
                       closeFloatingPanels();
                       setOrderType('buy');
@@ -9241,6 +9584,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                         </div>
                         <button
                           type="button"
+                          disabled={isOrderDrawerOpen}
                           className="tt-mobile-trade-inline__adv"
                           onClick={() => {
                             setShowMobileQuickTrade(false);
@@ -9613,70 +9957,8 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                       <RefreshCw className="w-4 h-4 animate-spin text-primary dark:text-primary-outline" />
                       {t.loadingChart ? `${t.referralProgram || 'Referral'}...` : 'Loading referral code...'}
                     </p>
-                  ) : (effectiveUser?.referral_code != null && effectiveUser?.referral_code !== '') ? (
-                    <>
-                      <div className="mb-4">
-                        <p className="tt-profile-section-heading mb-1">
-                          {t.referralYourCode || 'Your referral code'}
-                        </p>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xl font-mono font-bold text-gray-900 dark:text-gray-100 bg-white dark:bg-white/[0.04] px-3 py-2 rounded-lg border border-black/[0.04] dark:border-white/[0.06]">
-                            {effectiveUser.referral_code}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(effectiveUser?.referral_code || '');
-                              toast.success(t.referralCopied || 'Referral code copied!');
-                            }}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
-                          >
-                            <Copy className="w-4 h-4" />
-                            {t.referralYourCode || 'Copy code'}
-                          </button>
-                        </div>
-                      </div>
-                      <div className="mb-4">
-                        <p className="tt-profile-section-heading mb-1">
-                          {t.referralYourLink || 'Your referral link'}
-                        </p>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-mono text-gray-700 dark:text-gray-300 break-all flex-1 min-w-0">
-                            {typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname || '/'}?ref=${effectiveUser.referral_code}` : `?ref=${effectiveUser.referral_code}`}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const link = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname || '/'}?ref=${effectiveUser?.referral_code}` : `?ref=${effectiveUser?.referral_code}`;
-                              navigator.clipboard?.writeText(link);
-                              toast.success(t.referralLinkCopied || 'Referral link copied!');
-                            }}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm font-medium flex-shrink-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:focus-visible:ring-primary-outline/50"
-                          >
-                            <Copy className="w-4 h-4" />
-                            {t.referralYourLink || 'Copy link'}
-                          </button>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-black/[0.04] dark:border-white/[0.06]">
-                        <div className="tt-sub-card p-3">
-                          <p className="tt-profile-section-heading">
-                            {t.referralTotalRefs || 'Referrals'}
-                          </p>
-                          <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{effectiveUser?.referral_count ?? 0}</p>
-                        </div>
-                        <div className="tt-sub-card p-3">
-                          <p className="tt-profile-section-heading">
-                            {t.referralTotalEarned || 'Earned'}
-                          </p>
-                          <p className="text-lg font-bold text-green-600 dark:text-green-400">${Number(effectiveUser?.referral_earnings ?? 0).toFixed(2)}</p>
-                        </div>
-                      </div>
-                    </>
                   ) : (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {t.referralProgram ? `${t.referralProgram}: N/A` : 'Referral code is not available yet. Please contact support.'}
-                    </p>
+                    <ReferralProgramSectionBody effectiveUser={effectiveUser} t={t} />
                   )}
                 </div>
               </div>

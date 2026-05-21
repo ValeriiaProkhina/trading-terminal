@@ -38,6 +38,7 @@ import { FaqIndexPage } from './components/faq/FaqIndexPage';
 import { FAQCategoryPage } from './components/faq/FAQCategoryPage';
 import { LoginPage } from './components/LoginPage';
 import { ContactsPage } from './components/ContactsPage';
+import { NotFoundPage } from './components/NotFoundPage';
 import { TradingProvider } from './contexts/TradingContext';
 import { savePreferencesToServer } from './utils/savePreferences';
 import { requestCloseMainSidebar } from './utils/closeMainSidebar';
@@ -713,7 +714,16 @@ function App() {
                 </div>
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route
+              path="*"
+              element={
+                <div className="min-h-screen bg-light-section">
+                  <Header {...headerProps} />
+                  <NotFoundPage language={language} onStartTradingClick={openLogin} />
+                  <Footer language={language} setLanguage={handleSetLanguage} />
+                </div>
+              }
+            />
           </Routes>
         </>
       )}

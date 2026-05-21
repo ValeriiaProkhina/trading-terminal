@@ -52,7 +52,7 @@ type TradingIntroVisualFigureProps = {
   alt: string;
 };
 
-export function TradingIntroVisualFigure({ visuals, alt }: TradingIntroVisualFigureProps) {
+export function TradingIntroVisualFigure({ visuals, alt }: Readonly<TradingIntroVisualFigureProps>) {
   const columnRef = useRef<HTMLDivElement>(null);
   const parallaxRef = useRef<HTMLDivElement>(null);
   const smoothYRef = useRef(0);
@@ -129,8 +129,18 @@ export function TradingIntroVisualFigure({ visuals, alt }: TradingIntroVisualFig
   return (
     <div
       ref={columnRef}
-      className="relative w-full max-w-full shrink-0 self-center sm:max-w-[460px] lg:w-[min(100%,min(38vw,372px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(38vw,424px))] px-1 py-8 sm:px-2 sm:py-11 lg:pt-0 lg:pb-10 xl:pb-11"
+      className={cn(
+        'relative w-full max-w-full shrink-0 self-center px-1 py-8 sm:max-w-[460px] sm:px-2 sm:py-11',
+        'lg:flex lg:min-w-0 lg:flex-1 lg:max-w-none lg:items-start lg:justify-center lg:self-stretch',
+        'lg:pt-0 lg:pb-10 xl:pb-11',
+      )}
     >
+      <div
+        className={cn(
+          'relative w-full',
+          'lg:w-[min(100%,min(38vw,372px))] xl:w-[min(100%,min(38vw,424px)]',
+        )}
+      >
       <div
         ref={parallaxRef}
         className={cn('group will-change-transform motion-reduce:will-change-auto')}
@@ -159,6 +169,7 @@ export function TradingIntroVisualFigure({ visuals, alt }: TradingIntroVisualFig
             imgClassName={TRADING_INTRO_IMG_CLASSES}
           />
         </div>
+      </div>
       </div>
     </div>
   );

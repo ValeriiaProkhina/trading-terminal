@@ -356,6 +356,7 @@
 
 
   .tt-profile-id-card,
+  .tt-profile-address-verification-card,
   .tt-profile-language-card {
     transition:
       background-color 160ms ease,
@@ -369,6 +370,7 @@
   }
 
   .dark .tt-profile-id-card,
+  .dark .tt-profile-address-verification-card,
   .dark .tt-profile-language-card {
     background-color: color-mix(in srgb, var(--bg-elevated) 22%, var(--bg-base));
     border-color: color-mix(in srgb, var(--border-subtle) 92%, rgba(255, 255, 255, 0.06));
@@ -874,7 +876,14 @@
       focus-visible:ring-2
       focus-visible:ring-primary/30
       dark:focus-visible:ring-primary-outline/40
-      disabled:opacity-50 disabled:cursor-not-allowed;
+      disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-[0.42];
+  }
+
+  .tt-panel-accent-cta:disabled:hover,
+  .tt-panel-accent-cta[disabled]:hover {
+    @apply bg-primary/10 dark:bg-primary/[0.12];
+    box-shadow: none !important;
+    transform: none !important;
   }
 
   .tt-panel-accent-cta :is(svg) {

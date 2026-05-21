@@ -990,6 +990,42 @@ button.tt-terminal-transparent-scrim,
     active:scale-[0.98];
   }
 
+  /** Muted when Buy/Sell order drawer is open — chart stays interactive; no overlay. */
+  .tt-buy-btn:disabled,
+  .tt-buy-btn[disabled] {
+    @apply pointer-events-none cursor-not-allowed opacity-[0.42] saturate-[0.72];
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .tt-buy-btn:disabled:active,
+  .tt-buy-btn[disabled]:active {
+    transform: none !important;
+  }
+
+  .tt-verification-banner-chip:disabled,
+  .tt-verification-banner-chip[disabled] {
+    @apply pointer-events-none cursor-not-allowed opacity-[0.42];
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .tt-verification-banner-chip:disabled:hover,
+  .tt-verification-banner-chip[disabled]:hover {
+    @apply bg-white/75 dark:bg-white/[0.04];
+  }
+
+  .tt-mobile-trade-inline__adv:disabled,
+  .tt-mobile-trade-inline__adv[disabled] {
+    @apply pointer-events-none cursor-not-allowed opacity-[0.42];
+    transform: none !important;
+  }
+
+  .tt-mobile-trade-inline__adv:disabled:hover,
+  .tt-mobile-trade-inline__adv[disabled]:hover {
+    @apply bg-gray-100/75 dark:bg-white/[0.04];
+  }
+
   /** Mobile watchlist — underline tabs + animated indicator (Markets.com style). */
   .tt-mobile-category-tabs {
     @apply relative px-3 pt-2 pb-3 overflow-x-auto;
@@ -1461,6 +1497,12 @@ button.tt-terminal-transparent-scrim,
     .tt-buy-btn--watchlist:hover {
       @apply from-emerald-400 to-emerald-300
       shadow-[0_6px_24px_rgba(16,185,129,0.35)];
+    }
+
+    .tt-buy-btn--toolbar:disabled:hover,
+    .tt-buy-btn--toolbar[disabled]:hover {
+      @apply from-emerald-600 to-emerald-500;
+      box-shadow: none !important;
     }
   }
 
@@ -2793,6 +2835,49 @@ button.tt-terminal-transparent-scrim,
       0 1px 0 rgba(255, 255, 255, 0.05),
       0 14px 40px rgba(0, 0, 0, 0.5),
       0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  
+  .tt-mobile-home-onboarding-step-label {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 0.625rem;
+    padding-inline: 2px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    min-height: calc(2 * 1.25 * 13px);
+    max-height: calc(2 * 1.25 * 13px);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-overflow: clip;
+  }
+
+  /* 320–400px: compact type + 1px label gutter so columns don’t visually touch */
+  @media (max-width: 400px) {
+    .tt-mobile-home-onboarding-card {
+      padding-inline: 0.875rem;
+      padding-block: 0.875rem;
+    }
+
+    .tt-mobile-home-onboarding-progress-wrap {
+      margin-top: 1rem;
+    }
+
+    .tt-mobile-home-onboarding-step-label {
+      margin-top: 0.75rem;
+      padding-inline: 1px;
+      font-size: 11px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      min-height: calc(2 * 1.2 * 11px);
+      max-height: calc(2 * 1.2 * 11px);
+    }
   }
 
   @media (min-width: 768px) {

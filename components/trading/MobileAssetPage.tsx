@@ -22,10 +22,8 @@ import { translations } from '../../translations';
 
 interface MobileAssetPageProps {
   language: Language;
-  /** From /api/auth/me (optional fields like created_at) — no new fetch in this screen */
   user?: unknown;
   onClose: () => void;
-  /** Called when user taps "Trade" to navigate back to the chart */
   onTrade?: () => void;
 }
 
@@ -43,7 +41,32 @@ interface ActivityRowModel {
   icon: ActivityIconKind;
 }
 
-export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: MobileAssetPageProps) {
+function ActivityRowLeadingIcon({ row }: Readonly<{ row: ActivityRowModel }>) {
+  if (row.icon === 'instrument' && row.symbol) {
+    return (
+      <InstrumentLogo
+        symbol={row.symbol}
+        category={row.category}
+        className="h-9 w-9"
+        imgClassName="h-9 w-9 rounded-full object-cover"
+      />
+    );
+  }
+  if (row.icon === 'wallet') {
+    return (
+      <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200/80 bg-gray-100/80 dark:border-white/[0.1] dark:bg-white/[0.06]">
+        <Wallet className="h-4 w-4 text-gray-600 dark:text-white/55" aria-hidden />
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200/80 bg-gray-100/80 dark:border-white/[0.1] dark:bg-white/[0.06]">
+      <User className="h-4 w-4 text-gray-600 dark:text-white/55" aria-hidden />
+    </div>
+  );
+}
+
+export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: Readonly<MobileAssetPageProps>) {
   const t = translations[language]?.trading || translations['en'].trading;
   const { netPL, netPLPct, openCount, hasOpenPositions, plPositive, fmt, fmtPct } = useMobileAccountSummary();
   const {
@@ -604,22 +627,29 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
               tabIndex={-1}
               className="min-h-0 flex-1 overflow-y-auto tt-scrollbar-glass outline-none focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
             >
-              {listBootstrapping && activityRows.length === 0 ? (
-                <p className="px-4 py-6 text-center text-sm text-gray-500 dark:text-white/45">
-                  {t.fundHistoryLoading}
-                </p>
-              ) : activityRows.length === 0 ? (
-                <div className="px-4 py-6 text-center">
-                  <History className="mx-auto mb-2 h-8 w-8 text-gray-400 opacity-35 dark:text-white/25" aria-hidden />
-                  <p className="text-[14px] font-medium text-gray-800 dark:text-gray-100">
-                    {t.fundHistoryEmptyTitle}
-                  </p>
-                  <p className="mx-auto mt-1.5 max-w-[18rem] text-[12px] leading-snug text-gray-500 dark:text-white/40">
-                    {t.fundHistoryEmptyHint}
-                  </p>
-                </div>
-              ) : (
-                <ul className="flex list-none flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
+              {(() => {
+                if (listBootstrapping && activityRows.length === 0) {
+                  return (
+                    <p className="px-4 py-6 text-center text-sm text-gray-500 dark:text-white/45">
+                      {t.fundHistoryLoading}
+                    </p>
+                  );
+                }
+                if (activityRows.length === 0) {
+                  return (
+                    <div className="px-4 py-6 text-center">
+                      <History className="mx-auto mb-2 h-8 w-8 text-gray-400 opacity-35 dark:text-white/25" aria-hidden />
+                      <p className="text-[14px] font-medium text-gray-800 dark:text-gray-100">
+                        {t.fundHistoryEmptyTitle}
+                      </p>
+                      <p className="mx-auto mt-1.5 max-w-[18rem] text-[12px] leading-snug text-gray-500 dark:text-white/40">
+                        {t.fundHistoryEmptyHint}
+                      </p>
+                    </div>
+                  );
+                }
+                return (
+                  <ul className="flex list-none flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
                   {activityRows.map((row) => (
                     <li key={row.id}>
                       <div
@@ -630,22 +660,7 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
                         }}
                       >
                         <div className="mt-0.5 shrink-0">
-                          {row.icon === 'instrument' && row.symbol ? (
-                            <InstrumentLogo
-                              symbol={row.symbol}
-                              category={row.category}
-                              className="h-9 w-9"
-                              imgClassName="h-9 w-9 rounded-full object-cover"
-                            />
-                          ) : row.icon === 'wallet' ? (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200/80 bg-gray-100/80 dark:border-white/[0.1] dark:bg-white/[0.06]">
-                              <Wallet className="h-4 w-4 text-gray-600 dark:text-white/55" aria-hidden />
-                            </div>
-                          ) : (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200/80 bg-gray-100/80 dark:border-white/[0.1] dark:bg-white/[0.06]">
-                              <User className="h-4 w-4 text-gray-600 dark:text-white/55" aria-hidden />
-                            </div>
-                          )}
+                          <ActivityRowLeadingIcon row={row} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-[13px] font-medium leading-snug text-gray-900 dark:text-white">
@@ -666,7 +681,8 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
                     </li>
                   ))}
                 </ul>
-              )}
+                );
+              })()}
             </div>
           </div>
         </div>

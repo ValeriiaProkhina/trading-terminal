@@ -1,4 +1,5 @@
 import type { Language } from '../App';
+import { FAQ_NAV_ENABLED } from './siteFeatures';
 import { translations } from '../translations';
 
 export type NavItemConfig = {
@@ -84,6 +85,7 @@ const NAV_STRUCTURE: NavItemConfig[] = [
       { labelKey: 'economicCalendar' },
     ],
   },
+  /** Gated by `FAQ_NAV_ENABLED` in `config/siteFeatures.ts`. */
   {
     id: 'faq',
     labelKey: 'faq',
@@ -174,7 +176,7 @@ export function getNavItems(language: Language): NavItemResolved[] {
   const t = ((translations[language] ?? translations.en) as { nav?: { menu?: Record<string, unknown> } }).nav?.menu
     ?? (translations.en as { nav: { menu: Record<string, unknown> } }).nav.menu;
   const m = t as Record<string, string | Record<string, string>>;
-  return NAV_STRUCTURE.map((item) => {
+  return NAV_STRUCTURE.filter((item) => item.id !== 'faq' || FAQ_NAV_ENABLED).map((item) => {
     const label = m[item.labelKey] as string ?? item.labelKey;
     let children: { label: string; href: string }[] | undefined;
     if (item.children?.length) {

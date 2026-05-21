@@ -252,8 +252,8 @@ export function MobileHomeOnboardingCard({
       {/* Progress */}
       {/* ------------------------------------------------------------------ */}
 
-      <div className="mt-5">
-        <div className="grid grid-cols-4">
+      <div className="tt-mobile-home-onboarding-progress-wrap mt-5">
+        <div className="tt-mobile-home-onboarding-progress grid grid-cols-4">
           {steps.map((step, index) => {
             const isDone = step.done;
             const isPending = step.pending;
@@ -261,7 +261,7 @@ export function MobileHomeOnboardingCard({
             return (
               <div
                 key={step.key}
-                className="relative flex flex-col items-center"
+                className="tt-mobile-home-onboarding-step relative flex min-w-0 flex-col items-center"
               >
                 {/* Connector — from right edge of this icon to left edge of next icon */}
                 {index < steps.length - 1 && (
@@ -340,24 +340,16 @@ export function MobileHomeOnboardingCard({
                   )}
                 </div>
 
-                {/* Label */}
+                {/* Label — 2-line wrap + stable min-height (see .tt-mobile-home-onboarding-step-label) */}
                 <span
-                  className={`
-                    mt-2
-                    px-1
-                    text-center
-                    text-[13px]
-                    font-medium
-                    leading-snug
-                    tracking-[-0.01em]
-                    ${
-                      isDone
-                        ? 'text-slate-700 dark:text-slate-300'
-                        : isPending
-                          ? 'text-amber-600 dark:text-amber-300'
-                          : 'text-slate-500 dark:text-slate-500'
-                    }
-                  `}
+                  className={[
+                    'tt-mobile-home-onboarding-step-label',
+                    isDone
+                      ? 'text-slate-700 dark:text-slate-300'
+                      : isPending
+                        ? 'text-amber-600 dark:text-amber-300'
+                        : 'text-slate-500 dark:text-slate-500',
+                  ].join(' ')}
                 >
                   {step.label}
                 </span>

@@ -48,7 +48,7 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
 
   return (
     <section
-      className="relative overflow-hidden py-20 xl:py-24 2xl:py-30 antialiased dark-noise section-divider section-vignette bg-section-platform"
+      className="relative overflow-hidden py-20 xl:py-28 2xl:py-32 antialiased dark-noise section-divider section-vignette bg-section-platform"
       aria-labelledby="trading-platforms-heading"
     >
       <div className="vignette-overlay" aria-hidden />
