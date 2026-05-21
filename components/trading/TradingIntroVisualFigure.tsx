@@ -9,8 +9,17 @@ export type TradingIntroVisualUrls = {
   lg: string;
 };
 
-const TRADING_INTRO_VISUAL_SIZES =
-  '(max-width: 639px) 100vw, (max-width: 1023px) min(500px, 92vw), min(518px, min(42vw, 500px))';
+/** Shared `sizes` for `<img srcset>` on intro trading PNGs. */
+export const TRADING_INTRO_VISUAL_SIZES =
+  '(max-width: 639px) 100vw, (max-width: 1023px) min(460px, 92vw), min(440px, min(36vw, 424px))';
+
+/** `aspectClassName` for 518×404 trading intro assets. */
+export const TRADING_INTRO_ABOUT_IMAGE_ASPECT_CLASS =
+  'aspect-[518/404] h-auto w-full max-w-[476px] mx-auto lg:max-w-none';
+
+/** Outer `AboutValidatedImage` shell: transparent card, no clipping. */
+export const TRADING_INTRO_ABOUT_IMAGE_WRAPPER_CLASS =
+  '!bg-transparent shadow-none border-none ring-0 overflow-visible';
 
 export function tradingIntroUrlsFromFilenames(files: TradingIntroVisualUrls): TradingIntroVisualUrls {
   return {
@@ -29,7 +38,7 @@ const TRADING_INTRO_BOB_MS = 5200;
 /** Parallax easing toward target per frame — higher = reacts faster to scroll. Was 0.088. */
 const TRADING_INTRO_PARALLAX_SMOOTH = 0.125;
 
-const TRADING_INTRO_IMG_CLASSES = cn(
+export const TRADING_INTRO_IMG_CLASSES = cn(
   'object-contain object-center origin-center',
   'transition-transform duration-700 ease-out',
   'motion-reduce:transition-none motion-reduce:hover:scale-100',
@@ -120,21 +129,19 @@ export function TradingIntroVisualFigure({ visuals, alt }: TradingIntroVisualFig
   return (
     <div
       ref={columnRef}
-      className="relative w-full max-w-full shrink-0 self-center sm:max-w-[500px] lg:w-[min(100%,min(42vw,440px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(42vw,500px))] px-1 py-8 sm:px-2 sm:py-11"
+      className="relative w-full max-w-full shrink-0 self-center sm:max-w-[460px] lg:w-[min(100%,min(38vw,372px))] lg:max-w-none lg:self-start xl:w-[min(100%,min(38vw,424px))] px-1 py-8 sm:px-2 sm:py-11 lg:pt-0 lg:pb-10 xl:pb-11"
     >
       <div
-  ref={parallaxRef}
-  className={cn(
-    'group will-change-transform motion-reduce:will-change-auto',
-  )}
->
-      <div
-  className={cn(
-    'relative',
-    'transition-transform duration-500 ease-out',
-    'motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.018]',
-  )}
->
+        ref={parallaxRef}
+        className={cn('group will-change-transform motion-reduce:will-change-auto')}
+      >
+        <div
+          className={cn(
+            'relative',
+            'transition-transform duration-500 ease-out',
+            'motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.018]',
+          )}
+        >
           <div
             aria-hidden
             className={cn(
@@ -147,8 +154,8 @@ export function TradingIntroVisualFigure({ visuals, alt }: TradingIntroVisualFig
             alt={alt}
             srcSet={srcSet}
             sizes={TRADING_INTRO_VISUAL_SIZES}
-            aspectClassName="aspect-[518/404] h-auto w-full max-w-[518px] mx-auto lg:max-w-none"
-            className="!bg-transparent shadow-none border-none ring-0 overflow-visible"
+            aspectClassName={TRADING_INTRO_ABOUT_IMAGE_ASPECT_CLASS}
+            className={TRADING_INTRO_ABOUT_IMAGE_WRAPPER_CLASS}
             imgClassName={TRADING_INTRO_IMG_CLASSES}
           />
         </div>

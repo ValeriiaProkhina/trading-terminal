@@ -1,5 +1,5 @@
-import { Fragment } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Fragment, useLayoutEffect, useRef } from 'react';
+import { matchPath, NavLink, useLocation } from 'react-router-dom';
 import type { Language } from '../../App';
 import { translations } from '../../translations';
 import { TRADE_SIDEBAR_NAV } from '../../config/tradeSidebarNav';
@@ -28,19 +28,50 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
   const labels = tradeChildLabels(language);
   const sectionTitle = instrumentsSectionTitle(language);
   const tradeLabel = tradeMenuLabel(language);
+  const location = useLocation();
+  const mobileScrollRef = useRef<HTMLElement>(null);
+  const mobileLinkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+
+  useLayoutEffect(() => {
+    const pathname = location.pathname;
+    const activeItem = TRADE_SIDEBAR_NAV.find((item) =>
+      matchPath({ path: item.href, end: true }, pathname),
+    );
+    if (!activeItem) return;
+
+    const el = mobileLinkRefs.current.get(activeItem.href);
+    const container = mobileScrollRef.current;
+    if (!el || !container) return;
+
+    const pad = 6;
+    const er = el.getBoundingClientRect();
+    const cr = container.getBoundingClientRect();
+    const overflowLeft = er.left < cr.left + pad;
+    const overflowRight = er.right > cr.right - pad;
+    if (overflowLeft || overflowRight) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [location.pathname]);
+
+  const registerMobileLinkRef =
+    (href: string) => (node: HTMLAnchorElement | null) => {
+      if (node) mobileLinkRefs.current.set(href, node);
+      else mobileLinkRefs.current.delete(href);
+    };
 
   return (
     <>
-      {/* Mobile — compact icon rail */}
+      {/* Mobile — icon + compact label */}
       <nav
-        className="
-          md:hidden
-          flex items-center gap-2
-          overflow-x-auto
-          px-3 py-3
-          border-b border-black/[0.04]
-          bg-surface-frost
-        "
+        ref={mobileScrollRef}
+        className={cn(
+          'md:hidden',
+          'flex flex-nowrap items-stretch gap-2',
+          'overflow-x-auto overscroll-x-contain scroll-smooth scrollbar-hide',
+          'px-3 py-2.5',
+          'border-b border-black/[0.04]',
+          'bg-surface-frost',
+        )}
         aria-label={tradeLabel}
       >
         {TRADE_SIDEBAR_NAV.map((item) => {
@@ -50,35 +81,55 @@ export function TradeInstrumentsSidebar({ language }: { language: Language }) {
           return (
             <Fragment key={item.href}>
               {item.showInstrumentsHeading && (
-                <div className="mx-1 h-6 w-px shrink-0 bg-border/70" />
+                <div className="mx-0.5 w-px shrink-0 self-center bg-border/60" aria-hidden style={{ height: '2.5rem' }} />
               )}
 
-              <NavLink to={item.href} end title={label}>
+              <NavLink
+                ref={registerMobileLinkRef(item.href)}
+                to={item.href}
+                end
+                title={label}
+                className={({ isActive }) =>
+                  cn(
+                    'flex min-w-[72px] flex-[1_1_0] flex-col items-center justify-start gap-1.5 rounded-2xl py-2',
+                    'px-1 outline-none transition-colors duration-200 ease-out',
+                    'touch-manipulation select-none',
+                    'focus-visible:ring-1 focus-visible:ring-foreground/12 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-frost',
+                    isActive ? 'bg-primary/[0.045]' : 'active:bg-black/[0.025]',
+                  )
+                }
+              >
                 {({ isActive }) => (
-                  <div
-                    className={cn(
-                      `
-                      flex h-10 w-10 shrink-0 items-center justify-center
-                      rounded-lg
-                      cursor-pointer
-                      transition-all duration-200
-                      active:scale-[0.96]
-                      `,
-                      isActive
-                        ? 'bg-primary/10 scale-[1.02] ring-1 ring-primary/20'
-                        : 'bg-black/[0.02]'
-                    )}
-                  >
-                    <Icon
+                  <>
+                    <div
                       className={cn(
-                        `
+                        'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl',
+                        'transition-colors duration-200',
+                        isActive ? 'bg-primary/[0.08]' : 'bg-black/[0.035] dark:bg-white/[0.06]',
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          `
                         size-5 stroke-[1.6]
                         transition-colors duration-200
                         `,
-                        isActive ? 'text-primary' : 'text-muted-foreground'
+                          isActive ? 'text-primary' : 'text-muted-foreground',
+                        )}
+                      />
+                    </div>
+
+                    <span
+                      className={cn(
+                        'block w-full min-w-0 text-center font-medium leading-[1.2]',
+                        'truncate text-[10px]',
+                        'transition-colors duration-200',
+                        isActive ? 'text-primary' : 'text-muted-foreground/85',
                       )}
-                    />
-                  </div>
+                    >
+                      {label}
+                    </span>
+                  </>
                 )}
               </NavLink>
             </Fragment>

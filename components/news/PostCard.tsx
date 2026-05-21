@@ -17,6 +17,7 @@ export function PostCard({
     <article className="group flex h-full w-[85vw] min-w-[280px] flex-shrink-0 snap-center overflow-visible md:min-h-0 md:w-auto md:min-w-0">
       <Link
         to={`/news/${post.slug}`}
+        state={{ pulseArticleBack: true }}
         className="flex h-full min-h-[100%] w-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-left text-inherit no-underline shadow-sm outline-none ring-0 transition-all duration-300 visited:text-inherit hover:-translate-y-1 hover:shadow-md motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
       >
         <div className="relative aspect-video shrink-0 overflow-hidden rounded-t-3xl bg-muted/20 after:pointer-events-none after:absolute after:inset-0 after:bg-gradient-to-t after:from-black/10 after:to-transparent">

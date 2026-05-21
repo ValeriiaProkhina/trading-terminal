@@ -4,6 +4,7 @@ import { NEWS_ARTICLES } from '../data/newsArticles';
 import { MobileNewsCard } from './MobileNewsCard';
 import { MobileCalendarWidget } from './MobileCalendarWidget';
 import { translations } from '../translations';
+import { primePulseArticleHistoryBack } from '../utils/pulseArticleBack';
 
 export interface MobileHomeInsightsSectionProps {
   language: Language;
@@ -62,7 +63,7 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
           {activeNewsTab === 'news' && (
             <button
               type="button"
-              onClick={() => window.location.assign('/news')}
+              onClick={() => globalThis.location.assign('/news')}
               className="ml-auto pb-2 text-[13px] font-medium text-primary dark:text-primary-outline"
             >
               {tInsights.viewAll}
@@ -106,7 +107,10 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
                   key={article.slug}
                   lang={language}
                   article={article}
-                  onClick={() => window.location.assign(`/news/${article.slug}`)}
+                  onClick={() => {
+                    primePulseArticleHistoryBack();
+                    globalThis.location.assign(`/news/${article.slug}`);
+                  }}
                 />
               ))
             )}

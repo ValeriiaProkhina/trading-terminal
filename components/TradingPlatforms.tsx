@@ -5,6 +5,12 @@ import { ChevronRight } from 'lucide-react';
 
 import { CONTAINER_CLASS } from '../config/layout';
 import { TRADING_PLATFORMS_DEVICES_SRC } from '../config/tradingPlatformSectionMedia';
+import { AboutValidatedImage } from './about/AboutValidatedImage';
+import { cn } from './ui/utils';
+import {
+  TRADING_INTRO_ABOUT_IMAGE_WRAPPER_CLASS,
+  TRADING_INTRO_IMG_CLASSES,
+} from './trading/TradingIntroVisualFigure';
 
 const FEATURES = [
   {
@@ -107,14 +113,17 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
               className="absolute right-0 top-1/2 z-0 h-[300px] w-[300px] -translate-y-1/2 bg-primary/10 blur-[120px]"
               aria-hidden
             />
-            <img
-              src={TRADING_PLATFORMS_DEVICES_SRC}
-              alt=""
-              aria-hidden
-              className="relative z-[1] w-full object-contain object-left xl:max-h-full xl:object-center"
-              width={1162}
-              height={600}
-            />
+            <div className="relative z-[1] w-full" aria-hidden>
+              <AboutValidatedImage
+                src={TRADING_PLATFORMS_DEVICES_SRC}
+                alt=""
+                className={cn('w-full xl:max-h-full', TRADING_INTRO_ABOUT_IMAGE_WRAPPER_CLASS)}
+                imgClassName={cn(
+                  'w-full object-left xl:object-center xl:max-h-full',
+                  TRADING_INTRO_IMG_CLASSES,
+                )}
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
-import { Fragment } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback } from 'react';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Language } from '../App';
 import { translations } from '../translations';
@@ -7,6 +7,10 @@ import { getArticleBySlug, NEWS_ARTICLES } from '../data/newsArticles';
 import { CONTAINER_CLASS } from '../config/layout';
 import { cn } from '../components/ui/utils';
 import { Breadcrumb } from './Breadcrumb';
+import {
+  clearPulseArticleExpectBack,
+  peekPulseArticleExpectBack,
+} from '../utils/pulseArticleBack';
 
 /** Same fractalNoise SVG as `.hero-banner-grain` (hitech-hero / Hero backups) */
 const HERO_GRAIN_DATA_URL =
@@ -56,6 +60,7 @@ function RelatedCard({ slug, image, title }: { slug: string; image: string; titl
   return (
     <Link
       to={`/news/${slug}`}
+      state={{ pulseArticleBack: true }}
       className="group flex gap-3 rounded-xl border border-black/[0.04] bg-white/60 p-2.5 no-underline shadow-none transition-all duration-200 hover:border-primary/15 hover:bg-white/80 hover:shadow-sm"
     >
       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
@@ -117,6 +122,23 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
 
   const related = NEWS_ARTICLES.filter((a) => a.slug !== article?.slug).slice(0, 4);
 
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleMobileArticleBack = useCallback(() => {
+    const fromAssign = peekPulseArticleExpectBack();
+    const fromLink = (location.state as { pulseArticleBack?: boolean } | null)?.pulseArticleBack === true;
+    const histLen = globalThis.window?.history.length ?? 0;
+
+    if ((fromAssign || fromLink) && histLen > 1) {
+      if (fromAssign) clearPulseArticleExpectBack();
+      navigate(-1);
+      return;
+    }
+    if (fromAssign) clearPulseArticleExpectBack();
+    navigate('/news');
+  }, [navigate, location.state]);
+
   const articleBodyTypography =
     'max-w-none text-[16px] leading-[1.75] text-[#1f2933]/80 [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 [&_a]:hover:underline';
 
@@ -176,6 +198,21 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
           </div>
         </div>
       </header>
+
+      <div className={`${CONTAINER_CLASS} md:hidden border-b border-black/[0.06] bg-gray-50 py-3`}>
+        <button
+          type="button"
+          onClick={handleMobileArticleBack}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-[13px] font-medium leading-none',
+            'text-muted-foreground tracking-tight transition-colors hover:text-foreground/80',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-50',
+          )}
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
+          {t.mobileBack}
+        </button>
+      </div>
 
       <div className={`${CONTAINER_CLASS} pt-12 pb-24`}>
   

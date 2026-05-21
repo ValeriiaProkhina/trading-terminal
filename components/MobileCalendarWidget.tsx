@@ -174,6 +174,7 @@ export function MobileCalendarWidget({
             inset-0
             z-10
             flex
+            py-4
             items-center
             justify-center
             bg-[var(--bg-surface)]
