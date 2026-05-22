@@ -7018,7 +7018,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               />
             )}
 
-            {/* Settings Tab — language + security (credentials) */}
+      
             {profileTab === 'settings' &&
               (profileSection === 'language' || profileSection === null) && (
                 <div className="flex flex-col gap-6">
@@ -7048,7 +7048,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     >
                       {t.profile?.settingsSecurity ?? 'Security'}
                     </h2>
-                    <div className="flex flex-col gap-1.5">
+                    <div className="tt-profile-security-card flex flex-col gap-1.5">
                       <div className="tt-profile-menu-item-row">
                         <button
                           type="button"

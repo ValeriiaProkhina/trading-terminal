@@ -357,7 +357,8 @@
 
   .tt-profile-id-card,
   .tt-profile-address-verification-card,
-  .tt-profile-language-card {
+  .tt-profile-language-card,
+  .tt-profile-security-card {
     transition:
       background-color 160ms ease,
       border-color 160ms ease,
@@ -371,7 +372,8 @@
 
   .dark .tt-profile-id-card,
   .dark .tt-profile-address-verification-card,
-  .dark .tt-profile-language-card {
+  .dark .tt-profile-language-card,
+  .dark .tt-profile-security-card {
     background-color: color-mix(in srgb, var(--bg-elevated) 22%, var(--bg-base));
     border-color: color-mix(in srgb, var(--border-subtle) 92%, rgba(255, 255, 255, 0.06));
     box-shadow: none;
@@ -835,7 +837,7 @@
 
 
 .tt-profile-edit-section {
-    @apply p-4 relative;
+    @apply py-4 px-1 relative;
   }
 
 
@@ -935,7 +937,7 @@
   
   
   .tt-profile-edit-form-header {
-    @apply flex items-center justify-between mb-2;
+    @apply hidden flex items-center justify-between mb-2;
   }
   
   .tt-profile-edit-form-title {
@@ -1794,8 +1796,60 @@
   }
 
 
-  .tt-profile-language-card {
+  .tt-profile-language-card,
+  .tt-profile-security-card {
     @apply rounded-xl p-4 relative z-0;
+  }
+
+  /**
+   * Settings → Security: menu rows live inside the card shell (no extra row gutter).
+   */
+  .tt-profile-security-card .tt-profile-menu-item-row {
+    @apply px-0;
+  }
+
+  /**
+   * Expanded credentials form sits inside `.tt-profile-security-card` — no nested card chrome
+   * (keeps inputs, submit, animation, and field focus styles unchanged).
+   */
+  .tt-profile-security-card .tt-profile-edit-section {
+    border-width: 0;
+    border-top-width: 1px;
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--border-subtle) 88%, rgb(15 23 42 / 0.06));
+    border-radius: 0;
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .dark .tt-profile-security-card .tt-profile-edit-section {
+    border-top-color: color-mix(in srgb, var(--border-subtle) 90%, rgba(255, 255, 255, 0.08));
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .tt-profile-security-card .tt-profile-edit-section:hover,
+  .dark .tt-profile-security-card .tt-profile-edit-section:hover {
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--border-subtle) 88%, rgb(15 23 42 / 0.06));
+    box-shadow: none;
+  }
+
+  .dark .tt-profile-security-card .tt-profile-edit-section:hover {
+    border-top-color: color-mix(in srgb, var(--border-subtle) 90%, rgba(255, 255, 255, 0.08));
+  }
+
+  .tt-profile-security-card .tt-profile-edit-section:has(.tt-profile-edit-field:focus),
+  .dark .tt-profile-security-card .tt-profile-edit-section:has(.tt-profile-edit-field:focus) {
+    background-color: transparent;
+    border-top-color: color-mix(in srgb, var(--border-strong) 22%, var(--border-subtle));
+    box-shadow: none;
+  }
+
+  .dark .tt-profile-security-card .tt-profile-edit-section:has(.tt-profile-edit-field:focus) {
+    border-top-color: color-mix(in srgb, var(--border-strong) 28%, var(--border-subtle));
   }
   .tt-profile-language-header {
     @apply flex items-center gap-2.5 mb-3;

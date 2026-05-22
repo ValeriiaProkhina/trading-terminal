@@ -1134,8 +1134,14 @@
       position: sticky;
       bottom: 0;
       z-index: 2;
+      box-sizing: border-box;
+      width: calc(100% + 1.5rem);
+      margin-left: -0.75rem;
+      margin-right: -0.75rem;
       margin-top: 0.625rem;
       padding-top: 0.625rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
       padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid rgb(0 0 0 / 0.08);
       background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
@@ -1162,12 +1168,7 @@
   }
 }
 
-/**
- * STEP P6 — Deposit wallet rows (dark only): unlayered SOT so these win over @layer components above.
- * STEP P8 — visual convergence vs category language (calmer tier).
- * STEP P10 — depth-tier: subtle tonal slab + restrained ambient lift (not category cloning).
- * Uses --tt-hover-bg and --tt-press-scale from `.dark` in trading-terminal.css.
- */
+
 .dark {
   .tt-deposit-method-groups .tt-deposit-wallet-row--idle {
     position: relative;
