@@ -8229,9 +8229,29 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   <TerminalSidebarRailTooltip label={t.sidebarRail?.trade ?? 'Trade'}>
   <button
     type="button"
-    onClick={() => { setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(false); requestCloseDesktopProfilePanel(); }}
+    onClick={() => {
+      setShowNotificationsPanel(false);
+      setShowFloatingChatPanel(false);
+      requestCloseDesktopProfilePanel();
+
+      const inTradeView =
+        !showPortfolioPanel &&
+        !showCreditConditionsPanel &&
+        !showReferralPanel;
+
+      if (!inTradeView) {
+        setShowPortfolioPanel(false);
+        setShowCreditConditionsPanel(false);
+        setShowReferralPanel(false);
+        setIsSidebarCollapsed(false);
+        return;
+      }
+      setIsSidebarCollapsed((c) => !c);
+    }}
     className={`group p-2.5 rounded-lg transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
-      !showPortfolioPanel
+      !showPortfolioPanel &&
+      !showCreditConditionsPanel &&
+      !showReferralPanel
         ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
         : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
     }`}
@@ -8532,24 +8552,38 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
             isSidebarCollapsed ? 'w-0' : 'w-[min(560px,42vw)]'
           }`}
         >
-          <button
-            type="button"
-            onClick={() => setIsSidebarCollapsed((p) => !p)}
-            className={`tt-sidebar-toggle ${
-              isSidebarCollapsed
-                ? 'tt-sidebar-toggle--collapsed'
-                : 'tt-sidebar-toggle--expanded'
-            }`}
-            title={isSidebarCollapsed ? (t.expand || 'Expand') : (t.collapse || 'Collapse')}
-          >
-            <div className="tt-sidebar-toggle-icon-wrap">
-              {isSidebarCollapsed ? (
-                <ChevronRight className="tt-sidebar-toggle-icon tt-sidebar-toggle-icon--collapsed" />
-              ) : (
-                <ChevronLeft className="tt-sidebar-toggle-icon" />
-              )}
-            </div>
-          </button>
+          <TooltipProvider delayDuration={0} skipDelayDuration={0}>
+            <TerminalSidebarRailTooltip
+              label={
+                isSidebarCollapsed
+                  ? (t.sidebarRail?.showWatchlist ?? 'Show watchlist')
+                  : (t.sidebarRail?.hideWatchlist ?? 'Hide watchlist')
+              }
+            >
+              <button
+                type="button"
+                onClick={() => setIsSidebarCollapsed((p) => !p)}
+                className={`tt-sidebar-toggle ${
+                  isSidebarCollapsed
+                    ? 'tt-sidebar-toggle--collapsed'
+                    : 'tt-sidebar-toggle--expanded'
+                }`}
+                aria-label={
+                  isSidebarCollapsed
+                    ? (t.sidebarRail?.showWatchlist ?? 'Show watchlist')
+                    : (t.sidebarRail?.hideWatchlist ?? 'Hide watchlist')
+                }
+              >
+                <div className="tt-sidebar-toggle-icon-wrap">
+                  {isSidebarCollapsed ? (
+                    <ChevronRight className="tt-sidebar-toggle-icon tt-sidebar-toggle-icon--collapsed" />
+                  ) : (
+                    <ChevronLeft className="tt-sidebar-toggle-icon" />
+                  )}
+                </div>
+              </button>
+            </TerminalSidebarRailTooltip>
+          </TooltipProvider>
 
           {/* Inner content — fade + slide when expanding/collapsing (aligned with panel timing) */}
           <div

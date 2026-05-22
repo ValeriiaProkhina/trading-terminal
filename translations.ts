@@ -892,6 +892,8 @@ export const translations = {
         close: 'Close',
         trade: 'Trade',
         portfolio: 'Portfolio',
+        hideWatchlist: 'Hide watchlist',
+        showWatchlist: 'Show watchlist',
       },
       mobileHomeInsights: {
         tabNews: 'News',
@@ -2535,6 +2537,8 @@ export const translations = {
         close: 'Закрыть',
         trade: 'Торговля',
         portfolio: 'Портфель',
+        hideWatchlist: 'Скрыть список',
+        showWatchlist: 'Показать список',
       },
       mobileHomeInsights: {
         tabNews: 'Новости',
@@ -4170,6 +4174,8 @@ export const translations = {
         close: 'Cerrar',
         trade: 'Operar',
         portfolio: 'Portafolio',
+        hideWatchlist: 'Ocultar lista',
+        showWatchlist: 'Mostrar lista',
       },
       mobileHomeInsights: {
         tabNews: 'Noticias',
@@ -5805,6 +5811,8 @@ export const translations = {
         close: 'Zamknij',
         trade: 'Handel',
         portfolio: 'Portfel',
+        hideWatchlist: 'Ukryj listę',
+        showWatchlist: 'Pokaż listę',
       },
       mobileHomeInsights: {
         tabNews: 'Aktualności',
