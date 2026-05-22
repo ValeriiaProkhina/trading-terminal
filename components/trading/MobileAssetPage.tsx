@@ -12,12 +12,14 @@ import {
 import { ReceiptText } from '../icons/ReceiptText';
 import { toast } from 'sonner';
 import { useMobileAccountSummary } from '../../hooks/useMobileAccountSummary';
+import { useOrders } from '../../hooks/trading/useOrders';
 import { useTradingContext } from '../../contexts/TradingContext';
 import { downloadTradesStatisticsPdf } from '../../utils/downloadTradesStatisticsPdf';
 import { InstrumentLogo } from './InstrumentLogo';
 import { MobileBalanceSummaryCard } from '../MobileBalanceSummaryCard';
 import { DepositPanel } from './DepositPanel';
 import { Language } from '../../App';
+import { getServerUrl } from '../../config';
 import { translations } from '../../translations';
 
 interface MobileAssetPageProps {
@@ -39,6 +41,16 @@ interface ActivityRowModel {
   symbol?: string;
   category?: string;
   icon: ActivityIconKind;
+}
+
+interface FundOperation {
+  id: number | string;
+  amount: number | string;
+  currency?: string;
+  kind: 'deposit' | 'withdrawal';
+  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled';
+  created_at?: string;
+  admin_notes?: string;
 }
 
 function ActivityRowLeadingIcon({ row }: Readonly<{ row: ActivityRowModel }>) {
@@ -66,7 +78,12 @@ function ActivityRowLeadingIcon({ row }: Readonly<{ row: ActivityRowModel }>) {
   );
 }
 
-export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: Readonly<MobileAssetPageProps>) {
+export function MobileAssetPage({
+  language,
+  user,
+  onClose: _onClose,
+  onTrade,
+}: Readonly<MobileAssetPageProps>) {
   const t = translations[language]?.trading || translations['en'].trading;
   const { netPL, netPLPct, openCount, hasOpenPositions, plPositive, fmt, fmtPct } = useMobileAccountSummary();
   const {
@@ -78,12 +95,15 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
     creditEnabled,
     creditAmount,
   } = useTradingContext();
+  const { loadClosedOrders } = useOrders();
 
   const [showDeposit, setShowDeposit] = useState(false);
   const [utilityPanelOpen, setUtilityPanelOpen] = useState(false);
   const [statementPanelOpen, setStatementPanelOpen] = useState(false);
   const [fundHistoryPanelOpen, setFundHistoryPanelOpen] = useState(false);
   const [statementDownloading, setStatementDownloading] = useState(false);
+  const [fundOperations, setFundOperations] = useState<FundOperation[]>([]);
+  const [fundOperationsLoading, setFundOperationsLoading] = useState(true);
 
   const utilityTriggerRef = useRef<HTMLButtonElement>(null);
   const utilityWasOpenRef = useRef(false);
@@ -195,7 +215,38 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
     };
   }, [fundHistoryPanelOpen, closeFundHistoryPanel]);
 
-  const activityRows = useMemo(() => {
+  useEffect(() => {
+    if (!token) {
+      setFundOperationsLoading(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${getServerUrl()}/api/fund-operations`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { operations?: FundOperation[] };
+        if (!cancelled) setFundOperations(data.operations ?? []);
+      } catch {
+        /* silent */
+      } finally {
+        if (!cancelled) setFundOperationsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  useEffect(() => {
+    if (closedOrders.length > 0) return;
+    void loadClosedOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadClosedOrders is recreated each render in useOrders
+  }, [closedOrders.length]);
+
+  const { rows: activityRows, hasRealActivity } = useMemo(() => {
     const tr = translations[language]?.trading || translations['en'].trading;
     const locale =
       language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-GB';
@@ -218,10 +269,11 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
     const userRec = user as Record<string, unknown> | null | undefined;
 
     for (const o of closedOrders) {
-      const iso = o.closed_at as string | undefined;
+      const iso = (o.closed_at ?? o.closedAt) as string | undefined;
       const ts = iso ? Date.parse(iso) : NaN;
       const tss = Number.isFinite(ts) ? ts : 0;
-      const pl = o.pl != null ? Number(o.pl) : 0;
+      const plRaw = o.pl ?? o.profit_loss;
+      const pl = plRaw != null ? Number(plRaw) : 0;
       rows.push({
         id: `c-${o.id}`,
         ts: tss,
@@ -253,6 +305,33 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
       });
     }
 
+    for (const op of fundOperations) {
+      const isDeposit = op.kind === 'deposit';
+      const sign = isDeposit ? '+' : '-';
+      const statusLabel =
+        {
+          confirmed: tr.fundOpStatusConfirmed || 'Confirmed',
+          pending: tr.fundOpStatusPending || 'Pending',
+          rejected: tr.fundOpStatusRejected || 'Rejected',
+          cancelled: tr.fundOpStatusCancelled || 'Cancelled',
+        }[op.status] ?? op.status;
+
+      rows.push({
+        id: `op-${op.id}`,
+        ts: op.created_at ? Date.parse(op.created_at) : 0,
+        title:
+          (isDeposit
+            ? tr.fundHistoryDeposit || 'Deposit'
+            : tr.fundHistoryWithdrawal || 'Withdrawal') + ` · ${statusLabel}`,
+        meta: fmtTs(op.created_at),
+        right: `${sign}$${Number(op.amount).toFixed(2)}`,
+        rightClass: isDeposit
+          ? 'text-emerald-600 dark:text-emerald-400'
+          : 'text-red-600 dark:text-red-400',
+        icon: 'wallet',
+      });
+    }
+
     rows.sort((a, b) => {
       if (a.ts === 0 && b.ts === 0) return 0;
       if (a.ts === 0) return 1;
@@ -260,7 +339,8 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
       return b.ts - a.ts;
     });
 
-    const top = rows.slice(0, 24);
+    const hasRealActivity = rows.length > 0;
+    const top = rows;
     const tail: ActivityRowModel[] = [];
 
     if (creditEnabled && creditAmount != null && creditAmount > 0) {
@@ -288,11 +368,14 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
       });
     }
 
-    return [...top, ...tail];
-  }, [language, closedOrders, orders, instruments, creditEnabled, creditAmount, user]);
+    return { rows: [...top, ...tail], hasRealActivity };
+  }, [language, closedOrders, orders, instruments, creditEnabled, creditAmount, user, fundOperations]);
 
   const listBootstrapping =
-    (loadingClosedOrders || loadingOrders) && closedOrders.length === 0 && orders.length === 0;
+    (loadingClosedOrders || loadingOrders || fundOperationsLoading) &&
+    closedOrders.length === 0 &&
+    orders.length === 0 &&
+    fundOperations.length === 0;
 
   const handleStatementDownload = useCallback(async () => {
     const auth = localStorage.getItem('auth_token');
@@ -338,7 +421,7 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
             flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]
             border border-gray-200/80 dark:border-white/[0.08]
             bg-gray-100/80 dark:bg-white/[0.05]
-            text-gray-700 dark:text-white/70
+            text-gray-500 dark:text-white/70
             shadow-none
             transition-[background-color,color,transform] duration-150
             hover:bg-gray-200/90 dark:hover:bg-white/[0.08]
@@ -628,14 +711,14 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
               className="min-h-0 flex-1 overflow-y-auto tt-scrollbar-glass outline-none focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-2 focus-visible:ring-offset-base"
             >
               {(() => {
-                if (listBootstrapping && activityRows.length === 0) {
+                if (listBootstrapping && !hasRealActivity) {
                   return (
                     <p className="px-4 py-6 text-center text-sm text-gray-500 dark:text-white/45">
                       {t.fundHistoryLoading}
                     </p>
                   );
                 }
-                if (activityRows.length === 0) {
+                if (!hasRealActivity) {
                   return (
                     <div className="px-4 py-6 text-center">
                       <History className="mx-auto mb-2 h-8 w-8 text-gray-400 opacity-35 dark:text-white/25" aria-hidden />
@@ -651,35 +734,35 @@ export function MobileAssetPage({ language, user, onClose: _onClose, onTrade }: 
                 return (
                   <ul className="flex list-none flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
                   {activityRows.map((row) => (
-                    <li key={row.id}>
-                      <div
-                        className="flex gap-3 rounded-xl border px-3 py-2.5"
-                        style={{
-                          borderColor: 'var(--border-subtle)',
-                          backgroundColor: 'color-mix(in srgb, var(--bg-glass) 32%, transparent)',
-                        }}
-                      >
-                        <div className="mt-0.5 shrink-0">
-                          <ActivityRowLeadingIcon row={row} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[13px] font-medium leading-snug text-gray-900 dark:text-white">
-                            {row.title}
-                          </p>
-                          <p className="mt-0.5 text-[11px] leading-snug text-gray-500 dark:text-white/42">
-                            {row.meta}
-                          </p>
-                        </div>
-                        {row.right ? (
-                          <div
-                            className={`shrink-0 text-right text-[13px] font-semibold tabular-nums ${row.rightClass}`}
-                          >
-                            {row.right}
+                      <li key={row.id}>
+                        <div
+                          className="flex w-full cursor-default gap-3 rounded-xl border px-3 py-2.5 text-left"
+                          style={{
+                            borderColor: 'var(--border-subtle)',
+                            backgroundColor: 'color-mix(in srgb, var(--bg-glass) 32%, transparent)',
+                          }}
+                        >
+                          <div className="mt-0.5 shrink-0">
+                            <ActivityRowLeadingIcon row={row} />
                           </div>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[13px] font-medium leading-snug text-gray-900 dark:text-white">
+                              {row.title}
+                            </p>
+                            <p className="mt-0.5 text-[11px] leading-snug text-gray-500 dark:text-white/42">
+                              {row.meta}
+                            </p>
+                          </div>
+                          {row.right ? (
+                            <div
+                              className={`shrink-0 text-right text-[13px] font-semibold tabular-nums ${row.rightClass}`}
+                            >
+                              {row.right}
+                            </div>
+                          ) : null}
+                        </div>
+                      </li>
+                    ))}
                 </ul>
                 );
               })()}

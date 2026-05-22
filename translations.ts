@@ -1180,6 +1180,12 @@ export const translations = {
       fundHistoryEmptyHint:
         'Closed trades, open positions, and profile details you already have in the app appear here. No extra data is loaded for this screen.',
       fundHistoryLoading: 'Loading activity…',
+      fundHistoryDeposit: 'Deposit',
+      fundHistoryWithdrawal: 'Withdrawal',
+      fundOpStatusConfirmed: 'Confirmed',
+      fundOpStatusPending: 'Pending',
+      fundOpStatusRejected: 'Rejected',
+      fundOpStatusCancelled: 'Cancelled',
       assetUtilitySoonHint: 'Coming soon',
       accountStatementDescription:
         'Download a PDF statement with your recent trading activity and performance.',
@@ -2811,6 +2817,12 @@ export const translations = {
       fundHistoryEmptyHint:
         'Здесь отображаются закрытые и открытые сделки и данные профиля, уже загруженные в приложение. Отдельный запрос для экрана не выполняется.',
       fundHistoryLoading: 'Загрузка…',
+      fundHistoryDeposit: 'Депозит',
+      fundHistoryWithdrawal: 'Вывод',
+      fundOpStatusConfirmed: 'Подтверждён',
+      fundOpStatusPending: 'В ожидании',
+      fundOpStatusRejected: 'Отклонён',
+      fundOpStatusCancelled: 'Отменён',
       assetUtilitySoonHint: 'Скоро',
       accountStatementDescription:
         'Скачайте PDF-выписку с последней торговой активностью и результатами.',
@@ -4434,6 +4446,12 @@ export const translations = {
       fundHistoryEmptyHint:
         'Aquí aparecen operaciones cerradas y abiertas y datos del perfil que ya tienes en la app. Esta pantalla no carga datos adicionales.',
       fundHistoryLoading: 'Cargando actividad…',
+      fundHistoryDeposit: 'Depósito',
+      fundHistoryWithdrawal: 'Retiro',
+      fundOpStatusConfirmed: 'Confirmado',
+      fundOpStatusPending: 'Pendiente',
+      fundOpStatusRejected: 'Rechazado',
+      fundOpStatusCancelled: 'Cancelado',
       assetUtilitySoonHint: 'Próximamente',
       accountStatementDescription:
         'Descargue un PDF con su actividad y resultados de trading recientes.',
@@ -6057,6 +6075,12 @@ export const translations = {
       fundHistoryEmptyHint:
         'Tutaj widać zamknięte i otwarte pozycje oraz dane profilu już wczytane w aplikacji. Ten ekran nie pobiera dodatkowych danych.',
       fundHistoryLoading: 'Ładowanie aktywności…',
+      fundHistoryDeposit: 'Wpłata',
+      fundHistoryWithdrawal: 'Wypłata',
+      fundOpStatusConfirmed: 'Potwierdzona',
+      fundOpStatusPending: 'Oczekująca',
+      fundOpStatusRejected: 'Odrzucona',
+      fundOpStatusCancelled: 'Anulowana',
       assetUtilitySoonHint: 'Wkrótce',
       accountStatementDescription:
         'Pobierz zestawienie PDF z ostatnią aktywnością i wynikami tradingu.',

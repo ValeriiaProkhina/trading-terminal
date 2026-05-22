@@ -9503,7 +9503,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                       className="w-full h-full" 
                       style={{ minHeight: 0, flex: 1, width: '100%', height: '100%', position: 'relative' }}
                     />
-                    {/* Use built-in TV crosshair price label (custom label removed) */}
+            
                   </div>
                   {/* Spinner until TV widget ready */}
                   {!widgetReady && <ChartLoadingOverlay t={t} />}
@@ -9512,7 +9512,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
             </div>
           </ErrorBoundary>
 
-          {/* Mobile trade+chart: Buy + qty/summary in document flow (order panel hides duplicate blocks on narrow viewports). */}
+          {/* Mobile trade+chart */}
           {showMobileTradeChartHeader ? (
             <>
             {mobileTradePageInitialLoad ? (
@@ -10778,14 +10778,11 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
           document.body,
         )}
 
-      {/* Sell Panel - Right Side */}
       {showSellPanel && sellOrderId && (() => {
         const orderToSell = orders.find((o: any) => o.id === sellOrderId);
         if (!orderToSell) return null;
         const instrumentData = instruments.find(i => i.name === orderToSell.instrument_symbol);
         const isSellMarketClosed = !(instrumentData?.marketStatus?.isOpen ?? getMarketStatus(instrumentData?.category, instrumentData?.exchange ?? orderToSell.exchange).isOpen);
-        // Priority: order.current_price (orders_update ~2s, backend get_site_current_price)
-        // > instrumentData.sellPrice (tick vs bar jitter) > entry price
         const orderCurrentPrice = orderToSell.current_price != null ? parseFloat(String(orderToSell.current_price)) : NaN;
         const livePrice = instrumentData?.sellPrice != null && instrumentData.sellPrice !== '' && instrumentData.sellPrice !== '—'
           ? parseFloat(String(instrumentData.sellPrice)) : NaN;
@@ -10944,7 +10941,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
               </div>
             </div>
 
-            {/* Financial details — same row pattern as buy */}
+
             <div className="tt-order-panel-section-space">
               <div className="tt-order-panel-fin-row">
                 <span className="tt-order-panel-fin-label">{t.value}</span>

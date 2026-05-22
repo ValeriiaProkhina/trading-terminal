@@ -62,25 +62,17 @@ function resolveVerificationState(
   return 'none';
 }
 
-// ---------------------------------------------------------------------------
-// Props
-// ---------------------------------------------------------------------------
-
 interface MobileHomeOnboardingCardProps {
   user?: unknown;
   onUploadId: () => void;
   language?: Language;
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 export function MobileHomeOnboardingCard({
   user,
   onUploadId,
   language = 'en',
-}: MobileHomeOnboardingCardProps) {
+}: Readonly<MobileHomeOnboardingCardProps>) {
   const { balance, orders } = useTradingContext();
 
   const t =
@@ -95,9 +87,6 @@ export function MobileHomeOnboardingCard({
 
   const verState = resolveVerificationState(u);
 
-  // -------------------------------------------------------------------------
-  // Steps
-  // -------------------------------------------------------------------------
 
   const steps = [
     {
@@ -136,7 +125,7 @@ export function MobileHomeOnboardingCard({
   ];
 
   const doneCount = steps.filter((s) => s.done).length;
-  /** Fraction of the inter-icon track (center → center) filled; scales with viewport width. */
+
   const connectorFillPct = (doneCount / steps.length) * 100;
 
   const allDone = steps.every((s) => s.done);
@@ -145,9 +134,6 @@ export function MobileHomeOnboardingCard({
     return null;
   }
 
-  // -------------------------------------------------------------------------
-  // Content
-  // -------------------------------------------------------------------------
 
   const content = (() => {
     switch (verState) {
@@ -206,15 +192,9 @@ export function MobileHomeOnboardingCard({
     }
   })();
 
-  // -------------------------------------------------------------------------
-  // Render
-  // -------------------------------------------------------------------------
 
   return (
     <div className="tt-mobile-home-onboarding-card">
-      {/* ------------------------------------------------------------------ */}
-      {/* Header */}
-      {/* ------------------------------------------------------------------ */}
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -228,11 +208,9 @@ export function MobileHomeOnboardingCard({
         </div>
 
         <div className="shrink-0 flex flex-col items-end gap-2">
-          {/* Status badge */}
 
           {content.badge}
 
-          {/* Action */}
 
           {content.action && (
             <button
@@ -248,9 +226,6 @@ export function MobileHomeOnboardingCard({
         </div>
       </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Progress */}
-      {/* ------------------------------------------------------------------ */}
 
       <div className="tt-mobile-home-onboarding-progress-wrap mt-5">
         <div className="tt-mobile-home-onboarding-progress grid grid-cols-4">
@@ -263,7 +238,7 @@ export function MobileHomeOnboardingCard({
                 key={step.key}
                 className="tt-mobile-home-onboarding-step relative flex min-w-0 flex-col items-center"
               >
-                {/* Connector — from right edge of this icon to left edge of next icon */}
+           
                 {index < steps.length - 1 && (
                   <div
                     className="
@@ -293,7 +268,7 @@ export function MobileHomeOnboardingCard({
                   </div>
                 )}
 
-                {/* Icon */}
+    
                 <div
                   className={`
                     relative
@@ -340,7 +315,7 @@ export function MobileHomeOnboardingCard({
                   )}
                 </div>
 
-                {/* Label — 2-line wrap + stable min-height (see .tt-mobile-home-onboarding-step-label) */}
+               
                 <span
                   className={[
                     'tt-mobile-home-onboarding-step-label',
