@@ -25,6 +25,7 @@ import { translations, TradingTranslations } from '../translations';
 import { getServerUrl } from '../config';
 import { downloadTradesStatisticsPdf } from '../utils/downloadTradesStatisticsPdf';
 import { FAQ_NAV_ENABLED } from '../config/siteFeatures';
+import { getApiErrorMessage } from '../utils/parseApiError';
 import { cn } from './ui/utils';
 import { useTradingViewWidget } from './trading/useTradingViewWidget';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -1351,21 +1352,31 @@ function ReferralCard({
   );
 }
 
-/** UI-only statuses for `/me.address_verification_status` (backend not wired yet). */
 type AddressVerificationUiStatus = 'empty' | 'pending' | 'approved' | 'rejected';
 
-/** Address verification mock card — Verification Center supplement (same shell as ID card; non-blocking UX). */
+type AddressVerificationUserSlice = {
+  address_verified_at?: string | null;
+  address_verification_notes?: string | null;
+};
+
 function ProfileAddressVerificationCard({
   status,
+  user,
   t,
+  language = 'en',
+  onGoToAddressForm,
 }: {
   status: AddressVerificationUiStatus;
+  user?: AddressVerificationUserSlice | null;
   t: TradingTranslations;
+  language?: string;
+  onGoToAddressForm?: () => void;
 }) {
   const isEmpty = status === 'empty';
   const isPending = status === 'pending';
   const isApproved = status === 'approved';
   const isRejected = status === 'rejected';
+  const rejectionNotes = user?.address_verification_notes?.trim();
 
   const statusClass = isApproved
     ? 'tt-profile-id-status--approved'
@@ -1375,14 +1386,8 @@ function ProfileAddressVerificationCard({
         ? 'tt-profile-id-status--pending'
         : 'tt-profile-id-status--action';
 
-  const mockCtaNeutral =
-    'mt-3 w-full select-none rounded-xl border border-black/[0.08] px-4 py-2.5 text-[13px] font-semibold tracking-[-0.01em] ' +
-    'text-gray-900 transition-colors duration-200 dark:border-white/[0.1] dark:text-gray-100 ' +
-    'bg-white/[0.45] dark:bg-white/[0.04] pointer-events-none opacity-95';
-  const mockCtaRejected =
-    'mt-3 w-full select-none rounded-xl border border-red-300/65 px-4 py-2.5 text-[13px] font-semibold tracking-[-0.01em] ' +
-    'text-red-700 transition-colors duration-200 dark:border-red-500/40 dark:text-red-300/95 ' +
-    'bg-red-500/[0.06] dark:bg-red-500/[0.1] pointer-events-none opacity-95';
+  const addAddressCtaLabel = t.addressVerificationAddAddressCta || 'Add address';
+  const editAddressCtaLabel = t.addressVerificationUploadAgainCta || 'Edit address';
 
   return (
     <div className={cn('tt-profile-id-card', 'tt-profile-address-verification-card')}>
@@ -1403,12 +1408,32 @@ function ProfileAddressVerificationCard({
               `❌ ${t.addressVerificationRejectedStatus || 'Declined'}`
             )}
           </p>
+          {isApproved &&
+          user?.address_verified_at &&
+          !Number.isNaN(new Date(user.address_verified_at).getTime()) ? (
+            <p className="tt-profile-id-copy">
+              {t.addressVerifiedAt || 'Verified'}:{' '}
+              {new Date(user.address_verified_at).toLocaleDateString(
+                language === 'ru'
+                  ? 'ru-RU'
+                  : language === 'es'
+                    ? 'es-ES'
+                    : language === 'pl'
+                      ? 'pl-PL'
+                      : 'en-US',
+              )}
+            </p>
+          ) : null}
         </div>
       </div>
 
       {isEmpty ? (
-        <button type="button" className={mockCtaNeutral} tabIndex={-1} aria-disabled>
-          {t.addressVerificationAddAddressCta || 'Add address'}
+        <button
+          type="button"
+          className="btn-base tt-profile-address-cta tt-profile-address-cta--neutral"
+          onClick={onGoToAddressForm}
+        >
+          {addAddressCtaLabel}
         </button>
       ) : null}
       {isPending ? (
@@ -1416,9 +1441,17 @@ function ProfileAddressVerificationCard({
       ) : null}
       {isRejected ? (
         <>
-          <p className="tt-profile-id-copy">{t.addressVerificationRejectedHint}</p>
-          <button type="button" className={mockCtaRejected} tabIndex={-1} aria-disabled>
-            {t.addressVerificationUploadAgainCta || 'Upload again'}
+          {rejectionNotes ? (
+            <p className="tt-profile-id-copy">{rejectionNotes}</p>
+          ) : (
+            <p className="tt-profile-id-copy">{t.addressVerificationRejectedHint}</p>
+          )}
+          <button
+            type="button"
+            className="btn-base tt-profile-address-cta tt-profile-address-cta--rejected"
+            onClick={onGoToAddressForm}
+          >
+            {editAddressCtaLabel}
           </button>
         </>
       ) : null}
@@ -1433,6 +1466,54 @@ type ReferralProgramUserSlice = {
   referral_earnings?: number;
 };
 
+type PersonalInfoUserSlice = {
+  phone?: string | null;
+  city?: string | null;
+  country?: string | null;
+  citizenship?: string | null;
+  street?: string | null;
+  building?: string | null;
+  apartment?: string | null;
+};
+
+
+function isProfilePhoneValid(raw: string): boolean {
+  const value = raw.trim();
+  if (value === '') return true;
+  if (value.length > 20) return false;
+  if (!/^[\d\s+()-]*$/.test(value)) return false;
+  const digitCount = (value.match(/\d/g) ?? []).length;
+  return digitCount >= 6 && digitCount <= 20;
+}
+
+function isProfileUsernameValid(raw: string): boolean {
+  const value = raw.trim();
+  if (value.length < 2 || value.length > 32) return false;
+  return /^[a-zA-Z0-9_.-]+$/.test(value);
+}
+
+function isProfileEmailValid(raw: string): boolean {
+  const value = raw.trim();
+  if (value === '' || value.length > 254 || /\s/.test(value)) return false;
+  if ((value.match(/@/g) ?? []).length !== 1) return false;
+  const [local, domain] = value.split('@');
+  if (!local || !domain || !domain.includes('.')) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function isWrongCurrentPasswordApiMessage(message: string): boolean {
+  const err = message.toLowerCase();
+  return (
+    err.includes('current') ||
+    err.includes('incorrect') ||
+    err.includes('wrong') ||
+    err.includes('invalid') ||
+    err.includes('неверн') ||
+    err.includes('неправильн') ||
+    err.includes('текущ')
+  );
+}
+
 function isReferralProgramActive(
   effectiveUser?: ReferralProgramUserSlice | null,
 ): boolean {
@@ -1443,7 +1524,7 @@ function isReferralProgramActive(
   );
 }
 
-/** Referral promo card or “program unavailable” state (profile Referral + Terms panels). */
+
 function ReferralProgramPanelCard({
   effectiveUser,
   t,
@@ -1473,7 +1554,6 @@ function ReferralProgramPanelCard({
   );
 }
 
-/** Unified referral body: active card + stats, or unavailable placeholder (never empty). */
 function ReferralProgramSectionBody({
   effectiveUser,
   t,
@@ -1520,7 +1600,6 @@ function ReferralProgramStatsGrid({
   );
 }
 
-/** Theme: full card (Settings) or compact rail switch (`sidebarRail`, matches former tt-theme-switch block). */
 function ThemeToggleCard({
   isDarkMode,
   onToggle,
@@ -1558,7 +1637,7 @@ function ThemeToggleCard({
     <div className="tt-profile-card tt-profile-card--theme">
       <div className="tt-profile-card-theme-row flex min-h-[48px] items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          {/* Accent: settings / display — existing `--accent-blue` well (calm, not decorative). */}
+        
           <div className="tt-profile-info-card-icon-wrap tt-profile-info-card-icon-wrap--accent-blue shrink-0">
             {isDarkMode ? (
               <Moon className="tt-profile-info-card-icon--accent-blue" aria-hidden />
@@ -1669,7 +1748,6 @@ function ChartLoadingOverlay({ t }: { t: TradingTranslations }) {
   );
 }
 
-/** Profile avatar photo only: local fade-in on each mount / src change (avoids flash when parent avatarLoaded is still true). */
 function ProfileAvatarImage({
   src,
   onDecoded,
@@ -1705,7 +1783,6 @@ function ProfileAvatarImage({
   );
 }
 
-/** Corner pill on icon buttons — same look as main header Bell (parent must be `relative`). */
 function UnreadCornerBadge({
   count,
   kind,
@@ -1729,7 +1806,7 @@ function UnreadCornerBadge({
   );
 }
 
-/** Menu → profile panel tab (sidebar list above icon tabs). */
+
 type ProfileMenuItem = {
   id: string;
   label: string;
@@ -1851,7 +1928,7 @@ function getProfileInnerTitle(
   return p?.profileOverviewTitle ?? 'Profile';
 }
 
-/** Support submenu: navigation rows only (section title lives in profile header `currentTitle`). */
+
 function ProfileSupportMenuHub({
   t,
   onLiveChat,
@@ -2434,6 +2511,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [personalPhone, setPersonalPhone] = useState('');
   const [personalCity, setPersonalCity] = useState('');
   const [personalCountry, setPersonalCountry] = useState('');
+  const [personalStreet, setPersonalStreet] = useState('');
+  const [personalBuilding, setPersonalBuilding] = useState('');
+  const [personalApartment, setPersonalApartment] = useState('');
   const [personalCitizenship, setPersonalCitizenship] = useState('');
   const [personalSaving, setPersonalSaving] = useState(false);
   const [showNotificationsPanel, setShowNotificationsPanel] = useState(false);
@@ -2521,12 +2601,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   useEffect(() => {
     if (effectiveUser) {
-      setEditUsername(effectiveUser.username ?? '');
-      setEditEmail(effectiveUser.email ?? '');
-      setPersonalPhone(effectiveUser.phone ?? '');
-      setPersonalCity(effectiveUser.city ?? '');
-      setPersonalCountry(effectiveUser.country ?? '');
-      setPersonalCitizenship(effectiveUser.citizenship ?? '');
+      const u = effectiveUser as PersonalInfoUserSlice & {
+        id?: number | string;
+        username?: string;
+        email?: string;
+      };
+      setEditUsername(u.username ?? '');
+      setEditEmail(u.email ?? '');
+      setPersonalPhone(u.phone ?? '');
+      setPersonalCity(u.city ?? '');
+      setPersonalCountry(u.country ?? '');
+      setPersonalStreet(u.street ?? '');
+      setPersonalBuilding(u.building ?? '');
+      setPersonalApartment(u.apartment ?? '');
+      setPersonalCitizenship(u.citizenship ?? '');
     }
   }, [effectiveUser?.id, effectiveUser?.username, effectiveUser?.email]);
 
@@ -4236,6 +4324,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     if (!isTerminalMobileViewport) forceRepaint();
   }, [isTerminalMobileViewport]);
 
+  const openPersonalAddressForm = useCallback(() => {
+    setDesktopProfilePanelClosing(false);
+    setShowDesktopPanel(true);
+    setProfileTab('profile');
+    setProfileSection('account');
+    setIsMenuView(false);
+    if (!isTerminalMobileViewport) forceRepaint();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document
+          .querySelector('.tt-profile-personal-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+  }, [isTerminalMobileViewport]);
+
   const dismissVerificationBannerMobileClick = useCallback((e: MouseEvent<HTMLSpanElement>) => {
     e.stopPropagation();
     setShowBanner(false);
@@ -5874,12 +5978,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         return;
       }
     }
+    if (mode === 'email') {
+      if (!isProfileUsernameValid(editUsername)) {
+        toast.error(t.profile?.invalidUsername || 'Please enter a valid username');
+        return;
+      }
+      if (!isProfileEmailValid(editEmail)) {
+        toast.error(t.profile?.invalidEmail || 'Please enter a valid email');
+        return;
+      }
+    }
+    const trimmedUsername = editUsername.trim();
+    const trimmedEmail = editEmail.trim();
     setProfileSaving(true);
     try {
       const serverUrl = getServerUrl();
       const body: Record<string, string> = {
-        username: editUsername.trim(),
-        email: editEmail.trim(),
+        username: trimmedUsername,
+        email: trimmedEmail,
       };
       if (mode === 'password') {
         body.current_password = editCurrentPassword;
@@ -5906,7 +6022,20 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           localStorage.setItem('user', JSON.stringify(data));
         } catch (_) {}
       } else {
-        toast.error(data.error || t.profile?.profileError || 'Failed to update profile');
+        const apiMessage = getApiErrorMessage(
+          data as { error?: string; errmsg?: string; detail?: unknown },
+          '',
+        );
+        const fallback = t.profile?.profileError || 'Failed to update profile';
+        if (mode === 'password' && apiMessage) {
+          if (isWrongCurrentPasswordApiMessage(apiMessage)) {
+            toast.error(t.profile?.wrongCurrentPassword || 'Incorrect current password');
+          } else {
+            toast.error(apiMessage || fallback);
+          }
+        } else {
+          toast.error(apiMessage || fallback);
+        }
       }
     } catch {
       toast.error(t.profile?.profileError || 'Failed to update profile');
@@ -5917,13 +6046,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
   const profileContent = (
     <div className="tt-profile-panel">
-          {/* Header with modern gradient */}
+
           <div className="tt-profile-header">
-            {/* Mobile (≤768px): menu = spacer | identity | close; inner = back | chat + close */}
             <div className="relative z-10 flex w-full items-center justify-between gap-2 md:hidden">
               {isMenuView ? (
                 <div className="flex min-h-[44px] w-full items-center gap-2">
-                  {/* LEFT: avatar + identity */}
+  
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <div className="tt-profile-avatar shrink-0">
                       {effectiveUser?.avatar_url ? (
@@ -5947,7 +6075,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </p>
                     </div>
                   </div>
-                  {/* RIGHT: chat + close */}
+
                   <div className="flex shrink-0 items-center gap-1">
                     {showProfileHeaderChatShortcut && (
                       <button
@@ -6031,7 +6159,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
               )}
             </div>
 
-            {/* Desktop (≥768px): identity + actions (menu) or back + dynamic title (inner) + actions */}
             <div className="relative z-10 hidden w-full items-center justify-between gap-2 md:flex">
               {isMenuView ? (
                 <>
@@ -6131,7 +6258,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             </div>
           </div>
 
-          {/* Menu stack: sidebar menu OR detail content + Back */}
           {isMenuView ? (
           <div className="tt-profile-panel-content tt-scrollbar-glass">
           <ProfilePanelTabs
@@ -6161,10 +6287,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           </div>
           ) : (
           <div className="tt-panel-content">
-            {/* Profile Tab */}
             {profileTab === 'profile' && !effectiveUser && (
               <div className="min-w-0">
-                {/* Loading */}
                 <div className="tt-empty-state">
                   <p className="tt-empty-text">
                     {t.loadingProfile || 'Loading profile...'}
@@ -6195,13 +6319,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
             )}
             {profileTab === 'profile' && effectiveUser && (
               <div className="tt-panel-stack">
-                {/* User Avatar Card — always mounted on Profile tab to avoid img remount when switching profileSection */}
+               
                 <div className="tt-profile-card">
                   <div className="tt-profile-card-inner">
 
                     <div className="flex items-center gap-3">
-
-                      {/* Avatar */}
                       <div
                         className={cn(
                           'tt-avatar-wrapper group',
@@ -6684,7 +6806,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                     </div>
                   )}
                 </div>
-                <ProfileAddressVerificationCard status={addressVerificationStatus} t={t} />
+                <ProfileAddressVerificationCard
+                  status={addressVerificationStatus}
+                  user={effectiveUser}
+                  t={t}
+                  language={language}
+                  onGoToAddressForm={openPersonalAddressForm}
+                />
                   </>
                   );
                 })()}
@@ -6721,6 +6849,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                         value={personalPhone}
                         onChange={(e) => setPersonalPhone(e.target.value)}
                         placeholder="+1 234 567 890"
+                        autoComplete="tel"
+                        inputMode="tel"
                         className="tt-profile-personal-input"
                       />
                     </div>
@@ -6758,10 +6888,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </label>
                       <input
                         type="text"
-                        value=""
-                        disabled
-                        aria-disabled="true"
-                        readOnly
+                        value={personalStreet}
+                        onChange={(e) => setPersonalStreet(e.target.value)}
                         className="tt-profile-personal-input"
                       />
                     </div>
@@ -6773,10 +6901,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </label>
                       <input
                         type="text"
-                        value=""
-                        disabled
-                        aria-disabled="true"
-                        readOnly
+                        value={personalBuilding}
+                        onChange={(e) => setPersonalBuilding(e.target.value)}
                         className="tt-profile-personal-input"
                       />
                     </div>
@@ -6788,10 +6914,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       </label>
                       <input
                         type="text"
-                        value=""
-                        disabled
-                        aria-disabled="true"
-                        readOnly
+                        value={personalApartment}
+                        onChange={(e) => setPersonalApartment(e.target.value)}
                         className="tt-profile-personal-input"
                       />
                     </div>
@@ -6819,16 +6943,24 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                       onClick={async () => {
                         const tk = localStorage.getItem('auth_token');
                         if (!tk) return;
+                        const trimmedPhone = personalPhone.trim();
+                        if (!isProfilePhoneValid(personalPhone)) {
+                          toast.error(t.profile?.invalidPhone || 'Please enter a valid phone number');
+                          return;
+                        }
                         setPersonalSaving(true);
                         try {
                           const res = await fetch(`${getServerUrl()}/api/auth/me`, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` },
                             body: JSON.stringify({
-                              phone: personalPhone,
+                              phone: trimmedPhone,
                               city: personalCity,
                               country: personalCountry,
-                              citizenship: personalCitizenship
+                              street: personalStreet,
+                              building: personalBuilding,
+                              apartment: personalApartment,
+                              citizenship: personalCitizenship,
                             })
                           });
                           if (res.ok) {
@@ -6985,8 +7117,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               value={editUsername}
                               onChange={(e) => setEditUsername(e.target.value)}
                               placeholder={t.profile?.newUsername || 'New username'}
+                              autoComplete="username"
+                              autoCapitalize="none"
+                              spellCheck={false}
                               className="tt-profile-edit-field"
-                              required
                             />
                             <input
                               ref={settingsCredentialEmailRef}
@@ -6994,8 +7128,9 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               value={editEmail}
                               onChange={(e) => setEditEmail(e.target.value)}
                               placeholder={t.profile?.newEmail || 'New email'}
+                              autoComplete="email"
+                              inputMode="email"
                               className="tt-profile-edit-field"
-                              required
                             />
                             <button
                               type="submit"

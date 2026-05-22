@@ -726,7 +726,7 @@
   }
 
   .tt-profile-email {
-    @apply tt-profile-text-secondary mt-1 flex gap-1
+    @apply tt-profile-text-secondary mt-1 flex items-center gap-1
     truncate;
   }
 
@@ -1135,6 +1135,126 @@
   
   .tt-profile-id-copy {
     @apply tt-text-meta text-gray-500 dark:text-gray-400;
+  }
+
+  /**
+   * Address verification CTAs — marketing btn-base / hero-secondary hover rhythm
+   * (lift + shadow on fine-pointer hover; press scale on active; no layout changes).
+   */
+  /* Extends globals `.btn-base` with transform (hero-secondary lift). */
+  .btn-base.tt-profile-address-cta {
+    @apply mt-3 w-full cursor-pointer rounded-xl border px-4 py-2.5 text-[13px] font-semibold outline-none;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      box-shadow 0.2s ease-out,
+      transform 0.2s ease-out;
+  }
+
+  .tt-profile-address-cta--neutral {
+    @apply border-black/[0.08] text-gray-900 bg-white/[0.45]
+      dark:border-white/[0.1] dark:text-gray-100 dark:bg-white/[0.04];
+  }
+
+  .tt-profile-address-cta--rejected {
+    @apply border-red-300/[0.65] text-red-700 bg-red-500/[0.06]
+      dark:border-red-500/40 dark:text-red-300/[0.95] dark:bg-red-500/[0.1];
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tt-profile-address-cta--neutral:hover {
+      @apply border-black/[0.14] bg-white/[0.58] text-gray-900
+        dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-gray-100;
+      transform: translateY(-1px);
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .dark .tt-profile-address-cta--neutral:hover {
+      box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.35),
+        0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .tt-profile-address-cta--rejected:hover {
+      @apply border-red-400/70 bg-red-500/[0.1] text-red-800
+        dark:border-red-400/[0.48] dark:bg-red-500/[0.14] dark:text-red-200/[0.95];
+      transform: translateY(-1px);
+      box-shadow:
+        0 1px 2px rgba(220, 38, 38, 0.06),
+        0 6px 18px rgba(220, 38, 38, 0.1);
+    }
+
+    .dark .tt-profile-address-cta--rejected:hover {
+      box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.3),
+        0 6px 18px rgba(220, 38, 38, 0.14);
+    }
+  }
+
+  .tt-profile-address-cta:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, rgb(100 116 139) 32%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--bg-elevated) 92%, white);
+  }
+
+  .dark .tt-profile-address-cta:focus-visible {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--interactive-focus-ring) 65%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--bg-base) 96%, transparent);
+  }
+
+  .tt-profile-address-cta--rejected:focus-visible {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, rgb(248 113 113) 38%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--bg-elevated) 92%, white);
+  }
+
+  .dark .tt-profile-address-cta--rejected:focus-visible {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, rgb(252 165 165) 34%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--bg-base) 96%, transparent);
+  }
+
+  .tt-profile-address-cta:active {
+    transform: scale(var(--tt-press-scale, 0.985));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tt-profile-address-cta:active:hover {
+      transform: scale(var(--tt-press-scale, 0.985));
+    }
+  }
+
+  .tt-profile-address-cta:disabled,
+  .tt-profile-address-cta[disabled] {
+    @apply pointer-events-none cursor-not-allowed opacity-[0.42];
+  }
+
+  .tt-profile-address-cta:disabled:hover,
+  .tt-profile-address-cta[disabled]:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tt-profile-address-cta {
+      transition:
+        background-color 0.2s ease-out,
+        color 0.2s ease-out,
+        border-color 0.2s ease-out,
+        box-shadow 0.2s ease-out;
+    }
+
+    .tt-profile-address-cta:hover,
+    .tt-profile-address-cta:active,
+    .tt-profile-address-cta:active:hover {
+      transform: none;
+    }
   }
   
   
