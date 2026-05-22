@@ -10,6 +10,7 @@ import {
   type MouseEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type MutableRefObject,
+  type ReactElement,
   type SetStateAction,
 } from 'react';
 import { createPortal, flushSync } from 'react-dom';
@@ -27,6 +28,12 @@ import { downloadTradesStatisticsPdf } from '../utils/downloadTradesStatisticsPd
 import { FAQ_NAV_ENABLED } from '../config/siteFeatures';
 import { getApiErrorMessage } from '../utils/parseApiError';
 import { cn } from './ui/utils';
+import {
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger,
+  TooltipContent,
+} from './ui/tooltip';
 import { useTradingViewWidget } from './trading/useTradingViewWidget';
 import { ErrorBoundary } from './ErrorBoundary';
 import { toast } from 'sonner';
@@ -1600,6 +1607,23 @@ function ReferralProgramStatsGrid({
   );
 }
 
+function TerminalSidebarRailTooltip({
+  label,
+  children,
+}: Readonly<{
+  label: string;
+  children: ReactElement;
+}>) {
+  return (
+    <TooltipRoot>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={8}>
+        {label}
+      </TooltipContent>
+    </TooltipRoot>
+  );
+}
+
 function ThemeToggleCard({
   isDarkMode,
   onToggle,
@@ -1612,23 +1636,21 @@ function ThemeToggleCard({
   sidebarRail?: boolean;
 }) {
   if (sidebarRail) {
+    const themeTooltip = `${isDarkMode ? t.themeDark || 'Dark' : t.themeLight || 'Light'} — ${t.themeLabel || 'Theme'}`;
     return (
       <>
         <div className="w-8 border-t border-gray-200 dark:border-white/10" aria-hidden />
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`tt-theme-switch ${isDarkMode ? 'tt-theme-switch--active' : ''}`}
-          aria-pressed={isDarkMode}
-          aria-label={t.themeLabel || 'Theme'}
-          title={
-            (isDarkMode ? t.themeDark || 'Dark' : t.themeLight || 'Light') +
-            ' — ' +
-            (t.themeLabel || 'Theme')
-          }
-        >
-          <span className="tt-theme-switch-thumb" />
-        </button>
+        <TerminalSidebarRailTooltip label={themeTooltip}>
+          <button
+            type="button"
+            onClick={onToggle}
+            className={`tt-theme-switch ${isDarkMode ? 'tt-theme-switch--active' : ''}`}
+            aria-pressed={isDarkMode}
+            aria-label={t.themeLabel || 'Theme'}
+          >
+            <span className="tt-theme-switch-thumb" />
+          </button>
+        </TerminalSidebarRailTooltip>
       </>
     );
   }
@@ -7877,14 +7899,25 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                               </div>
                             </div>
                             <div className="tt-portfolio-closed-grid">
-                              <span><span className="tt-portfolio-muted-k">{t.orderType ?? 'Type'}:</span> {typeLabel}</span>
-                              {openedDate && (
-                                <span><span className="tt-portfolio-muted-k">{t.openedAt ?? 'Opened'}:</span> {formatClosedAtDot(openedDate)}</span>
-                              )}
-                              <span><span className="tt-portfolio-muted-k">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}</span>
-                              <span><span className="tt-portfolio-muted-k">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}</span>
-                              <span><span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {formatQuantityDisplay(order.quantity ?? order.qty)}</span>
-                              <span>
+                              <span className="tt-portfolio-closed-grid-field tt-portfolio-closed-grid-field--type">
+                                <span className="tt-portfolio-muted-k">{t.orderType ?? 'Type'}:</span> {typeLabel}
+                              </span>
+                              {openedDate ? (
+                                <span className="tt-portfolio-closed-grid-field tt-portfolio-closed-grid-field--opened">
+                                  <span className="tt-portfolio-muted-k">{t.openedAt ?? 'Opened'}:</span>{' '}
+                                  {formatClosedAtDot(openedDate)}
+                                </span>
+                              ) : null}
+                              <span className="tt-portfolio-closed-grid-field tt-portfolio-closed-grid-field--entry">
+                                <span className="tt-portfolio-muted-k">{t.entryPrice ?? 'Entry'}:</span> ${formatPrice(entryPrice, getCat(order.instrument_symbol))}
+                              </span>
+                              <span className="tt-portfolio-closed-grid-field tt-portfolio-closed-grid-field--close">
+                                <span className="tt-portfolio-muted-k">{t.closePrice ?? 'Close'}:</span> ${formatPrice(closePrice, getCat(order.instrument_symbol))}
+                              </span>
+                              <span className="tt-portfolio-closed-grid-field tt-portfolio-closed-grid-field--qty">
+                                <span className="tt-portfolio-muted-k">{t.qtyLabel || 'Qty'}:</span> {formatQuantityDisplay(order.quantity ?? order.qty)}
+                              </span>
+                              <span className="tt-portfolio-closed-grid-field tt-portfolio-closed-grid-field--closed">
                                 <span className="tt-portfolio-muted-k">
                                   {order.status === 'cancelled' ? (t.orders?.cancel ?? 'Cancelled') : (t.closedAt ?? 'Closed')}:
                                 </span>{' '}
@@ -8140,10 +8173,18 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         )
       ) : null}
 
-      {/* terminal-sidebar-left */}
+    
+      <TooltipProvider delayDuration={0} skipDelayDuration={0}>
       <div className="tt-terminal-sidebar-rail">
 
   {/* Menu Button */}
+  <TerminalSidebarRailTooltip
+    label={
+      showDesktopPanel
+        ? (t.sidebarRail?.close ?? 'Close')
+        : (t.sidebarRail?.menu ?? 'Menu')
+    }
+  >
   <button
     type="button"
     onClick={() => {
@@ -8170,16 +8211,22 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10
       active:scale-[var(--tt-press-scale)]
       transition-all duration-200"
-    title={showDesktopPanel ? 'Close' : 'Menu'}
+    aria-label={
+      showDesktopPanel
+        ? (t.sidebarRail?.close ?? 'Close')
+        : (t.sidebarRail?.menu ?? 'Menu')
+    }
   >
     {showDesktopPanel 
       ? <X className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" /> 
       : <Menu className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />}
   </button>
+  </TerminalSidebarRailTooltip>
 
   <div className="w-8 border-t border-gray-200 dark:border-white/10 my-1" />
 
   {/* Trade Button */}
+  <TerminalSidebarRailTooltip label={t.sidebarRail?.trade ?? 'Trade'}>
   <button
     type="button"
     onClick={() => { setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(false); requestCloseDesktopProfilePanel(); }}
@@ -8188,12 +8235,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
         : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
     }`}
-    title="Trade"
+    aria-label={t.sidebarRail?.trade ?? 'Trade'}
   >
     <TrendingUp className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
   </button>
+  </TerminalSidebarRailTooltip>
 
   {/* Portfolio Button */}
+  <TerminalSidebarRailTooltip label={t.sidebarRail?.portfolio ?? t.sidebar?.portfolio ?? 'Portfolio'}>
   <button
     type="button"
     onClick={() => { closeOrderPanel(true); closeSellPanel(true); setShowNotificationsPanel(false); setShowFloatingChatPanel(false); setShowPortfolioPanel(true); setShowTradesPanel(false); requestCloseDesktopProfilePanel(); }}
@@ -8202,12 +8251,14 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
         : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
     }`}
-    title="Portfolio"
+    aria-label={t.sidebarRail?.portfolio ?? t.sidebar?.portfolio ?? 'Portfolio'}
   >
     <Briefcase className="w-9 h-5 transition-transform duration-200 group-hover:scale-105" />
   </button>
+  </TerminalSidebarRailTooltip>
 
   {/* Support Chat Button */}
+  <TerminalSidebarRailTooltip label={t.supportChat || 'Support Chat'}>
   <button
     type="button"
     onClick={toggleFloatingSupportChat}
@@ -8216,11 +8267,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
         : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
     }`}
-    title={t.supportChat || 'Support Chat'}
+    aria-label={t.supportChat || 'Support Chat'}
   >
     <Headphones className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
     <UnreadCornerBadge count={unreadChatCount} kind="chat" />
   </button>
+  </TerminalSidebarRailTooltip>
 
   <div className="flex w-full flex-col items-center gap-4 pt-2">
     <ThemeToggleCard
@@ -8232,6 +8284,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   </div>
 
 </div>
+      </TooltipProvider>
 
       {/* Desktop profile panel — slide open/close (duration-300, sync with closing timeout) */}
       {showDesktopPanel && (

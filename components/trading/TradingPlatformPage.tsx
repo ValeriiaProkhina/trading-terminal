@@ -339,7 +339,7 @@ export function TradingPlatformPage({
                   alt=""
                   className={cn(
                     TRADING_INTRO_ABOUT_IMAGE_WRAPPER_CLASS,
-                    'flex w-full items-center justify-center overflow-hidden aspect-[5/3] md:aspect-[16/10] bg-[#FAFAF9]',
+                    'flex w-full p-2 md:p-3 items-center justify-center overflow-hidden aspect-[5/3] md:aspect-[16/10] bg-[#FAFAF9]',
                   )}
                   imgClassName={cn('h-full w-full', TRADING_INTRO_IMG_CLASSES)}
                 />

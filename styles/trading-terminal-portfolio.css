@@ -1169,6 +1169,41 @@
       md:text-[10px] md:font-medium md:text-gray-500 md:dark:text-gray-400 md:opacity-90;
   }
 
+  /**
+   * Closed card grid — mobile-only field layout (<768px).
+   * Desktop/tablet: DOM order + sm/md grid unchanged (modifiers inert ≥768px).
+   */
+  @media (max-width: 767px) {
+    .tt-portfolio-closed-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tt-portfolio-closed-grid-field--type {
+      display: none;
+    }
+
+    .tt-portfolio-closed-grid-field--qty {
+      order: 1;
+      grid-column: 1 / -1;
+    }
+
+    .tt-portfolio-closed-grid-field--entry {
+      order: 2;
+    }
+
+    .tt-portfolio-closed-grid-field--opened {
+      order: 3;
+    }
+
+    .tt-portfolio-closed-grid-field--close {
+      order: 4;
+    }
+
+    .tt-portfolio-closed-grid-field--closed {
+      order: 5;
+    }
+  }
+
   .tt-portfolio-closed-extra {
     @apply mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-t-[color:color-mix(in_srgb,var(--border-subtle)_62%,transparent)]
       pt-3 sm:grid-cols-4

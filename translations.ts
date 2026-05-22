@@ -887,6 +887,12 @@ export const translations = {
         calendar: 'Calendar',
         design: 'Design'
       },
+      sidebarRail: {
+        menu: 'Menu',
+        close: 'Close',
+        trade: 'Trade',
+        portfolio: 'Portfolio',
+      },
       mobileHomeInsights: {
         tabNews: 'News',
         tabCalendar: 'Calendar',
@@ -2524,6 +2530,12 @@ export const translations = {
         calendar: 'Календарь',
         design: 'Дизайн'
       },
+      sidebarRail: {
+        menu: 'Меню',
+        close: 'Закрыть',
+        trade: 'Торговля',
+        portfolio: 'Портфель',
+      },
       mobileHomeInsights: {
         tabNews: 'Новости',
         tabCalendar: 'Календарь',
@@ -4153,6 +4165,12 @@ export const translations = {
         calendar: 'Calendario',
         design: 'Diseño'
       },
+      sidebarRail: {
+        menu: 'Menú',
+        close: 'Cerrar',
+        trade: 'Operar',
+        portfolio: 'Portafolio',
+      },
       mobileHomeInsights: {
         tabNews: 'Noticias',
         tabCalendar: 'Calendario',
@@ -5781,6 +5799,12 @@ export const translations = {
         portfolio: 'Portfel',
         calendar: 'Kalendarz',
         design: 'Projekt'
+      },
+      sidebarRail: {
+        menu: 'Menu',
+        close: 'Zamknij',
+        trade: 'Handel',
+        portfolio: 'Portfel',
       },
       mobileHomeInsights: {
         tabNews: 'Aktualności',

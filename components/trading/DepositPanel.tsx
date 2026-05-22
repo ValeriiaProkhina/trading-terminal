@@ -410,7 +410,9 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                     {t.depositAmount || 'Deposit Amount (USD)'}
                   </label>
                   <div className="tt-deposit-input-wrap">
-                    <DollarSign className="tt-deposit-input-icon" />
+                    <span className="tt-deposit-input-icon" aria-hidden>
+                      $
+                    </span>
                     <input
                       id="tt-deposit-amount-input"
                       type="number"

@@ -7,11 +7,26 @@ import { cn } from "./utils";
 
 function TooltipProvider({
   delayDuration = 0,
+  skipDelayDuration = 0,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
+      delayDuration={delayDuration}
+      skipDelayDuration={skipDelayDuration}
+      {...props}
+    />
+  );
+}
+
+function TooltipRoot({
+  delayDuration = 0,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+  return (
+    <TooltipPrimitive.Root
+      data-slot="tooltip"
       delayDuration={delayDuration}
       {...props}
     />
@@ -19,11 +34,12 @@ function TooltipProvider({
 }
 
 function Tooltip({
+  delayDuration = 0,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return (
-    <TooltipProvider>
-      <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+    <TooltipProvider delayDuration={delayDuration} skipDelayDuration={delayDuration}>
+      <TooltipRoot delayDuration={delayDuration} {...props} />
     </TooltipProvider>
   );
 }
@@ -58,4 +74,4 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { Tooltip, TooltipRoot, TooltipTrigger, TooltipContent, TooltipProvider };
