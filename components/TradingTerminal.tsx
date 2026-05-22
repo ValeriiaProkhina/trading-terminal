@@ -171,9 +171,120 @@ const formatClosedAtDot = (d: Date): string => {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
+/** DD.MM.YYYY, HH:mm — withdrawal history cards only */
+const formatWithdrawalHistoryAt = (d: Date): string => {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
 const formatDateDot = (d: Date): string => {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+};
+
+
+export type WithdrawalDisplayDetails =
+  | { kind: 'crypto'; label: string; value: string }
+  | { kind: 'card'; label: string; value: string; secondary?: string }
+  | { kind: 'raw'; value: string };
+
+const WITHDRAWAL_PIPE_SEGMENT_RE = /\s*\|\s*/;
+
+const trimWithdrawalPaymentDetailsDisplay = (raw: string): string =>
+  raw.replace(/(\s*\|)+\s*$/g, '').trim();
+
+const maskWithdrawalCardDigits = (digits: string): string => {
+  const d = digits.replace(/\D/g, '');
+  if (!d) return digits.trim();
+  if (d.length <= 4) return d;
+  return `•••• ${d.slice(-4)}`;
+};
+
+const splitWithdrawalPaymentDetailsSegments = (raw: string): string[] => {
+  const trimmed = trimWithdrawalPaymentDetailsDisplay(raw);
+  if (!trimmed) return [];
+  return trimmed
+    .split(WITHDRAWAL_PIPE_SEGMENT_RE)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+};
+
+const looksLikeWithdrawalCryptoCore = (segment: string): boolean => {
+  const idx1 = segment.indexOf(':');
+  if (idx1 <= 0) return false;
+  const idx2 = segment.indexOf(':', idx1 + 1);
+  return idx2 > idx1 + 1 && segment.length > idx2 + 1;
+};
+
+const parseWithdrawalCryptoCore = (core: string): WithdrawalDisplayDetails | null => {
+  if (!looksLikeWithdrawalCryptoCore(core)) return null;
+  const firstColon = core.indexOf(':');
+  const secondColon = core.indexOf(':', firstColon + 1);
+  const currency = core.slice(0, firstColon).trim();
+  const network = core.slice(firstColon + 1, secondColon).trim();
+  const address = core.slice(secondColon + 1).trim();
+  if (!currency || !network || !address) return null;
+  return {
+    kind: 'crypto',
+    label: `${currency.toUpperCase()} (${network.toUpperCase()})`,
+    value: address,
+  };
+};
+
+const parseWithdrawalCardSegments = (segments: string[]): WithdrawalDisplayDetails | null => {
+  if (segments.length === 0) return null;
+  const cardCore = segments[0];
+  const digitsOnly = cardCore.replace(/\D/g, '');
+  if (digitsOnly.length < 4) return null;
+  const coreCompact = cardCore.replace(/\s/g, '');
+  if (digitsOnly.length !== coreCompact.length) return null;
+
+  const secondary =
+    segments.length > 1 && segments[1] !== cardCore ? segments[1] : undefined;
+
+  return {
+    kind: 'card',
+    label: 'BANK CARD',
+    value: maskWithdrawalCardDigits(digitsOnly),
+    ...(secondary ? { secondary } : {}),
+  };
+};
+
+export const parseWithdrawalDisplayDetails = (
+  paymentDetails: unknown,
+  paymentMethod?: unknown,
+): WithdrawalDisplayDetails => {
+  const raw =
+    paymentDetails == null ? '' : trimWithdrawalPaymentDetailsDisplay(String(paymentDetails));
+  if (!raw) return { kind: 'raw', value: '' };
+
+  const method = String(paymentMethod ?? '')
+    .trim()
+    .toLowerCase();
+  const segments = splitWithdrawalPaymentDetailsSegments(raw);
+
+  if (method === 'crypto') {
+    const crypto = parseWithdrawalCryptoCore(segments[0] ?? raw);
+    if (crypto) return crypto;
+  }
+
+  if (method === 'card') {
+    const card = parseWithdrawalCardSegments(segments);
+    if (card) return card;
+  }
+
+  if (segments.length > 0) {
+    const cryptoFromFirst = parseWithdrawalCryptoCore(segments[0]);
+    if (cryptoFromFirst) return cryptoFromFirst;
+
+    const cardFromSegments = parseWithdrawalCardSegments(segments);
+    if (cardFromSegments) return cardFromSegments;
+  } else {
+    const cryptoFromRaw = parseWithdrawalCryptoCore(raw);
+    if (cryptoFromRaw) return cryptoFromRaw;
+  }
+
+  return { kind: 'raw', value: raw };
 };
 
 const parsePortfolioOrderDate = (raw: unknown): Date | null => {
@@ -185,7 +296,7 @@ const parsePortfolioOrderDate = (raw: unknown): Date | null => {
 const isPortfolioDateOnlyRaw = (raw: unknown): boolean =>
   typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim());
 
-/** Trade/settle fields: date-only → DD.MM.YYYY; ISO datetime → DD.MM.YYYY HH:mm */
+
 const formatPortfolioOrderDateValue = (raw: unknown): string | null => {
   const d = parsePortfolioOrderDate(raw);
   if (!d) return null;
@@ -604,16 +715,17 @@ interface TradingTerminalProps {
   homeFavoriteToggleRef?: MutableRefObject<((symbol: string, isFavorite: boolean) => Promise<void>) | null>;
 }
 
-// Deposit Section Component
 function WithdrawalSection({
   language,
   balance,
   withdrawalProfileSection,
+  onWithdrawalCompleted,
 }: {
   language: Language;
   user: any;
   balance: number;
   withdrawalProfileSection?: 'withdrawal' | 'withdrawal-history';
+  onWithdrawalCompleted?: () => void;
 }) {
   const t: TradingTranslations = translations[language]?.trading || translations['en'].trading;
   const [wdConfirmDialog, setWdConfirmDialog] = useState<{ title: string; message: string; danger?: boolean; onConfirm: () => void } | null>(null);
@@ -655,7 +767,13 @@ function WithdrawalSection({
     loadRequests();
     loadAvailableWallets();
   }, []);
-  
+
+  useEffect(() => {
+    if (withdrawalProfileSection === 'withdrawal') {
+      setShowForm(true);
+    }
+  }, [withdrawalProfileSection]);
+
   const loadAvailableWallets = async () => {
     try {
       setLoadingWallets(true);
@@ -684,9 +802,9 @@ function WithdrawalSection({
   const formatCardNumber = (value: string): string => {
     // Remove all non-digit characters
     const digitsOnly = value.replace(/\D/g, '');
-    // Limit to 16 digits
+   
     const limited = digitsOnly.slice(0, 16);
-    // Add space every 4 digits
+
     return limited.replace(/(\d{4})(?=\d)/g, '$1 ');
   };
 
@@ -805,7 +923,7 @@ function WithdrawalSection({
           setEmailConfirmCode('');
           toast.success(data.message || t.wdCodeSent || 'Code sent to your email.');
           setShowForm(false);
-          loadRequests();
+          void loadRequests();
         } else {
           toast.success(t.wdRequestCreated || 'Withdrawal request created');
           setAmount('');
@@ -816,7 +934,6 @@ function WithdrawalSection({
           setCardNumber('');
           setRecipientName('');
           setShowForm(false);
-          loadRequests();
           window.dispatchEvent(new CustomEvent('reloadNotifications'));
           if (data.new_balance !== undefined) {
             window.dispatchEvent(new CustomEvent('updateBalance', { detail: { balance: data.new_balance } }));
@@ -824,6 +941,8 @@ function WithdrawalSection({
           } else {
             setTimeout(() => window.dispatchEvent(new CustomEvent('reloadBalance')), 100);
           }
+          await loadRequests();
+          onWithdrawalCompleted?.();
         }
       } else {
         // Surface detailed API error when present
@@ -914,12 +1033,13 @@ function WithdrawalSection({
         toast.success(data.message || t.wdConfirmed || 'Request confirmed');
         setPendingConfirmRequestId(null);
         setEmailConfirmCode('');
-        loadRequests();
         window.dispatchEvent(new CustomEvent('reloadNotifications'));
         if (data.new_balance !== undefined) {
           window.dispatchEvent(new CustomEvent('updateBalance', { detail: { balance: data.new_balance } }));
           setTimeout(() => window.dispatchEvent(new CustomEvent('reloadBalance')), 100);
         }
+        await loadRequests();
+        onWithdrawalCompleted?.();
       } else {
         toast.error(data.error || t.wdConfirmError || 'Confirmation error');
       }
@@ -1160,13 +1280,27 @@ function WithdrawalSection({
           </div>
         ) : (
           <div className="tt-wd-list">
-            {requests.map((request) => (
+            {requests.map((request) => {
+              const paymentDisplay = parseWithdrawalDisplayDetails(
+                request.payment_details,
+                request.payment_method,
+              );
+              const createdAt = parsePortfolioOrderDate(request.created_at);
+              const processedAt = parsePortfolioOrderDate(request.processed_at);
+              const createdAtLabel = createdAt ? formatWithdrawalHistoryAt(createdAt) : '-';
+              const processedAtLabel = processedAt ? formatWithdrawalHistoryAt(processedAt) : null;
+              const showMethodLine =
+                paymentDisplay.kind === 'raw' ||
+                request.payment_method === 'bank' ||
+                (request.payment_method !== 'crypto' && request.payment_method !== 'card');
+
+              return (
               <div
                 key={request.id}
                 className="tt-wd-item"
               >
                 <div className="tt-wd-item-top">
-                  <div>
+                  <div className="w-full">
                     <div className="tt-wd-item-amount-row">
                       <span className="tt-wd-item-amount">
                         ${request.amount.toFixed(2)} {request.currency}
@@ -1175,11 +1309,13 @@ function WithdrawalSection({
                         {getStatusText(request.status)}
                       </span>
                     </div>
-                    <p className="tt-wd-item-method">
-                      {t.wdMethod || 'Method'}: {request.payment_method === 'bank' ? (t.wdMethodBank || 'Bank transfer') :
-                               request.payment_method === 'crypto' ? (t.wdMethodCrypto || 'Cryptocurrency') :
-                               request.payment_method === 'card' ? (t.wdMethodCard || 'Bank card') : request.payment_method}
-                    </p>
+                    {showMethodLine ? (
+                      <p className="tt-wd-item-method">
+                        {t.wdMethod || 'Method'}: {request.payment_method === 'bank' ? (t.wdMethodBank || 'Bank transfer') :
+                                 request.payment_method === 'crypto' ? (t.wdMethodCrypto || 'Cryptocurrency') :
+                                 request.payment_method === 'card' ? (t.wdMethodCard || 'Bank card') : request.payment_method}
+                      </p>
+                    ) : null}
                   </div>
                   {(request.status === 'pending' || request.status === 'email_pending') && (
                     <button
@@ -1216,21 +1352,38 @@ function WithdrawalSection({
                   )}
                 </div>
                 <div className="tt-wd-item-footer">
-                  <p className="tt-wd-item-details">
-                    <strong>{t.wdDetails || 'Details'}:</strong> {request.payment_details}
-                  </p>
+                  {paymentDisplay.kind === 'raw' && !paymentDisplay.value ? null : paymentDisplay.kind === 'crypto' ? (
+                        <div className="tt-deposit-history-meta">
+                          <div className="tt-deposit-history-meta-label">{paymentDisplay.label}</div>
+                          <code className="tt-deposit-history-meta-code">{paymentDisplay.value}</code>
+                        </div>
+                      ) : paymentDisplay.kind === 'card' ? (
+                        <div className="tt-deposit-history-meta">
+                          <div className="tt-deposit-history-meta-label">{paymentDisplay.label}</div>
+                          <code className="tt-deposit-history-meta-code">{paymentDisplay.value}</code>
+                          {paymentDisplay.secondary ? (
+                            <code className="tt-deposit-history-meta-code tt-wd-history-meta-secondary">{paymentDisplay.secondary}</code>
+                          ) : null}
+                        </div>
+                      ) : (
+                      <div className="tt-deposit-history-meta">
+                        <div className="tt-deposit-history-meta-label">{t.wdDetails || 'Details'}</div>
+                        <code className="tt-deposit-history-meta-code">{paymentDisplay.value}</code>
+                      </div>
+                    )}
                   {request.admin_notes && (
                     <p className="tt-wd-item-admin-notes">
                       <strong>{t.wdAdminNotes || 'Admin notes'}:</strong> {request.admin_notes}
                     </p>
                   )}
                   <p className="tt-wd-item-date">
-                    {t.wdCreated || 'Created'}: {request.created_at ? new Date(request.created_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-US') : '-'}
-                    {request.processed_at && ` • ${t.wdProcessed || 'Processed'}: ${new Date(request.processed_at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pl' ? 'pl-PL' : 'en-US')}`}
+                    {createdAtLabel}
+                    {processedAtLabel ? ` • ${processedAtLabel}` : ''}
                   </p>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -7037,6 +7190,10 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
                 withdrawalProfileSection={
                   profileSection === 'withdrawal-history' ? 'withdrawal-history' : 'withdrawal'
                 }
+                onWithdrawalCompleted={() => {
+                  setProfileSection('withdrawal-history');
+                  setIsMenuView(false);
+                }}
               />
             )}
 
@@ -8511,28 +8668,32 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
 </div>
 
       <div className="hidden md:flex shrink-0 items-center self-start md:self-center">
-        <button
-          type="button"
-          onClick={() => {
-            setShowNotificationsPanel((wasOpen) => {
-              if (!wasOpen) {
-                loadNotifications();
-                requestCloseDesktopProfilePanel();
-                setShowFloatingChatPanel(false);
-              }
-              return !wasOpen;
-            });
-          }}
-          className={`group relative rounded-lg p-2.5 transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
-            showNotificationsPanel
-              ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
-              : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
-          }`}
-          title="Notifications"
-        >
-          <Bell className="w-6 h-6 transition-transform duration-200 group-hover:scale-105" />
-          <UnreadCornerBadge count={unreadCount} kind="notifications" />
-        </button>
+        <TooltipProvider delayDuration={0} skipDelayDuration={0}>
+          <TerminalSidebarRailTooltip label={t.notificationsTitle ?? 'Notifications'}>
+            <button
+              type="button"
+              onClick={() => {
+                setShowNotificationsPanel((wasOpen) => {
+                  if (!wasOpen) {
+                    loadNotifications();
+                    requestCloseDesktopProfilePanel();
+                    setShowFloatingChatPanel(false);
+                  }
+                  return !wasOpen;
+                });
+              }}
+              className={`group relative rounded-lg p-2.5 transition-all duration-200 active:scale-[var(--tt-press-scale)] ${
+                showNotificationsPanel
+                  ? 'text-primary dark:text-primary-outline bg-primary/10 dark:bg-[var(--tt-active-bg)] ring-1 ring-primary/20 dark:ring-[var(--tt-active-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_5px_rgba(0,0,0,0.28)]'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary-outline hover:bg-primary/8 dark:hover:bg-[var(--tt-hover-bg)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_8px_rgba(0,0,0,0.35)] hover:ring-1 hover:ring-primary/20 dark:hover:ring-white/10'
+              }`}
+              aria-label={t.notificationsTitle ?? 'Notifications'}
+            >
+              <Bell className="w-6 h-6 transition-transform duration-200 group-hover:scale-105" />
+              <UnreadCornerBadge count={unreadCount} kind="notifications" />
+            </button>
+          </TerminalSidebarRailTooltip>
+        </TooltipProvider>
       </div>
       </div>
       </div>
@@ -9002,7 +9163,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                 className="lg:hidden p-2 rounded-lg transition-colors
                   text-gray-500 hover:text-gray-900 hover:bg-gray-100
                   dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/10"
-                title="Watchlist"
+                title={t.mobileHome?.watchlist ?? 'Watchlist'}
               >
                 <Search className="w-5 h-5" />
               </button>
@@ -9085,7 +9246,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                   className="tt-buy-btn tt-buy-btn--toolbar"
                 >
                 <div className="flex flex-col items-center justify-center">
-                  <span className="text-sm">Buy</span>
+                  <span className="text-sm">{t.buy || 'Buy'}</span>
                   <span className="text-base leading-tight">
                     {selectedPriceStr}
                   </span>
@@ -9657,7 +9818,7 @@ drop-shadow-[0_0_10px_rgba(120,180,120,0.18)]"
                     className="tt-buy-btn tt-buy-btn--toolbar"
                   >
                     <div className="flex flex-col items-center justify-center">
-                      <span className="text-sm">Buy</span>
+                      <span className="text-sm">{t.buy || 'Buy'}</span>
                       <span className="text-base leading-tight">
                         {selectedPriceStr}
                       </span>

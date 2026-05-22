@@ -85,6 +85,7 @@ export function MobileAssetPage({
   onTrade,
 }: Readonly<MobileAssetPageProps>) {
   const t = translations[language]?.trading || translations['en'].trading;
+  const tHome = t.mobileHome ?? translations.en.trading.mobileHome;
   const { netPL, netPLPct, openCount, hasOpenPositions, plPositive, fmt, fmtPct } = useMobileAccountSummary();
   const {
     orders,
@@ -464,16 +465,19 @@ export function MobileAssetPage({
             <div className="relative z-10 overflow-hidden">
             <div className="px-4 py-3 border-b border-gray-200/60 dark:border-white/[0.06] flex items-center justify-between">
               <span className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-white/50">
-                Open Positions
+                {tHome.openPositions ?? 'Open Positions'}
               </span>
               <span className="text-[11px] font-semibold text-gray-900 dark:text-white">
-                {openCount} {openCount === 1 ? 'position' : 'positions'}
+                {openCount}{' '}
+                {openCount === 1
+                  ? (tHome.position ?? 'position')
+                  : (tHome.positions ?? 'positions')}
               </span>
             </div>
 
             <div className="px-4 py-3 flex items-center justify-between">
               <span className="text-sm text-gray-500 dark:text-white/50">
-                Unrealised P/L
+                {tHome.unrealisedPL ?? 'Unrealised P/L'}
               </span>
               <span
                 className={`text-sm font-bold ${
@@ -497,7 +501,7 @@ export function MobileAssetPage({
                   onClick={onTrade}
                   className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-primary hover:opacity-80 transition-opacity"
                 >
-                  View positions
+                  {tHome.viewPositions ?? 'View positions'}
                   <ChevronRight className="h-4 w-4 text-gray-500 dark:text-white/50" />
                 </button>
               </div>

@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import type { Language } from '../App';
+import { translations } from '../translations';
 import { authFetch } from '../utils/authFetch';
 import { formatPrice } from '../utils/formatPrice';
 import { deriveIs247 } from '../utils/priceMapUtils';
@@ -58,11 +60,15 @@ async function parseInstrumentList(res: Response | null): Promise<Record<string,
 }
 
 interface MobileHomeFeaturedRowProps {
+  language?: Language;
   onInstrumentClick: (symbol: string) => void;
   filter247?: boolean;
 }
 
-export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: MobileHomeFeaturedRowProps) {
+export function MobileHomeFeaturedRow({ language = 'en', onInstrumentClick, filter247 = false }: MobileHomeFeaturedRowProps) {
+  const tHome =
+    (translations[language]?.trading ?? translations.en.trading).mobileHome ??
+    translations.en.trading.mobileHome;
   const [allItems, setAllItems] = useState<FeaturedItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -190,7 +196,7 @@ export function MobileHomeFeaturedRow({ onInstrumentClick, filter247 = false }: 
   return (
     <div className="space-y-2">
       <p className="tt-mobile-home-section-label px-0.5">
-        Featured
+        {tHome.featured ?? 'Featured'}
       </p>
       <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4">
         {loading

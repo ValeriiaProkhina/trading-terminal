@@ -243,7 +243,9 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
       }
 
       setCreatedDeposit(data.request);
-      toast.success(t.depositCreated || 'Deposit request created successfully!');
+      toast.success(
+        t.depositCreated || 'Payment received. Your deposit is now pending verification.',
+      );
       loadDeposits(); // Reload history
     } catch (error: any) {
       if (import.meta.env.DEV) console.error('Error creating deposit:', error);
@@ -371,7 +373,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
         </div>
       )}
 
-      {/* Create Deposit View */}
       {showDepositCreate && (
         <div className="tt-deposit-stack">
           {redirectingToCardPayment ? (
@@ -403,7 +404,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
             </div>
           ) : !createdDeposit ? (
             <>
-              {/* 1 — Hero amount zone */}
               <section className="tt-deposit-hero" aria-labelledby="tt-deposit-amount-label">
                 <div className="tt-deposit-card">
                   <label id="tt-deposit-amount-label" className="tt-deposit-label" htmlFor="tt-deposit-amount-input">
@@ -454,7 +454,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                 </div>
               </section>
 
-              {/* 2–4 — Categories → methods → CTA */}
               {loadingWallets ? (
                 <div className="tt-deposit-loading-wrap">
                   <div className="tt-deposit-spinner-md" aria-hidden />
@@ -588,7 +587,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
               )}
             </>
           ) : (
-            /* Payment Instructions */
             <div className="tt-deposit-stack">
               <div className="tt-deposit-success-banner">
                 <div className="tt-deposit-success-header">
@@ -656,7 +654,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                 </div>
               </div>
 
-              {/* Transaction Hash Input */}
               <div className="tt-deposit-card">
                 <label className="tt-deposit-label">
                   {t.transactionHash || 'Transaction Hash (Optional)'}
@@ -689,8 +686,6 @@ export const DepositPanel: React.FC<DepositPanelProps> = ({ language, token, dep
                   </>
                 )}
               </button>
-
-              {/* Cancel Button */}
               <button
                 type="button"
                 onClick={() => {

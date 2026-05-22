@@ -12,6 +12,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Star } from 'lucide-react';
 import type { Language } from '../App';
+import { translations } from '../translations';
 import { authFetch } from '../utils/authFetch';
 import { formatPrice } from '../utils/formatPrice';
 import { deriveIs247 } from '../utils/priceMapUtils';
@@ -178,12 +179,15 @@ export function MobileHomeFavoriteRow({
     );
   }, [items, favoriteInstruments]);
 
-  const emptyWatchlistLabel = language === 'ru' ? 'Добавить в список' : 'Add to watchlist';
+  const tHome =
+    (translations[language ?? 'en']?.trading ?? translations.en.trading).mobileHome ??
+    translations.en.trading.mobileHome;
+  const emptyWatchlistLabel = tHome.addToWatchlist ?? 'Add to watchlist';
 
   return (
     <div className="space-y-2">
       <p className="tt-mobile-home-section-label px-0.5">
-        Watchlist
+        {tHome.watchlist ?? 'Watchlist'}
       </p>
       <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4">
         {loading

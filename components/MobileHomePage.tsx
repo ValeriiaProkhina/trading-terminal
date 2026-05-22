@@ -71,6 +71,7 @@ export function MobileHomePage({
   onOpenMarketInstrument,
 }: MobileHomePageProps) {
   const t = translations[language]?.trading || translations['en'].trading;
+  const tHome = t.mobileHome ?? translations.en.trading.mobileHome;
   const [showDeposit, setShowDeposit] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter247, setFilter247] = useState(false);
@@ -171,7 +172,7 @@ export function MobileHomePage({
         handOffSearchToTerminal(v);
       }}
       onFocus={(e) => handOffSearchToTerminal(e.currentTarget.value)}
-      placeholder="Search markets"
+      placeholder={tHome.searchMarkets ?? 'Search markets'}
       className="tt-search-input-home tt-search-input-home--compact"
     />
   </div>
@@ -191,7 +192,7 @@ export function MobileHomePage({
         <MobileHomePortfolioPreview language={language} onOpenPortfolio={() => onGoToTerminal('portfolio')} />
 
         {/* 5 ── Featured instruments (horizontal scroll) */}
-        <MobileHomeFeaturedRow onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
+        <MobileHomeFeaturedRow language={language} onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
 
         {/* 6 ── Watchlist / Favorites */}
         <MobileHomeFavoriteRow

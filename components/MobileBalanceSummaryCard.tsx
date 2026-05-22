@@ -17,6 +17,7 @@ export interface MobileBalanceSummaryCardProps {
 
 export function MobileBalanceSummaryCard({ variant, language }: MobileBalanceSummaryCardProps) {
   const t = translations[language ?? 'en']?.trading || translations['en'].trading;
+  const tHome = t.mobileHome ?? translations.en.trading.mobileHome;
   const { creditAmount, creditEnabled } = useTradingContext();
   const {
     balance,
@@ -94,7 +95,7 @@ export function MobileBalanceSummaryCard({ variant, language }: MobileBalanceSum
         <div className="px-5 pt-5 pb-5 relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <p className="text-[10px] uppercase tracking-widest text-gray-500 dark:text-white/50 flex-1 min-w-0">
-              Account Equity
+              {tHome.accountEquity ?? 'Account Equity'}
             </p>
             {privacyBtn}
           </div>
@@ -158,7 +159,7 @@ export function MobileBalanceSummaryCard({ variant, language }: MobileBalanceSum
         <div className="px-5 pt-5 pb-5">
           <div className="flex items-center gap-2 mb-2">
             <p className="text-[11px] font-medium uppercase tracking-widest text-gray-500 dark:text-white/50 flex-1 min-w-0">
-              Account Equity
+              {tHome.accountEquity ?? 'Account Equity'}
             </p>
             {privacyBtn}
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import type { Language } from '../App';
 
 const TV_EVENTS_EMBED_BASE =
   'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
@@ -21,8 +22,10 @@ function resolveCssSurfaceColor(): string {
 
 export function MobileCalendarWidget({
   isDarkMode,
+  language = 'en',
 }: {
   isDarkMode: boolean;
+  language?: Language;
 }) {
   const tvRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
@@ -94,7 +97,8 @@ export function MobileCalendarWidget({
         isTransparent: colorTheme !== 'dark',
         width: '100%',
         height: '100%',
-        locale: 'en',
+        /** TV expects short codes (`en`, `ru`, `es`, `pl`) — same as NewsPage economic calendar. */
+        locale: language,
         importanceFilter: '0,1',
         currencyFilter: 'USD,EUR',
         backgroundColor: bg,
@@ -147,7 +151,7 @@ export function MobileCalendarWidget({
         tvRef.current.innerHTML = '';
       }
     };
-  }, [colorTheme, resolvedSurface]);
+  }, [colorTheme, resolvedSurface, language]);
 
   const hostBg =
     resolvedSurface ||
@@ -155,9 +159,10 @@ export function MobileCalendarWidget({
 
   return (
     <div
-      key={`tv-calendar-${colorTheme}`}
+      key={`tv-calendar-${colorTheme}-${language}`}
       className={`
         relative
+        py-4
         h-[420px]
         min-h-[420px]
         overflow-hidden
@@ -174,7 +179,6 @@ export function MobileCalendarWidget({
             inset-0
             z-10
             flex
-            py-4
             items-center
             justify-center
             bg-[var(--bg-surface)]

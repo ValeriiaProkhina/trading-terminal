@@ -85,6 +85,7 @@ export function MobileHomeMarketTabs({
   onCategoryChange,
 }: MobileHomeMarketTabsProps) {
   const t = translations[language]?.trading || translations['en'].trading;
+  const tHome = t.mobileHome ?? translations.en.trading.mobileHome;
   const [active, setActive] = useState<MobileHomeMarketTab>('crypto');
   const [rows, setRows] = useState<MobileHomeInstrumentRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -250,7 +251,7 @@ export function MobileHomeMarketTabs({
   return (
     <div className="relative space-y-3 border-t border-gray-200/55 pt-4 dark:border-white/[0.07]">
       <p className="px-0.5 text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
-        Markets
+        {tHome.markets ?? 'Markets'}
       </p>
       <div ref={tabScrollContainerRef} data-tabs-scroll className="overflow-x-auto scrollbar-hide -mx-1 border-b border-gray-200/45 px-1 pb-1 dark:border-white/[0.06]">
         <div ref={tabBarInnerRef} className="relative flex min-w-max gap-5">

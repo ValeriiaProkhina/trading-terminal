@@ -11,6 +11,13 @@ export interface MobileHomeInsightsSectionProps {
   isDarkMode: boolean;
 }
 
+const NEWS_CATEGORY_KEYS: Record<string, 'newsCatCommodities' | 'newsCatCrypto' | 'newsCatCurrencies' | 'newsCatStocksEtfs'> = {
+  Commodities: 'newsCatCommodities',
+  Crypto: 'newsCatCrypto',
+  Currencies: 'newsCatCurrencies',
+  'Stocks & ETFs': 'newsCatStocksEtfs',
+};
+
 export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeInsightsSectionProps) {
   const tInsights = (translations[language]?.trading ?? translations['en'].trading).mobileHomeInsights;
   const [activeNewsTab, setActiveNewsTab] = useState<'news' | 'calendar'>('news');
@@ -89,7 +96,11 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
                       : 'border-gray-200/50 text-gray-500 dark:border-white/10 dark:text-white/50'
                   }`}
                 >
-                  {cat === 'all' ? tInsights.catAll : cat}
+                  {cat === 'all'
+                    ? tInsights.catAll
+                    : (NEWS_CATEGORY_KEYS[cat]
+                        ? tInsights[NEWS_CATEGORY_KEYS[cat]]
+                        : cat)}
                 </button>
               );
             })}
@@ -119,7 +130,11 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
       )}
 
       {activeNewsTab === 'calendar' && (
-        <MobileCalendarWidget key={isDarkMode ? 'dark' : 'light'} isDarkMode={isDarkMode} />
+        <MobileCalendarWidget
+          key={`${isDarkMode ? 'dark' : 'light'}-${language}`}
+          isDarkMode={isDarkMode}
+          language={language}
+        />
       )}
     </section>
   );
