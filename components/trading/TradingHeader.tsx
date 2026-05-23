@@ -42,7 +42,6 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
           setDisplayUser(null);
         }
       } catch (e) {
-        if (import.meta.env.DEV) console.error('Error parsing saved user:', e);
         setDisplayUser(null);
       }
     }
@@ -79,7 +78,7 @@ export const TradingHeader: React.FC<TradingHeaderProps> = ({
                   avatarUrl = avatarUrl || parsed?.avatar_url;
                 }
               } catch (e) {
-                if (import.meta.env.DEV) console.error('Error loading username:', e);
+                // silent
               }
             }
 

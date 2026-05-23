@@ -150,7 +150,6 @@ export const PortfolioPanel: React.FC<PortfolioPanelProps> = ({
       loadAlerts();
 
     } catch (error: any) {
-      if (import.meta.env.DEV) console.error('Error closing orders:', error);
       toast.error(t.orderError, {
         description: error.message || t.unknownError,
         duration: 5000,

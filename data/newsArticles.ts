@@ -5,20 +5,6 @@ export type ArticleBlock =
 
 export type NewsPulseTab = 'market' | 'events';
 
-export type CalendarImpact = 'low' | 'medium' | 'high';
-
-export interface EconomicCalendarRow {
-  id: string;
-  time: string;
-  dateIso: string;
-  countryCode: string;
-  title: string;
-  impact: CalendarImpact;
-  previous?: string;
-  forecast?: string;
-  actual?: string;
-}
-
 export interface NewsArticle {
   slug: string;
   date: string;
@@ -66,97 +52,6 @@ export function getLocalizedArticle(
       return { title: article.title, description: article.description };
   }
 }
-
-export const ECONOMIC_CALENDAR_ROWS: EconomicCalendarRow[] = [
-  {
-    id: 'binance-perp-listing',
-    time: '11:30',
-    dateIso: '2026-03-11',
-    countryCode: 'AS',
-    title: 'Binance Lists New Perpetual Futures Pair',
-    impact: 'medium',
-    previous: 'Rumored',
-    forecast: 'Confirmed',
-    actual: 'Live',
-  },
-  {
-    id: 'solana-maintenance',
-    time: '06:00',
-    dateIso: '2026-03-11',
-    countryCode: 'GL',
-    title: 'Solana Network Scheduled Maintenance Window',
-    impact: 'low',
-    previous: 'v1.18',
-    forecast: 'Patch',
-    actual: '—',
-  },
-  {
-    id: 'token-unlock-sample',
-    time: '16:00',
-    dateIso: '2026-03-11',
-    countryCode: 'GL',
-    title: 'Major Layer-2 Token Unlock (Cliff)',
-    impact: 'high',
-    previous: '1.1B locked',
-    forecast: '96M release',
-    actual: '—',
-  },
-  {
-    id: 'btc-etf-decision',
-    time: '14:00',
-    dateIso: '2026-03-12',
-    countryCode: 'US',
-    title: 'SEC Decision Window: BTC Spot ETF Filing',
-    impact: 'high',
-    previous: 'Delayed',
-    forecast: 'Approval expected',
-    actual: '—',
-  },
-  {
-    id: 'eth-prague-upgrade',
-    time: '09:00',
-    dateIso: '2026-03-12',
-    countryCode: 'EU',
-    title: 'Ethereum Network Upgrade (Prague)',
-    impact: 'high',
-    previous: 'Testnet complete',
-    forecast: 'Mainnet launch',
-    actual: '—',
-  },
-  {
-    id: 'coinbase-roadmap-listing',
-    time: '17:00',
-    dateIso: '2026-03-12',
-    countryCode: 'US',
-    title: 'Coinbase Spot Listing (Roadmap Asset)',
-    impact: 'medium',
-    previous: 'Under review',
-    forecast: 'Go-live',
-    actual: '—',
-  },
-  {
-    id: 'btc-quarterly-expiry',
-    time: '08:00',
-    dateIso: '2026-03-13',
-    countryCode: 'GL',
-    title: 'BTC Quarterly Options & Perp Funding Reset',
-    impact: 'medium',
-    previous: '$8.2B notional',
-    forecast: 'Max pain $62K',
-    actual: '—',
-  },
-  {
-    id: 'fomc-liquidity',
-    time: '14:00',
-    dateIso: '2026-03-13',
-    countryCode: 'US',
-    title: 'FOMC Rate Decision (Liquidity / Risk Assets)',
-    impact: 'high',
-    previous: '4.50%',
-    forecast: 'Hold 4.50%',
-    actual: '—',
-  },
-];
 
 export const NEWS_ARTICLES: NewsArticle[] = [
   {

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Language } from '../App';
@@ -8,22 +7,12 @@ import { CONTAINER_CLASS } from '../config/layout';
 import { NEWS_ARTICLES } from '../data/newsArticles';
 import { PostCard } from './news/PostCard';
 
-const TABS = [
-  { id: 'allPosts', labelKey: 'allPosts' as const },
-  { id: 'insights', labelKey: 'insights' as const },
-  { id: 'press', labelKey: 'press' as const },
-  { id: 'events', labelKey: 'events' as const },
-  { id: 'awards', labelKey: 'awards' as const },
-  { id: 'blog', labelKey: 'blog' as const },
-];
-
 interface PulseProps {
   language: Language;
 }
 
 export function Pulse({ language }: PulseProps) {
   const t = translations[language].pulse;
-  const [activeTab, setActiveTab] = useState('allPosts');
 
   return (
     <section className="bg-pulse-gradient py-20 lg:py-24 2xl:py-30">

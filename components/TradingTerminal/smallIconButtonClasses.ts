@@ -1,7 +1,3 @@
-/**
- * Compact icon buttons: padding, radius, text + primary hover.
- * Positioning (absolute, offsets, z-index) stays on the element.
- */
 export const TT_SMALL_ICON_BTN = `
   p-2 rounded-lg transition-colors
   text-gray-500 dark:text-gray-400

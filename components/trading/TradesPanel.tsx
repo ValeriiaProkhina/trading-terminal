@@ -71,7 +71,6 @@ export const TradesPanel: React.FC<TradesPanelProps> = ({ language, onClose }) =
       window.dispatchEvent(new CustomEvent('reloadAlerts'));
       
     } catch (error: any) {
-      if (import.meta.env.DEV) console.error('Error closing order:', error);
       toast.error(t.orderError, {
         description: error.message || t.unknownError,
         duration: 5000,

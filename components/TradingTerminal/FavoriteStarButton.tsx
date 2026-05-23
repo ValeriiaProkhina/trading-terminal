@@ -6,41 +6,18 @@ import type { TradingTranslations } from '../../translations';
 interface FavoriteStarButtonProps {
   symbol: string;
   isFavorite: boolean;
-  /** Глобальний guard — поки true кнопка не реагує (isUpdatingFavorite з батька) */
   disabled: boolean;
   setFavoriteInstruments: React.Dispatch<React.SetStateAction<Set<string>>>;
   setIsUpdatingFavorite: React.Dispatch<React.SetStateAction<boolean>>;
   t: TradingTranslations;
 
-  /**
-   * Додаткові класи, що передуватимуть базовому `tt-watchlist-star-btn`.
-   * Desktop watchlist: "star-button star-wrapper"
-   * Mobile watchlist:  "star-button"
-   * Header:            не передається
-   */
+
   extraButtonClass?: string;
-
-  /**
-   * Додає клас `star-icon` до <Star> SVG.
-   * Потрібен лише для desktop watchlist, де батьківський onClick
-   * перевіряє `target.closest('.star-icon')` щоб не вибирати рядок.
-   */
   withStarIconClass?: boolean;
-
-  /**
-   * Додає onMouseDown з stopPropagation + preventDefault.
-   * Потрібен для desktop watchlist, щоб drag/mousedown не
-   * ініціювали вибір рядка.
-   */
   withMouseDownGuard?: boolean;
 
-  /**
-   * Додає style={{ pointerEvents: 'auto' }} на кнопку.
-   * Потрібен для desktop watchlist де батько може мати overflow-hidden.
-   */
   withPointerEventsAuto?: boolean;
 
-  /** Синхронізація favoriteSymbolsListRef у батька після успішного toggle (без зміни API). */
   onFavoriteSymbolsListSynced?: (action: 'add' | 'remove', symbol: string) => void;
 }
 
@@ -65,9 +42,7 @@ export function FavoriteStarButton({
 
     const serverUrl = getServerUrl();
     const token = localStorage.getItem('auth_token');
-
-    // Перевірка токена ДО setIsUpdatingFavorite — інакше при ранньому return
-    // guard залишається true і блокує кнопки до перезавантаження сторінки.
+    
     if (!token) {
       toast.error(t.authRequired || 'Authorization required');
       return;

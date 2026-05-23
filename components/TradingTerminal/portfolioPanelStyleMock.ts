@@ -1,12 +1,3 @@
-/**
- * Dev-only portfolio panel mocks for styling (no backend).
- *
- * Enable: DevTools Console → localStorage.setItem('tt_portfolio_style_mock','1') → reload.
- * Disable: localStorage.removeItem('tt_portfolio_style_mock') → reload.
- *
- * Fields mirror what TradingTerminal.tsx reads for portfolio tabs (trades / closed / orders / alerts).
- */
-
 export const PORTFOLIO_STYLE_MOCK_STORAGE_KEY = 'tt_portfolio_style_mock';
 
 export function isPortfolioStyleMockEnabled(): boolean {
@@ -17,7 +8,6 @@ export function isPortfolioStyleMockEnabled(): boolean {
   );
 }
 
-/** Minimal Instrument rows so category filter + InstrumentLogo resolve for mock symbols */
 export function getPortfolioStyleMockInstruments(): Array<{
   name: string;
   icon: string;

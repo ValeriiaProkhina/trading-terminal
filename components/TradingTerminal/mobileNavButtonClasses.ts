@@ -1,7 +1,3 @@
-/**
- * Tailwind class fragments for the mobile top bar nav buttons
- * (Trade / Portfolio / Notifications) in TradingTerminal.
- */
 export const TT_MOBILE_NAV_BASE_BTN = `
   group
   p-2 rounded-lg

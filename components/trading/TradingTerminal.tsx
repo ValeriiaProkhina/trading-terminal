@@ -45,7 +45,7 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
           setDisplayUser(parsed);
         }
       } catch (e) {
-        if (import.meta.env.DEV) console.error('Error loading user from localStorage:', e);
+        // silent
       }
     }
   }, [user]);
@@ -63,7 +63,7 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
         localStorage.setItem('user', JSON.stringify(data));
       }
     } catch (e) {
-      if (import.meta.env.DEV) console.error('Error refetching user:', e);
+      // silent
     }
   };
   
@@ -113,7 +113,6 @@ function TradingTerminalContent({ user, onLogout, language = 'en', setLanguage }
         }
       } catch (error) {
         if (!cancelled) {
-          if (import.meta.env.DEV) console.error('Error loading deadline:', error);
           setDaysLeft(7);
         }
       }

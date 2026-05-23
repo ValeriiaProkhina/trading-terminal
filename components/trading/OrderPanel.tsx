@@ -156,7 +156,6 @@ export const OrderPanel: React.FC<OrderPanelProps> = ({ language, onClose }) => 
       setTakeProfitValue('');
 
     } catch (error: any) {
-      if (import.meta.env.DEV) console.error('Error placing order:', error);
       toast.error(t.orderError, {
         description: error.message || t.unknownError,
         duration: 5000,

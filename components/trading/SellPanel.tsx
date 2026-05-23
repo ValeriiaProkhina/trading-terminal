@@ -124,7 +124,6 @@ export const SellPanel: React.FC<SellPanelProps> = ({ language, onClose }) => {
       window.dispatchEvent(new CustomEvent('reloadAlerts'));
 
     } catch (error: any) {
-      if (import.meta.env.DEV) console.error('Error selling order:', error);
       toast.error(t.orderError, {
         description: error.message || t.unknownError,
         duration: 5000,
