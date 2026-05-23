@@ -10,7 +10,6 @@ import {
   TrustedIconPartners,
 } from './TrustedBrokerIcons';
 
-/** Mint + лёгкий glow (primary-outline из конфига) */
 const ICON_CLASS =
   'mb-3 h-10 w-10 shrink-0 text-primary-outline [filter:drop-shadow(0_0_6px_rgba(100,241,187,0.4))]';
 
@@ -52,7 +51,6 @@ export function TrustedBroker({ language }: TrustedBrokerProps) {
 
       <div className={`relative z-10 ${CONTAINER_CLASS} py-20 lg:py-24`}>
         <div className="flex flex-col gap-10 lg:flex-row lg:flex-nowrap lg:items-start lg:gap-12 lg:-mx-8 xl:-mx-0 xl:gap-14">
-          {/* Left column — ширше за 1/4, щоб довгі слова (напр. ru) не вилазили на грід */}
           <div className="mb-0 w-full min-w-0 shrink-0 px-0 lg:w-[min(100%,22rem)] xl:w-[min(100%,26rem)] 2xl:w-[min(100%,28rem)] lg:px-8 xl:px-0">
             <h2 className="w-full max-w-full hyphens-auto font-heading text-3xl font-semibold leading-[1.12] lg:leading-[1.1] tracking-[-0.01em] text-on-dark-heading md:text-4xl lg:text-[2.5rem] mb-6 [overflow-wrap:anywhere]">
               {t.title}

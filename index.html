@@ -4,24 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!--
-      Single app-controlled theme-color (no duplicate name= metas).
-      We do NOT add prefers-color-scheme media variants: user theme can differ
-      from system theme; those would tint the wrong chrome. Theme is client-side
-      after first paint; boot script + syncThemeColorMeta align meta and surfaces.
-    -->
     <meta name="theme-color" content="#f4f7fb" id="meta-theme-color" />
     <title>Frontegra Trading Terminal</title>
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- iOS PWA: full-screen mode when added to Home Screen -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Frontegra" />
     <link rel="apple-touch-icon" href="/icons/logo-dark-theme.svg" />
-    <!--
-      Apply dark class synchronously before first paint to prevent FOUC.
-      Reads the same key/logic that TradingTerminal.tsx useState initializer uses.
-    -->
     <script>
       (function () {
         try {
@@ -31,8 +20,6 @@
           if (isDark) {
             document.documentElement.classList.add('dark');
           }
-          // Mobile dark: #0f1419 (matches @media (max-width:767px) .dark { --bg-base }).
-          // Desktop dark: #1c2532. Use mobile value as safe fallback (darker = less flash).
           var isMobile = window.matchMedia('(max-width: 767px)').matches;
           var bg = isDark ? (isMobile ? '#0f1419' : '#1c2532') : '#f4f7fb';
           var tc = document.getElementById('meta-theme-color');

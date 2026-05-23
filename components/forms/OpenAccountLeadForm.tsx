@@ -264,13 +264,6 @@ export function OpenAccountLeadForm({
     !passwordOk ||
     !emailOk;
 
-  if (import.meta.env.DEV) {
-    // eslint-disable-next-line no-console
-    console.debug('[OpenAccountForm] submitDisabled:', {
-      isCodeValid, isVerifying, isSubmitting, consent, passwordOk, emailOk, submitDisabled,
-    });
-  }
-
   const appearance = 'fintech' as const;
 
   return (

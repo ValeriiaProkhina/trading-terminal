@@ -9,13 +9,10 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 export type TechnologiesPageProps = {
   language: Language;
   onContactClick?: () => void;
-  /** Hero «Start Trading» — логін / термінал для залогінених. */
   onStartTradingClick?: () => void;
-  /** Кнопки «Open account» — реєстрація (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
-/** Pillars: execution quality → reporting; resilience → network; liquidity access → transparent; routing logic → API */
 const TECHNOLOGIES_PILLAR_ICON_SRC = [
   '/icons/core-reporting.svg',
   '/icons/core-network.svg',
@@ -23,7 +20,6 @@ const TECHNOLOGIES_PILLAR_ICON_SRC = [
   '/icons/core-api.svg',
 ] as const;
 
-/** Principles: stability → network; consistency → API model; access quality → transparent; professional standard → service */
 const TECHNOLOGIES_PRINCIPLE_ICON_SRC = [
   '/icons/core-network.svg',
   '/icons/core-api.svg',
@@ -31,13 +27,6 @@ const TECHNOLOGIES_PRINCIPLE_ICON_SRC = [
   '/icons/core-service.svg',
 ] as const;
 
-/**
- * Pillar index → anchor (копія сторінки)
- * 0 Execution quality → блок EXECUTION / what we mean by execution
- * 1 Technological resilience → Insight / why it matters (стабільність середовища)
- * 2 Liquidity access → Principles (Access quality у списку)
- * 3 Routing logic → Intro (order routing logic у тексті)
- */
 const TECHNOLOGIES_PILLAR_SECTION_IDS = [
   'technologies-execution',
   'technologies-detail-2',
@@ -78,7 +67,6 @@ export function TechnologiesPage({
 
   return (
     <main className="min-h-screen bg-[#FAFAF9] text-foreground">
-      {/* ── Hero — same layout as AboutUsPage ── */}
       <section className="relative overflow-hidden border-b border-black/[0.05]">
         <AboutValidatedImage
           src="/images/technologies-page/1__.webp"
@@ -166,7 +154,6 @@ export function TechnologiesPage({
                 <p className="text-[14px] leading-[1.6] text-[#1f2933]/50">{t.heroLine3}</p>
               </div>
 
-              {/* CTA */}
       {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
@@ -204,7 +191,6 @@ export function TechnologiesPage({
         </div>
       </section>
 
-      {/* ── Block 2: Intro — same layout as AboutUs intro ── */}
       <section
         id="technologies-intro"
         className={`${CONTAINER_CLASS} about-section-py-lg scroll-mt-[100px]`}
@@ -263,7 +249,6 @@ export function TechnologiesPage({
         </div>
       </section>
 
-      {/* ── Block 3: 4 Pillars — same card system as LiquidityPage block 5 ── */}
       <section className={`${CONTAINER_CLASS} about-section-py-md`}>
         <div className="about-pillars-grid">
           {pillars.map((item, i) => {
@@ -307,7 +292,6 @@ export function TechnologiesPage({
         </div>
       </section>
 
-      {/* ── Block 4: Detail 1 — Liquidity compact detail layout (execution) ── */}
       <section
         id="technologies-execution"
         className="about-section-py-compact scroll-mt-[100px] border-t border-black/[0.04] bg-[#FAFAF9]"
@@ -345,7 +329,6 @@ export function TechnologiesPage({
         </div>
       </section>
 
-      {/* ── Block 5: Detail 2 — Liquidity “Why it matters” layout (no image) ── */}
       <section
         id="technologies-detail-2"
         className="about-section-py-sm relative scroll-mt-[100px] border-y border-black/[0.03] bg-[#FAFAF9]"
@@ -390,7 +373,6 @@ export function TechnologiesPage({
         </div>
       </section>
 
-      {/* ── Block 6: Key Principles — Refined blend with white background ── */}
 <section
   id="technologies-principles"
   className="about-section-py-editorial relative scroll-mt-[100px] overflow-hidden border-t border-black/[0.03] bg-white"
@@ -469,14 +451,12 @@ export function TechnologiesPage({
           />
         </div>
 
-        {/* Делікатне фонове світіння за картинкою */}
         <div className="about-frame-glow-blob !bg-primary/5" />
       </div>
     </div>
   </div>
 </section>
 
-      {/* ── Block 7: Vision — Liquidity “Why it matters” layout ── */}
       <section
         id="technologies-vision"
         className="about-section-py-sm relative border-y border-black/[0.03] bg-[#FAFAF9]"
@@ -521,7 +501,6 @@ export function TechnologiesPage({
         </div>
       </section>
 
-      {/* ── FINAL CTA — Refined Compact Premium (Liquidity) ── */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
         <div className="about-bg-cta-glow-wrap">
           <div className="about-bg-cta-glow-blob" />

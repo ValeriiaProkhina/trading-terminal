@@ -1,8 +1,3 @@
-/**
- * Inline SVG so stroke uses currentColor (токен Tailwind text-on-dark-heading и т.д.).
- * Файлы-референсы: public/icons/multi-licensed-icon.svg, partnerships-icon.svg, safe-asset-icon.svg, asset-segregation-icon.svg
- */
-
 export function TrustedIconFounded({ className }: { className?: string }) {
   return (
     <svg

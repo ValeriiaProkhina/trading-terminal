@@ -6,14 +6,11 @@ export const MOBILE_SPARK_PLACEHOLDER_PATH =
 
 export interface MobileSparklinePlaceholderProps {
   loading: boolean;
-  /** Override slot size (default 90×28 for Home market rows); watchlist uses w-[107px]. */
+
   className?: string;
 }
 
-/**
- * Shared sparkline empty/loading slot — same visual language as Mobile Home:
- * radial veil, faint baseline, chart-memory SVG; optional live drift + veil breathe when loading.
- */
+
 export function MobileSparklinePlaceholder({ loading, className }: MobileSparklinePlaceholderProps) {
   return (
     <div

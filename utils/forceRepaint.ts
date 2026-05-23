@@ -2,7 +2,6 @@
  * Forces a compositor/navigation repaint on WebKit (e.g. after removing fixed overlays).
  * Double requestAnimationFrame — no setTimeout.
  */
-import { isDebugMobileTheme } from './debugMobileTheme';
 
 /**
  * iOS WebKit: after theme-color / root background sync, the <html> paint behind the
@@ -13,7 +12,6 @@ export function forceDocumentElementRepaint(): void {
   if (!window.matchMedia('(max-width: 767px)').matches) return;
   if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return;
 
-  if (isDebugMobileTheme()) console.info('[debug_mobile_theme] forceDocumentElementRepaint: scheduled');
   requestAnimationFrame(() => {
     const el = document.documentElement;
     el.style.transform = 'translateZ(0)';
@@ -23,13 +21,11 @@ export function forceDocumentElementRepaint(): void {
       el.style.transform = '';
       el.style.webkitTransform = '';
       el.style.removeProperty('will-change');
-      if (isDebugMobileTheme()) console.info('[debug_mobile_theme] forceDocumentElementRepaint: cleared');
     });
   });
 }
 
 export function forceRepaint(): void {
-  if (isDebugMobileTheme()) console.info('[debug_mobile_theme] forceRepaint: scheduled');
   requestAnimationFrame(() => {
     const body = document.body;
     body.style.transform = 'translateZ(0)';
@@ -37,7 +33,6 @@ export function forceRepaint(): void {
     requestAnimationFrame(() => {
       body.style.transform = '';
       body.style.removeProperty('will-change');
-      if (isDebugMobileTheme()) console.info('[debug_mobile_theme] forceRepaint: cleared body transform');
     });
   });
 }
@@ -68,9 +63,6 @@ export function forceRepaintAfterProfilePortalRemoved(): void {
           el.style.transform = '';
           el.style.removeProperty('will-change');
         });
-        if (isDebugMobileTheme()) {
-          console.info('[debug_mobile_theme] forceRepaintAfterProfilePortalRemoved: done');
-        }
       });
     });
   });
@@ -85,7 +77,6 @@ export function forceRepaintHard(): void {
   if (!window.matchMedia('(max-width: 767px)').matches) return;
   if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return;
 
-  if (isDebugMobileTheme()) console.info('[debug_mobile_theme] forceRepaintHard: body display toggle');
   const el = document.body;
   const prev = el.style.display;
   el.style.display = 'none';

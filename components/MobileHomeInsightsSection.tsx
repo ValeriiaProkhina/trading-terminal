@@ -49,7 +49,6 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
 
   return (
     <section className="px-4 pt-4 pb-2">
-      {/* Main tab row: News | Calendar */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex gap-4 border-b border-gray-200/60 dark:border-white/[0.06] w-full pb-0">
           {(['news', 'calendar'] as const).map((tab) => (
@@ -66,7 +65,7 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
               {tab === 'news' ? tInsights.tabNews : tInsights.tabCalendar}
             </button>
           ))}
-          {/* Spacer + View all (only in news tab) */}
+        
           {activeNewsTab === 'news' && (
             <button
               type="button"
@@ -81,7 +80,6 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
 
       {activeNewsTab === 'news' && (
         <>
-          {/* Category sub-tabs */}
           <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-hide">
             {['all' as const, ...newsCategoryChips].map((cat) => {
               const isActive = activeNewsCat === cat;
@@ -105,8 +103,6 @@ export function MobileHomeInsightsSection({ language, isDarkMode }: MobileHomeIn
               );
             })}
           </div>
-
-          {/* News list */}
           <div>
             {filteredNews.length === 0 ? (
               <p className="text-[13px] text-gray-500 dark:text-white/50 py-4 text-center">

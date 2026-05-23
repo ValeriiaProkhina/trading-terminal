@@ -115,7 +115,7 @@ export function ContentBanner({
         className,
       )}
     >
-      {/* Background */}
+    
       {isPlatform ? (
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
           <div
@@ -137,25 +137,25 @@ export function ContentBanner({
                 aria-hidden
               />
               <img
-  src={TRADING_PLATFORMS_DEVICES_SRC}
-  alt=""
-  width={1162}
-  height={600}
-  decoding="async"
-  className="
-  relative z-[1] ml-auto w-full
-  object-contain object-right
+                src={TRADING_PLATFORMS_DEVICES_SRC}
+                alt=""
+                width={1162}
+                height={600}
+                decoding="async"
+                className="
+                relative z-[1] ml-auto w-full
+                object-contain object-right
 
-  h-auto
-  max-h-[320px]
-  sm:max-h-[380px]
-  md:max-h-[440px]
-  lg:max-h-[500px]
-  xl:max-h-[560px]
+                h-auto
+                max-h-[320px]
+                sm:max-h-[380px]
+                md:max-h-[440px]
+                lg:max-h-[500px]
+                xl:max-h-[560px]
 
-  xl:object-center
-"
-/>
+                xl:object-center
+              "
+              />
             </div>
           </div>
           <div
@@ -211,11 +211,10 @@ export function ContentBanner({
 </div>
       )}
 
-      {/* Content */}
       <div className={cn('relative z-10 py-12 md:py-16 lg:py-20', PAGE_CONTENT_MAX_CLASS)}>
         <div className="max-w-[520px] w-full text-left group/hero relative">
           
-          {/* Glass panel — left edge = text column (no negative left; matches px-6 rail with body below) */}
+         
           <div
             className={cn(
               'pointer-events-none absolute left-0 top-[-12px] bottom-[-12px] right-[-10px]',
@@ -228,7 +227,7 @@ export function ContentBanner({
             )}
           />
 
-          {/* Inset from glass: ~20–24px ↔ matches rounded-2xl + border; ↕ balances top/bottom glass bleed */}
+         
           <div className="relative z-10 px-5 py-4 md:px-6 md:py-5">
             {breadcrumbs && (
               <div
@@ -243,7 +242,7 @@ export function ContentBanner({
               </div>
             )}
 
-            {/* Accent line — animates on CTA hover only (see About hero) */}
+           
             <div className="mb-5 relative h-px w-full overflow-hidden">
               <div
                 className={cn(
@@ -255,7 +254,7 @@ export function ContentBanner({
               />
             </div>
 
-            {/* Title */}
+          
             <h1
               className={cn(
                 'font-heading text-[30px] sm:text-[34px] md:text-[40px] xl:text-[42px]',
@@ -266,7 +265,7 @@ export function ContentBanner({
               {title}
             </h1>
 
-            {/* Subtitle (optional) + description */}
+          
             {subtitle ? (
               <>
                 <p
@@ -297,7 +296,7 @@ export function ContentBanner({
               </p>
             )}
 
-            {/* CTA */}
+           
             <div className="mt-6 md:mt-8">
               {useLink ? (
                 <CtaLink

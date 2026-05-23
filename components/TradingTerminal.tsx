@@ -47,7 +47,6 @@ import { savePreferencesToServer } from '../utils/savePreferences';
 import { syncThemeColorMeta } from '../utils/syncThemeColorMeta';
 import { stabilizeIOSViewportAfterTerminalEnter } from '../utils/stabilizeIOSViewport';
 import { forceRepaint, forceRepaintAfterProfilePortalRemoved, forceDocumentElementRepaint } from '../utils/forceRepaint';
-import { isDebugMobileTheme, logMobileThemeSnapshot } from '../utils/debugMobileTheme';
 import { setSessionKey, clearSessionKey, verifyMessage, hasSessionKey } from '../utils/wsVerify';
 import { InstrumentLogo } from './trading/InstrumentLogo';
 import { TradingQuantityStepRow } from './trading/TradingQuantityStepRow';
@@ -2311,7 +2310,6 @@ function ProfilePanelTabs({
         </div>
       </div>
 
-      {/* Bottom icon tabs temporarily hidden — navigation via PROFILE_MENU_GROUPS sidebar only; restore after migration */}
       <div className="tt-profile-tabs-inner hidden md:hidden">
 
         {[
@@ -2352,7 +2350,6 @@ function ProfilePanelTabs({
   );
 }
 
-/** GET /api/bars last 24h → last 30 closes for initial sparkline priceHistory. */
 async function fetchBarsInitialHistory(symbol: string): Promise<number[]> {
   try {
     if (typeof localStorage === 'undefined') return [];
@@ -2387,7 +2384,6 @@ async function fetchBarsInitialHistory(symbol: string): Promise<number[]> {
   }
 }
 
-/** Portfolio trades table — one open-position row (presentation only; no hooks). */
 interface PortfolioOpenOrderRowProps {
   order: any;
   formattedDate: string;
@@ -2488,7 +2484,6 @@ function PortfolioOpenOrderRow({
   );
 }
 
-/** Portfolio trades tab — mobile open-position card (presentation; row props + symbol nav; metric labels from same translations as thead). */
 type PortfolioMobileTradeCardProps = PortfolioOpenOrderRowProps & {
   onSymbolClick: (e: MouseEvent<HTMLButtonElement>) => void;
   language: Language;
@@ -2603,7 +2598,6 @@ type IdVerificationBannerChipProps = {
   disabled?: boolean;
 };
 
-/** Memoized so instrument price / header churn does not remount the chevron (avoids transform micro-jitter). */
 const IdVerificationBannerChip = memo(function IdVerificationBannerChip({
   bannerPrimary,
   daysLeft,
@@ -2699,24 +2693,13 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     onUnreadCountChange?.(unreadCount);
   }, [unreadCount, onUnreadCountChange]);
 
-  // Dev-only: iOS viewport diagnostics (see utils/ttViewportDebug.ts)
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    void import('../utils/ttViewportDebug').then((m) => {
-      m.ttViewportDebugOnTradingTerminalMount();
-    });
-  }, []);
-
   // iOS Safari: stabilize layout/visual viewport after SPA enter so fixed bottom nav aligns with chrome.
   useEffect(() => {
     return stabilizeIOSViewportAfterTerminalEnter();
   }, []);
 
-  /** Last /ws price tick time — crosshair dot alignment */
   const [lastPriceBlinkAt, setLastPriceBlinkAt] = useState(0);
-  /** Last-price dot Y position (0–100%) within visible chart range */
   const [lastPriceTopPercent, setLastPriceTopPercent] = useState<number | null>(50);
-  /** Tick direction for dot color (up green / down red) */
   const [priceDirection, setPriceDirection] = useState<'up' | 'down' | null>(null);
   const prevPriceRef = useRef<number | null>(null);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
@@ -2731,7 +2714,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const settingsCredentialEmailRef = useRef<HTMLInputElement>(null);
   const settingsCredentialCurrentPasswordRef = useRef<HTMLInputElement>(null);
   
-  // Theme on <html> before paint so Tailwind dark: variants and var(--bg-base) match React state.
   useLayoutEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
@@ -2739,9 +2721,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       document.documentElement.classList.remove('dark');
     }
     syncThemeColorMeta();
-    if (isDebugMobileTheme()) {
-      logMobileThemeSnapshot('TradingTerminal useLayoutEffect[isDarkMode]', { reactIsDarkMode: isDarkMode });
-    }
   }, [isDarkMode]);
   
   useEffect(() => {
@@ -2762,8 +2741,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       }
     }
   }, [user]);
-
-  // Single /api/auth/me on boot — see loadMeOnce effect below after context wiring
 
   const effectiveUser = user ?? displayUser;
 
@@ -2823,7 +2800,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   
   const [selectedInstrument, setSelectedInstrument] = useState<string | null>(() => sessionStorage.getItem('trading_instrument'));
   const [savedSelectedInstrument, setSavedSelectedInstrument] = useState<string | null>(null); // Stash symbol when switching panels
-  /** Mobile custom chart-header Back — intent only (no router); narrow UI reads this in one handler. */
   type MobileChartBackIntent = 'mobileHome' | 'watchlist' | 'portfolio';
   const mobileChartBackIntentRef = useRef<MobileChartBackIntent>('watchlist');
   const mobileWatchlistListScrollRef = useRef<HTMLDivElement | null>(null);
@@ -2834,17 +2810,11 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [selectedSidebar, setSelectedSidebar] = useState<string>(() => sessionStorage.getItem('trading_sidebar') || 'trades');
   const [showBanner, setShowBanner] = useState(true);
   
-  // ID-upload countdown days
   const [daysLeft, setDaysLeft] = useState<number>(7);
   
-  // ID deadline/status from boot /api/auth/me (loadMeOnce)
-  
   const [showMobileWatchlist, setShowMobileWatchlist] = useState(false);
-  /** Pending category to apply next time the mobile watchlist overlay opens (set from home page tabs). */
   const [mobileWatchlistInitialCategory, setMobileWatchlistInitialCategory] = useState<string | null>(null);
-  /** Ref mirror of mobileWatchlistInitialCategory — allows useLayoutEffect to read latest value without being added to deps. */
   const mobileWatchlistInitialCategoryRef = useRef<string | null>(null);
-  /** When true, trade tab trigger must not open the watchlist overlay (instrument picked from home same frame). */
   const skipWatchlistOpenRef = useRef(false);
   const [showMobileAssetPage, setShowMobileAssetPage] = useState(false);
   const [watchlistExiting, setWatchlistExiting] = useState(false);
@@ -2853,10 +2823,8 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   const [favoriteInstruments, setFavoriteInstruments] = useState<Set<string>>(new Set());
   const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false);
   const [instruments, setInstruments] = useState<Instrument[]>([]);
-  /** Total instruments for current filter from API; null = no pagination or not loaded */
   const [instrumentsTotal, setInstrumentsTotal] = useState<number | null>(null);
   const [watchlistDisplayedCount, setWatchlistDisplayedCount] = useState(4);
-  /** Watchlist list: how many rows to render (infinite scroll); data source unchanged */
   const [visibleCount, setVisibleCount] = useState(20);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const loadMoreMobileRef = useRef<HTMLDivElement | null>(null);
@@ -3588,8 +3556,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   useEffect(() => { tvWidgetRef.current = tvWidget; }, [tvWidget]);
   useEffect(() => { updateLastBarRef.current = updateLastBarFromHook; }, [updateLastBarFromHook]);
 
-  // Hide native TradingView price line for stocks (always) and other instruments when market is closed
-  // Also hide OHLC legend values for all instruments
   useEffect(() => {
     if (!tvWidget || !widgetReady || !selectedInstrument) return;
     const inst = instruments.find(i => i.name === selectedInstrument);
@@ -3606,14 +3572,12 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       'paneProperties.legendProperties.showBarChange': false,
     };
     try { tvWidget.applyOverrides(overrides); } catch (_) {}
-    // Reapply after symbol loads — TradingView resets overrides on symbol change
     const t = setTimeout(() => {
       try { tvWidget.applyOverrides(overrides); } catch (_) {}
     }, 800);
     return () => clearTimeout(t);
   }, [tvWidget, widgetReady, selectedInstrument, instruments]);
 
-  // Change candle resolution (TV API)
   const setChartInterval = useCallback((interval: string) => {
     // Require initialized widget
     if (!tvWidget) {
@@ -3625,7 +3589,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
     
     try {
-      // Prefer activeChart().setResolution
       if (typeof (tvWidget as any).activeChart === 'function') {
         const chart = (tvWidget as any).activeChart();
         if (chart && typeof chart.setResolution === 'function') {
@@ -3636,7 +3599,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         }
       }
       
-      // Fallback: chart()
       if (typeof (tvWidget as any).chart === 'function') {
         const chart = (tvWidget as any).chart();
         if (chart && typeof chart.setResolution === 'function') {
@@ -3647,7 +3609,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
         }
       }
       
-      // Fallback: widget.setInterval
       if (typeof (tvWidget as any).setInterval === 'function') {
         (tvWidget as any).setInterval(interval, () => {
           setCurrentInterval(interval);
@@ -4019,7 +3980,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           toast.success(t.addedToFavorites || 'Added to favorites');
         }
       } catch (err) {
-        if (import.meta.env.DEV) console.debug('toggleFavoriteFromHome error:', err);
         toast.error(t.favoriteError || 'Favorites error');
       }
     },
@@ -4164,7 +4124,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
           setExchangeStatusMap(normalized);
         }
       } catch (e) {
-        if (import.meta.env.DEV) console.debug('Exchange status load failed:', e);
       }
     };
     loadExchangeStatus();
@@ -4577,11 +4536,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instrumentSelectTrigger?.seq]);
 
-  /**
-   * Switch mobile tab when triggered from outside.
-   * useLayoutEffect fires synchronously before the browser paints, so state is
-   * applied in the same frame the MobileHomePage overlay is removed — no flash.
-   */
   useLayoutEffect(() => {
     if (!mobileTabTrigger) return;
     const { tab } = mobileTabTrigger;
@@ -4599,12 +4553,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
       setShowPortfolioPanel(false);
       setShowMobileAssetPage(false);
 
-      // Resolve pending category. Two sources are checked in priority order:
-      // 1. watchlistCategory bundled directly in this trigger (set when onFavoriteItemOpen
-      //    fires from MobileHomeFavoriteRow — avoids the homeCategoryTrigger useEffect
-      //    arriving too late since layout effects fire before regular effects).
-      // 2. mobileWatchlistInitialCategoryRef set by a prior homeCategoryTrigger effect
-      //    (e.g. MobileHomeMarketTabs pre-selects a category then user taps trade).
       const inlineCat = mobileTabTrigger.watchlistCategory;
       const pendingCat = inlineCat !== undefined
         ? (inlineCat === '__all__' ? null : mapHomeTabToWatchlistCategory(inlineCat))
@@ -4613,8 +4561,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
 
       if (!skipWatchlistOpenRef.current) {
         if (inlineCat !== undefined || refCat !== null) {
-          // React 18 batches all setState calls inside useLayoutEffect synchronously
-          // before paint — flushSync is not needed and triggers a warning here.
           const resolvedCat = inlineCat !== undefined
             ? pendingCat
             : refCat === '__all__' ? null : refCat;
@@ -4629,10 +4575,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mobileTabTrigger?.seq]);
 
-  /**
-   * Mobile Home → reuse watchlist search only (no second API/debounce pipeline).
-   * Runs after mobileTabTrigger layout effect when both fire in one gesture (declaration order).
-   */
   useLayoutEffect(() => {
     if (!homeSearchDelegateTrigger) return;
     if (!isTerminalMobileViewport) return;
@@ -4650,7 +4592,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeSearchDelegateTrigger?.seq]);
 
-  /** Maps MobileHomeMarketTab ids to TradingTerminal selectedCategory values. */
+
   const mapHomeTabToWatchlistCategory = (tab: string): string => {
     const map: Record<string, string> = {
       stocks: 'stock',
@@ -4679,9 +4621,6 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     mobileWatchlistInitialCategoryRef.current = mobileWatchlistInitialCategory;
   }, [mobileWatchlistInitialCategory]);
 
-  /** Highlight (select) instrument in watchlist from Markets list tap. Does NOT set
-   *  skipWatchlistOpenRef — watchlist still opens. Does NOT change mobileChartBackIntentRef
-   *  so Back from chart returns to watchlist (set by mobileTabTrigger trade branch). */
   useEffect(() => {
     if (!watchlistHighlightTrigger?.symbol?.trim()) return;
     const sym = watchlistHighlightTrigger.symbol.trim();
@@ -4711,7 +4650,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [showFloatingChatPanel, requestCloseDesktopProfilePanel]);
 
-  /** Profile header headphones: mobile → in-panel live chat; desktop → floating drawer (same WS/API chat). */
+ 
   const openMobileProfileSupportChat = useCallback(() => {
     setShowNotificationsPanel(false);
     if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
@@ -4726,7 +4665,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     setIsMenuView(false);
   }, []);
 
-  /** From Support hub: mobile → in-panel chat; desktop → same floating chat as before. */
+
   const openLiveChatFromSupportHub = useCallback(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
       supportChatOpenedFromProfileHubRef.current = false;
@@ -4744,7 +4683,7 @@ export function TradingTerminal({ user, onLogout, onUserUpdate, language = 'en',
     }
   }, [supportMessages]);
 
-  // Fetch closed orders
+  
   const loadClosedOrders = async () => {
     try {
       if (isPortfolioStyleMockEnabled()) {

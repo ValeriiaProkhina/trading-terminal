@@ -1,9 +1,7 @@
 import React from 'react';
 
-/** Same as desktop `generateFlatWavePath` — subtle wave when series is flat */
 const GENERATE_FLAT_WAVE_PATH = 'M 0,30 Q 25,28 50,30 T 100,30';
 
-/** Same as desktop `generateChartPath` in TradingTerminal (viewBox 0 0 100 50) */
 function generateChartPath(prices: number[]): string {
   if (prices.length === 0) return 'M 0,25 L 100,25';
   if (prices.length === 1) return 'M 0,25 L 100,25';
@@ -23,9 +21,7 @@ function generateChartPath(prices: number[]): string {
 
 interface MobileHomeSparklineProps {
   data: number[];
-  /** For unique gradient id (one list row per symbol) */
   symbol: string;
-  /** Same coloring rule as desktop watchlist (`instrument.changePercent`) */
   changePercent?: number | null;
   className?: string;
 }

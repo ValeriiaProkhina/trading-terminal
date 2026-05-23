@@ -1,6 +1,3 @@
-/**
- * Infinite press / media logo strip — same marquee pattern as {@link ExchangesMap} exchange logos.
- */
 type MarqueeItem = { name: string; src: string; scale?: number };
 
 const MARQUEE_SEGMENTS = 4;

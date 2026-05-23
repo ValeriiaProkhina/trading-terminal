@@ -9,7 +9,6 @@ import { cn } from '../ui/utils';
 
 export type LicensesPageProps = {
   language: Language;
-  /** Кнопка «Open account» — як на AboutUsPage CTA. */
   onOpenAccountClick?: () => void;
 };
 
@@ -17,10 +16,6 @@ const SEC_EDGAR_URL = 'https://www.sec.gov/edgar/browse/?CIK=1340442';
 const FINRA_BROKERCHECK_URL = 'https://brokercheck.finra.org/firm/summary/137529';
 const FINRA_PDF_URL = 'https://files.brokercheck.finra.org/firm/firm_137529.pdf';
 const OPENCORPORATES_URL = 'https://opencorporates.com/companies/us_il/LLC_08013136';
-
-/**
- * Банер: з `image-3.png` → 1x + @2x WebP (як раніше). Зверху — легкий градієнт у білий блок колонок.
- */
 const LICENSES_BAND_1X = '/images/licenses-page/licenses-building.webp';
 const LICENSES_BAND_2X = '/images/licenses-page/licenses-building@2x.webp';
 const LICENSES_BAND_SRC_SET = `${LICENSES_BAND_1X} 792w, ${LICENSES_BAND_2X} 1584w`;

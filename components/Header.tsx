@@ -122,19 +122,18 @@ export function Header({
   const [gsInitialView, setGsInitialView] = useState<'contact' | 'open-account' | undefined>()
   const [scrolled, setScrolled] = useState(false)
 
-  // ─── Single source of truth: direct state + hash sync ──────────────
+
   const openSidebar = useCallback(
     (variant: 'language' | 'get-started' | 'mobile' | 'login', opts?: { getStartedView?: 'contact' | 'open-account' }) => {
       setSidebarVariant(variant)
       setGsInitialView(variant === 'get-started' ? opts?.getStartedView : undefined)
       setSidebarOpen(true)
-      // Sync URL hash for bookmark-able states
+   
       if (variant === 'login') {
         if (window.location.hash !== '#login') window.location.hash = '#login'
       } else if (variant === 'get-started' && opts?.getStartedView === 'open-account') {
         if (window.location.hash !== '#register') window.location.hash = '#register'
       } else {
-        // language / mobile / default get-started — clear login/register hash
         const h = window.location.hash
         if (h === '#login' || h === '#register') window.location.hash = ''
       }
@@ -146,20 +145,18 @@ export function Header({
     setSidebarOpen(false)
     const h = window.location.hash
     if (h === '#login' || h === '#register') {
-      // navigate with replace removes hash cleanly (/path, not /path#)
-      // and avoids browser-native scroll that window.location.hash = '' triggers
+   
       navigate(window.location.pathname + window.location.search, { replace: true })
     }
   }, [navigate])
 
-  // ─── Hash sync (for external navigation: URL bar, back button, page buttons) ──
   useEffect(() => {
     const syncHashToSidebar = () => {
       const h = window.location.hash
       if (h === '#login') {
         const token = localStorage.getItem('auth_token')
         if (token) { window.location.hash = ''; return }
-        // #login hash is used by Start Trading button → open login sidebar
+
         setSidebarVariant('login')
         setGsInitialView(undefined)
         setSidebarOpen(true)
@@ -272,7 +269,7 @@ export function Header({
     >
       <div className={`relative mx-auto h-full w-full lg:mr-auto ${HEADER_CONTAINER_CLASS}`}>
         <div className="flex h-full items-center justify-between">
-          {/* LEFT — Logo */}
+         
           <Link to="/" className="flex shrink-0 cursor-pointer items-center lg:max-[1100px]:max-w-[min(100%,11.5rem)]" aria-label="Frontegra Strategies — home">
             <img
               src="/icons/frontegra-logo.svg"
@@ -281,7 +278,7 @@ export function Header({
             />
           </Link>
 
-          {/* CENTER — Navigation with dropdowns (lg+), centered */}
+        
           <div className="hidden h-full grow flex-row items-stretch justify-center lg:flex">
             <nav
               className="flex h-full max-w-nav-list flex-1 list-none items-stretch justify-center gap-x-4 px-3 lg:max-[1100px]:gap-x-2.5 lg:max-[1100px]:px-1.5 xl:gap-x-6 2xl:gap-x-10 xl:px-4 2xl:px-5"

@@ -6,7 +6,6 @@
  */
 import { bumpThemeEpoch } from './themeEpoch';
 import { forceRepaint, forceRepaintHard, forceDocumentElementRepaint } from './forceRepaint';
-import { isDebugMobileTheme, logMobileThemeSnapshot, scheduleMobileThemePaintLogs } from './debugMobileTheme';
 
 const FALLBACK_LIGHT = '#f4f7fb';
 const FALLBACK_DARK = '#1c2532';
@@ -70,12 +69,8 @@ export function syncThemeColorMeta(): void {
      TradingTerminal useLayoutEffect, useTradingViewWidget — all fire within ~100ms). */
   const _now = Date.now();
   const _skipRepaints = _now - _lastRepaintSuiteMs < 300;
-  if (_skipRepaints && isDebugMobileTheme()) {
-    console.info('[debug_mobile_theme] syncThemeColorMeta: skipping duplicate repaints (already ran within 300ms)');
-  }
 
   if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
-    logMobileThemeSnapshot('syncThemeColorMeta: before mobile repaints');
     if (!_skipRepaints) {
       _lastRepaintSuiteMs = _now;
       forceRepaint();
@@ -83,7 +78,4 @@ export function syncThemeColorMeta(): void {
       forceDocumentElementRepaint();
     }
   }
-
-  logMobileThemeSnapshot('syncThemeColorMeta: end (sync)');
-  scheduleMobileThemePaintLogs('syncThemeColorMeta');
 }

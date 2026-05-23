@@ -22,45 +22,35 @@ export const ABOUT_UNSPLASH_SLIDES: { src: string; alt: string }[] = [
   },
 ];
 
-/** About Us — intro block (“basis for choice…”): unchanged editorial photo. */
 export const ABOUT_INTRO_SECTION_IMAGE = {
   src: '/images/about-page/about-carousel-open-office-workspace.webp',
   alt: 'Bright open-plan office with long worktables, task lighting, and large windows overlooking the city',
 } as const;
 
-/** About Us — Detail 1 (Infrastructure / transparency). */
 export const ABOUT_DETAIL_INFRASTRUCTURE_IMAGE = {
   src: '/images/about-page/about-detail-infrastructure.webp',
   alt: 'Contemporary office interior with workstations and glass partitions, conveying organized operations and institutional quality',
 } as const;
 
-/** About Us — Detail 2 (Client experience / consultation). */
 export const ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE = {
   src: '/images/about-page/about-detail-client-experience.webp',
   alt: 'Bright professional workspace focused on collaboration, clear communication, and high-touch client relationships',
 } as const;
 
-/** About Us — Principles section hero image (Liquidity-style editorial column). Not used in the photo carousel. */
 export const ABOUT_PRINCIPLES_VISUAL_IMAGE = {
   src: '/images/about-page/about-principles-visual.webp',
   alt: 'Architectural interior with strong lines and calm lighting, echoing discipline, clarity, and long-term orientation',
 } as const;
 
-/** Extra About Us carousel-only photos (team / data collaboration). */
 export const ABOUT_US_TEAM_CHARTS_OVERHEAD_IMAGE = {
   src: '/images/about-page/about-us-team-meeting-charts-overhead.webp',
   alt: 'Four professionals reviewing printed data charts around a coffee table in a spacious modern office lobby, seen from above',
 } as const;
 
-/** About Us hero — `Firefly (1).jpg` → 1x + @2x WebP (`about-us-hero-woman-dark-green-blazer*.webp`). */
 export const ABOUT_LOCAL_HERO = '/images/about-page/about-us-hero-woman-dark-green-blazer.webp';
 const ABOUT_LOCAL_HERO_2X = '/images/about-page/about-us-hero-woman-dark-green-blazer@2x.webp';
 export const ABOUT_LOCAL_HERO_SRC_SET = `${ABOUT_LOCAL_HERO} 1392w, ${ABOUT_LOCAL_HERO_2X} 2784w`;
 
-/**
- * About Us carousel: core about-page shots plus infrastructure, liquidity, and funds-protection imagery.
- * (Other pages keep using `ABOUT_UNSPLASH_SLIDES`.)
- */
 export const ABOUT_US_CAROUSEL_SLIDES: { src: string; alt: string }[] = [
   { ...ABOUT_DETAIL_INFRASTRUCTURE_IMAGE },
   { ...ABOUT_DETAIL_CLIENT_EXPERIENCE_IMAGE },
@@ -79,5 +69,4 @@ export const ABOUT_US_CAROUSEL_SLIDES: { src: string; alt: string }[] = [
   },
 ];
 
-/** Bundled neutral fallback if remote or local hero fails. */
 export const ABOUT_IMAGE_FALLBACK = '/images/fallback.jpg';

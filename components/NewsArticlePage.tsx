@@ -218,7 +218,7 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
   
         <div className="grid lg:grid-cols-[1fr_320px] gap-16">
   
-          {/* MAIN */}
+        
           <div className="max-w-[760px]">
   
             <Breadcrumb
@@ -359,7 +359,7 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
   
           </div>
   
-          {/* SIDEBAR */}
+        
           <aside className="space-y-12 lg:sticky lg:top-24 h-fit">
             <section>
   
@@ -392,7 +392,6 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
   
             <section className="space-y-4">
 
-  {/* LABEL */}
   <div className="flex items-center gap-2">
     <span className="h-[4px] w-[4px] rounded-full bg-primary" />
     <span className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground/60">
@@ -400,7 +399,6 @@ export function NewsArticlePage({ language, onStartTradingClick }: NewsArticlePa
     </span>
   </div>
 
-  {/* INLINE META */}
   <div className="
     flex flex-wrap items-center gap-x-4 gap-y-2
     text-[13px]

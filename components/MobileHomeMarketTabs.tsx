@@ -16,11 +16,9 @@ import { MobileHomeInstrumentCard } from './MobileHomeInstrumentCard';
 
 export type MobileHomeMarketTab = 'crypto' | 'forex' | 'commodity' | 'stocks' | 'etf';
 
-/** Visible rows cap (each row gets a sparkline fetch within concurrency batches). */
+
 const LIST_CAP = 6;
 const FETCH_LIMIT = 32;
-
-/** Max parallel GET /api/bars calls (remaining requests run in subsequent batches). */
 const BARS_CONCURRENCY = 4;
 
 async function fetchSparklinesInChunks(
@@ -62,18 +60,15 @@ export type MobileHomeInstrumentRow = {
   category: string;
   price: number | null;
   changePercent: number | null;
-  /** True when session === "24x7" (from API) or category === "crypto" (fallback). */
   is247: boolean;
 };
 
 interface MobileHomeMarketTabsProps {
   language: Language;
   onInstrumentClick: (symbol: string) => void;
-  /** When true, show only 24/7 instruments. */
   filter247?: boolean;
-  /** Opens Trade / watchlist (existing home → terminal flow). */
+
   onViewMoreMarkets?: () => void;
-  /** Called whenever the user switches market tabs — used to pre-select the watchlist category. */
   onCategoryChange?: (category: MobileHomeMarketTab) => void;
 }
 
@@ -91,7 +86,6 @@ export function MobileHomeMarketTabs({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [sparklineBySymbol, setSparklineBySymbol] = useState<Record<string, number[]>>({});
-  /** True while chunked /api/bars fetches run for the current visible list (sparkline area only). */
   const [sparklinesLoading, setSparklinesLoading] = useState(false);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
 
@@ -207,7 +201,7 @@ export function MobileHomeMarketTabs({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Stable key for all visible symbols (each gets a bars fetch, chunked). */
+  
   const visibleSparklineKey = useMemo(() => {
     const visible = filter247 ? rows.filter((r) => r.is247) : rows;
     return visible.map((r) => r.symbol).join('|');
@@ -235,7 +229,6 @@ export function MobileHomeMarketTabs({
         setSparklineBySymbol(next);
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
-        if (import.meta.env.DEV) console.debug('MobileHomeMarketTabs sparklines:', err);
       } finally {
         if (!controller.signal.aborted) {
           setSparklinesLoading(false);
@@ -295,7 +288,7 @@ export function MobileHomeMarketTabs({
       </div>
 
       <div className="flex min-h-[120px] flex-col gap-2.5">
-        {/* Skeleton only on initial load when no rows exist yet */}
+    
         {loading &&
           rows.length === 0 &&
           Array.from({ length: 4 }).map((_, i) => (
@@ -305,19 +298,19 @@ export function MobileHomeMarketTabs({
             />
           ))}
 
-        {/* Error state — only when not loading */}
+  
         {!loading && error && (
           <p className="py-6 text-center text-sm text-gray-500 dark:text-white/45">Could not load markets.</p>
         )}
 
-        {/* Empty state — only after load completes with no results */}
+   
         {!loading && !error && visibleRows.length === 0 && (
           <p className="py-6 text-center text-sm text-gray-500 dark:text-white/45">
             {filter247 ? 'No 24/7 instruments in this category.' : 'No instruments in this list.'}
           </p>
         )}
 
-        {/* Stale data visible while loading next tab — prevents layout shift */}
+     
         {!error &&
           visibleRows.map((row) => (
             <div

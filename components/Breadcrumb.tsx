@@ -11,21 +11,11 @@ export type BreadcrumbItem = {
 type BreadcrumbProps = {
   items: BreadcrumbItem[];
   className?: string;
-  /** Localized `aria-label` for the `<nav>`. */
   ariaLabel?: string;
-  /**
-   * Внутри hero: мельче тип, без жирного текущего шага, ссылки `hover:text-foreground`.
-   */
   embedded?: boolean;
-  /**
-   * Тёмный фон (напр. FAQ hero): ссылки и текст в белых оттенках.
-   */
   onDark?: boolean;
 };
 
-/**
- * Reusable breadcrumbs: links use React Router; last item is plain text with `aria-current="page"`.
- */
 export function Breadcrumb({
   items,
   className,

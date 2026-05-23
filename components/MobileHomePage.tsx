@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 interface MobileHomePageProps {
-  /** Same as TradingTerminal / App theme — required for iOS top shell repaint. */
+
   isDarkMode: boolean;
   user?: unknown;
   onLogout?: () => void;
@@ -31,26 +31,23 @@ interface MobileHomePageProps {
     panel?: 'trade' | 'portfolio' | 'notifications' | 'chat' | 'profile' | 'asset' | 'home',
   ) => void;
 
-  /** Open terminal trade tab with chart focused on this symbol (session + chart). */
+
   onOpenTradeForSymbol: (symbol: string) => void;
-  /** Like onOpenTradeForSymbol but pre-selects the Favorites category in the watchlist. */
   onFavoriteItemOpen?: (symbol: string) => void;
-  /**
-   * Mobile only: hand off search query to TradingTerminal watchlist search (existing debounce/API).
-   */
+
   onDelegateMobileSearch: (query: string) => void;
-  /** Same unread badge source as TradingTerminal (synced while home overlay is open). */
+
   unreadCount?: number;
-  /** Notifies parent when user switches market tab — used to pre-select watchlist category. */
+
   onCategoryChange?: (category: string) => void;
-  /** Before opening trade from a home favorite card — pre-select Favorites in watchlist. */
+
   onFavoriteClick?: () => void;
-  /** Mirrored from TradingTerminal for favorite star state (undefined until sync). */
+
   favoriteInstruments?: Set<string>;
   onToggleFavorite?: (symbol: string, isFavorite: boolean) => void;
-  /** Open mobile watchlist with no category chip selected. */
+
   onViewAllInstruments?: () => void;
-  /** Open watchlist and highlight this symbol (Markets list tap — goes to watchlist, not chart). */
+
   onOpenMarketInstrument?: (symbol: string) => void;
 }
 
@@ -96,7 +93,7 @@ export function MobileHomePage({
 
   return (
     <div className="flex flex-1 min-h-0 flex-col bg-base overflow-hidden" style={shellStyle}>
-      {/* 1 ── Header */}
+     
       <MobileTopBar
         isDarkMode={isDarkMode}
         omitMobileSafeArea
@@ -113,7 +110,7 @@ export function MobileHomePage({
       >
         <div className="px-4 pt-3 pb-[calc(3.5rem_+_env(safe-area-inset-bottom)_+_1.5rem)] space-y-4">
 
-        {/* 2 ── Segmented filter + search */}
+     
         <div className="space-y-2">
   <div className="w-full max-w-[220px] rounded-full bg-base">
   <div
@@ -178,23 +175,18 @@ export function MobileHomePage({
   </div>
 </div>
 
-        {/* 3 ── Onboarding CTA (dynamic, hides when all steps complete) */}
         <MobileHomeOnboardingCard
           user={user}
           language={language}
           onUploadId={() => onGoToTerminal('profile')}
         />
 
-        {/* 4 ── Balance card */}
         <MobileHomeBalanceCard language={language} />
 
-        {/* 4b ── Portfolio preview (compact; context + tap → portfolio) */}
         <MobileHomePortfolioPreview language={language} onOpenPortfolio={() => onGoToTerminal('portfolio')} />
 
-        {/* 5 ── Featured instruments (horizontal scroll) */}
         <MobileHomeFeaturedRow language={language} onInstrumentClick={onOpenTradeForSymbol} filter247={filter247} />
 
-        {/* 6 ── Watchlist / Favorites */}
         <MobileHomeFavoriteRow
           onInstrumentClick={onOpenTradeForSymbol}
           onFavoriteItemOpen={onFavoriteItemOpen}
@@ -205,7 +197,6 @@ export function MobileHomePage({
           language={language}
         />
 
-        {/* 7 ── Quick actions */}
         <div className="grid grid-cols-3 gap-3">
           <button type="button" onClick={() => setShowDeposit(true)} className="group tt-mobile-home-quick-action-btn">
             <div className="tt-mobile-home-quick-action-icon-wrap">
@@ -231,7 +222,6 @@ export function MobileHomePage({
           </button>
         </div>
 
-        {/* 8 ── Market tabs (existing) */}
         <MobileHomeMarketTabs
           language={language}
           onInstrumentClick={(symbol) => {
@@ -255,7 +245,7 @@ export function MobileHomePage({
         }}
       />
 
-      {/* Deposit slide-over */}
+    
       {showDeposit && (
         <div
           className="fixed inset-x-0 top-0 z-[210] flex flex-col bg-base md:hidden"

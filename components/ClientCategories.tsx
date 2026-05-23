@@ -22,26 +22,22 @@ export function ClientCategories({ language }: ClientCategoriesProps) {
 
   const handleCategoryClick = (categoryId: string) => {
     setActiveCategory(categoryId);
-    // Заглушка для перехода
   };
 
   return (
     <section className="relative hidden">
-      {/* Background Image */}
       <div className="relative h-48 overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMGF1ZGllbmNlfGVufDF8fHx8MTc2NzY4MzI1Mnww&ixlib=rb-4.1.0&q=80&w=1080"
           alt="Audience"
           className="w-full h-full object-cover"
           onError={(e) => {
-            // Fallback на градиент, если изображение не загрузится
+     
             (e.target as HTMLImageElement).style.display = 'none';
           }}
         />
         <div className="hidden absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white dark:via-gray-900/50 dark:to-gray-900"></div>
       </div>
-
-      {/* Categories */}
       <div className="hidden relative bg-white dark:bg-base border-t border-gray-100 dark:border-gray-700">
         <div className={CONTAINER_CLASS}>
           <div className="flex flex-wrap justify-center items-center gap-4 py-8">

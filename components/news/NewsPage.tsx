@@ -20,7 +20,6 @@ function tabFromSearchParam(value: string | null): NewsTabId {
   return value === 'calendar' ? 'calendar' : 'market';
 }
 
-/** Economic calendar: neutral `gray-100` — fits marketing `bg-gray-50`, not terminal `--bg-surface`. */
 const NEWS_CALENDAR_PANEL_BG = '#f3f4f6';
 
 export type NewsPageTranslations = {
@@ -60,7 +59,6 @@ export function NewsPage({
   onStartTradingClick,
 }: {
   language: Language;
-  /** Primary CTA — same flow as article / about (login or terminal). */
   onStartTradingClick?: () => void;
 }) {
   const t = getNewsPageT(language);
@@ -93,7 +91,6 @@ export function NewsPage({
 
       setCalendarWidgetLoading(true);
 
-      /* Full reset — same pattern as `MobileCalendarWidget` (avoids stale iframe / half-applied theme). */
       el.innerHTML = '';
 
       const widget = document.createElement('div');
@@ -112,7 +109,6 @@ export function NewsPage({
         backgroundColor: bg,
         width: '100%',
         height: '100%',
-        /** TV expects short codes (`en`, `ru`). `en-US`-style values can leave typography on the dark palette while `backgroundColor` applies. */
         locale: language,
         importanceFilter: '0,1',
         currencyFilter: 'USD,EUR',
@@ -157,10 +153,8 @@ export function NewsPage({
   return (
     <main className="min-h-screen bg-gray-50 text-foreground">
       
-      {/* HERO */}
       <div className="relative overflow-hidden">
 
-  {/* IMAGE */}
   <div className="absolute inset-0">
     <img
       src="/images/news-hero.webp"
@@ -175,24 +169,18 @@ export function NewsPage({
     />
   </div>
 
-  {/* LEFT FADE */}
   <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-transparent" />
 
-  {/* RIGHT DEPTH */}
   <div className="absolute inset-0 bg-gradient-to-l from-black/10 via-transparent to-transparent" />
 
-  {/* TOP/BOTTOM BALANCE */}
   <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-white/60" />
 
-  {/* SUBTLE BRAND TINT */}
   <div className="absolute inset-0 bg-primary/[0.04]" />
 
-  {/* GLOW */}
   <div className="pointer-events-none absolute inset-0">
     <div className="absolute left-[12%] top-[22%] h-[260px] w-[260px] rounded-full bg-primary/20 blur-[120px]" />
   </div>
 
-  {/* CONTENT */}
   <div className={`relative z-10 ${CONTAINER_CLASS} pb-14 pt-10 md:pb-16 md:pt-12`}>
 
     <Breadcrumb
@@ -234,10 +222,8 @@ export function NewsPage({
 
 </div>
 
-      {/* PAGE BODY */}
       <div className={`${CONTAINER_CLASS} py-10 md:py-12`}>
   
-        {/* TABS */}
         <div
           className="mb-6 flex flex-wrap gap-2 pb-1 md:gap-6 md:pb-2"
           role="tablist"
@@ -270,8 +256,7 @@ export function NewsPage({
                 )}
               >
                 {t.tabs[tab.labelKey]}
-  
-                {/* underline — desktop only */}
+                
                 <span
                   className={cn(
                     'absolute -bottom-1 left-0 hidden h-[2px] w-full origin-left bg-primary/90 transition-transform duration-300 ease-out md:block',
@@ -283,13 +268,11 @@ export function NewsPage({
           })}
         </div>
   
-        {/* CONTENT SWITCH */}
         <div
           className="transition-opacity duration-300 ease-out"
           style={{ opacity: contentOpacity }}
         >
   
-          {/* MARKET */}
           {activeTab === 'market' && (
             <div id="news-panel-market" className="space-y-8">
   
@@ -297,14 +280,12 @@ export function NewsPage({
                 <p className="text-center text-muted-foreground">{t.emptyMarket}</p>
               ) : (
                 <>
-                  {/* mobile — grid */}
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:hidden">
                     {marketPosts.map((post) => (
                       <PostCard key={post.slug} post={post} lang={language} />
                     ))}
                   </div>
   
-                  {/* desktop */}
                   <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                     {marketPosts.map((post) => (
                       <PostCard key={post.slug} post={post} lang={language} />
@@ -316,7 +297,6 @@ export function NewsPage({
             </div>
           )}
   
-          {/* CALENDAR */}
           {activeTab === 'calendar' && (
             <div id="news-panel-calendar" className="min-h-0">
               <div
@@ -333,11 +313,9 @@ export function NewsPage({
                   shadow-sm
                 "
               >
-                {/* header — fixed */}
                 <div className="flex shrink-0 items-center justify-between  bg-gray-100 px-3 py-2">
 
                   <div className="flex items-center gap-2">
-                    {/* Importance/currency filters come from TradingView Economic Calendar */}
                   </div>
                 </div>
 
@@ -363,7 +341,6 @@ export function NewsPage({
         </div>
       </div>
 
-      {/* CTA — same glass system as About / Liquidity pages */}
       <section className="about-section-py-md relative mt-14 overflow-hidden bg-[#061c18] md:mt-20">
         <div className="about-bg-cta-glow-wrap">
           <div className="about-bg-cta-glow-blob" />

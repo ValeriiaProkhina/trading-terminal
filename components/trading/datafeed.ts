@@ -76,7 +76,7 @@ export class Datafeed {
       ws.onopen = () => {
         this.isConnecting = false;
         this.lastBarUpdateAt = Date.now();
-        log.info('WebSocket connected', this.wsUrl, 'subscriptions pending:', this.subscriptions.size);
+        log.debug('WebSocket connected', this.wsUrl, 'subscriptions pending:', this.subscriptions.size);
         this.resubscribeAll();
         this.startStaleCheck();
       };
@@ -113,7 +113,7 @@ export class Datafeed {
             const timeDebug = (): boolean => {
               try {
                 if (localStorage?.getItem('birga_debug_time') !== '1') return false;
-                log.info(
+                log.debug(
                   '[TIME] clientNow(UTC)=',
                   new Date(clientNow).toISOString(),
                   '| bar(raw)=',
@@ -128,7 +128,7 @@ export class Datafeed {
               }
             };
             timeDebug();
-            log.info('bar_update received', data.symbol, data.resolution, barTime != null ? new Date(barTime).toISOString() : null, 'close:', data.bar?.close);
+            log.debug('bar_update received', data.symbol, data.resolution, barTime != null ? new Date(barTime).toISOString() : null, 'close:', data.bar?.close);
             // User-specific modified OHLC so the last candle continues history with coefficient
             let bar = { ...data.bar, time: barTime != null ? barTime : data.bar?.time };
             const rawClose = data.bar?.close;
@@ -196,7 +196,7 @@ export class Datafeed {
               if (barTime != null) this.lastBarTimeBySub.set(subKey, barTime);
             });
             if (typeof localStorage !== 'undefined' && localStorage.getItem('birga_debug_time') === '1') {
-              log.info(
+              log.debug(
                 '[TIME] decision:',
                 pushedCount > 0 ? 'PUSHED' : 'SKIPPED',
                 pushedCount > 0 ? '' : `(${skipReason ?? '?'})`,
@@ -207,7 +207,7 @@ export class Datafeed {
               );
             }
             if (pushedCount > 0) {
-              log.info('bar pushed to chart', data.symbol, resNorm, 'subscribers:', pushedCount);
+              log.debug('bar pushed to chart', data.symbol, resNorm, 'subscribers:', pushedCount);
               const closePrice = typeof bar?.close === 'number' && !Number.isNaN(bar.close) ? bar.close : null;
               if (closePrice != null && this.onBarPrice) {
                 try {
@@ -314,7 +314,7 @@ export class Datafeed {
 
   private sendSubscribe(subscriberUID: string, symbol: string, resolution: string, _retryCount = 0) {
     if (this.datafeedWs && this.datafeedWs.readyState === WebSocket.OPEN) {
-      log.info('subscribe', symbol, resolution);
+      log.debug('subscribe', symbol, resolution);
       this.datafeedWs.send(JSON.stringify({
         type: 'subscribe',
         subscriberUID,

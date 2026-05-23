@@ -1,6 +1,5 @@
 import type { SVGProps } from 'react';
 
-/** Lucide `sun-moon` — local copy (package lucide-react version has no export). */
 export function SunMoon({
   className,
   strokeWidth = 2,

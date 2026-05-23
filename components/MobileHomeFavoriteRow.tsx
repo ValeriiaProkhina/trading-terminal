@@ -40,18 +40,11 @@ function extractSymbol(entry: unknown): string | null {
 
 interface MobileHomeFavoriteRowProps {
   onInstrumentClick: (symbol: string) => void;
-  /**
-   * Combined callback: opens instrument chart AND pre-selects Favorites in watchlist
-   * in one atomic trigger (avoids the useLayoutEffect / useEffect ordering race).
-   * When provided, replaces the onFavoriteClick + onInstrumentClick pair for card taps.
-   */
+  
   onFavoriteItemOpen?: (symbol: string) => void;
-  /** Called before instrument click so watchlist can pre-select Favorites tab. */
   onFavoriteClick?: () => void;
-  /** From TradingTerminal — when set, row filters cards after remove (undefined = show all from fetch). */
   favoriteInstruments?: Set<string>;
   onToggleFavorite?: (symbol: string, isFavorite: boolean) => void;
-  /** Opens mobile watchlist with no category filter. */
   onViewAllInstruments?: () => void;
   language?: Language;
 }
@@ -68,7 +61,7 @@ export function MobileHomeFavoriteRow({
   const [items, setItems] = useState<FavoriteItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  /** -1 = terminal has not synced favorites yet; 0+ = Set size from TradingTerminal. */
+  
   const favoritesSyncKey = favoriteInstruments === undefined ? -1 : favoriteInstruments.size;
   const prevFavoritesSyncKeyRef = useRef<number | null>(null);
 

@@ -855,23 +855,7 @@ export function useTradingViewWidget({
         /* ignore */
       }
       syncTradingViewIframeLayoutChrome();
-      if (import.meta.env.DEV) {
-        console.debug('[useTradingViewWidget] chart theme applied', {
-          isDarkMode,
-          paneBg: paneBgNow,
-          gen,
-        });
-      }
     };
-
-    if (import.meta.env.DEV) {
-      console.debug('[useTradingViewWidget] theme sync start', {
-        isDarkMode,
-        newTheme,
-        paneBg: resolveTradingViewPaneBackground(isDarkMode),
-        widgetReady,
-      });
-    }
 
     try {
       if (typeof widget.changeTheme === 'function') {

@@ -3,6 +3,7 @@ import { useId } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRight, Mail, Phone } from 'lucide-react';
 import type { Language } from '../App';
+import { CONTACT_INFO } from '../data/contactInfo';
 import { translations } from '../translations';
 import { CONTAINER_CLASS } from '../config/layout';
 import { Breadcrumb } from './Breadcrumb';
@@ -32,12 +33,12 @@ function buildDepartmentsFromTranslations(
   t: (typeof translations)['en']['contactsPage'],
 ): ContactDepartment[] {
   return [
-    { id: 'trading', title: t.deptTradingTitle, body: t.deptTradingBody, email: t.deptTradingEmail },
-    { id: 'finance', title: t.deptFinanceTitle, body: t.deptFinanceBody, email: t.deptFinanceEmail },
-    { id: 'legal', title: t.deptLegalTitle, body: t.deptLegalBody, email: t.deptLegalEmail },
-    { id: 'support', title: t.deptSupportTitle, body: t.deptSupportBody, email: t.deptSupportEmail },
-    { id: 'verification', title: t.deptVerificationTitle, body: t.deptVerificationBody, email: t.deptVerificationEmail },
-    { id: 'vip', title: t.deptVipTitle, body: t.deptVipBody, email: t.deptVipEmail },
+    { id: 'trading', title: t.deptTradingTitle, body: t.deptTradingBody, email: CONTACT_INFO.departments.trading },
+    { id: 'finance', title: t.deptFinanceTitle, body: t.deptFinanceBody, email: CONTACT_INFO.departments.finance },
+    { id: 'legal', title: t.deptLegalTitle, body: t.deptLegalBody, email: CONTACT_INFO.departments.legal },
+    { id: 'support', title: t.deptSupportTitle, body: t.deptSupportBody, email: CONTACT_INFO.departments.support },
+    { id: 'verification', title: t.deptVerificationTitle, body: t.deptVerificationBody, email: CONTACT_INFO.departments.verification },
+    { id: 'vip', title: t.deptVipTitle, body: t.deptVipBody, email: CONTACT_INFO.departments.vip },
   ];
 }
 
@@ -169,8 +170,8 @@ export function ContactsPage({ language, departments: departmentsProp, isLoading
   const ariaLabel = translations[language]?.breadcrumb?.ariaLabel;
   const departments = departmentsProp ?? buildDepartmentsFromTranslations(t);
 
-  const mailtoPrimary = `mailto:${t.primaryEmail}`;
-  const mailtoPhoneTopic = `mailto:${t.primaryEmail}?subject=${encodeURIComponent('Phone inquiry')}`;
+  const mailtoPrimary = `mailto:${CONTACT_INFO.primaryEmail}`;
+  const mailtoPhoneTopic = `mailto:${CONTACT_INFO.primaryEmail}?subject=${encodeURIComponent('Phone inquiry')}`;
 
   return (
     <main className="min-h-screen bg-light-section text-foreground">
@@ -221,13 +222,13 @@ export function ContactsPage({ language, departments: departmentsProp, isLoading
           <div className="grid gap-6 sm:grid-cols-2 lg:gap-8">
             <PrimaryContactCard status={t.primaryCardStatus} ctaHref={mailtoPhoneTopic} ctaLabel={t.primaryCardCta}>
               <PrimaryContactSlot label={t.phoneLabel} hint={t.phoneHint} icon={Phone}>
-                <span className="font-mono tabular-nums tracking-tight">{t.phoneValue}</span>
+                <span className="font-mono tabular-nums tracking-tight">{CONTACT_INFO.phone}</span>
               </PrimaryContactSlot>
             </PrimaryContactCard>
 
             <PrimaryContactCard featured status={t.primaryCardStatus} ctaHref={mailtoPrimary} ctaLabel={t.primaryCardCta}>
               <PrimaryContactSlot label={t.emailLabel} hint={t.emailHint} icon={Mail}>
-                <a href={mailtoPrimary} className="inline-block text-primary underline decoration-primary/20 underline-offset-[4px] transition-colors hover:decoration-primary/40">{t.primaryEmail}</a>
+                <a href={mailtoPrimary} className="inline-block text-primary underline decoration-primary/20 underline-offset-[4px] transition-colors hover:decoration-primary/40">{CONTACT_INFO.primaryEmail}</a>
               </PrimaryContactSlot>
             </PrimaryContactCard>
           </div>

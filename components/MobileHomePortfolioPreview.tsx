@@ -8,8 +8,8 @@ import { InstrumentLogo } from './trading/InstrumentLogo';
 
 const MAX_ICONS = 4;
 
-/** Dev-only; requires `localStorage.setItem('tt_portfolio_style_mock','1')` (see `isPortfolioStyleMockEnabled`). */
-const DEV_PORTFOLIO_PREVIEW_MOCK_NET_PL = 4102.2; // e.g. -920.11 to test loss colors
+
+const DEV_PORTFOLIO_PREVIEW_MOCK_NET_PL = 4102.2; 
 
 const DEV_PORTFOLIO_PREVIEW_MOCK_ORDERS: Array<{
   status: 'open';

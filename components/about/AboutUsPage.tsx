@@ -18,13 +18,10 @@ import {
 export type AboutUsPageProps = {
   language: Language;
   onContactClick?: () => void;
-  /** Hero «Start Trading» — логін / термінал для залогінених (як на головній). */
   onStartTradingClick?: () => void;
-  /** Кнопки «Open account» — реєстрація в сайдбарі (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
-/** Same core SVGs as LiquidityPage pillar cards */
 const ABOUT_VALUE_ICON_SRC = [
   '/icons/core-service.svg',
   '/icons/core-network.svg',
@@ -32,7 +29,6 @@ const ABOUT_VALUE_ICON_SRC = [
   '/icons/core-transparent.svg',
 ] as const;
 
-/** valueKeys[i] → in-page section id for pillar tile navigation */
 const VALUE_TILE_SECTION_IDS = ['transparency', 'service', 'transparency', 'long-term'] as const;
 
 export function AboutUsPage({
@@ -63,10 +59,8 @@ export function AboutUsPage({
 
   return (
     <main className="min-h-screen bg-[#FAFAF9] text-foreground">
-      {/* ── HERO — aligned with Liquidity (refined for About) ── */}
 <section className="relative overflow-hidden border-b border-black/[0.05]">
 
-{/* Background image */}
 <AboutValidatedImage
   src={ABOUT_LOCAL_HERO}
   srcSet={ABOUT_LOCAL_HERO_SRC_SET}
@@ -84,13 +78,11 @@ export function AboutUsPage({
   "
 />
 
-{/* Atmosphere — як у Liquidity */}
 <div className="pointer-events-none absolute inset-0">
   <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_40%,rgba(255,255,255,0.75),transparent_55%)]" />
   <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.65),transparent_60%)]" />
 </div>
 
-{/* Content */}
 <div
   className={cn(
     'relative z-10 flex items-center',
@@ -117,7 +109,6 @@ export function AboutUsPage({
 
     <div className="relative z-10">
 
-      {/* Breadcrumb */}
       <div className="mb-3 [&_*]:!text-black/50 [&_a:hover]:!text-primary">
         <Breadcrumb
           embedded
@@ -129,7 +120,6 @@ export function AboutUsPage({
         />
       </div>
 
-      {/* Accent line */}
       <div className="mb-5 relative h-px w-full overflow-hidden">
         <div
           className="
@@ -143,7 +133,6 @@ export function AboutUsPage({
         />
       </div>
 
-      {/* Title */}
       <h1 className="
         font-heading
         text-[30px] sm:text-[34px] md:text-[40px] xl:text-[42px]
@@ -155,7 +144,6 @@ export function AboutUsPage({
         {t.heroTitle}
       </h1>
 
-      {/* Text */}
       <div className="mt-4 space-y-3 max-w-[480px]">
         <p className="text-[15px] font-medium text-[#1f2933]/90">
           {t.heroLine1}
@@ -170,7 +158,6 @@ export function AboutUsPage({
         </p>
       </div>
 
-      {/* CTA */}
       {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
@@ -209,7 +196,6 @@ export function AboutUsPage({
 </div>
 </section>
 
-      {/* Carousel */}
       <section className={`${CONTAINER_CLASS} about-section-py-md`}>
         <AboutPhotoCarousel
           slides={ABOUT_US_CAROUSEL_SLIDES}
@@ -225,7 +211,6 @@ export function AboutUsPage({
     
     <div className="about-stack-md">
 
-      {/* LABEL */}
       <div className="about-label-row mb-3">
         <span className="about-label-dot" />
         <span className="about-label-text tracking-[0.3em]">{labels.approach}</span>
@@ -245,7 +230,6 @@ export function AboutUsPage({
         imgClassName="about-image-hover-block2"
       />
 
-      {/* Desktop gradient — lighter & shorter */}
       <div
         className="pointer-events-none absolute inset-y-0 left-0 hidden lg:block"
         style={{
@@ -260,7 +244,6 @@ export function AboutUsPage({
         }}
       />
 
-      {/* Mobile gradient */}
       <div
         className="pointer-events-none absolute inset-y-0 left-0 lg:hidden"
         style={{
@@ -279,7 +262,6 @@ export function AboutUsPage({
   </div>
 </section>
 
-      {/* Values — pillar tiles: section chrome = Liquidity block 6; card hover = Liquidity block 5 (clickable pillars) */}
       <section className="about-section-py-compact border-t border-black/[0.04] bg-[#FAFAF9]">
         <div className={CONTAINER_CLASS}>
           <div className="about-pillars-grid">
@@ -327,14 +309,11 @@ export function AboutUsPage({
         </div>
       </section>
 
-      {/* Detail 1 — two-column editorial: lead copy (left) + supporting photo (right). In-page anchor: #transparency */}
       <section id="transparency" className={`${CONTAINER_CLASS} about-section-py-editorial`}>
   <div className="about-grid-2col-balanced">
 
-    {/* TEXT */}
     <div className="about-content-max-md about-stack-md">
 
-      {/* LABEL */}
       <div className="about-label-row mb-3">
         <span className="about-label-dot" />
         <span className="about-label-text uppercase tracking-[0.3em]">{labels.transparency}</span>
@@ -347,10 +326,8 @@ export function AboutUsPage({
       <p className="about-prose-support">{t.detail1P2}</p>
     </div>
 
-    {/* IMAGE — same treatment as Detail 2 (#service) */}
     <div className="relative group">
 
-      {/* subtle glow */}
       <div className="absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(circle_at_70%_40%,rgba(0,0,0,0.04),transparent_70%)]" />
 
       <AboutValidatedImage
@@ -365,24 +342,20 @@ export function AboutUsPage({
         "
       />
 
-      {/* glass edge */}
       <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/40" />
 
     </div>
 
   </div>
 </section>
-      {/* Detail 2 — two-column editorial: photo (left) + lead copy (right). In-page anchor: #service */}
 <section
   id="service"
   className="about-section-py-editorial border-y border-black/[0.03] bg-white"
 >
   <div className={`${CONTAINER_CLASS} about-grid-2col-balanced flex flex-col-reverse lg:grid`}>
 
-    {/* IMAGE — same treatment as Detail 1 (#transparency) */}
     <div className="relative group">
 
-      {/* subtle glow */}
       <div className="absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(circle_at_70%_40%,rgba(0,0,0,0.04),transparent_70%)]" />
 
       <AboutValidatedImage
@@ -397,15 +370,12 @@ export function AboutUsPage({
         "
       />
 
-      {/* glass edge */}
       <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/40" />
 
     </div>
 
-    {/* TEXT */}
     <div className="about-content-max-md about-stack-md">
 
-      {/* LABEL */}
       <div className="about-label-row mb-3">
         <span className="about-label-dot" />
         <span className="about-label-text uppercase tracking-[0.3em]">{labels.clientService}</span>
@@ -442,7 +412,6 @@ export function AboutUsPage({
 
   
 
-      {/* TEXT */}
       <div
         className={cn(
           'w-full max-w-[720px]',
@@ -499,8 +468,7 @@ export function AboutUsPage({
             })}
           </ul>
         </div>
-      </div>
-      {/* IMAGE */}
+      </div>  
       <div className="relative group">
         <div className="about-image-frame-premium">
           <AboutValidatedImage
@@ -521,7 +489,6 @@ export function AboutUsPage({
   </div>
 </section>
 
-      {/* CTA — Liquidity glass system */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
         <div className="about-bg-cta-glow-wrap">
           <div className="about-bg-cta-glow-blob" />

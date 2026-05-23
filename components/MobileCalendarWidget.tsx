@@ -29,7 +29,6 @@ export function MobileCalendarWidget({
 }) {
   const tvRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
-  /** Resolved rgb/hex from `--bg-surface` after `html.dark` / layout (not the raw `var(...)` string). */
   const [resolvedSurface, setResolvedSurface] = useState(resolveCssSurfaceColor);
 
   const colorTheme = isDarkMode ? 'dark' : 'light';

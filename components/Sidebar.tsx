@@ -22,11 +22,9 @@ const MOBILE_NAV_ITEM_CLASS =
 
 type SidebarVariant = 'language' | 'get-started' | 'mobile' | 'login'
 
-/** Header chrome: back + close only; titles live in scrollable content. Mobile root uses center logo. */
 export type SidebarHeaderState = {
   showBack: boolean
   onBack?: () => void
-  /** Mobile root: logo centered */
   centerLogo?: boolean
 }
 
@@ -35,7 +33,6 @@ interface SidebarBaseProps {
   onClose: () => void
   variant: SidebarVariant
   onSwitchVariant?: (v: 'language' | 'get-started') => void
-  /** For variant="language" */
   language?: Language
   setLanguage?: (lang: Language) => void
   languages?: { code: Language; name: string; icon?: ReactNode }[]
@@ -44,12 +41,10 @@ interface SidebarBaseProps {
   onLoginSuccess?: (token: string, user: unknown) => void
   onOpenAccountRegisterSuccess?: (token: string, user: unknown) => void
   onSwitchToRegister?: () => void
-  /** Клик «Open Account» в login-панели → переключает сайдбар на get-started/open-account */
   onOpenAccount?: () => void
   onStartTrading?: () => void
   onLogout?: () => void
   user?: unknown
-  /** Direct open sub-panel for get-started variant */
   initialGetStartedView?: 'contact' | 'open-account'
 }
 
@@ -132,7 +127,6 @@ function SidebarPanelHeader({
   )
 }
 
-/** Remounted when `variant` changes so header state resets without racing nested useLayoutEffect. */
 function SidebarPanel({
   variant,
   onClose,
@@ -619,7 +613,7 @@ function SidebarGetStartedContent({
 
   useEffect(() => {
     if (isOpen) {
-      // Re-apply initialView on each open (useState only works on first mount)
+      
       setView(initialView ?? 'default')
     }
   }, [isOpen, initialView])
@@ -632,8 +626,7 @@ function SidebarGetStartedContent({
     } else if (view === 'contact') {
       publishHeader({ showBack: true, onBack: goDefault, centerLogo: false })
     } else {
-      // open-account: Back only makes sense if user navigated here from 'default' view;
-      // when opened directly (initialView='open-account') there is nothing to go back to
+      
       const cameFromDefault = initialView !== 'open-account'
       publishHeader({
         showBack: cameFromDefault,

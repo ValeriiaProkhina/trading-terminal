@@ -9,13 +9,10 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 export type InfrastructurePageProps = {
   language: Language;
   onContactClick?: () => void;
-  /** Hero «Start Trading» — як на головній: логін / термінал для залогінених. */
   onStartTradingClick?: () => void;
-  /** Нижній CTA «Open an account» — форма реєстрації в сайдбарі (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
-/** core-* SVGs: resilience → network; organization → service; processes → API; environment → transparent */
 const INFRASTRUCTURE_PILLAR_ICON_SRC = [
   '/icons/core-network.svg',
   '/icons/core-service.svg',
@@ -23,7 +20,6 @@ const INFRASTRUCTURE_PILLAR_ICON_SRC = [
   '/icons/core-transparent.svg',
 ] as const;
 
-/** Principles: stability → network; consistency → API/logic; clarity → transparent; professional → service */
 const INFRASTRUCTURE_PRINCIPLE_ICON_SRC = [
   '/icons/core-network.svg',
   '/icons/core-api.svg',
@@ -31,13 +27,6 @@ const INFRASTRUCTURE_PRINCIPLE_ICON_SRC = [
   '/icons/core-service.svg',
 ] as const;
 
-/**
- * Pillar index → in-page anchor: copy alignment
- * 0 Operational resilience → Principles (stability first)
- * 1 Systematic organization → Approach intro
- * 2 Clear processes → What we mean by infrastructure
- * 3 Professional environment → Why it matters / client service
- */
 const INFRASTRUCTURE_PILLAR_SECTION_IDS = [
   'infrastructure-principles',
   'infrastructure-approach',
@@ -79,7 +68,6 @@ export function InfrastructurePage({
 
   return (
     <main className="min-h-screen bg-[#FAFAF9] text-foreground">
-      {/* ── Hero — full-bleed + glass overlay (matches AboutUsPage) ── */}
       <section className="relative overflow-hidden border-b border-black/[0.05]">
         <AboutValidatedImage
           src="/images/infrastructure-page/background.webp"
@@ -196,7 +184,6 @@ export function InfrastructurePage({
         </div>
       </section>
 
-      {/* ── Block 2: Philosophy intro — compact detail layout (Liquidity block 6) ── */}
       <section
         id="infrastructure-approach"
         className="about-section-py-compact scroll-mt-[100px] border-t border-black/[0.04] bg-[#FAFAF9]"
@@ -236,7 +223,6 @@ export function InfrastructurePage({
         </div>
       </section>
 
-      {/* ── Block 3: 4 Pillars — same card system as LiquidityPage block 5 ── */}
       <section className={`${CONTAINER_CLASS} about-section-py-md`}>
         <div className="about-pillars-grid">
           {pillars.map((item, i) => {
@@ -280,7 +266,6 @@ export function InfrastructurePage({
         </div>
       </section>
 
-      {/* ── Block 4: Detail 1 — compact detail layout (Liquidity block 6) ── */}
       <section
         id="infrastructure-definition"
         className="about-section-py-compact scroll-mt-[100px] border-t border-black/[0.04] bg-[#FAFAF9]"
@@ -318,7 +303,6 @@ export function InfrastructurePage({
         </div>
       </section>
 
-      {/* ── Block 5: Detail 2 — same editorial treatment as AboutUs #service ── */}
       <section
         id="infrastructure-why-it-matters"
         className="about-section-py-editorial scroll-mt-[100px] border-y border-black/[0.03] bg-white"
@@ -360,7 +344,6 @@ export function InfrastructurePage({
         </div>
       </section>
 
-      {/* ── Block 6: Key Principles — same layout as Liquidity execution model ── */}
       <section
         id="infrastructure-principles"
         className="about-section-py-editorial relative scroll-mt-[100px] overflow-hidden border-t border-black/[0.03] bg-white"
@@ -432,7 +415,6 @@ export function InfrastructurePage({
         </div>
       </section>
 
-      {/* ── Block 7: Long-term vision — Liquidity “Why it matters” layout, single prose column ── */}
       <section
         id="infrastructure-long-term-vision"
         className="about-section-py-sm relative border-y border-black/[0.03] bg-[#FAFAF9]"
@@ -475,8 +457,7 @@ export function InfrastructurePage({
           </div>
         </div>
       </section>
-
-      {/* ── FINAL CTA — Refined Compact Premium ── */}
+                  
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
 
         <div className="about-bg-cta-glow-wrap">

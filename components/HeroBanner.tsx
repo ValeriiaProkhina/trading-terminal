@@ -47,7 +47,7 @@ export function HeroBanner({
         className="absolute inset-0 z-[4] pointer-events-none md:hidden hero-favorite-overlay-mobile-extra-inline"
       />
 
-      {/* Content */}
+     
       <div className="relative z-10 flex flex-1 w-full flex-col justify-end pt-6 pb-10 sm:pb-14 md:justify-center md:pt-12 md:pb-0 lg:pt-14">
         <div className={CONTAINER_CLASS}>
           <HeroFavoriteCopyBlock

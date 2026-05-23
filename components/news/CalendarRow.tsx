@@ -12,7 +12,6 @@ type CalendarRowProps = {
   };
 };
 
-/** TradingView-style country logos (SVG). Fallback on error → initials. */
 const TV_FLAG_COUNTRY: Record<string, string> = {
   US: 'US',
   EU: 'EU',
@@ -103,7 +102,6 @@ export function CalendarRow({ row, labels }: CalendarRowProps) {
         )}
         aria-expanded={open}
       >
-        {/* Mobile */}
         <div className="flex min-w-0 w-full items-center gap-2 sm:contents">
           <div className="shrink-0 font-mono text-[13px] font-medium tabular-nums text-white/60 sm:pl-1">
             {row.time}

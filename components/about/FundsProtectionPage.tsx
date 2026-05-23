@@ -9,13 +9,10 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 export type FundsProtectionPageProps = {
   language: Language;
   onContactClick?: () => void;
-  /** Hero «Start Trading» — логін / термінал для залогінених. */
   onStartTradingClick?: () => void;
-  /** Кнопки «Open account» — реєстрація (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
-/** Pillar / list icons — same set as Liquidity (reuse per brief) */
 const PILLAR_ICON_SRC = [
   '/icons/core-service.svg',
   '/icons/core-network.svg',
@@ -23,13 +20,6 @@ const PILLAR_ICON_SRC = [
   '/icons/core-transparent.svg',
 ] as const;
 
-/**
- * Accent card index → anchor (EN copy у translations)
- * 0 Daily segregation → principles (daily discipline, segregation у multi-layered principle)
- * 1 Real-time risk control → why it matters
- * 2 Conservative model → principles (operational resilience / neutral model)
- * 3 Additional reserves → coverage (багатошаровий захист, фінансові механізми)
- */
 const FUNDS_PROTECTION_ACCENT_SECTION_IDS = [
   'funds-protection-model',
   'funds-protection-why',
@@ -70,7 +60,6 @@ export function FundsProtectionPage({
 
   return (
     <main className="min-h-screen bg-white text-foreground">
-      {/* ── HERO — same shell as LiquidityPage ── */}
       <section className="relative overflow-hidden border-b border-black/[0.05]">
         <AboutValidatedImage
           src="/images/funds-protection-page/funds-protection-hero.webp"
@@ -131,7 +120,6 @@ export function FundsProtectionPage({
                 <p className="text-[14px] leading-[1.6] text-[#1f2933]/45">{t.heroP2}</p>
               </div>
 
-              {/* CTA */}
       {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
@@ -169,7 +157,6 @@ export function FundsProtectionPage({
         </div>
       </section>
 
-      {/* ── BLOCK 2: Coverage — image shell matches Technologies principles; fade mirrored to the right ── */}
       <section
         id="funds-protection-coverage"
         className="about-section-py-editorial scroll-mt-[100px] border-y border-black/[0.03] bg-white"
@@ -213,7 +200,6 @@ export function FundsProtectionPage({
 
       
 
-      {/* ── BLOCK 3: Key mechanisms — pillar cards (same card system as Liquidity) ── */}
       <section className={`${CONTAINER_CLASS} about-section-py-md`}>
         <div className="about-pillars-grid">
           {accents.map((item, i) => {
@@ -255,7 +241,6 @@ export function FundsProtectionPage({
         </div>
       </section>
 
-      {/* ── BLOCK 4: Why it matters — insight grid ── */}
       <section
         id="funds-protection-why"
         className="about-section-py-sm relative scroll-mt-[100px] border-y border-black/[0.03] bg-[#FAFAF9]"
@@ -302,7 +287,6 @@ export function FundsProtectionPage({
 
       
 
-      {/* ── BLOCK 8: Principles list (left) + image (right) ── */}
       <section
         id="funds-protection-model"
         className="about-section-py-editorial relative scroll-mt-[100px] overflow-hidden border-t border-black/[0.03] bg-white"
@@ -373,7 +357,6 @@ export function FundsProtectionPage({
         </div>
       </section>
 
-      {/* ── FINAL CTA ── */}
       <section className="about-section-py-md relative overflow-hidden bg-[#061c18]">
         <div className="about-bg-cta-glow-wrap">
           <div className="about-bg-cta-glow-blob" />

@@ -1,29 +1,16 @@
-/**
- * Demo news content — replace with CMS / API when available.
- *
- * Images: stable Unsplash Image CDN URLs (fixed photo IDs, 1600×900 crop).
- * `source.unsplash.com/1600x900/?keyword` was discontinued (503) — keywords
- * per post map to themes: global economy, trading, energy, conference,
- * finance data, risk management, fintech, global economy.
- */
-
 export type ArticleBlock =
   | { type: 'p'; text: string }
   | { type: 'h2'; text: string }
   | { type: 'ul'; items: string[] };
 
-/** Which tab on `/news` lists this article (economic calendar uses `ECONOMIC_CALENDAR_ROWS`). */
 export type NewsPulseTab = 'market' | 'events';
 
 export type CalendarImpact = 'low' | 'medium' | 'high';
 
-/** Demo economic calendar rows — replace with API feed when available. */
 export interface EconomicCalendarRow {
   id: string;
-  /** Local session time label, e.g. "08:30" */
   time: string;
   dateIso: string;
-  /** Region / market tag shown in the chip (e.g. US, EU, AS, GL). */
   countryCode: string;
   title: string;
   impact: CalendarImpact;
@@ -32,16 +19,13 @@ export interface EconomicCalendarRow {
   actual?: string;
 }
 
-/** Categories use trading-style labels (e.g. Crypto, Currencies, Commodities, Stocks & ETFs). */
 export interface NewsArticle {
   slug: string;
-  /** Display: "Mar 9, 2026" */
   date: string;
   dateIso: string;
   image: string;
   category: string;
   pulseTab: NewsPulseTab;
-  /** Shown prominently on the events tab (e.g. session time). */
   eventSchedule?: string;
   title: string;
   description: string;
@@ -55,7 +39,6 @@ export interface NewsArticle {
   blocks: ArticleBlock[];
   readingTime: string;
   author: string;
-  /** Short body intro for article page (before structured blocks). */
   content: string;
 }
 

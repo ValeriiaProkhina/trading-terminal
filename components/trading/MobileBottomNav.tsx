@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Home, BarChart3, Briefcase, Wallet } from 'lucide-react';
 import { Language } from '../../App';
 import { translations } from '../../translations';
@@ -17,14 +16,6 @@ export function MobileBottomNav({
   language = 'en',
 }: MobileBottomNavProps) {
   const t = translations[language]?.trading || translations['en'].trading;
-
-  // Dev-only: iOS viewport diagnostics (`utils/ttViewportDebug.ts`)
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    void import('../../utils/ttViewportDebug').then((m) => {
-      m.ttViewportDebugOnMobileBottomNavMount();
-    });
-  }, []);
 
   const TABS = [
     { key: 'home' as const, icon: Home, label: (t as any).navHome || 'Home' },

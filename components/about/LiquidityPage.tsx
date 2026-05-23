@@ -8,13 +8,10 @@ import { AboutValidatedImage } from './AboutValidatedImage';
 
 export type LiquidityPageProps = {
   language: Language;
-  /** Hero «Start Trading» — логін / термінал для залогінених. */
   onStartTradingClick?: () => void;
-  /** Кнопка «Open account» внизу — реєстрація (`#register`). */
   onOpenAccountClick?: () => void;
 };
 
-/** Block 5 pillars — core-* SVGs aligned with pillar copy (Tier-1 / aggregation / routing / standard) */
 const PILLAR_ICON_SRC = [
   '/icons/core-service.svg',
   '/icons/core-network.svg',
@@ -31,13 +28,6 @@ const TIER1_PROVIDERS = [
   { name: 'Nomura',          logo: '/images/liquidity-page/logos/nomura-holdings-logo.svg' },
 ] as const;
 
-/**
- * Pillar index → anchor
- * 0 Tier-1 bank liquidity → providers grid
- * 1 Flow aggregation → intro (кілька джерел ліквідності)
- * 2 Routing quality → why / execution quality
- * 3 Professional standard → foundations list (accents)
- */
 const LIQUIDITY_PILLAR_SECTION_IDS = [
   'tier1-liquidity',
   'liquidity-intro',
@@ -77,10 +67,8 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
   return (
     <main className="min-h-screen bg-white text-foreground">
 
-      {/* ── HERO — layered premium (no harsh white fade) ── */}
 <section className="relative overflow-hidden border-b border-black/[0.05]">
 
-{/* Background image */}
 <AboutValidatedImage
   src="/images/liquidity-page/liquidity-hero.webp"
   alt=""
@@ -88,29 +76,24 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
   imgClassName="h-full w-full object-cover object-[20%_center] lg:object-[90%_center]"
 />
 
-{/* ✨ Atmospheric depth (instead of white wash) */}
 <div className="pointer-events-none absolute inset-0">
   
-  {/* radial light */}
   <div className="
     absolute inset-0
     bg-[radial-gradient(circle_at_20%_40%,rgba(255,255,255,0.75),transparent_55%)]
   " />
 
-  {/* soft left fade */}
   <div className="
     absolute inset-0
     bg-[linear-gradient(to_right,rgba(255,255,255,0.65),transparent_60%)]
   " />
 </div>
 
-{/* Content */}
 <div
   className={`relative z-10 ${CONTAINER_CLASS} flex min-h-[320px] items-center py-10 lg:min-h-[360px] lg:py-12`}
 >
   <div className="max-w-[520px] group/hero relative">
     
-    {/* ✨ Glass plane (very subtle, premium separation) */}
     <div className="
       pointer-events-none absolute inset-[-20px]
       rounded-2xl
@@ -120,10 +103,8 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
       shadow-[0_20px_60px_rgba(0,0,0,0.06)]
     " />
 
-    {/* actual content */}
     <div className="relative z-10">
       
-      {/* Breadcrumb */}
       <div className="mb-3 [&_*]:!text-black/40 [&_a:hover]:!text-primary">
         <Breadcrumb
           embedded
@@ -135,7 +116,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
         />
       </div>
 
-      {/* Accent line */}
       <div className="mb-5 relative h-px w-full overflow-hidden">
         <div
           className="
@@ -149,7 +129,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
         />
       </div>
 
-      {/* Title */}
       <h1 className="
         font-heading
         text-[34px] md:text-[42px]
@@ -161,7 +140,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
         {t.heroTitle}
       </h1>
 
-      {/* Text */}
       <div className="mt-4 space-y-3">
         <p className="
           text-[15px]
@@ -188,7 +166,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
         </p>
       </div>
 
-      {/* CTA */}
       {(onStartTradingClick ?? onOpenAccountClick) && (
         <div className="mt-6 md:mt-8">
           <button
@@ -227,7 +204,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
 </div>
 </section>
 
-      {/* ── BLOCK 2: External Liquidity — text left, image right ── */}
       <section
         id="liquidity-intro"
         className={`${CONTAINER_CLASS} about-section-py-lg scroll-mt-[100px]`}
@@ -251,13 +227,11 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
         </div>
       </section>
 
-    {/* ── BLOCK 3: Why it matters — clean compact premium ── */}
 <section
   id="execution-quality"
   className="about-section-py-sm relative scroll-mt-[100px] border-y border-black/[0.03] bg-[#FAFAF9]"
   aria-labelledby="liquidity-why-heading"
 >
-  {/* subtle grid */}
   <div className="pointer-events-none absolute inset-0 z-0 text-primary/[0.06]" aria-hidden>
     <svg className="h-full w-full">
       <defs>
@@ -292,12 +266,10 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
   </div>
 </section>
 
-     {/* ── BLOCK 4: Tier-1 Providers ── */}
      <section
        id="tier1-liquidity"
        className="about-section-py-lg relative scroll-mt-[100px] overflow-hidden"
      >
-  {/* Background */}
   <div className="absolute inset-0 z-0">
     <AboutValidatedImage
       src="/images/liquidity-page/liquidity-why.webp"
@@ -310,7 +282,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
 
   <div className={`relative z-10 ${CONTAINER_CLASS}`}>
     
-    {/* Glass Card */}
     <div className="about-glass-panel-photo">
       
       <div className="about-glass-inner-flex">
@@ -337,7 +308,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
   </div>
 </section>
 
-     {/* ── BLOCK 5: Key Pillars — enhanced depth & geometry ── */}
 <section className={`${CONTAINER_CLASS} about-section-py-md`}>
   <div className="about-pillars-grid">
     {pillars.map((item, i) => {
@@ -369,10 +339,8 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
 
           <div className="about-card-pillar-layer-sheen" />
 
-          {/* content */}
           <div className="relative z-10">
 
-            {/* icon */}
             <div className="about-card-pillar-icon-shell">
               <img src={iconSrc} alt="" className="about-card-pillar-icon-img" loading="lazy" />
             </div>
@@ -388,7 +356,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
   </div>
 </section>
 
-     {/* ── BLOCK 6: Model Core — compact continuation ── */}
 <section className="about-section-py-compact border-t border-black/[0.04] bg-[#FAFAF9]">
   <div className={`${CONTAINER_CLASS} about-grid-2col-compact`}>
     <div className="about-image-detail-animate-wrap">
@@ -419,7 +386,6 @@ export function LiquidityPage({ language, onStartTradingClick, onOpenAccountClic
   </div>
 </section>
 
-      {/* ── BLOCK 7: Quality Support — Editorial Summary (Static Version) ── */}
 <section className="about-section-py-editorial relative overflow-hidden border-t border-black/[0.03] bg-white">
   <div className={`${CONTAINER_CLASS}`}>
     <div className="about-content-heading-row">

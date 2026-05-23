@@ -5,7 +5,6 @@ import { cn } from './ui/utils';
 
 type HeroFavoriteCopyBlockProps = {
   copy: FavoriteHeroResolvedCopy;
-  /** Used for locale-specific typography (e.g. `lang-ru` headline tuning); English unchanged when omitted or not `ru`. */
   language?: Language;
   onStartTradingClick?: () => void;
   onOpenAccountClick?: () => void;

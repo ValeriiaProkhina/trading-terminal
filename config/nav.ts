@@ -9,7 +9,6 @@ export type NavItemConfig = {
   href?: string;
 };
 
-/** About Us dropdown → single page for all items (for now). */
 const ABOUT_CHILD_HREFS: Record<string, string> = {
   whyFrontegra: '/about',
   ourInfrastructure: '/infrastructure',
@@ -19,13 +18,11 @@ const ABOUT_CHILD_HREFS: Record<string, string> = {
   protectionOfFunds: '/funds-protection',
 };
 
-/** News dropdown → single `/news` page with `tab` query. */
 const NEWS_CHILD_HREFS: Record<string, string> = {
   marketNews: '/news?tab=market',
   economicCalendar: '/news?tab=calendar',
 };
 
-/** Trade dropdown → in-app routes (instruments use sidebar layout). */
 const TRADE_CHILD_HREFS: Record<string, string> = {
   abook: '/trade/abook',
   aggregation: '/trade/aggregation',
@@ -85,7 +82,6 @@ const NAV_STRUCTURE: NavItemConfig[] = [
       { labelKey: 'economicCalendar' },
     ],
   },
-  /** Gated by `FAQ_NAV_ENABLED` in `config/siteFeatures.ts`. */
   {
     id: 'faq',
     labelKey: 'faq',
@@ -98,7 +94,6 @@ const NAV_STRUCTURE: NavItemConfig[] = [
   },
 ];
 
-/** Homepage tile hrefs (InstrumentsGrid). */
 const HOMEPAGE_TILE_HREFS: Record<string, string> = {
   about: '/about',
   infrastructure: '/infrastructure',
@@ -108,7 +103,6 @@ const HOMEPAGE_TILE_HREFS: Record<string, string> = {
   instruments: '/trade/instruments/stocks-etf',
 };
 
-/** Homepage tile label keys — drives InstrumentsGrid tiles. */
 export const TRADE_MENU_GRID_LABEL_KEYS: string[] = [
   'about',
   'infrastructure',
@@ -147,7 +141,6 @@ const ABOUT_SECTION_PATHS = [
   '/licenses',
 ] as const;
 
-/** Desktop header: current route belongs under this nav item. */
 export function isDesktopNavItemActive(item: NavItemResolved, pathname: string): boolean {
   if (item.children?.length) {
     if (item.id === 'aboutUs') {

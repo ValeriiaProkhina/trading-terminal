@@ -8,7 +8,6 @@ import { postResetPassword } from '../../utils/authPublicApi';
 type Props = {
   language?: Language;
   appearance?: 'mui' | 'fintech';
-  /** Email shown as read-only context (passed from ForgotStep success) */
   email: string;
   onSuccess: () => void;
   onBack: () => void;
@@ -74,8 +73,7 @@ export function ResetStep({ language = 'en', appearance = 'mui', email, onSucces
       <h4 className="mb-3 text-[20px] font-semibold leading-snug text-[#242B2D]">
         {t.resetPasswordButton}
       </h4>
-
-      {/* Inline hint with sent email */}
+      
       <div className="mb-6 rounded-md bg-primary/[0.07] px-3 py-2.5 text-sm text-primary">
         {t.resetCodeSentHint}
         {email && <span className="mt-0.5 block font-medium text-[#242B2D]">{email}</span>}

@@ -13,10 +13,10 @@ type RegionGroup = {
   cities: CityEntry[];
 };
 
-/** Акцентный город в списке (иерархия + бренд); имя как в `REGIONS[].cities[].city`. */
+
 const ACCENT_CITY_NAME = 'New York';
 
-/** Grouped by region — city names short; map stays decorative (no coordinates). */
+
 const REGIONS: RegionGroup[] = [
   {
     id: 'us',
@@ -60,8 +60,7 @@ function RegionContent({ group }: { group: RegionGroup }) {
         return (
            <div key={city} className="group cursor-default">
             <div className="flex items-center gap-2">
-              <span
-  className="h-[6px] w-[6px] shrink-0 rounded-full bg-primary shadow-[0_0_6px_rgba(3,89,74,0.4)] transition-all duration-300 group-hover:scale-125"
+              <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-primary shadow-[0_0_6px_rgba(3,89,74,0.4)] transition-all duration-300 group-hover:scale-125"
                 aria-hidden
               />
               <p
@@ -72,7 +71,7 @@ function RegionContent({ group }: { group: RegionGroup }) {
                 {city}
               </p>
             </div>
-            {/* 6px точка + gap-2 — список бирж под текстом города */}
+          
             <ul className="mt-1 flex flex-col gap-0.5 pl-[14px]">
               {exchanges.map((ex) => (
                 <li key={ex} className="font-heading text-sm font-normal text-foreground/70">
@@ -143,7 +142,7 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const setTransform = (yPx: number) => {
-      /* Лёгкий горизонтальный параллакс вместе с вертикальм — усиливает ощущение скольжения */
+      
       const xPercent = 8 + yPx * 0.025;
       img.style.transform = `translate3d(${xPercent}%, ${yPx}px, 0) scale(1.12)`;
     };
@@ -161,7 +160,6 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
       const sectionTop = rect.top;
       const sectionHeight = rect.height;
       const sectionProgress = -sectionTop / (viewportHeight + sectionHeight);
-      /* Сильнее вертикальный сдвиг при скролле (скольжение карты) */
       const movement = sectionProgress * 200;
       setTransform(movement);
     };
@@ -259,12 +257,12 @@ export function ExchangesMap({ language }: ExchangesMapProps) {
             "
           >
             <div
-  className="pointer-events-none absolute inset-0 opacity-40"
-  style={{
-    background:
-      'radial-gradient(circle at 20% 20%, rgba(3,89,74,0.15), transparent 60%)',
-  }}
-/>
+              className="pointer-events-none absolute inset-0 opacity-40"
+              style={{
+                background:
+                  'radial-gradient(circle at 20% 20%, rgba(3,89,74,0.15), transparent 60%)',
+              }}
+            />
               {REGIONS.map((group, index) => (
                 <div
                   key={group.id}

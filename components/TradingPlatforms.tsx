@@ -106,7 +106,6 @@ export function TradingPlatforms({ language }: TradingPlatformsProps) {
             </div>
           </div>
 
-          {/* Right: Image — mobile edge-to-edge, xl+ absolute bleed (clipped by section overflow-hidden) */}
           <div className="pointer-events-none relative mt-10 -mx-6 w-[calc(100%+3rem)] xl:absolute xl:-right-52 xl:-mt-10 xl:w-[1162px] 2xl:-right-42">
             <div className="platform-glow" aria-hidden />
             <div

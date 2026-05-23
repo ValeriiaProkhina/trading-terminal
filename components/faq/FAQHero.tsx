@@ -13,9 +13,7 @@ export type FAQHeroStrings = {
 
 type FAQHeroProps = {
   copy: FAQHeroStrings;
-  /** Shorter strip on category pages; desktop height capped ~248px */
   compact?: boolean;
-  /** Хлебные крошки — отображаются только на полном (не compact) варианте. */
   breadcrumbs?: ReactNode;
 };
 
@@ -37,7 +35,6 @@ export function FAQHero({ copy, compact = false, breadcrumbs }: FAQHeroProps) {
         className="absolute inset-0"
         imgClassName="h-full w-full object-cover object-center"
       />
-      {/* Readability: dark wash + slight bottom weight (original FAQ hero) */}
       <div
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black/65"
         aria-hidden
@@ -100,7 +97,6 @@ export function FAQHero({ copy, compact = false, breadcrumbs }: FAQHeroProps) {
                   'peer box-border w-full min-w-0 max-w-full rounded-lg border border-black/[0.08] bg-white/10 font-sans text-white shadow-[0_1px_8px_rgba(0,0,0,0.1)] outline-none backdrop-blur-[2px] transition-[background-color,box-shadow,border-color,color] duration-150 ease-linear',
                   'placeholder:text-white/90',
                   'hover:bg-white/[0.16] hover:shadow-[0_2px_12px_rgba(0,0,0,0.12)]',
-                  // Tighter focus shadow + 16px on compact mobile avoids iOS zoom/horizontal scroll
                   compact
                     ? 'focus:border-transparent focus:bg-white focus:text-content-heading focus:shadow-[0_2px_14px_rgba(0,0,0,0.12)] focus:placeholder:text-black/45'
                     : 'focus:border-transparent focus:bg-white focus:text-content-heading focus:shadow-[0_4px_24px_rgba(0,0,0,0.18)] focus:placeholder:text-black/45',

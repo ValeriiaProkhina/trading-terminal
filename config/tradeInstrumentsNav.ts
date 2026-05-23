@@ -1,10 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 import { BarChart2, LineChart, Coins, TrendingUp, CircleDot, Gem, Landmark, Wallet } from 'lucide-react';
 
-/** Left rail for Trading Instruments — order matches product spec. */
 export const TRADE_INSTRUMENT_NAV: {
   slug: string;
-  /** Key under `footer.trading` in translations */
   labelKey: keyof FooterTradingLabels;
   icon: LucideIcon;
 }[] = [
@@ -18,7 +16,6 @@ export const TRADE_INSTRUMENT_NAV: {
   { slug: 'crypto', labelKey: 'crypto', icon: Wallet },
 ];
 
-/** For TypeScript: footer trading labels we use for sidebar titles */
 export type FooterTradingLabels = {
   stocks: string;
   indices: string;

@@ -16,7 +16,7 @@ export function MobileNewsCard({
       className="flex items-start gap-3 py-3 border-b border-gray-100 dark:border-white/[0.06] cursor-pointer active:opacity-70 transition-opacity"
       onClick={onClick}
     >
-      {/* Left: meta + title */}
+    
       <div className="flex-1 min-w-0">
         <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-gray-600 dark:text-gray-300">
           {article.category}
@@ -28,7 +28,7 @@ export function MobileNewsCard({
           {article.date}
         </p>
       </div>
-      {/* Right: thumbnail */}
+    
       <div className="w-[72px] h-[56px] shrink-0 rounded-lg overflow-hidden bg-gray-100 dark:bg-white/5">
         <img
           src={article.image}

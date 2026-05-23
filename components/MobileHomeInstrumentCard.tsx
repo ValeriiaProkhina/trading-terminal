@@ -12,14 +12,9 @@ export interface MobileHomeInstrumentCardProps {
   is247?: boolean;
   onClick: () => void;
   sparkline?: number[] | null;
-  /**
-   * True while parent is fetching /api/bars for this tab and this row has no chart yet.
-   * Does not replace an already-rendered sparkline (e.g. stale data during tab switch).
-   */
   sparklineLoading?: boolean;
 }
 
-/** Markets tab only: full-width row with icon, name, sparkline, price (not used for Featured/Favorites cards). */
 export function MobileHomeInstrumentCard({
   symbol,
   displayName,

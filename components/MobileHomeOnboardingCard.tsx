@@ -1,15 +1,3 @@
-/**
- * MobileHomeOnboardingCard
- *
- * Refined iOS-like onboarding flow:
- * - Thin connector progress line
- * - Icons are primary visual anchors
- * - Unified status system with tt-deposit-status styles
- * - Typography aligns with profile tokens (`.tt-profile-promo-title`, `.tt-profile-text-secondary`)
- * - Softer fintech/mobile banking feel
- * - Better pending/review UX
- */
-
 import React from 'react';
 
 import {
@@ -24,9 +12,6 @@ import type { Language } from '../App';
 import { translations } from '../translations';
 import { useTradingContext } from '../contexts/TradingContext';
 
-// ---------------------------------------------------------------------------
-// Types & helpers
-// ---------------------------------------------------------------------------
 
 type VerificationState =
   | 'none'

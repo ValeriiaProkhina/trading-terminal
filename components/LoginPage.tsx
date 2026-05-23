@@ -13,7 +13,7 @@ export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPage
   const navigate = useNavigate();
   const [authStep, setAuthStep] = useState<AuthStep>('login');
 
-  // If already authenticated — go to terminal without a hard reload
+ 
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
     const userRaw = localStorage.getItem('user');
@@ -35,7 +35,7 @@ export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPage
 
   return (
     <main className="relative bg-loginBg px-[18px] py-10">
-      {/* Back button — absolute top-left inside the container */}
+      
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -44,7 +44,7 @@ export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPage
         ← Back
       </button>
 
-      {/* White panel */}
+   
       <div className="w-full bg-white px-8 py-10 sm:px-10 flex justify-center">
         <div className="max-w-[360px] w-full">
           {authStep === 'login' && (
@@ -59,8 +59,7 @@ export function LoginPage({ language, onLoginSuccess, onOpenAccount }: LoginPage
               variant="panel"
               onSuccess={handleSuccess}
               onClose={() => {
-                // After successful login token is already in localStorage —
-                // handleLoginSuccess handles terminal redirect, no navigate needed.
+        
                 if (!localStorage.getItem('auth_token')) navigate('/', { replace: true });
               }}
               onSwitchToRegister={onOpenAccount}

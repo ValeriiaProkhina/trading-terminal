@@ -12,7 +12,6 @@ import { cn } from '../ui/utils';
 
 export type ContactUsLeadFormProps = {
   idPrefix: string;
-  /** Extra row under submit (e.g. link to Open Account). */
   afterSubmit?: ReactNode;
   selectContentZClass?: string;
   className?: string;

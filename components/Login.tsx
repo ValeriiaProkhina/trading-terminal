@@ -53,7 +53,7 @@ export function Login({
       aria-modal="true"
       aria-labelledby="login-title"
     >
-      {/* Header: part of page background (#EEF1F2), outside white card */}
+     
       <header className="flex h-[72px] w-full shrink-0 items-center justify-between px-6 md:px-12">
         <button
           type="button"
@@ -109,7 +109,7 @@ export function Login({
         </div>
       </header>
 
-      {/* Centering wrapper: flex-1, card floats in the middle */}
+
       <div className="flex flex-1 flex-col items-center justify-center px-5 bg-loginBg">
         <div className="login-wrapper w-full flex items-center justify-center bg-white p-8 shadow-[0_1px_3px_rgba(0,0,0,0.1)] md:p-12 lg:p-16">
           <section className="w-full max-w-[360px]" aria-labelledby="login-title">
@@ -138,7 +138,6 @@ export function Login({
 
             {isLoginStep && (
               <>
-                {/* OAuth divider */}
                 <div className="relative my-10 text-center">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-gray-200" />
@@ -148,7 +147,7 @@ export function Login({
                   </span>
                 </div>
 
-                {/* Social buttons */}
+             
                 <div className="flex gap-4">
                   <button
                     type="button"
@@ -173,7 +172,7 @@ export function Login({
         </div>
       </div>
 
-      {/* Footer */}
+   
       <footer className="mt-auto w-full shrink-0 bg-[#f3f4f6] px-4 py-8 md:px-8">
         <div className="mx-auto max-w-[480px]">
           <p className="mb-3 text-[12px] font-medium text-[#6b7280]">For Mobile</p>

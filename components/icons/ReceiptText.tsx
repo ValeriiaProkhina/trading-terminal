@@ -1,6 +1,5 @@
 import type { SVGProps } from 'react';
 
-/** Lucide `receipt-text` paths — local copy so the trigger matches design without upgrading lucide-react. */
 export function ReceiptText({
   className,
   strokeWidth = 2,

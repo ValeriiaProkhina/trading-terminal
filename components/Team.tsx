@@ -4,7 +4,6 @@ import { ChevronRight } from 'lucide-react';
 
 import { CONTAINER_CLASS } from '../config/layout';
 
-/** Order: col1 row1 → col2 row1 → col1 row2 → col2 row2 (servicing_1 … servicing_4) */
 const SERVICING_ICONS = [
   '/icons/servicing_1.069ede2f.svg',
   '/icons/servicing_2.73f22984.svg',
@@ -71,7 +70,6 @@ export function Team({ language, onGetStartedClick }: TeamProps) {
     >
       <div className={CONTAINER_CLASS}>
         <div className="flex flex-wrap lg:flex-nowrap gap-x-4 xl:gap-x-12 lg:gap-x-5">
-          {/* Left: Heading + Grid + Button */}
           <div className="w-full lg:w-7/12">
             <h2
               id="team-heading"
@@ -120,7 +118,6 @@ export function Team({ language, onGetStartedClick }: TeamProps) {
             </div>
           </div>
 
-          {/* Right: photo — contain <lg; lg–xl: cover + лёгкий blur (мягче боковой crop без overflow за контейнер); xl+: sharp */}
           <div className="flex w-full min-w-0 shrink-0 self-stretch lg:w-5/12">
             <div className="relative h-full w-full min-h-[300px] overflow-hidden rounded-lg bg-[#FAFAF9] sm:min-h-[360px] md:min-h-[480px] lg:min-h-[380px] lg:h-full">
               <img

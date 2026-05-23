@@ -142,7 +142,7 @@ export function MobileBalanceSummaryCard({ variant, language }: MobileBalanceSum
     );
   }
 
-  /* variant === 'asset' */
+
   return (
     <div
       className="

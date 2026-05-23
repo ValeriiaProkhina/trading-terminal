@@ -3,8 +3,7 @@ import { toast } from 'sonner';
 import { translations } from '../../translations';
 import { getFaqCategoryBySlug } from '../../data/faqHelpCenter';
 import { PAGE_CONTENT_MAX_CLASS } from '../../config/layout';
-import { Breadcrumb } from '../Breadcrumb';
-import { FAQListItem } from './FAQListItem';
+import { Breadcrumb } from '../Breadcrumb'; 
 import { FAQHero } from './FAQHero';
 import { formatFaqArticleCount } from './FAQCategories';
 import type { FaqOutletContext } from './FaqLayout';
@@ -27,10 +26,8 @@ export function FAQCategoryPage() {
   return (
     <div className="min-h-[50vh] overflow-x-hidden bg-light-section">
 
-      {/* HERO */}
       <FAQHero copy={t} compact />
 
-      {/* HEADER BLOCK — weaker overlap on small screens so card sits lower */}
       <section className="relative z-10 -mt-4 px-4 sm:-mt-6 sm:px-6 md:-mt-8 lg:-mt-10">
         <div
           className={cn(
@@ -39,7 +36,6 @@ export function FAQCategoryPage() {
             "px-6 py-8 md:px-10 md:py-10"
           )}
         >
-          {/* subtle gradient */}
           <div className="pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(circle_at_20%_0%,rgba(3,89,74,0.05),transparent_60%)]" />
 
           <div className="relative">
@@ -72,7 +68,6 @@ export function FAQCategoryPage() {
         </div>
       </section>
 
-      {/* LIST */}
       <section className="px-4 py-14 sm:px-6 md:py-16">
         <div className={PAGE_CONTENT_MAX_CLASS}>
 
@@ -86,7 +81,6 @@ export function FAQCategoryPage() {
               overflow-hidden
             "
           >
-            {/* glow */}
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(3,89,74,0.05),transparent_55%)]" />
 
             <ul className="relative divide-y divide-black/[0.04]">

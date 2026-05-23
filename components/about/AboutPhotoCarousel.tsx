@@ -93,17 +93,12 @@ export function AboutPhotoCarousel({
             />
           </div>
         ))}
-  
-        {/* ✨ CINEMATIC OVERLAY (без білого) */}
+
         <div className="pointer-events-none absolute inset-0 z-[1]">
-          {/* subtle dark depth */}
           <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.18),transparent_60%)]" />
-  
-          {/* soft vignette */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_60%,rgba(0,0,0,0.25))]" />
         </div>
   
-        {/* LEFT BUTTON */}
         <button
           type="button"
           onClick={() => go(-1)}
@@ -138,7 +133,6 @@ export function AboutPhotoCarousel({
           <ChevronLeft className="size-5" strokeWidth={2} aria-hidden />
         </button>
   
-        {/* RIGHT BUTTON */}
         <button
           type="button"
           onClick={() => go(1)}
@@ -174,7 +168,6 @@ export function AboutPhotoCarousel({
         </button>
       </div>
   
-      {/* DOTS */}
       <div
         className="mt-5 flex justify-center gap-2.5"
         role="tablist"

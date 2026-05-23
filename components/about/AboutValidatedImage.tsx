@@ -6,11 +6,8 @@ type AboutValidatedImageProps = {
   src: string;
   alt: string;
   className?: string;
-  /** `<img>` classes (e.g. editorial PNG: guarded `transition-transform` + `@media(hover:hover)` hover scale ≤1.015). */
   imgClassName?: string;
-  /** Optional aspect ratio wrapper, e.g. "aspect-[4/3]" */
   aspectClassName?: string;
-  /** Cleared automatically when the image falls back after a load error. */
   srcSet?: string;
   sizes?: string;
 };
@@ -41,7 +38,6 @@ export function AboutValidatedImage({
   }, [failedOnce]);
 
   const handleLoad = useCallback(() => {
-    // Successful load — no-op; could hook analytics here
   }, []);
 
   const useSrcSet = Boolean(srcSet && !failedOnce && activeSrc === src);
